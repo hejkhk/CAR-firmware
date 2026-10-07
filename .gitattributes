@@ -1,0 +1,6 @@
+# Preserve imported source bytes and third-party encodings exactly.
+* -text
+*.bin binary
+*.hex -text
+*.lib binary
+*.a binary

@@ -1,0 +1,60 @@
+from pathlib import Path
+import subprocess,sys,zlib,struct,json,hashlib
+ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
+B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
+VERSION=20261004
+DIST=B/'release';DIST.mkdir(exist_ok=True)
+def run(a):
+ p=subprocess.run([str(x) for x in a],capture_output=True,text=True,errors='replace');print(p.stdout+p.stderr,end='')
+ if p.returncode or 'warning:' in (p.stdout+p.stderr).lower():raise RuntimeError(str(a))
+def record(addr,kind,data):
+ raw=bytes([len(data),addr>>8,addr&255,kind])+bytes(data);return ':'+raw.hex().upper()+f'{(-sum(raw))&255:02X}'
+def hexfile(parts,path):
+ lines=[];upper=None;used=set()
+ for base,data in sorted(parts):
+  for off in range(0,len(data),16):
+   a=base+off;block=data[off:off+16]
+   if a>>16!=upper:upper=a>>16;lines.append(record(0,4,struct.pack('>H',upper)))
+   assert not any(x in used for x in range(a,a+len(block)))
+   used.update(range(a,a+len(block)));lines.append(record(a&65535,0,block))
+ lines.append(':00000001FF');path.write_text('\n'.join(lines)+'\n',encoding='ascii')
+apps={}
+for node,folder in [(0,'F407Project'),(1,'103wit'),(2,'103arm')]:
+ proj=ROOT/folder
+ if '--no-rebuild' not in sys.argv:
+  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
+  log=DIST/(folder+'_rebuild.log')
+  p=subprocess.run([r'C:\Keil_v5\UV4\UV4.exe','-r',str(proj/'MDK-ARM'/(folder+'.uvprojx')),'-j0','-t',folder,'-o',str(log)],startupinfo=startup)
+  assert p.returncode==0 and '0 Error(s), 0 Warning(s)' in log.read_text(errors='replace')
+ rawpath=proj/'MDK-ARM'/folder/'application.raw.bin'
+ run([K/'fromelf.exe','--bin','--output',rawpath,proj/'MDK-ARM'/folder/(folder+'.axf')])
+ raw=rawpath.read_bytes();base=0x08020000 if node==0 else 0x08002000
+ image=raw+struct.pack('<4I',0x3241544F,node,base,VERSION)
+ assert len(image)<=(0x20000 if node==0 else 0xDC00)
+ sp,pc=struct.unpack_from('<II',image);assert base<pc<base+len(raw) and pc&1 and not sp&7
+ apps[node]=image;(proj/'MDK-ARM'/folder/'application.bin').write_bytes(image)
+ (DIST/(['F407','F103_IMU','F103_ARM'][node]+'_OTA.bin')).write_bytes(image)
+for node in [0,1,2]:
+ name=['F407','F103_IMU','F103_ARM'][node];out=B/'build'/name;out.mkdir(parents=True,exist_ok=True)
+ proj=ROOT/('F407Project' if node==0 else '103wit');fam='f4' if node==0 else 'f1';chip='STM32F407xx' if node==0 else 'STM32F103xB';cpu='Cortex-M4' if node==0 else 'Cortex-M3'
+ defines=['-D'+chip,'-DBOOT_NODE='+str(node)]+(['-DBOOT_F407'] if node==0 else [])
+ if node in apps:defines+=['-DFACTORY_SIZE='+str(len(apps[node])),'-DFACTORY_CRC='+hex(zlib.crc32(apps[node])),'-DFACTORY_VERSION='+str(VERSION)]
+ inc=['-I'+str(B),'-I'+str(proj/'Drivers/CMSIS/Include'),'-I'+str(proj/f'Drivers/CMSIS/Device/ST/STM32{fam.upper()}xx/Include')]
+ objs=[]
+ for src in [B/'boot_engine.c',B/'boot_port.c',B/'boot_main.c',proj/f'Core/Src/system_stm32{fam}xx.c']:
+  obj=out/(src.stem+'.o');run([K/'armcc.exe','--cpu='+cpu,'--fpu=SoftVFP','--c99','-O2','--split_sections',*defines,*inc,'-c',src,'-o',obj]);objs.append(obj)
+ startup=proj/'MDK-ARM'/('startup_stm32f407xx.s' if node==0 else 'startup_stm32f103xb.s')
+ obj=out/'startup.o';run([K/'armasm.exe','--cpu='+cpu,startup,'-o',obj]);objs.append(obj)
+ size='0x8000' if node==0 else '0x2000';ram='0x20000' if node==0 else '0x5000'
+ sct=out/'boot.sct';sct.write_text(f'LR_BOOT 0x08000000 {size} {{ ER_BOOT 0x08000000 {size} {{ startup.o (RESET, +First) *(InRoot$$Sections) .ANY (+RO) }} RW_IRAM 0x20000000 {ram} {{ .ANY (+RW +ZI) }} }}')
+ axf=out/(name+'.axf');run([K/'armlink.exe',*objs,'--scatter',sct,'--entry=Reset_Handler','--map','--info=sizes','--list',out/'boot.map','-o',axf])
+ binary=out/(name+'.bin');run([K/'fromelf.exe','--bin','--output',binary,axf]);boot=binary.read_bytes();assert len(boot)<=int(size,16)
+ hexfile([(0x08000000,boot)],DIST/(name+'_BOOT.hex'))
+ if node in apps:
+  parts=[(0x08000000,boot),(0x08020000 if node==0 else 0x08002000,apps[node])]
+  if node==0:parts.append((0x08008000,b'\xff'*0x8000)) # clear both metadata sectors on FIRST SWD install only
+  hexfile(parts,DIST/(name+'_FIRST_INSTALL.hex'))
+ print(name,'BOOT_BYTES',len(boot),'APP_BYTES',len(apps.get(node,b'')),'EXIT 0')
+manifest={p.name:{'size':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in DIST.iterdir() if p.suffix in ('.hex','.bin')}
+(DIST/'SHA256.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+print('PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning')

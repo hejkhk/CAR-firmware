@@ -1,0 +1,215 @@
+"""Nonblocking shared-transport transactions, lease and image staging."""
+import binascii
+import struct
+import time
+from vehicle_protocol import CMD, STATUS, decode_status, response_matches, validate_image, decode_flash
+
+class VehicleSession:
+    def __init__(self, send, forget, event, clock=time.monotonic):
+        self.send, self.forget, self.event, self.clock = send, forget, event, clock
+        self.jobs = {}
+        self.status = None
+        self.status_at = 0
+        self.last_tick = clock()
+        self.lease_until = 0
+        self.heartbeat_at = 0
+        self.lease_source = None
+        self.token = 0
+        self.stage = None
+        self.stage_generation = 0
+        self.verified_image = None
+        self.transition = False
+
+    def request(self, payload, callback=None, timeout=1.0):
+        payload = bytes(payload)
+        if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
+        if len(self.jobs) >= 12: raise RuntimeError('整车事务队列忙')
+        seq = self.send(CMD, payload, ('vehicle', payload))
+        if seq is None: raise RuntimeError('命令未进入发送队列')
+        # 事务截止时间属于 PC 单调时钟域，不可与下位机启动时间直接相减。
+        self.jobs[seq] = (payload, self.clock()+timeout, callback)
+        return seq
+
+    def has(self, sub):
+        return any(j[0][0] == sub for j in self.jobs.values())
+
+    def receive(self, cmd, seq, p):
+        job = self.jobs.get(seq)
+        if job is None or not response_matches(cmd, p, job[0]): return False
+        # TODO(TS-02)：这里尚未校验事务截止时间和接收后排队年龄；迟到状态仍可能被接受。
+        del self.jobs[seq]
+        error = f'返回 {STATUS.get(p[0], p[0])}' if cmd != 0xFF and p[0] else None
+        if cmd == 0xFF: error = f'固件不支持 CMD40：{p.hex(" ")}'
+        sub = job[0][0]
+        if not error and sub == 1:
+            status = decode_status(p)
+            old = self.status
+            # 控制纪元变化或启动时间倒退会撤销动作租约，旧 token 不应跨启动继续使用。
+            if old and (old['epoch'] != status['epoch'] or status['time_us'] < old['time_us']):
+                self.halt('控制纪元/启动时间改变', send_stop=True)
+                self.token = status['token']
+            elif old:
+                self.token = max(self.token, status['token'])
+            else:
+                self.token = status['token']
+            # TODO(TS-02)：当前按处理时刻刷新有效期；后续应使用经过校验的实际接收时刻。
+            self.status, self.status_at = status, self.clock()
+            if status['fatal'] or status['motion_flags'] & 2:
+                self.halt('F407 故障/运动锁定', send_stop=True)
+        if error and sub in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+            self.halt(error, send_stop=True)
+        if job[2]: job[2](p, error)
+        self.event('response', (sub, p, error))
+        return True
+
+    def ready(self, mode=None):
+        if self.transition: raise ValueError('正在切换模式，等待新的状态确认')
+        if not self.status or self.clock()-self.status_at > 1.5:
+            raise ValueError('先查询整车状态，状态须在 1.5 秒内更新')
+        if self.status['caps'] & 0x3F != 0x3F: raise ValueError('整车能力位不匹配')
+        if mode is not None and self.status['mode'] != mode:
+            raise ValueError(f'请先切换模式：{("NORMAL", "DEBUG", "MAINTENANCE")[mode]}')
+        return self.status
+
+    def next_token(self):
+        self.ready()
+        if self.token >= 0x7FFFFFFE:
+            raise ValueError('控制 token 接近边界，请停止并重新切换模式')
+        self.token += 1
+        return self.token
+
+    def start_lease(self, seconds, source):
+        s = self.ready()
+        if s['fatal'] or s['motion_flags'] & 2 or s['mode'] == 2:
+            raise ValueError('当前状态禁止运动')
+        if not 0 < seconds <= 120: raise ValueError('本次运行上限 0~120 秒')
+        if self.lease_until and self.lease_source != source:
+            raise ValueError('先停止正在执行的另一控制域，再启动本次控制')
+        # 租约限定本次显式运行的最长时间，后续心跳不延长此绝对截止时间。
+        self.lease_until = self.clock()+seconds
+        self.lease_source = source
+        self.last_tick = self.clock()
+        self.heartbeat_at = self.clock()
+
+    def halt(self, reason, send_stop=False):
+        active = self.lease_until != 0
+        self.lease_until = 0
+        self.lease_source = None
+        for seq, job in list(self.jobs.items()):
+            if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+                self.jobs.pop(seq, None)
+                self.forget(seq)
+        self.event('halt', reason)
+        if send_stop and active:
+            try: self.request(b'\x03')
+            except (RuntimeError, ValueError): pass
+
+    def stop(self):
+        self.halt('停止请求')
+        return self.request(b'\x03')
+
+    def disconnect(self):
+        self.halt('连接已断开；重新连接后需显式启动')
+        for seq in list(self.jobs): self.forget(seq)
+        self.jobs.clear()
+        self.status = None
+        self.token = 0
+        self.transition = False
+        self.cancel_stage()
+
+    def tick(self):
+        now = self.clock()
+        # UI 停顿、状态过期或租约到期均停止动作；恢复事件循环也不自动续跑。
+        if self.lease_until and (now-self.last_tick > .25 or now >= self.lease_until
+                                 or now-self.status_at > 1.5):
+            self.halt('运行上限/界面停顿/状态过期；停止，不自动续跑', send_stop=True)
+        self.last_tick = now
+        for seq, job in list(self.jobs.items()):
+            if seq not in self.jobs: continue
+            if now > job[1]:
+                del self.jobs[seq]
+                self.forget(seq)
+                if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+                    self.halt('控制响应超时', send_stop=True)
+                if job[2]: job[2](None, '响应超时；执行状态未知，不自动重发')
+                self.event('timeout', job[0][0])
+        if self.lease_until and now >= self.heartbeat_at and not self.has(5):
+            self.heartbeat_at = now+.10
+            try:
+                self.request(b'\x05'+struct.pack('<I', self.status['epoch']), timeout=.22)
+            except (RuntimeError, ValueError) as exc:
+                self.halt(str(exc), send_stop=True)
+
+    def cancel_stage(self):
+        self.verified_image = None
+        self.stage_generation += 1
+        self.stage = None
+        self.event('stage', '已停止提交后续分块；已提交的 Flash 操作仍会完成')
+
+    def begin_stage(self, image, target, version):
+        status = self.ready(2)
+        if self.stage is not None: raise ValueError('已有镜像暂存任务')
+        if target not in (0, 1, 2) or not 0 <= version <= 0xFFFFFFFF: raise ValueError('镜像目标/版本错误')
+        if not status['caps'] & (0x40 if target==0 else 0x80): raise ValueError('固件尚未声明对应 Bootloader 升级能力')
+        validate_image(image,target,version)
+        self.verified_image = None
+        self.stage_generation += 1
+        gen = self.stage_generation
+        self.stage = {'image': bytes(image), 'offset': 0, 'generation': gen, 'target':target, 'version':version}
+        payload = b'\x40'+struct.pack('<BIII', target, len(image), binascii.crc32(image), version)
+        try:
+            self.request(payload, lambda p,e: self._stage_next(gen,e), timeout=600)
+        except Exception:
+            self.stage = None
+            raise
+        self.event('stage', '等待候选区擦除；仅暂存，不激活')
+
+    def _stage_next(self, gen, error):
+        # 分块回调携带暂存代次，取消后到达的旧回调不得继续提交下一块。
+        if self.stage is None or gen != self.stage_generation: return
+        if error:
+            self.stage = None
+            self.event('stage', f'暂存终止：{error}'); return
+        s = self.stage
+        off, image = s['offset'], s['image']
+        try:
+            if off < len(image):
+                block = image[off:off+192]
+                s['offset'] += len(block)
+                self.request(b'\x41'+struct.pack('<I', off)+block,
+                             lambda p,e: self._stage_next(gen,e), timeout=8)
+                self.event('stage', f'已确认 {off}/{len(image)} 字节；正在发送 {len(block)} 字节')
+            else:
+                self.request(b'\x42', lambda p,e: self._stage_done(gen,e), timeout=60)
+                self.event('stage', '全部分块已确认，等待全镜像 CRC 校验')
+        except (RuntimeError, ValueError) as exc:
+            self.stage = None
+            self.event('stage', str(exc))
+
+    def _stage_done(self, gen, error):
+        if self.stage is None or gen != self.stage_generation: return
+        self.verified_image = None if error else dict(self.stage)
+        self.stage = None
+        self.event('stage', f'暂存失败：{error}' if error else 'CRC 与目标校验完成；请显式激活。F103 会话闲置 10 秒后释放，超时请重新暂存。')
+
+    def release_update(self):
+        self.cancel_stage()
+        return self.request(b'\x44',timeout=8)
+
+    def activate(self):
+        status=self.ready(2)
+        image=self.verified_image
+        if image is None or self.stage is not None: raise ValueError('先完成本次镜像暂存与校验')
+        if not status['caps'] & (0x40 if image['target']==0 else 0x80): raise ValueError('固件升级能力不匹配')
+        def checked(p,error):
+            if error:
+                self.event('stage',error);return
+            flash=decode_flash(p)
+            if not flash['verified'] or flash['backend']!=1+image['target'] or flash['image_size']!=len(image['image']):
+                self.verified_image=None
+                self.event('stage','候选状态已改变或节点会话已超时；请重新暂存');return
+            self.verified_image=None
+            def activated(p,error):
+                self.event('stage', '激活结果未知：'+error if error else '已接受激活。等待节点启动/确认；F407 会断开 USB，请重新连接并查询启动状态。ACK 不是升级验收。')
+            self.request(b'\x43',activated,timeout=8)
+        return self.request(b'\x30',checked)

@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-07",
+  "changed_field": "Complete handoff: 35 -> 38 chapters; added end-to-end audit, earliest timestamp-fix history and exact evidence; no formal code/config/release changes",
+  "artifacts": {
+    "MODIFIED_FILE": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\MODIFIED_FILE.md",
+    "DIFF_FILE": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\DIFF_FILE.patch",
+    "VERIFICATION": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\VERIFICATION.txt",
+    "ROLLBACK": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\ROLLBACK.sh"
+  },
+  "before_sha256": "9f5ca65ee767c25efcdf3bcfddefda5ed9d035dfb35dff43b6e623d15b0c21f6",
+  "after_sha256": "612439ce231664458ab65423e4e2433600fc094195d25c02770360207806b9e8",
+  "test_commands": [
+    {
+      "label": "BASELINE",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\verify_document.py BASELINE",
+      "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+      "exit": 0,
+      "output": "BASELINE DOCUMENT CHECK PASS chapters=35 sources_unchanged=123\nSHA256 9f5ca65ee767c25efcdf3bcfddefda5ed9d035dfb35dff43b6e623d15b0c21f6\n"
+    },
+    {
+      "label": "MODIFIED",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\verify_document.py MODIFIED",
+      "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+      "exit": 0,
+      "output": "MODIFIED DOCUMENT CHECK PASS chapters=38 sources_unchanged=123\nSHA256 612439ce231664458ab65423e4e2433600fc094195d25c02770360207806b9e8\n"
+    },
+    {
+      "label": "ROLLBACK_SCRIPT",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\ROLLBACK.sh",
+      "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+      "exit": 0,
+      "output": "ROLLBACK COPY PASS original handoff restored; live handoff remains updated; firmware untouched\n"
+    },
+    {
+      "label": "ROLLBACK",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\verify_document.py ROLLBACK",
+      "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+      "exit": 0,
+      "output": "ROLLBACK DOCUMENT CHECK PASS chapters=35 sources_unchanged=123\nSHA256 9f5ca65ee767c25efcdf3bcfddefda5ed9d035dfb35dff43b6e623d15b0c21f6\n"
+    }
+  ],
+  "formal_function_source_unchanged": 123,
+  "restored_behavior": "separate document copy matches original 35-chapter bytes; config rollback reproduces link-address failure; live 38-chapter handoff stays changed; no device or firmware rollback",
+  "new_findings": [
+    "LINK-01",
+    "LINK-02",
+    "ARM-CODE-06"
+  ],
+  "known_defects_remain_open": true
+}

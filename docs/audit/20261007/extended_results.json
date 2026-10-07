@@ -1,0 +1,44 @@
+[
+  {
+    "label": "BOOT_boot",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Bootloader\\Tests\\run.py boot",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "output": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n",
+    "exit": 0
+  },
+  {
+    "label": "BOOT_storage_bridge",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Bootloader\\Tests\\run.py storage_bridge",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "output": "\nARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n",
+    "exit": 0
+  },
+  {
+    "label": "CANDIDATE_ARM_CONFIG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\check_cubemx_ota.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n",
+    "exit": 0
+  },
+  {
+    "label": "CANDIDATE_ARM_REBUILD",
+    "command": "C:\\Keil_v5\\UV4\\UV4.exe -r C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\MDK-ARM\\103arm.uvprojx -j0 -t 103arm -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\CANDIDATE_ARM_REBUILD.log",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm",
+    "exit": 0,
+    "output": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target '103arm'\nassembling startup_stm32f103xb.s...\ncompiling stm32f1xx_hal_rcc_ex.c...\ncompiling stm32f1xx_hal_cortex.c...\ncompiling stm32f1xx_hal_gpio_ex.c...\ncompiling stm32f1xx_hal.c...\ncompiling stm32f1xx_hal_can.c...\ncompiling stm32f1xx_it.c...\ncompiling stm32f1xx_hal_dma.c...\ncompiling main.c...\ncompiling stm32f1xx_hal_gpio.c...\ncompiling stm32f1xx_hal_msp.c...\ncompiling stm32f1xx_hal_rcc.c...\ncompiling arm_node.c...\ncompiling stm32f1xx_hal_exti.c...\ncompiling stm32f1xx_hal_iwdg.c...\ncompiling arm_motor.c...\ncompiling stm32f1xx_hal_flash.c...\ncompiling stm32f1xx_hal_pwr.c...\ncompiling stm32f1xx_hal_flash_ex.c...\ncompiling system_stm32f1xx.c...\ncompiling ota_engine.c...\ncompiling vehicle_wire.c...\ncompiling stm32f1xx_hal_uart.c...\ncompiling pps_core.c...\ncompiling stm32f1xx_hal_spi.c...\ncompiling stm32f1xx_hal_tim_ex.c...\ncompiling stm32f1xx_hal_tim.c...\ncompiling ota_health.c...\ncompiling pps_capture.c...\ncompiling ota_port.c...\nlinking...\nProgram Size: Code=18000 RO-data=400 RW-data=172 ZI-data=10036  \nFromELF: creating hex file...\n\"103arm\\103arm.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:08\n"
+  },
+  {
+    "label": "CANDIDATE_ALL_PACKAGES",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "output": "F407 BOOT_BYTES 3372 APP_BYTES 62100 EXIT 0\nF103_IMU BOOT_BYTES 5196 APP_BYTES 50364 EXIT 0\nF103_ARM BOOT_BYTES 5196 APP_BYTES 18588 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\n",
+    "exit": 0
+  },
+  {
+    "label": "CANDIDATE_CONFIG_ROLLBACK",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\config_rollback\\103arm\\check_cubemx_ota.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\config_rollback\\103arm\\check_cubemx_ota.py\", line 37, in <module>\n    check(p.findtext('.//IROM/StartAddress')=='0x08002000','link address')\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\config_rollback\\103arm\\check_cubemx_ota.py\", line 11, in check\n    assert ok, name\nAssertionError: link address\n",
+    "exit": 1
+  }
+]

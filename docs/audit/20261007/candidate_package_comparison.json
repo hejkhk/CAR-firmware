@@ -1,0 +1,56 @@
+[
+  {
+    "file": "F103_ARM_BOOT.hex",
+    "published": "a9573bb798336e03bf29f9da1d9d20dd505b2b3c2ff27335af827db20be84dec",
+    "candidate": "a9ed3b78768bf5aa9214f690dcb02c20eade640ef036279deef99a509c3f2f17",
+    "equal": false
+  },
+  {
+    "file": "F103_ARM_FIRST_INSTALL.hex",
+    "published": "fbf3a8a3db7d6252649ea379585f0ff64c67e45846eababbf8407b999ffd58c4",
+    "candidate": "15652e19168f0cbb257526ad7c44535f54b52941d56809ef5a4477abff269495",
+    "equal": false
+  },
+  {
+    "file": "F103_ARM_OTA.bin",
+    "published": "5e102de2ca59b16df0babf13cee4bb0c3ed5e62818c28866807940a471c60046",
+    "candidate": "5e102de2ca59b16df0babf13cee4bb0c3ed5e62818c28866807940a471c60046",
+    "equal": true
+  },
+  {
+    "file": "F103_IMU_BOOT.hex",
+    "published": "7f51585f3a63602afb535b3acdd2e4ac7576c233e3ad25352b387d5762f29b72",
+    "candidate": "52f39dc6027cc2134320d946bdc83eaa887887fa2a1883ef50c2f059e555e9b7",
+    "equal": false
+  },
+  {
+    "file": "F103_IMU_FIRST_INSTALL.hex",
+    "published": "b8b6cd3a6d5f651b34a2880fd23426f5cda61a877c9a2e747da790c5372f6ae8",
+    "candidate": "7dfc4aa2ffd7579edff660cb01fd13edc52c3b1f23f2763ffae4ff647de21288",
+    "equal": false
+  },
+  {
+    "file": "F103_IMU_OTA.bin",
+    "published": "4e94475496ccf0af164c07a59a77362140662ea441b00073febd855824bafe9c",
+    "candidate": "4e94475496ccf0af164c07a59a77362140662ea441b00073febd855824bafe9c",
+    "equal": true
+  },
+  {
+    "file": "F407_BOOT.hex",
+    "published": "fbf793f94a5b25a857bb794956a8ab2bd39ecd28f6d06c09630faf48fb503022",
+    "candidate": "fbf793f94a5b25a857bb794956a8ab2bd39ecd28f6d06c09630faf48fb503022",
+    "equal": true
+  },
+  {
+    "file": "F407_FIRST_INSTALL.hex",
+    "published": "94e2b6ba2e367aa42b8b973fc6e3cb55446b8fcc4de191b67fce788dbb50c86a",
+    "candidate": "94e2b6ba2e367aa42b8b973fc6e3cb55446b8fcc4de191b67fce788dbb50c86a",
+    "equal": true
+  },
+  {
+    "file": "F407_OTA.bin",
+    "published": "4eeb420d523c0cde01e67bc4e337eda067051c3be28bae2bc9e511384587cd69",
+    "candidate": "4eeb420d523c0cde01e67bc4e337eda067051c3be28bae2bc9e511384587cd69",
+    "equal": true
+  }
+]

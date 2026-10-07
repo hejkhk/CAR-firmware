@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\full_chain_audit_20261007\config_rollback\103arm\check_cubemx_ota.py", line 37, in <module>
+    check(p.findtext('.//IROM/StartAddress')=='0x08002000','link address')
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\full_chain_audit_20261007\config_rollback\103arm\check_cubemx_ota.py", line 11, in check
+    assert ok, name
+AssertionError: link address

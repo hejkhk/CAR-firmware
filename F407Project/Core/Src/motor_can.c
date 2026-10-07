@@ -1,0 +1,838 @@
+#include "motor_can.h"
+#include "config.h"
+#include "vehicle_app.h"
+#include "vehicle_time.h"
+
+#include <string.h>
+
+#define MOTOR_FRAME_HEAD                 0xC5u
+#define MOTOR_FRAME_TAIL                 0x5Cu
+#define MOTOR_FCT_SET_CMD_ECHO           0x6Fu
+#define MOTOR_FCT_SPEED_MODE             0xF1u
+#define MOTOR_FCT_POS_REL_MODE           0xF3u
+#define MOTOR_FCT_MOTOR_ENABLE           0xFAu
+#define MOTOR_FCT_CLEAR_STATE            0xFBu
+#define MOTOR_FCT_STOP_NOW               0xFCu
+#define MOTOR_COMMAND_MAX_BYTES          64u
+#define MOTOR_RX_QUEUE_DEPTH             16u
+#define MOTOR_RECOVERY_RETRY_MS          100u
+
+typedef struct
+{
+    uint8_t length;
+    uint8_t offset;
+    uint32_t ext_id;
+    uint8_t data[MOTOR_COMMAND_MAX_BYTES];
+} MotorTxCommand_t;
+
+typedef struct
+{
+    CAN_RxHeaderTypeDef header;
+    uint8_t data[8];
+    uint32_t received_ms;
+    uint64_t received_us;
+} MotorRxItem_t;
+
+static CAN_HandleTypeDef *g_can;
+static MotorTxCommand_t g_tx_queue[MOTOR_CAN_TX_QUEUE_DEPTH];
+static volatile uint16_t g_tx_head;
+static volatile uint16_t g_tx_tail;
+static volatile uint16_t g_tx_count;
+static MotorRxItem_t g_rx_queue[MOTOR_RX_QUEUE_DEPTH];
+static volatile uint8_t g_rx_head;
+static volatile uint8_t g_rx_tail;
+static MotorCAN_RxFrame_t g_app_rx_queue[MOTOR_CAN_APP_RX_QUEUE_DEPTH];
+static volatile uint8_t g_app_rx_head;
+static volatile uint8_t g_app_rx_tail;
+static MotorCAN_RxFrame_t g_last_rx;
+static volatile uint8_t g_last_rx_valid;
+static MotorCAN_Diagnostics_t g_diag;
+static volatile uint8_t g_recovery_requested;
+static volatile uint32_t g_recovery_started_ms;
+static volatile uint8_t g_safety_stop_pending;
+static volatile uint8_t g_tx_frame_in_flight;
+
+static const uint8_t g_safety_stop_addresses[4] =
+{
+    MOTOR_ID_LEFT_1,
+    MOTOR_ID_LEFT_2,
+    MOTOR_ID_RIGHT_1,
+    MOTOR_ID_RIGHT_2
+};
+
+static uint32_t MotorCAN_Lock(void)
+{
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    return primask;
+}
+
+static void MotorCAN_Unlock(uint32_t primask)
+{
+    if ((primask & 1u) == 0u)
+    {
+        __enable_irq();
+    }
+}
+
+static uint8_t MotorCAN_Checksum(const uint8_t *data, uint8_t length)
+{
+    uint8_t sum = 0u;
+    uint8_t index;
+    for (index = 0u; index < length; ++index)
+    {
+        sum = (uint8_t)(sum + data[index]);
+    }
+    return sum;
+}
+
+static bool MotorCAN_AddressValid(uint8_t address)
+{
+    return address != 0xFFu;
+}
+
+static bool MotorCAN_ExtIdValid(uint32_t ext_id)
+{
+    return (ext_id <= 0x1FFFFFFFu) &&
+           ((ext_id & 0x1FFFFFF0u) == 0x00001000u);
+}
+
+static bool MotorCAN_RpmValid(float rpm)
+{
+    return (rpm == rpm) && (rpm >= 0.0f) && (rpm <= MOTOR_MAX_RPM);
+}
+
+static void MotorCAN_BuildSimple(uint8_t *command, uint8_t *length,
+                                 uint8_t address, uint8_t function)
+{
+    command[0] = MOTOR_FRAME_HEAD;
+    command[1] = address;
+    command[2] = function;
+    command[3] = MotorCAN_Checksum(command, 3u);
+    command[4] = MOTOR_FRAME_TAIL;
+    *length = 5u;
+}
+
+static void MotorCAN_BuildSimpleParam(uint8_t *command, uint8_t *length,
+                                      uint8_t address, uint8_t function,
+                                      uint8_t parameter)
+{
+    command[0] = MOTOR_FRAME_HEAD;
+    command[1] = address;
+    command[2] = function;
+    command[3] = parameter;
+    command[4] = MotorCAN_Checksum(command, 4u);
+    command[5] = MOTOR_FRAME_TAIL;
+    *length = 6u;
+}
+
+static bool MotorCAN_BuildSpeed(uint8_t *command, uint8_t *length,
+                                const MotorCAN_SpeedTarget_t *target)
+{
+    uint32_t bits;
+    if ((target == NULL) || !MotorCAN_AddressValid(target->address) ||
+        (target->direction > 1u) || (target->acceleration > 200u) ||
+        !MotorCAN_RpmValid(target->rpm))
+    {
+        return false;
+    }
+
+    memcpy(&bits, &target->rpm, sizeof(bits));
+    command[0] = MOTOR_FRAME_HEAD;
+    command[1] = target->address;
+    command[2] = MOTOR_FCT_SPEED_MODE;
+    command[3] = target->direction;
+    command[4] = target->acceleration;
+    command[5] = (uint8_t)(bits >> 24);
+    command[6] = (uint8_t)(bits >> 16);
+    command[7] = (uint8_t)(bits >> 8);
+    command[8] = (uint8_t)bits;
+    command[9] = MotorCAN_Checksum(command, 9u);
+    command[10] = MOTOR_FRAME_TAIL;
+    *length = 11u;
+    return true;
+}
+
+static bool MotorCAN_BuildRelativePosition(uint8_t *command, uint8_t *length,
+                                           const MotorCAN_PositionTarget_t *target)
+{
+    if ((target == NULL) || !MotorCAN_AddressValid(target->address) ||
+        (target->direction > 1u) || (target->acceleration > 200u) ||
+        (target->rpm > (uint16_t)MOTOR_MAX_RPM))
+    {
+        return false;
+    }
+
+    command[0] = MOTOR_FRAME_HEAD;
+    command[1] = target->address;
+    command[2] = MOTOR_FCT_POS_REL_MODE;
+    command[3] = target->direction;
+    command[4] = target->acceleration;
+    command[5] = (uint8_t)(target->rpm >> 8);
+    command[6] = (uint8_t)target->rpm;
+    command[7] = (uint8_t)(target->pulses >> 24);
+    command[8] = (uint8_t)(target->pulses >> 16);
+    command[9] = (uint8_t)(target->pulses >> 8);
+    command[10] = (uint8_t)target->pulses;
+    command[11] = 0u; /* Legacy multi-machine synchronization flag. */
+    command[12] = MotorCAN_Checksum(command, 12u);
+    command[13] = MOTOR_FRAME_TAIL;
+    *length = 14u;
+    return true;
+}
+
+static MotorCAN_Result_t MotorCAN_QueueBatchOnIds(
+    uint8_t commands[][MOTOR_COMMAND_MAX_BYTES],
+    const uint8_t *lengths, const uint32_t *ext_ids, uint8_t count)
+{
+    uint32_t primask;
+    uint8_t index;
+
+    if ((g_can == NULL) || (g_diag.initialized == 0u))
+    {
+        return MOTOR_CAN_NOT_INITIALIZED;
+    }
+    if ((commands == NULL) || (lengths == NULL) || (count == 0u) ||
+        (count > MOTOR_CAN_TX_QUEUE_DEPTH))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+
+    primask = MotorCAN_Lock();
+    if ((uint16_t)(MOTOR_CAN_TX_QUEUE_DEPTH - g_tx_count) < count)
+    {
+        ++g_diag.tx_queue_full;
+        MotorCAN_Unlock(primask);
+        return MOTOR_CAN_QUEUE_FULL;
+    }
+
+    for (index = 0u; index < count; ++index)
+    {
+        MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
+        uint32_t ext_id = (ext_ids == NULL) ? MOTOR_CAN_EXT_ID : ext_ids[index];
+        if ((lengths[index] < 1u) ||
+            (lengths[index] > MOTOR_COMMAND_MAX_BYTES) ||
+            !MotorCAN_ExtIdValid(ext_id))
+        {
+            MotorCAN_Unlock(primask);
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+        slot->length = lengths[index];
+        slot->offset = 0u;
+        slot->ext_id = ext_id;
+        memcpy(slot->data, commands[index], lengths[index]);
+        g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
+        ++g_tx_count;
+        ++g_diag.tx_commands_queued;
+    }
+    if (g_tx_count > g_diag.tx_queue_peak)
+    {
+        g_diag.tx_queue_peak = g_tx_count;
+    }
+    MotorCAN_Unlock(primask);
+    return MOTOR_CAN_OK;
+}
+
+static MotorCAN_Result_t MotorCAN_QueueBatch(
+    uint8_t commands[][MOTOR_COMMAND_MAX_BYTES],
+    const uint8_t *lengths, uint8_t count)
+{
+    return MotorCAN_QueueBatchOnIds(commands, lengths, NULL, count);
+}
+
+static MotorCAN_Result_t MotorCAN_QueueSimpleGroup(
+    const uint8_t *addresses, uint8_t count, uint8_t function,
+    bool has_parameter, uint8_t parameter)
+{
+    uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
+    uint8_t lengths[4] = {0u};
+    uint8_t index;
+
+    if ((addresses == NULL) || (count == 0u) || (count > 4u))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+    for (index = 0u; index < count; ++index)
+    {
+        if (!MotorCAN_AddressValid(addresses[index]))
+        {
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+        if (has_parameter)
+        {
+            MotorCAN_BuildSimpleParam(commands[index], &lengths[index],
+                                      addresses[index], function, parameter);
+        }
+        else
+        {
+            MotorCAN_BuildSimple(commands[index], &lengths[index],
+                                 addresses[index], function);
+        }
+    }
+    return MotorCAN_QueueBatch(commands, lengths, count);
+}
+
+static void MotorCAN_DrainRxQueue(void)
+{
+    while (g_rx_tail != g_rx_head)
+    {
+        MotorRxItem_t *item = &g_rx_queue[g_rx_tail];
+        uint8_t length = item->header.DLC;
+        if (length > 8u)
+        {
+            length = 8u;
+        }
+        g_last_rx.ext_id = item->header.ExtId;
+        g_last_rx.dlc = length;
+        memcpy(g_last_rx.data, item->data, length);
+        if (length < 8u)
+        {
+            memset(&g_last_rx.data[length], 0, (uint32_t)(8u - length));
+        }
+        g_last_rx.received_ms = item->received_ms;
+        VehicleApp_CanRx(g_last_rx.ext_id, g_last_rx.data, length, item->received_us);
+        g_last_rx_valid = 1u;
+        {
+            uint8_t next = (uint8_t)((g_app_rx_head + 1u) %
+                                     MOTOR_CAN_APP_RX_QUEUE_DEPTH);
+            if (next == g_app_rx_tail)
+            {
+                ++g_diag.rx_dropped;
+            }
+            else
+            {
+                g_app_rx_queue[g_app_rx_head] = g_last_rx;
+                g_app_rx_head = next;
+            }
+        }
+        g_rx_tail = (uint8_t)((g_rx_tail + 1u) % MOTOR_RX_QUEUE_DEPTH);
+    }
+}
+
+static uint32_t MotorCAN_Notifications(void)
+{
+    return CAN_IT_TX_MAILBOX_EMPTY | CAN_IT_RX_FIFO0_MSG_PENDING |
+           CAN_IT_RX_FIFO0_FULL | CAN_IT_RX_FIFO0_OVERRUN |
+           CAN_IT_ERROR_WARNING | CAN_IT_ERROR_PASSIVE |
+           CAN_IT_BUSOFF | CAN_IT_LAST_ERROR_CODE | CAN_IT_ERROR;
+}
+
+static void MotorCAN_TryRecovery(void)
+{
+    uint32_t now;
+    if ((g_recovery_requested == 0u) || (g_can == NULL))
+    {
+        return;
+    }
+    if ((g_can->Instance->ESR & CAN_ESR_BOFF) == 0u)
+    {
+        (void)HAL_CAN_ResetError(g_can);
+        g_recovery_requested = 0u;
+        return;
+    }
+
+    now = HAL_GetTick();
+    if ((uint32_t)(now - g_recovery_started_ms) < MOTOR_RECOVERY_RETRY_MS)
+    {
+        return;
+    }
+    g_recovery_started_ms = now;
+    if ((HAL_CAN_Stop(g_can) == HAL_OK) && (HAL_CAN_Start(g_can) == HAL_OK))
+    {
+        (void)HAL_CAN_ActivateNotification(g_can, MotorCAN_Notifications());
+        g_tx_frame_in_flight = 0u;
+        ++g_diag.restart_count;
+    }
+}
+
+static void MotorCAN_TryTransmit(void)
+{
+    CAN_TxHeaderTypeDef header = {0};
+    MotorTxCommand_t command;
+    uint8_t remaining;
+    uint8_t chunk;
+    uint8_t payload[8] = {0u};
+    uint32_t mailbox;
+    uint32_t primask;
+
+    if ((g_can == NULL) || (g_tx_count == 0u) ||
+        (g_tx_frame_in_flight != 0u) ||
+        ((g_can->Instance->ESR & CAN_ESR_BOFF) != 0u))
+    {
+        return;
+    }
+
+    primask = MotorCAN_Lock();
+    command = g_tx_queue[g_tx_tail];
+    MotorCAN_Unlock(primask);
+
+    remaining = (uint8_t)(command.length - command.offset);
+    if (HAL_CAN_GetTxMailboxesFreeLevel(g_can) == 0u)
+    {
+        return;
+    }
+
+    header.ExtId = command.ext_id;
+    header.IDE = CAN_ID_EXT;
+    header.RTR = CAN_RTR_DATA;
+    header.TransmitGlobalTime = DISABLE;
+
+    if (remaining > 0u)
+    {
+        chunk = (remaining > 8u) ? 8u : remaining;
+        memset(payload, 0, sizeof(payload));
+        memcpy(payload, &command.data[command.offset], chunk);
+        header.DLC = chunk;
+        if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
+        {
+            ++g_diag.tx_hal_errors;
+            g_diag.last_hal_error = HAL_CAN_GetError(g_can);
+            return;
+        }
+
+        ++g_diag.tx_frames_submitted;
+        g_tx_frame_in_flight = 1u;
+        command.offset = (uint8_t)(command.offset + chunk);
+        remaining = (uint8_t)(command.length - command.offset);
+
+        primask = MotorCAN_Lock();
+        g_tx_queue[g_tx_tail].offset = command.offset;
+        if (command.offset >= command.length)
+        {
+            g_tx_tail = (uint16_t)((g_tx_tail + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
+            --g_tx_count;
+        }
+        MotorCAN_Unlock(primask);
+    }
+}
+
+MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
+{
+    CAN_FilterTypeDef filter = {0};
+    if (hcan == NULL)
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+
+    memset(&g_diag, 0, sizeof(g_diag));
+    g_tx_head = 0u;
+    g_tx_tail = 0u;
+    g_tx_count = 0u;
+    g_rx_head = 0u;
+    g_rx_tail = 0u;
+    g_app_rx_head = 0u;
+    g_app_rx_tail = 0u;
+    g_last_rx_valid = 0u;
+    g_recovery_requested = 0u;
+    g_safety_stop_pending = 0u;
+    g_tx_frame_in_flight = 0u;
+    g_can = hcan;
+
+    filter.FilterBank = 0u;
+    filter.FilterMode = CAN_FILTERMODE_IDMASK;
+    filter.FilterScale = CAN_FILTERSCALE_32BIT;
+    /* Commands are sent on 0x1000, but 0x6C configures the driver's reply
+     * CAN ID and existing motors may use any 29-bit extended value.  Match
+     * only the IDE bit so Ping can receive the factory/current reply ID. */
+    filter.FilterIdHigh = 0x0000u;
+    filter.FilterMaskIdHigh = 0x0000u;
+    filter.FilterIdLow = CAN_ID_EXT;
+    filter.FilterMaskIdLow = CAN_ID_EXT;
+    filter.FilterFIFOAssignment = CAN_RX_FIFO0;
+    filter.FilterActivation = ENABLE;
+    filter.SlaveStartFilterBank = 14u;
+
+    if (HAL_CAN_ConfigFilter(g_can, &filter) != HAL_OK)
+    {
+        ++g_diag.tx_hal_errors;
+        return MOTOR_CAN_HAL_ERROR;
+    }
+    if (HAL_CAN_Start(g_can) != HAL_OK)
+    {
+        ++g_diag.tx_hal_errors;
+        return MOTOR_CAN_HAL_ERROR;
+    }
+    if (HAL_CAN_ActivateNotification(g_can, MotorCAN_Notifications()) != HAL_OK)
+    {
+        (void)HAL_CAN_Stop(g_can);
+        ++g_diag.tx_hal_errors;
+        return MOTOR_CAN_HAL_ERROR;
+    }
+
+    g_diag.initialized = 1u;
+    g_diag.listening = 1u;
+    return MOTOR_CAN_OK;
+}
+
+void MotorCAN_Process(void)
+{
+    MotorCAN_DrainRxQueue();
+    MotorCAN_TryRecovery();
+    if ((g_safety_stop_pending != 0u) && (g_recovery_requested == 0u))
+    {
+        if (MotorCAN_StopNow(g_safety_stop_addresses, 4u, true) == MOTOR_CAN_OK)
+        {
+            g_safety_stop_pending = 0u;
+            ++g_diag.safety_stop_count;
+        }
+    }
+    MotorCAN_TryTransmit();
+}
+
+MotorCAN_Result_t MotorCAN_QueueSpeed(uint8_t address, uint8_t direction,
+                                      uint8_t acceleration, float rpm)
+{
+    MotorCAN_SpeedTarget_t target;
+    target.address = address;
+    target.direction = direction;
+    target.acceleration = acceleration;
+    target.rpm = rpm;
+    return MotorCAN_QueueSpeedTargets(&target, 1u);
+}
+
+MotorCAN_Result_t MotorCAN_QueueSpeedTargets(const MotorCAN_SpeedTarget_t *targets,
+                                             uint8_t count)
+{
+    uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
+    uint8_t lengths[4] = {0u};
+    uint8_t index;
+    if ((targets == NULL) || (count == 0u) || (count > 4u))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+    for (index = 0u; index < count; ++index)
+    {
+        if (!MotorCAN_BuildSpeed(commands[index], &lengths[index], &targets[index]))
+        {
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+    }
+    return MotorCAN_QueueBatch(commands, lengths, count);
+}
+
+MotorCAN_Result_t MotorCAN_QueueRelativePosition(uint8_t address,
+                                                 uint8_t direction,
+                                                 uint8_t acceleration,
+                                                 uint16_t rpm,
+                                                 uint32_t pulses)
+{
+    MotorCAN_PositionTarget_t target;
+    target.address = address;
+    target.direction = direction;
+    target.acceleration = acceleration;
+    target.rpm = rpm;
+    target.pulses = pulses;
+    return MotorCAN_QueueRelativePositions(&target, 1u);
+}
+
+MotorCAN_Result_t MotorCAN_QueueRelativePositions(const MotorCAN_PositionTarget_t *targets,
+                                                  uint8_t count)
+{
+    uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
+    uint8_t lengths[4] = {0u};
+    uint8_t index;
+    if ((targets == NULL) || (count == 0u) || (count > 4u))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+    for (index = 0u; index < count; ++index)
+    {
+        if (!MotorCAN_BuildRelativePosition(commands[index], &lengths[index], &targets[index]))
+        {
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+    }
+    return MotorCAN_QueueBatch(commands, lengths, count);
+}
+
+MotorCAN_Result_t MotorCAN_SetCommandEcho(const uint8_t *addresses,
+                                          uint8_t count, bool enabled)
+{
+    return MotorCAN_QueueSimpleGroup(addresses, count, MOTOR_FCT_SET_CMD_ECHO,
+                                     true, enabled ? 1u : 0u);
+}
+
+MotorCAN_Result_t MotorCAN_EnableMotors(const uint8_t *addresses,
+                                        uint8_t count, bool enabled)
+{
+    return MotorCAN_QueueSimpleGroup(addresses, count, MOTOR_FCT_MOTOR_ENABLE,
+                                     true, enabled ? 1u : 0u);
+}
+
+MotorCAN_Result_t MotorCAN_ClearStates(const uint8_t *addresses, uint8_t count)
+{
+    return MotorCAN_QueueSimpleGroup(addresses, count, MOTOR_FCT_CLEAR_STATE,
+                                     false, 0u);
+}
+
+MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
+                                   uint8_t count, bool prioritize)
+{
+    uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
+    uint8_t lengths[4] = {0u};
+    MotorTxCommand_t partial;
+    bool keep_partial = false;
+    uint32_t primask;
+    uint8_t index;
+
+    if ((addresses == NULL) || (count == 0u) || (count > 4u))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+    for (index = 0u; index < count; ++index)
+    {
+        if (!MotorCAN_AddressValid(addresses[index]))
+        {
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+        MotorCAN_BuildSimple(commands[index], &lengths[index],
+                             addresses[index], MOTOR_FCT_STOP_NOW);
+    }
+    if (!prioritize)
+    {
+        return MotorCAN_QueueBatch(commands, lengths, count);
+    }
+    if ((g_can == NULL) || (g_diag.initialized == 0u))
+    {
+        return MOTOR_CAN_NOT_INITIALIZED;
+    }
+
+    primask = MotorCAN_Lock();
+    if ((g_tx_count > 0u) && (g_tx_queue[g_tx_tail].offset > 0u) &&
+        (g_tx_queue[g_tx_tail].offset < g_tx_queue[g_tx_tail].length))
+    {
+        partial = g_tx_queue[g_tx_tail];
+        keep_partial = true;
+    }
+    g_tx_head = 0u;
+    g_tx_tail = 0u;
+    g_tx_count = 0u;
+    if (keep_partial)
+    {
+        g_tx_queue[0] = partial;
+        g_tx_head = 1u;
+        g_tx_count = 1u;
+    }
+    for (index = 0u; index < count; ++index)
+    {
+        MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
+        slot->length = lengths[index];
+        slot->offset = 0u;
+        slot->ext_id = MOTOR_CAN_EXT_ID;
+        memcpy(slot->data, commands[index], lengths[index]);
+        g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
+        ++g_tx_count;
+        ++g_diag.tx_commands_queued;
+    }
+    if (g_tx_count > g_diag.tx_queue_peak)
+    {
+        g_diag.tx_queue_peak = g_tx_count;
+    }
+    MotorCAN_Unlock(primask);
+    return MOTOR_CAN_OK;
+}
+
+MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *command,
+                                           uint8_t length)
+{
+    return MotorCAN_QueueRawCommandOnId(command, length, MOTOR_CAN_EXT_ID);
+}
+
+MotorCAN_Result_t MotorCAN_QueueRawCommandOnId(const uint8_t *command,
+                                               uint8_t length,
+                                               uint32_t ext_id)
+{
+    uint8_t commands[1][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
+    uint8_t lengths[1];
+    uint32_t ext_ids[1];
+
+    if ((command == NULL) || (length < 5u) ||
+        (length > MOTOR_COMMAND_MAX_BYTES) ||
+        (command[0] != MOTOR_FRAME_HEAD) ||
+        (command[length - 1u] != MOTOR_FRAME_TAIL) ||
+        !MotorCAN_ExtIdValid(ext_id) ||
+        !MotorCAN_AddressValid(command[1]) ||
+        (command[length - 2u] != MotorCAN_Checksum(command,
+                                                   (uint8_t)(length - 2u))))
+    {
+        return MOTOR_CAN_INVALID_ARGUMENT;
+    }
+
+    memcpy(commands[0], command, length);
+    lengths[0] = length;
+    ext_ids[0] = ext_id;
+    return MotorCAN_QueueBatchOnIds(commands, lengths, ext_ids, 1u);
+}
+
+uint16_t MotorCAN_GetQueueFree(void)
+{
+    uint16_t free_slots;
+    uint32_t primask = MotorCAN_Lock();
+    free_slots = (uint16_t)(MOTOR_CAN_TX_QUEUE_DEPTH - g_tx_count);
+    MotorCAN_Unlock(primask);
+    return free_slots;
+}
+
+bool MotorCAN_GetLastRxFrame(MotorCAN_RxFrame_t *frame)
+{
+    uint32_t primask;
+    if ((frame == NULL) || (g_last_rx_valid == 0u))
+    {
+        return false;
+    }
+    primask = MotorCAN_Lock();
+    *frame = g_last_rx;
+    MotorCAN_Unlock(primask);
+    return true;
+}
+
+bool MotorCAN_PopRxFrame(MotorCAN_RxFrame_t *frame)
+{
+    uint32_t primask;
+    if (frame == NULL)
+    {
+        return false;
+    }
+    primask = MotorCAN_Lock();
+    if (g_app_rx_tail == g_app_rx_head)
+    {
+        MotorCAN_Unlock(primask);
+        return false;
+    }
+    *frame = g_app_rx_queue[g_app_rx_tail];
+    g_app_rx_tail = (uint8_t)((g_app_rx_tail + 1u) %
+                              MOTOR_CAN_APP_RX_QUEUE_DEPTH);
+    MotorCAN_Unlock(primask);
+    return true;
+}
+
+void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics)
+{
+    uint32_t primask;
+    if (diagnostics == NULL)
+    {
+        return;
+    }
+    primask = MotorCAN_Lock();
+    *diagnostics = g_diag;
+    diagnostics->tx_queue_used = g_tx_count;
+    if (g_can != NULL)
+    {
+        diagnostics->listening =
+            (HAL_CAN_GetState(g_can) == HAL_CAN_STATE_LISTENING) ? 1u : 0u;
+    }
+    MotorCAN_Unlock(primask);
+}
+
+static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
+{
+    if (hcan == g_can)
+    {
+        g_tx_frame_in_flight = 0u;
+        ++g_diag.tx_frames_completed;
+    }
+}
+
+void HAL_CAN_TxMailbox0CompleteCallback(CAN_HandleTypeDef *hcan)
+{
+    MotorCAN_TxComplete(hcan);
+}
+
+void HAL_CAN_TxMailbox1CompleteCallback(CAN_HandleTypeDef *hcan)
+{
+    MotorCAN_TxComplete(hcan);
+}
+
+void HAL_CAN_TxMailbox2CompleteCallback(CAN_HandleTypeDef *hcan)
+{
+    MotorCAN_TxComplete(hcan);
+}
+
+void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *hcan)
+{
+    if (hcan == g_can)
+    {
+        g_tx_frame_in_flight = 0u;
+        ++g_diag.tx_abort_count;
+    }
+}
+
+void HAL_CAN_TxMailbox1AbortCallback(CAN_HandleTypeDef *hcan)
+{
+    HAL_CAN_TxMailbox0AbortCallback(hcan);
+}
+
+void HAL_CAN_TxMailbox2AbortCallback(CAN_HandleTypeDef *hcan)
+{
+    HAL_CAN_TxMailbox0AbortCallback(hcan);
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+{
+    CAN_RxHeaderTypeDef header;
+    uint8_t data[8];
+    if (hcan != g_can)
+    {
+        return;
+    }
+
+    while (HAL_CAN_GetRxFifoFillLevel(hcan, CAN_RX_FIFO0) > 0u)
+    {
+        uint8_t next;
+        if (HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &header, data) != HAL_OK)
+        {
+            ++g_diag.rx_dropped;
+            break;
+        }
+        if (header.IDE != CAN_ID_EXT)
+        {
+            continue;
+        }
+        ++g_diag.rx_frames;
+        next = (uint8_t)((g_rx_head + 1u) % MOTOR_RX_QUEUE_DEPTH);
+        if (next == g_rx_tail)
+        {
+            ++g_diag.rx_dropped;
+            continue;
+        }
+        g_rx_queue[g_rx_head].header = header;
+        memcpy(g_rx_queue[g_rx_head].data, data, sizeof(data));
+        g_rx_queue[g_rx_head].received_ms = HAL_GetTick();
+        g_rx_queue[g_rx_head].received_us = VehicleTime_NowUs();
+        g_rx_head = next;
+    }
+}
+
+void HAL_CAN_RxFifo0FullCallback(CAN_HandleTypeDef *hcan)
+{
+    if (hcan == g_can)
+    {
+        ++g_diag.rx_fifo_full;
+    }
+}
+
+void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
+{
+    uint32_t error;
+    if (hcan != g_can)
+    {
+        return;
+    }
+    error = HAL_CAN_GetError(hcan);
+    g_diag.last_hal_error = error;
+    ++g_diag.error_interrupts;
+    if ((error & HAL_CAN_ERROR_RX_FOV0) != 0u)
+    {
+        ++g_diag.rx_fifo_overrun;
+    }
+    if ((error & HAL_CAN_ERROR_BOF) != 0u)
+    {
+        ++g_diag.bus_off_count;
+        if (g_recovery_requested == 0u)
+        {
+            g_recovery_started_ms = HAL_GetTick();
+        }
+        g_recovery_requested = 1u;
+        g_safety_stop_pending = 1u;
+    }
+}

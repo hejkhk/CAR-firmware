@@ -1,0 +1,93 @@
+[
+  {
+    "label": "PC_BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103wit\\PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "................................................................................................\n----------------------------------------------------------------------\nRan 96 tests in 1.254s\n\nOK\n"
+  },
+  {
+    "label": "PC_TIMESTAMP_COUNTEREXAMPLES",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\timestamp_audit_20261004\\new_pc_probes.py C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 1,
+    "output": "BOOT_PROBE drain_stamps=[1002000, 1001000] final_boot=42 cached_boots=[42]\nPOSE_PROBE queued_us=5000000 render_calls=1 cache_fresh=True\nSTATUS_PROBE current=15.0 rx=10.001 status_at=15 ready=True\ntest_coalescing_cannot_restore_previous_boot (__main__.NewTimestampChecks) ... FAIL\ntest_pose_reply_queued_five_seconds_cannot_render_fresh (__main__.NewTimestampChecks) ... FAIL\ntest_status_reply_queued_five_seconds_cannot_be_fresh (__main__.NewTimestampChecks) ... FAIL\n\n======================================================================\nFAIL: test_coalescing_cannot_restore_previous_boot (__main__.NewTimestampChecks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\timestamp_audit_20261004\\new_pc_probes.py\", line 53, in test_coalescing_cannot_restore_previous_boot\n    self.assertEqual(panel.arm_record_boot,43,'latest inbox replacement reordered boot generations')\nAssertionError: 42 != 43 : latest inbox replacement reordered boot generations\n\n======================================================================\nFAIL: test_pose_reply_queued_five_seconds_cannot_render_fresh (__main__.NewTimestampChecks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\timestamp_audit_20261004\\new_pc_probes.py\", line 40, in test_pose_reply_queued_five_seconds_cannot_render_fresh\n    self.assertFalse(calls and calls[0][2], '5-second-old P3 pose rendered as fresh')\nAssertionError: True is not false : 5-second-old P3 pose rendered as fresh\n\n======================================================================\nFAIL: test_status_reply_queued_five_seconds_cannot_be_fresh (__main__.NewTimestampChecks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\timestamp_audit_20261004\\new_pc_probes.py\", line 26, in test_status_reply_queued_five_seconds_cannot_be_fresh\n    with self.assertRaises(ValueError,msg='5-second-old status became ready again'):s.ready()\nAssertionError: ValueError not raised : 5-second-old status became ready again\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (failures=3)\n"
+  },
+  {
+    "label": "IMU_CONFIG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103wit\\check_cubemx_ota.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "label": "ARM_CONFIG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\check_cubemx_ota.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\check_cubemx_ota.py\", line 37, in <module>\n    check(p.findtext('.//IROM/StartAddress')=='0x08002000','link address')\n  File \"C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\check_cubemx_ota.py\", line 11, in check\n    assert ok, name\nAssertionError: link address\n"
+  },
+  {
+    "label": "PPS_CONFIG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Tests\\check_pps_config.py C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "label": "PPS_PRODUCTION",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Tests\\run_pps_tests.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n"
+  },
+  {
+    "label": "SYNC_PRODUCTION",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Tests\\run_sync_test.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n"
+  },
+  {
+    "label": "BRIDGE_PRODUCTION",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Tests\\run_bridge_tests.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n"
+  },
+  {
+    "label": "STABILITY_PRODUCTION",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\Tests\\run_stability_review.py C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot full_chain",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.007s\n\nOK\n\nREVIEW full_chain DETECTED_FAILURES 0\n"
+  },
+  {
+    "label": "ARM_NODE_COUNTEREXAMPLES",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\arm_node_audit_20261007\\reproduce_current.py",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007",
+    "exit": 0,
+    "output": "BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0\nCURRENT_NODE_REPRO ARM_ASSERTIONS 4 RESULT 3\nLATE_CAN lateness_us=4500 timeouts=0 status=0\nREPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=7 after_status=0 after_len=12\nINVALID_REQUEST last_host=1000000 host_lost=0\nON_TIME_LATE_DISPATCH status=0 timeouts=0\nREPRO_EVIDENCE_VERIFIED: original regression PASS; 3 new correctness assertions FAIL; on-time arrival case PASS; source hashes unchanged\n"
+  },
+  {
+    "label": "F407Project_REBUILD",
+    "command": "C:\\Keil_v5\\UV4\\UV4.exe -r C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project\\MDK-ARM\\F407Project.uvprojx -j0 -t F407Project -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\F407Project_rebuild.log",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\F407Project",
+    "exit": 0,
+    "output": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target 'F407Project'\nassembling startup_stm32f407xx.s...\ncompiling chassis.c...\ncompiling motor_can.c...\ncompiling main.c...\ncompiling stm32f4xx_hal_msp.c...\ncompiling stm32f4xx_it.c...\ncompiling usbd_cdc_if.c...\ncompiling stm32f4xx_hal_timebase_tim.c...\ncompiling usbd_desc.c...\ncompiling freertos.c...\ncompiling usb_device.c...\ncompiling f103_link.c...\ncompiling stm32f4xx_hal_pcd_ex.c...\ncompiling stm32f4xx_hal_pcd.c...\ncompiling stm32f4xx_hal_flash_ramfunc.c...\ncompiling stm32f4xx_hal_rcc_ex.c...\ncompiling stm32f4xx_hal_flash.c...\ncompiling stm32f4xx_hal_flash_ex.c...\ncompiling stm32f4xx_hal_rcc.c...\ncompiling usbd_conf.c...\ncompiling stm32f4xx_ll_usb.c...\ncompiling stm32f4xx_hal_tim_ex.c...\ncompiling stm32f4xx_hal_tim.c...\ncompiling stm32f4xx_hal_iwdg.c...\ncompiling stm32f4xx_hal_pwr_ex.c...\ncompiling stm32f4xx_hal.c...\ncompiling stm32f4xx_hal_pwr.c...\ncompiling stm32f4xx_hal_gpio.c...\ncompiling stm32f4xx_hal_can.c...\ncompiling croutine.c...\ncompiling stm32f4xx_hal_dma.c...\ncompiling stm32f4xx_hal_exti.c...\ncompiling event_groups.c...\ncompiling list.c...\ncompiling stm32f4xx_hal_cortex.c...\ncompiling stm32f4xx_hal_dma_ex.c...\ncompiling queue.c...\ncompiling stream_buffer.c...\ncompiling timers.c...\ncompiling heap_4.c...\ncompiling tasks.c...\ncompiling vehicle_wire.c...\ncompiling port.c...\ncompiling stm32f4xx_hal_uart.c...\ncompiling ota_engine.c...\ncompiling system_stm32f4xx.c...\ncompiling usbd_cdc.c...\ncompiling usbd_ioreq.c...\ncompiling usbd_core.c...\ncompiling pps_core.c...\ncompiling usbd_ctlreq.c...\ncompiling arm_link.c...\ncompiling vehicle_storage.c...\ncompiling vehicle_time.c...\ncompiling pps_output.c...\ncompiling cmsis_os2.c...\ncompiling ota_port.c...\ncompiling ota_node.c...\ncompiling vehicle_app.c...\nlinking...\nProgram Size: Code=61326 RO-data=550 RW-data=984 ZI-data=75272  \nFromELF: creating hex file...\n\"F407Project\\F407Project.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:40\n"
+  },
+  {
+    "label": "103wit_REBUILD",
+    "command": "C:\\Keil_v5\\UV4\\UV4.exe -r C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103wit\\MDK-ARM\\103wit.uvprojx -j0 -t 103wit -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\103wit_rebuild.log",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103wit",
+    "exit": 0,
+    "output": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target '103wit'\nassembling startup_stm32f103xb.s...\ncompiling vqf.cpp...\ncompiling stm32f1xx_hal_rcc_ex.c...\ncompiling stm32f1xx_hal_gpio_ex.c...\ncompiling stm32f1xx_it.c...\ncompiling main.c...\ncompiling stm32f1xx_hal.c...\ncompiling module_gateway.c...\ncompiling stm32f1xx_hal_msp.c...\ncompiling module_config.c...\ncompiling stm32f1xx_hal_rcc.c...\ncompiling imu_vqf.cpp...\ncompiling stm32f1xx_hal_i2c.c...\ncompiling stm32f1xx_hal_pwr.c...\ncompiling stm32f1xx_hal_exti.c...\ncompiling stm32f1xx_hal_flash_ex.c...\ncompiling stm32f1xx_hal_cortex.c...\ncompiling stm32f1xx_hal_dma.c...\ncompiling stm32f1xx_hal_flash.c...\ncompiling ota_engine.c...\ncompiling stm32f1xx_hal_gpio.c...\ncompiling stm32f1xx_hal_spi.c...\ncompiling pps_core.c...\ncompiling stm32f1xx_hal_tim_ex.c...\ncompiling stm32f1xx_hal_uart.c...\ncompiling stm32f1xx_hal_tim.c...\ncompiling pps_capture.c...\ncompiling ota_health.c...\ncompiling system_stm32f1xx.c...\ncompiling ota_port.c...\nlinking...\nProgram Size: Code=49322 RO-data=730 RW-data=296 ZI-data=7472  \nFromELF: creating hex file...\n\"103wit\\103wit.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:08\n"
+  },
+  {
+    "label": "103arm_REBUILD",
+    "command": "C:\\Keil_v5\\UV4\\UV4.exe -r C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm\\MDK-ARM\\103arm.uvprojx -j0 -t 103arm -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\103arm_rebuild.log",
+    "input": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\full_chain_audit_20261007\\snapshot\\103arm",
+    "exit": 2,
+    "output": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target '103arm'\nassembling startup_stm32f103xb.s...\ncompiling stm32f1xx_it.c...\ncompiling main.c...\ncompiling stm32f1xx_hal_gpio.c...\ncompiling stm32f1xx_hal_rcc_ex.c...\ncompiling stm32f1xx_hal_dma.c...\ncompiling stm32f1xx_hal_msp.c...\ncompiling stm32f1xx_hal.c...\ncompiling stm32f1xx_hal_cortex.c...\ncompiling stm32f1xx_hal_gpio_ex.c...\ncompiling stm32f1xx_hal_can.c...\ncompiling stm32f1xx_hal_rcc.c...\ncompiling stm32f1xx_hal_pwr.c...\ncompiling stm32f1xx_hal_spi.c...\ncompiling stm32f1xx_hal_exti.c...\ncompiling system_stm32f1xx.c...\ncompiling stm32f1xx_hal_flash_ex.c...\ncompiling stm32f1xx_hal_iwdg.c...\ncompiling stm32f1xx_hal_flash.c...\ncompiling stm32f1xx_hal_tim_ex.c...\ncompiling stm32f1xx_hal_uart.c...\ncompiling stm32f1xx_hal_tim.c...\nlinking...\n103arm\\103arm.axf: Error: L6218E: Undefined symbol ArmNode_Init (referred from main.o).\n103arm\\103arm.axf: Error: L6218E: Undefined symbol ArmNode_Process (referred from main.o).\n103arm\\103arm.axf: Error: L6218E: Undefined symbol PpsCapture_Irq (referred from stm32f1xx_it.o).\nNot enough information to list image symbols.\nNot enough information to list load addresses in the image map.\nFinished: 2 information, 0 warning and 3 error messages.\n\"103arm\\103arm.axf\" - 3 Error(s), 0 Warning(s).\nTarget not created.\nBuild Time Elapsed:  00:00:08\n"
+  }
+]

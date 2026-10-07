@@ -1,0 +1,268 @@
+{
+  "date": "2026-10-07",
+  "scope": "Read-only firmware facts and document validation; no PCB schematic supplied; no code/HEX/board writes",
+  "checks": [
+    {
+      "name": "PB7=I2C1_SDA",
+      "result": "PASS"
+    },
+    {
+      "name": "PA5=SPI1_SCK",
+      "result": "PASS"
+    },
+    {
+      "name": "PA8=S_TIM1_CH1",
+      "result": "PASS"
+    },
+    {
+      "name": "PA14=SYS_JTCK-SWCLK",
+      "result": "PASS"
+    },
+    {
+      "name": "PA4=GPIO_Output",
+      "result": "PASS"
+    },
+    {
+      "name": "PA6=SPI1_MISO",
+      "result": "PASS"
+    },
+    {
+      "name": "PA9=USART1_TX",
+      "result": "PASS"
+    },
+    {
+      "name": "PB6=I2C1_SCL",
+      "result": "PASS"
+    },
+    {
+      "name": "PA13=SYS_JTMS-SWDIO",
+      "result": "PASS"
+    },
+    {
+      "name": "PA7=SPI1_MOSI",
+      "result": "PASS"
+    },
+    {
+      "name": "PA10=USART1_RX",
+      "result": "PASS"
+    },
+    {
+      "name": "STM32F103C8T6 LQFP48",
+      "result": "PASS"
+    },
+    {
+      "name": "HSE PLL 72MHz",
+      "result": "PASS"
+    },
+    {
+      "name": "USART1 460800",
+      "result": "PASS"
+    },
+    {
+      "name": "I2C1 100kHz",
+      "result": "PASS"
+    },
+    {
+      "name": "I2C address 0x50 / 10ms schedule",
+      "result": "PASS"
+    },
+    {
+      "name": "SPI1 mode0 / divide16",
+      "result": "PASS"
+    },
+    {
+      "name": "TIM1 PSC71 / ARR65535 / rising capture",
+      "result": "PASS"
+    },
+    {
+      "name": "PPS GPIO pulldown in runtime",
+      "result": "PASS"
+    },
+    {
+      "name": "IMU I2C midpoint timestamp, not DRDY",
+      "result": "PASS"
+    },
+    {
+      "name": "Shared NOR strict EF4016",
+      "result": "PASS"
+    },
+    {
+      "name": "Shared NOR 4MiB boundary",
+      "result": "PASS"
+    },
+    {
+      "name": "App reuses boot NOR backend",
+      "result": "PASS"
+    },
+    {
+      "name": "App start / capacity",
+      "result": "PASS"
+    },
+    {
+      "name": "Calibration page 0x0800FC00",
+      "result": "PASS"
+    },
+    {
+      "name": "F407 USART3 PD8/PD9",
+      "result": "PASS"
+    },
+    {
+      "name": "F407 PPS PA1/TIM5_CH2",
+      "result": "PASS"
+    },
+    {
+      "name": "F407 NRST PC0 open drain / BOOT0 PC2",
+      "result": "PASS"
+    },
+    {
+      "name": "Remote reset release after 20ms",
+      "result": "PASS"
+    },
+    {
+      "name": "PB12 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB13 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB14 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB15 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB5 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB0 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PB1 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PA2 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "PA3 unused in current IOC (reserve only)",
+      "result": "PASS"
+    },
+    {
+      "name": "Watchdog starts before register update wait",
+      "result": "PASS"
+    },
+    {
+      "name": "UTF8 Chinese document reopened",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\103wit.ioc",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Src\\main.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Src\\pps_capture.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Src\\imu_vqf.cpp",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Inc\\imu_vqf.h",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Src\\module_config.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: 103wit\\Core\\Src\\ota_port.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: F407Project\\F407Project.ioc",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: F407Project\\Core\\Src\\vehicle_app.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: F407Project\\Bootloader\\boot_port.c",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: F407Project\\Bootloader\\boot_port.h",
+      "result": "PASS"
+    },
+    {
+      "name": "Source unchanged during audit: F407Project\\Bootloader\\boot_main.c",
+      "result": "PASS"
+    }
+  ],
+  "sources": [
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\103wit.ioc",
+      "sha256": "D9260C25171436C5F0070848CBA313556CFC2AA8ED2E9205D8D49F0BC1C137BD"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Src\\main.c",
+      "sha256": "9BA948B5F5429D72F82A17E60841371B8AC12FEC9585EC3536BA29C4B7E91AA5"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Src\\pps_capture.c",
+      "sha256": "04A9B0E74378A0A85DF63B10E6736D4C299143F46666018677523D57B59AF8AA"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Src\\imu_vqf.cpp",
+      "sha256": "153F7145BDE48B605490FFECE7F60DD780C9E767BB36CB10BFBEE69A4F754BB0"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Inc\\imu_vqf.h",
+      "sha256": "925503A3C1A39A76E75A27DA4B7006E1F5343D0DAB99AEE6DC23550126BEC225"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Src\\module_config.c",
+      "sha256": "6A2CAFFD180E539432F008211D8F73A08D2CE4B0607843EE460AE8322BEF2C8C"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Src\\ota_port.c",
+      "sha256": "612297C8869042A36D624BB64D463BA85708AA531C4F5144C8652841AFAEF6CB"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\F407Project.ioc",
+      "sha256": "025A3B5F3CF217A7B10C006454B33630DC6204F6492CCD545A94D2782BD4D59A"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\vehicle_app.c",
+      "sha256": "EE510F0D7D345EB6BAEC0FE3F8422C72CFCF3C3EDB0505C1F879BFFE005C25AB"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\boot_port.c",
+      "sha256": "4EDE5FA53087E244CE251CFE3455FC71B2B311A533AEBEF5384EF4A620D393E2"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\boot_port.h",
+      "sha256": "9A7C350AD4642A3E06A48854CD46925DC587A0A97167D15CF533A995E784A83D"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\boot_main.c",
+      "sha256": "7BA81A4FDCD1ABCEC0054D788D4970B3E9E7F76EC5E78D433F93A5F5A1B49790"
+    }
+  ],
+  "document": {
+    "sha256": "F636AA1A1F0A32DD3D8DE318820D11181CA2813C676B420AA49714BD3CF674E3",
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\103-1新版PCB硬件检查清单-20261007.md"
+  }
+}

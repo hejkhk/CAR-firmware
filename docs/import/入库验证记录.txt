@@ -1,0 +1,79 @@
+BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s C:\Users\Administrator\Desktop\407\103wit\PC -p test_*.py
+INPUT: C:\Users\Administrator\Desktop\407
+EXIT: 0
+OUTPUT:
+................................................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 1.323s
+
+OK
+
+
+MODIFIED_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s 103wit/PC -p test_*.py
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware
+EXIT: 0
+OUTPUT:
+................................................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 1.029s
+
+OK
+
+
+MODIFIED_IMPORT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/check_import.py
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware
+EXIT: 0
+OUTPUT:
+IMPORT CHECK PASS 3511 files; original source bytes preserved
+
+
+IMU_CONFIG
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103wit/check_cubemx_ota.py
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware
+EXIT: 0
+OUTPUT:
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+
+
+PPS_CONFIG
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/check_pps_config.py .
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware
+EXIT: 0
+OUTPUT:
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+
+
+ARM_KNOWN_CONFIG_DEFECT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/check_cubemx_ota.py
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware
+EXIT: 1
+OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware\103arm\check_cubemx_ota.py", line 37, in <module>
+    check(p.findtext('.//IROM/StartAddress')=='0x08002000','link address')
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware\103arm\check_cubemx_ota.py", line 11, in check
+    assert ok, name
+AssertionError: link address
+
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007\ROLLBACK.sh
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007
+EXIT: 0
+OUTPUT:
+ROLLBACK PASS separate README restored to absent; live README retained; firmware unchanged
+
+CHANGED: new README introduction and clean byte-identical Git import; formal functional code unchanged
+
+ARTIFACTS:
+C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007\MODIFIED_FILE.md
+C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007\DIFF_FILE.patch
+C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007\VERIFICATION.txt
+C:\Users\Administrator\Documents\ChatGPT\CAR\github_import_20261007\ROLLBACK.sh
+SOURCE_MATCH: 3511 original files unchanged
+TRACKED: 3517 files
+README_LINKS: PASS
+CREDENTIAL_PATTERN_CHECK: PASS
