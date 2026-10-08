@@ -1,4 +1,4 @@
-/* 103-2 v1.0.0: six-node acquisition and OTA. Mechanical commissioning is
+/* 103-2 v1.0.1: six-node acquisition and OTA. Mechanical commissioning is
  * deliberately fail-closed: no joint conversion, homing or motion is armed.
  * Read-only raw commands cannot bypass the physical-parameter interlock. */
 #include "main.h"
@@ -18,7 +18,10 @@ static volatile uint8_t tx_busy,uart_error,stop_pending;
 static uint8_t reply_len,reply_seq,host_lost,debug_mode,query_node=1,slow_node=1,slow_index,fast_turn;
 static uint8_t echo_node=1,stop_node=1,waiting,expect_node,expect_fn,raw_wait,raw_seq,raw_node,raw_fn;
 static uint8_t assembled[64],used,expected;
-static uint32_t reply_can,record_seq,can_errors,uart_errors,telemetry_drops,timeouts;
+static uint32_t reply_can,record_seq,uart_errors,telemetry_drops,timeouts;
+static volatile uint32_t can_errors;
+static uint64_t query_started_us,fragment_us,node_quarantine_until[6];
+static uint8_t raw_reply[96],raw_reply_len,raw_reply_seq;
 static uint64_t system_at[6];
 static uint8_t system_data[6][46];
 static VW_Parser parser;
@@ -29,26 +32,34 @@ typedef struct {uint8_t n,p[96];} Record;
 static Record records[12];static uint8_t rh,rt;
 static uint32_t lock(void){uint32_t k=__get_PRIMASK();__disable_irq();return k;}
 static void unlock(uint32_t k){if(!k)__enable_irq();}
+/* ISR 与前台共享计数：volatile 不能保护 read-modify-write。 */
+static void can_error(void){uint32_t k=lock();can_errors++;unlock(k);}
 static uint8_t home_bits(void){
  static const uint16_t pins[6]={GPIO_PIN_0,GPIO_PIN_1,GPIO_PIN_10,GPIO_PIN_11,GPIO_PIN_12,GPIO_PIN_13};
  unsigned i;uint8_t b=0;for(i=0;i<6;i++)if(HAL_GPIO_ReadPin(GPIOB,pins[i])==GPIO_PIN_RESET)b|=(uint8_t)(1u<<i);return b;
 }
 static int emit(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n,uint64_t now){
- uint16_t size;if(tx_busy)return 0;size=VW_Encode(tx,cmd,seq,p,n);tx_busy=1;tx_started=now;
+ uint16_t size;if(tx_busy)return 0;size=VW_Encode(tx,cmd,seq,p,n);tx_busy=1;tx_started=PpsCapture_NowUs();(void)now;
  if(HAL_UART_Transmit_DMA(&huart1,tx,size)!=HAL_OK){tx_busy=0;uart_error=1;return 0;}return 1;
 }
 static void ack(uint8_t seq,uint8_t sub,uint8_t status,uint8_t n){reply_seq=seq;reply[0]=status;reply[1]=sub;reply_len=n;}
+/* 异步 CAN 查询完成与普通 BUSY/STOP ACK 各有一个槽，禁止互相覆盖。 */
+static void raw_ack(uint8_t status,uint8_t n){raw_reply_seq=raw_seq;raw_reply[0]=status;raw_reply[1]=0x20;raw_reply_len=n;}
+static void promote_raw(void){if(!reply_len&&raw_reply_len){memcpy(reply,raw_reply,raw_reply_len);reply_len=raw_reply_len;reply_seq=raw_reply_seq;raw_reply_len=0;}}
 static void stop_all(void){
  (void)HAL_CAN_AbortTxRequest(&hcan,CAN_TX_MAILBOX0|CAN_TX_MAILBOX1|CAN_TX_MAILBOX2);
  waiting=0;used=0;stop_node=1;
- if(raw_wait){ack(raw_seq,0x20,2,2);raw_wait=0;}
+ if(raw_wait){raw_ack(2,2);raw_wait=0;}
 }
 static int send_can(uint8_t node,uint8_t fn,uint64_t now){
  CAN_TxHeaderTypeDef h={0};uint32_t mb;uint8_t p[8];
+ now=PpsCapture_NowUs();
+ /* 无事务 ID 的电机协议在超时后隔离该节点 250ms，STOP 不受隔离阻挡。 */
+ if(fn!=0xFC&&now<node_quarantine_until[node-1])return 0;
  if(HAL_CAN_GetTxMailboxesFreeLevel(&hcan)==0)return 0;
  h.IDE=CAN_ID_EXT;h.ExtId=0x1000;h.RTR=CAN_RTR_DATA;h.DLC=ArmMotor_Command(p,node,fn);
- if(HAL_CAN_AddTxMessage(&hcan,&h,p,&mb)!=HAL_OK){can_errors++;return 0;}
- expect_node=node;expect_fn=fn;used=expected=0;waiting=1;deadline=now+40000;return 1;
+ if(HAL_CAN_AddTxMessage(&hcan,&h,p,&mb)!=HAL_OK){can_error();return 0;}
+ expect_node=node;expect_fn=fn;used=expected=0;waiting=1;query_started_us=now;fragment_us=now;deadline=now+40000;return 1;
 }
 static void record(const uint8_t *p,uint8_t n,uint32_t id,uint64_t us){
  Record *r;uint8_t next=(uint8_t)((rh+1)%12);
@@ -61,30 +72,47 @@ static void record(const uint8_t *p,uint8_t n,uint32_t id,uint64_t us){
 static void can_receive(const CanRx *c){
  unsigned i;
  if(!waiting||!c->n)return;
+ /* 窗口按 ISR 接收时刻校验；及时入队但前台迟处理的回复仍可接受。 */
+ if(c->us<query_started_us||c->us>=deadline||(used&&c->us<fragment_us))return;
+ fragment_us=c->us;
  /* A transaction owns one complete official reply; fragments must retain ID.
   * Do not scan payload bytes for C5: binary float/integer data may contain it. */
  if(!used){
   if(c->n<3||c->p[0]!=0xC5||c->p[1]!=expect_node||c->p[2]!=expect_fn)return;
   reply_can=c->id;expected=ArmMotor_Length(expect_fn);
  }else if(c->id!=reply_can)return;
- if((unsigned)used+c->n>sizeof(assembled)){used=0;can_errors++;return;}
+ if((unsigned)used+c->n>sizeof(assembled)){used=0;can_error();return;}
  for(i=0;i<c->n;i++)assembled[used++]=c->p[i];
  if(used>=4&&assembled[3]!=1)expected=6;
  if(!expected||used<expected)return;
- if(used!=expected||!ArmMotor_Valid(assembled,used)){used=0;can_errors++;return;}
+ if(used!=expected||!ArmMotor_Valid(assembled,used)){used=0;can_error();return;}
  waiting=0;next_query=c->us+5000;
  if(expect_fn==0x31&&used==46&&assembled[3]==1){memcpy(system_data[expect_node-1],assembled,46);system_at[expect_node-1]=c->us;}
  /* 记录采用最后一个分片在本机 CAN 回调中的取时，不等于电机内部的实际采样时刻。 */
  if(debug_mode||expect_fn==0x31)record(assembled,used,c->id,c->us);
- if(raw_wait==1){reply[2]=expect_node;reply[3]=used;memcpy(reply+4,assembled,used);ack(raw_seq,0x20,0,(uint8_t)(used+4));raw_wait=0;}
+ if(raw_wait==1){raw_reply[2]=expect_node;raw_reply[3]=used;memcpy(raw_reply+4,assembled,used);raw_ack(0,(uint8_t)(used+4));raw_wait=0;promote_raw();}
  used=0;
+}
+/* 只有已知业务命令且长度/参数有效才续在线时间，CRC 正确不代表有效心跳。 */
+static int request_valid(const VW_Message *m){
+ const uint8_t *p=m->data;
+ switch(p[0]){
+ case 1:case 3:case 4:case 5:case 0x12:return m->len==1;
+ case 2:return m->len==9;
+ case 0x14:return m->len==2&&p[1]<=1;
+ case 0x13:return m->len==3&&VW_U16(p+1)<=350;
+ case 0x10:return m->len==41;
+ case 0x11:return m->len==2&&p[1]&&!(p[1]&0xC0);
+ case 0x20:return m->len==8&&p[1]>=1&&p[1]<=6&&p[2]==5&&p[4]==p[1]&&ArmMotor_ReadOnly(p+3,5);
+ default:return 0;
+ }
 }
 static void request(const VW_Message *m,uint64_t now){
  const uint8_t *p=m->data;uint8_t sub;unsigned i;PpsCaptureSnapshot cap;
  if(m->cmd!=0x50||!m->len||reply_len)return;
- sub=p[0];last_host=now;host_lost=0;
+ sub=p[0];if(request_valid(m)){last_host=now;host_lost=0;}
  if(sub==0x12&&m->len==1){stop_all();ack(m->seq,sub,0,2);return;}
- if(raw_wait){ack(m->seq,sub,4,2);return;}
+ if(raw_wait||raw_reply_len){ack(m->seq,sub,4,2);return;}
  memset(reply,0,sizeof(reply));ack(m->seq,sub,1,2);
  if(sub==1&&m->len==1){reply[2]=1;reply[3]=6;VW_P64(reply+4,boot_id);VW_P32(reply+12,0x3F);ack(m->seq,sub,0,16);}
  else if(sub==2&&m->len==9){memcpy(reply+2,p+1,8);VW_P64(reply+10,now);VW_P64(reply+18,PpsCapture_NowUs());ack(m->seq,sub,0,26);}
@@ -100,7 +128,7 @@ static void request(const VW_Message *m,uint64_t now){
   PpsCapture_Get(&cap);VW_P64(reply+2,boot_id);VW_P64(reply+10,cap.edge_us);VW_P64(reply+18,cap.now_us);
   VW_P32(reply+26,cap.sequence);VW_P32(reply+30,cap.errors);reply[34]=cap.valid;reply[35]=1;ack(m->seq,sub,0,36);
  }else if(sub==5&&m->len==1){
-  VW_P64(reply+2,boot_id);VW_P32(reply+10,0x010000);VW_P32(reply+14,can_errors);VW_P32(reply+18,uart_errors);
+  VW_P64(reply+2,boot_id);VW_P32(reply+10,0x010001);VW_P32(reply+14,can_errors);VW_P32(reply+18,uart_errors);
   VW_P32(reply+22,timeouts);VW_P32(reply+26,telemetry_drops);reply[30]=home_bits();reply[31]=debug_mode;reply[32]=0;
   ack(m->seq,sub,0,33);
  }else if(sub==0x14&&m->len==2&&p[1]<=1){debug_mode=p[1];debug_until=now+2000000;ack(m->seq,sub,0,2);}
@@ -109,6 +137,7 @@ static void request(const VW_Message *m,uint64_t now){
  else if(sub==0x10||sub==0x11){ack(m->seq,sub,2,2);}
  else if(sub==0x20&&m->len>=8&&p[1]>=1&&p[1]<=6&&p[2]==m->len-3&&p[4]==p[1]){
   if(!ArmMotor_ReadOnly(p+3,p[2])){ack(m->seq,sub,2,2);return;}
+  if(now<node_quarantine_until[p[1]-1]){ack(m->seq,sub,4,2);return;}
   if(waiting){raw_wait=2;raw_seq=m->seq;raw_node=p[1];raw_fn=p[5];reply_len=0;return;}
   if(send_can(p[1],p[5],now)){raw_wait=1;raw_seq=m->seq;reply_len=0;}else ack(m->seq,sub,4,2);
  }
@@ -136,22 +165,32 @@ void ArmNode_Process(void){
  if(uart_error||(tx_busy&&now-tx_started>100000)){
   uint32_t k;stop_all();uart_errors++;
   if(HAL_UART_Abort(&huart1)==HAL_OK){
-   k=lock();uh=ut=dp=0;uart_error=0;tx_busy=0;unlock(k);memset(&parser,0,sizeof(parser));reply_len=0;
+   k=lock();uh=ut=dp=0;uart_error=0;tx_busy=0;unlock(k);memset(&parser,0,sizeof(parser));reply_len=raw_reply_len=0;
    if(HAL_UARTEx_ReceiveToIdle_DMA(&huart1,dma_rx,sizeof(dma_rx))!=HAL_OK)uart_error=1;
   }
  }
  if(now-last_host>350000){debug_mode=0;debug_until=0;if(!host_lost){host_lost=1;stop_all();}}
  if(now>=debug_until)debug_mode=0;
  while(budget--&&ut!=uh&&!reply_len){uint8_t b=uart_ring[ut];ut=(uint16_t)((ut+1)%sizeof(uart_ring));if(VW_Feed(&parser,b,&message))request(&message,PpsCapture_NowUs());}
+ now=PpsCapture_NowUs();
+ if(now-last_host>350000){debug_mode=0;debug_until=0;if(!host_lost){host_lost=1;stop_all();}}
+ if(now>=debug_until)debug_mode=0;
  budget=32;while(budget--&&ct!=ch){c=cr[ct];ct=(uint8_t)((ct+1)%32);can_receive(&c);}
+ now=PpsCapture_NowUs();
  if(waiting&&now>=deadline){
+  node_quarantine_until[expect_node-1]=now+250000;
   waiting=0;used=0;timeouts++;next_query=now+5000;
   (void)HAL_CAN_AbortTxRequest(&hcan,CAN_TX_MAILBOX0|CAN_TX_MAILBOX1|CAN_TX_MAILBOX2);
-  if(raw_wait==1){ack(raw_seq,0x20,7,2);raw_wait=0;}
+  if(raw_wait==1){raw_ack(7,2);raw_wait=0;}
  }
+ now=PpsCapture_NowUs();
  if(!waiting&&now>=next_query){
   if(stop_node<=6){if(send_can(stop_node,0xFC,now))stop_node++;}
-  else if(raw_wait==2){if(send_can(raw_node,raw_fn,now))raw_wait=1;}
+  else if(raw_wait==2){
+   /* 后台查询刚超时且原始请求指向同节点：立即返回 BUSY，不让 UART 等待250ms隔离期。 */
+   if(now<node_quarantine_until[raw_node-1]){raw_ack(4,2);raw_wait=0;}
+   else if(send_can(raw_node,raw_fn,now))raw_wait=1;
+  }
   else if(echo_node<=6){if(send_can(echo_node,0x6F,now))echo_node++;}
   else {
    if(debug_mode&&fast_turn){node=slow_node;fn=arm_queries[slow_index];}
@@ -163,6 +202,8 @@ void ArmNode_Process(void){
    }
   }
  }
+ promote_raw();
+ now=PpsCapture_NowUs();
  if(reply_len){if(emit(0xD0,reply_seq,reply,reply_len,now))reply_len=0;}
  else if(rt!=rh){Record *r=&records[rt];if(emit(0xD1,0,r->p,r->n,now))rt=(uint8_t)((rt+1)%12);}
  /* 本层仅轮询 OTA 试运行健康确认和喂狗；镜像校验、切换与回滚由 OTA/Bootloader 层负责。 */
@@ -182,11 +223,11 @@ void HAL_GPIO_EXTI_Callback(uint16_t pin){(void)pin;stop_pending=1;}
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *h){
  unsigned budget=3;CAN_RxHeaderTypeDef header;uint8_t p[8],next;
  while(budget--&&HAL_CAN_GetRxFifoFillLevel(h,CAN_RX_FIFO0)){
-  if(HAL_CAN_GetRxMessage(h,CAN_RX_FIFO0,&header,p)!=HAL_OK){can_errors++;break;}
+  if(HAL_CAN_GetRxMessage(h,CAN_RX_FIFO0,&header,p)!=HAL_OK){can_error();break;}
   if(header.RTR!=CAN_RTR_DATA||header.DLC>8)continue;
-  next=(uint8_t)((ch+1)%32);if(next==ct){can_errors++;continue;}
+  next=(uint8_t)((ch+1)%32);if(next==ct){can_error();continue;}
   cr[ch].us=PpsCapture_NowUs();cr[ch].id=header.IDE==CAN_ID_EXT?header.ExtId:header.StdId;
   cr[ch].n=(uint8_t)header.DLC;memcpy(cr[ch].p,p,8);__DMB();ch=next;
  }
 }
-void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *h){(void)h;can_errors++;stop_pending=1;}
+void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *h){(void)h;can_error();stop_pending=1;}

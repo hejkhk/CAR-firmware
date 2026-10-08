@@ -76,7 +76,7 @@ extern UART_HandleTypeDef huart1;
 #define GW_FIRMWARE_MINOR       1u
 #define GW_FIRMWARE_PATCH       8u
 #define GW_VQF_SCHEMA_VERSION   2u
-#define GW_BUILD_ID             20261004u
+#define GW_BUILD_ID             20261008u
 #define GW_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define GW_CAPABILITIES         (0x0000007Fu | GW_CAP_UART_RECOVERY_DIAG | 0x00000200u)
 #define GW_UART_RECOVERY_SCHEMA_VERSION 1u

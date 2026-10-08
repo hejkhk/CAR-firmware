@@ -136,6 +136,8 @@ static void receive(const VW_Message *m,uint64_t now) {
  const uint8_t *p=m->data; int64_t offset,delta; uint64_t a,b,span,elapsed,boot; unsigned i;
  if(m->cmd==0xD1){motor_telemetry(m,now);return;}
  if(!pending||m->seq!=pending_seq||m->cmd!=0xD0||m->len<2||p[1]!=pending) { status.rejected++; return; }
+ /* UART 接收环无逐帧 ISR 时戳：此处采用解析完成期限，不让迟包续在线。 */
+ if(now<started_us||now-started_us>100000){status.rejected++;return;}
  if(p[0]!=0) {
   if(m->len!=2) { status.rejected++; return; }
   status.result=p[0]; pending=0; return;
@@ -221,6 +223,8 @@ void ArmLink_Process(void) {
   uint8_t byte=rx_ring[tail]; tail=(uint16_t)((tail+1)%sizeof(rx_ring));
   if(VW_Feed(&parser,byte,&message)) receive(&message,VehicleTime_NowUs());
  }
+ /* 解析可能刚更新 last_sync_us，刷新时钟后再判断有效期，避免无符号下溢。 */
+ now=VehicleTime_NowUs();
  if(stop_requested) {
   xQueueReset(requests); status.homed=0;
   /* Never reuse the DMA TX buffer until HAL confirms abort completion. */
@@ -233,9 +237,7 @@ void ArmLink_Process(void) {
   status.timeouts++; pending=0; offline(); next_discover=now+100000;
   if(tx_busy) { recover=1;retry_us=now+10000;return; }
  }
- /* TODO(TS-01)：receive() 可能刚用较新时刻更新 last_sync_us；此处入口 now 仍旧，
-  * 无符号减法可能下溢并误清同步。修复副本已验证解析后刷新 now，本轮只加注释未合入修复。 */
- if(status.synced&&now-last_sync_us>2000000) { status.synced=0; good_sync=0; }
+ if(status.synced&&(now<last_sync_us||now-last_sync_us>2000000)) { status.synced=0; good_sync=0; }
  if(pending||tx_busy) return;
  if(!status.online||now>=next_discover) { p[0]=1; (void)send_request(p,1,now); return; }
  if(VehicleApp_LeaseActive()&&now>=next_lease_us) {

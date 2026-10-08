@@ -1,0 +1,61 @@
+2026-10-08 CAR formal repair verification
+Base: db1add032fa55a942ca8ccffd5175740576ebc78
+Changed branch: codex/review-fixes-20261008
+Changed fields: query_started_us/deadline/fragment_us; independent raw_reply ownership; validated last_host; PRIMASK counter increment; refreshed now/tx_started; UART transaction deadlines; PC received_at/status_at/arm_at/cache_fresh/boot retirement; ARM IROM/OCR_RVCT4/source groups; release source/AXF fingerprints.
+
+Four real artifacts:
+C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\MODIFIED_FILE.zip
+C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\DIFF_FILE.patch
+C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\VERIFICATION.txt
+C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\ROLLBACK.sh
+
+Original ZIP SHA256: 19a89c184c18125166872298ae902d254713c1f36ea7e22dff3adbb71950c487
+MODIFIED_FILE is a fixed source/release snapshot before this verification index; ROLLBACK.sh restores only the verified isolated rollback_copy.
+
+BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\baseline C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\baseline_expanded
+INPUT: Original Git db1add032fa55a942ca8ccffd5175740576ebc78 snapshot
+EXIT: 1
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 13
+LATE_CAN lateness_us=4500 timeouts=0 status=0
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=7 after_status=0 after_len=12
+INVALID_REQUEST last_host=1000000 host_lost=0
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 13
+
+MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\modified_verified
+INPUT: Fixed formal source in codex/review-fixes-20261008
+EXIT: 0
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0
+LATE_CAN lateness_us=4500 timeouts=1 status=7
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2
+INVALID_REQUEST last_host=123 host_lost=1
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 0
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\ROLLBACK.sh C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\rollback_copy
+INPUT: C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK PASS: 3521 original files SHA256 restored; formal workspace unchanged
+
+RESTORED BEHAVIOR COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\rollback_copy C:\Users\Administrator\Documents\ChatGPT\CAR\review_fixes_20261008\rollback_node
+EXIT: 1
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 13
+LATE_CAN lateness_us=4500 timeouts=0 status=0
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=7 after_status=0 after_len=12
+INVALID_REQUEST last_host=1000000 host_lost=0
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 13
+
+RESTORED STATUS: 3521 original files SHA256 restored in isolated copy; old late-CAN/reply-overwrite/invalid-heartbeat behavior restored; formal source remains fixed.
+MODIFIED VALIDATION: 13 suites exit0, PC110, three full Rebuild0Error/0Warning, nine rebuilt packages/HEX/vectors/target/version/source fingerprints pass and repeat packaging SHA256 equal.
+HARDWARE: not tested this turn; same-node/function delayed CAN packet inside a new window lacks transaction-ID discrimination; motion remains locked.

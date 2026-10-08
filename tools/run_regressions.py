@@ -1,0 +1,34 @@
+"""Offline release checks. Requires Keil ARMCC, Unicorn and pyelftools; no board IO."""
+from pathlib import Path
+import argparse, json, os, subprocess, sys
+
+p=argparse.ArgumentParser()
+p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
+p.add_argument('--out',type=Path,required=True)
+args=p.parse_args();root=args.root.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+tests=[
+ ('pc',['-m','unittest','discover','-s','103wit/PC','-p','test_*.py']),
+ ('arm_config',['103arm/check_cubemx_ota.py']),
+ ('imu_config',['103wit/check_cubemx_ota.py']),
+ ('pps_config',['F407Project/Tests/check_pps_config.py']),
+ ('pps',['F407Project/Tests/run_pps_tests.py']),
+ ('sync',['F407Project/Tests/run_sync_test.py']),
+ ('bridge',['F407Project/Tests/run_bridge_tests.py']),
+ ('node',['103arm/Tests/run_node_tests.py']),
+ ('node_boundaries',['tools/run_review_node.py',str(root),str(out/'node_boundaries')]),
+ ('link_boundaries',['tools/run_review_boundaries.py',str(root),str(out/'link_boundaries')]),
+ ('stability',['F407Project/Tests/run_stability_review.py',str(root),'20261008']),
+ ('boot',['F407Project/Bootloader/tests/run.py','boot']),
+ ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
+]
+rows=[]
+for name,argv in tests:
+ cmd=[sys.executable,'-X','utf8',*argv]
+ cp=subprocess.run(cmd,cwd=root,capture_output=True,text=True,encoding='utf-8',errors='replace')
+ output=cp.stdout+cp.stderr;(out/(name+'.log')).write_text(output,encoding='utf-8')
+ row=dict(test=name,command=subprocess.list2cmdline(cmd),cwd=str(root),exit=cp.returncode,output=output)
+ rows.append(row);print(name,'EXIT',cp.returncode,flush=True)
+ if cp.returncode:print(output[-2500:],flush=True)
+(out/'results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+print('REGRESSION_SUITE',len(rows),'FAILURES',sum(bool(r['exit']) for r in rows))
+sys.exit(1 if any(r['exit'] for r in rows) else 0)

@@ -1,4 +1,5 @@
 """Nonblocking shared-transport transactions, lease and image staging."""
+import math
 import binascii
 import struct
 import time
@@ -10,6 +11,7 @@ class VehicleSession:
         self.jobs = {}
         self.status = None
         self.status_at = 0
+        self.response_received_at = 0
         self.last_tick = clock()
         self.lease_until = 0
         self.heartbeat_at = 0
@@ -33,10 +35,24 @@ class VehicleSession:
     def has(self, sub):
         return any(j[0][0] == sub for j in self.jobs.values())
 
-    def receive(self, cmd, seq, p):
+    def receive(self, cmd, seq, p, received_at=None):
         job = self.jobs.get(seq)
         if job is None or not response_matches(cmd, p, job[0]): return False
-        # TODO(TS-02)：这里尚未校验事务截止时间和接收后排队年龄；迟到状态仍可能被接受。
+        now = self.clock()
+        received_at = now if received_at is None else received_at
+        # received_at 属于 PC 单调时钟；它是串口 read 批次完成时刻，不是 UI 处理时刻。
+        # 超时/排队超过250ms/未来时戳均失败闭合，不续状态或继续升级回调。
+        if (not math.isfinite(received_at) or received_at > now or
+                now-received_at > .25 or now > job[1] or received_at > job[1]):
+            del self.jobs[seq]
+            self.forget(seq)
+            error = '响应超时/接收队列过期；执行状态未知，不自动重发'
+            if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+                self.halt(error, send_stop=True)
+            if job[2]: job[2](None, error)
+            self.event('timeout', job[0][0])
+            return False
+        self.response_received_at = received_at
         del self.jobs[seq]
         error = f'返回 {STATUS.get(p[0], p[0])}' if cmd != 0xFF and p[0] else None
         if cmd == 0xFF: error = f'固件不支持 CMD40：{p.hex(" ")}'
@@ -52,8 +68,7 @@ class VehicleSession:
                 self.token = max(self.token, status['token'])
             else:
                 self.token = status['token']
-            # TODO(TS-02)：当前按处理时刻刷新有效期；后续应使用经过校验的实际接收时刻。
-            self.status, self.status_at = status, self.clock()
+            self.status, self.status_at = status, received_at
             if status['fatal'] or status['motion_flags'] & 2:
                 self.halt('F407 故障/运动锁定', send_stop=True)
         if error and sub in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
@@ -64,7 +79,7 @@ class VehicleSession:
 
     def ready(self, mode=None):
         if self.transition: raise ValueError('正在切换模式，等待新的状态确认')
-        if not self.status or self.clock()-self.status_at > 1.5:
+        if not self.status or not 0 <= self.clock()-self.status_at <= 1.5:
             raise ValueError('先查询整车状态，状态须在 1.5 秒内更新')
         if self.status['caps'] & 0x3F != 0x3F: raise ValueError('整车能力位不匹配')
         if mode is not None and self.status['mode'] != mode:

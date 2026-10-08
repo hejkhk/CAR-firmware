@@ -34,7 +34,8 @@ class TelemetryInbox:
         with self.lock:
             self.received += 1
             if key in self.latest: self.replaced += 1
-            # TODO(TS-04)：覆盖已有字典键不调整其顺序，合并后可能先显示新 boot 再处理旧 boot。
+            # 覆盖须重新插入，让 drain 保持最后一次接收顺序，不按 boot_id 数值排序。
+            self.latest.pop(key, None)
             self.latest[key] = (connection, stamp, bytes(p))
             q = self.record_queue
             if q is not None:
@@ -88,6 +89,9 @@ class VehicleUI:
         self.arm_diag_until = 0
         self.sync_good_at = 0
         self.snapshots = {}
+        self.arm_record_boot = None
+        self.arm_retired_boots = set()
+        self.arm_record_stamp = 0
         self.result = tk.StringVar(value='连接后只查询状态，不切换模式、不使能、不运动')
         self.state = tk.StringVar(value='等待 F407 RTOS 状态；CMD40 / schema1')
         self.stage_status = tk.StringVar(value='F407 内部 Flash；两块 F103 各自 W25Q32；首次安装需烧录 Bootloader + 应用')
@@ -105,7 +109,7 @@ class VehicleUI:
         self.telemetry_mask = tk.StringVar(value='7'); self.telemetry_period = tk.StringVar(value='20')
         self.native_node = tk.StringVar(value='1'); self.native = tk.StringVar(value='C5 01 20 E6 5C')
         self.image_path = tk.StringVar(); self.image_target = tk.StringVar(value='0:F407')
-        self.image_version = tk.StringVar(value='20261004')
+        self.image_version = tk.StringVar(value='20261008')
         self.config_geometry = tk.BooleanVar(value=True)
         self.config_limits = tk.BooleanVar(value=False)
         self.frame = ttk.Frame(notebook); notebook.add(self.frame, text='5. 整车 RTOS / 机械臂 / Flash')
@@ -346,6 +350,8 @@ class VehicleUI:
         self.arm_diag_until=0;self.arm_diag.set('等待新的103-2诊断')
         # 重连先清显示缓存；连接代次与下位机 boot_id 是两个不同的失效边界。
         self.inbox.drain();self.snapshots.clear()
+        self.arm_record_boot=None;self.arm_retired_boots=set();self.arm_record_stamp=0
+        self.arm=None;self.arm_at=0;self.sync_good_at=0
         self.poll_at=time.monotonic()+.5
         self.session.request(b'\1')
 
@@ -404,8 +410,7 @@ class VehicleUI:
                 self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
                 self.put(self.diagnostics,json.dumps(s,ensure_ascii=False,indent=2)+'\nstack_words 单位为32位字，不是字节')
             elif sub==0x24:
-                # TODO(TS-02)：这里仍以处理时刻标记机械臂状态新鲜度，尚未扣除接收队列延迟。
-                self.arm=vp.decode_arm(p);self.arm_at=time.monotonic()
+                self.arm=vp.decode_arm(p);self.arm_at=self.session.response_received_at
                 if self.session.lease_source=='arm' and (not self.arm['online'] or not self.arm['synced'] or self.arm['fault']):
                     self.session.halt('机械臂离线/同步丢失/故障',send_stop=True)
                 self.arm_text.set(json.dumps({k:v for k,v in self.arm.items() if k not in ('q','dq')},ensure_ascii=False))
@@ -447,11 +452,17 @@ class VehicleUI:
         elif 'sample_us' in d:
             d['pc_sample_age_ms']=None
         if topic==6:
-            # TODO(TS-04)：当前见到不同 boot 就清缓存，尚未拒绝合并队列中倒序到达的旧 boot。
             old_boot=getattr(self,'arm_record_boot',None)
+            retired=getattr(self,'arm_retired_boots',set())
+            # boot_id 是身份而非可排序时间；已经退役的身份及倒序接收记录不得恢复。
+            if d['boot_id'] in retired or stamp < getattr(self,'arm_record_stamp',0):return
             if old_boot is not None and old_boot!=d['boot_id']:
+                if len(retired)>=64:
+                    self.result.set('启动代次记录已满，请重连后重新确认节点');return
+                retired.add(old_boot)
                 self.snapshots={k:v for k,v in self.snapshots.items() if k[0]!=6}
-            self.arm_record_boot=d['boot_id']
+            self.arm_retired_boots=retired
+            self.arm_record_boot=d['boot_id'];self.arm_record_stamp=stamp
         self.snapshots[key]=d
         if topic==4 and p[3]==0x90 and p[12]==0:
             context=('jy_live_main',) if p[15]==0x34 else ('jy_live_q',)
