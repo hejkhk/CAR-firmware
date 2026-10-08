@@ -17,6 +17,10 @@ build/
 *.map
 *.lst
 *.lnp
+*.__i
+*._ia
+*/MDK-ARM/*/*.htm
+F407Project/Tests/*_review_evidence.json
 *.dep
 *.uvoptx
 *.uvguix.*

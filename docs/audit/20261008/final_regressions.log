@@ -1,0 +1,14 @@
+pc EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 13 FAILURES 0

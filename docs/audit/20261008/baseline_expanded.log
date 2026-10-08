@@ -1,0 +1,7 @@
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 13
+LATE_CAN lateness_us=4500 timeouts=0 status=0
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=7 after_status=0 after_len=12
+INVALID_REQUEST last_host=1000000 host_lost=0
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 13

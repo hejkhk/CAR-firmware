@@ -2947,7 +2947,12 @@ class App(tk.Tk):
                 reason = STATUS.get(status, f"未知状态{status}")
                 self.f407_status.set(f"F407姿态不可用：{reason}")
                 return
-            # TODO(TS-03)：当前只采信 F407 打包时的新鲜标志，尚未校验 rx_pc_us 到显示时的排队年龄。
+            # 下位机打包时的 fresh 不跨 PC 队列延迟继承；显示年龄加上本地排队年龄。
+            dispatch_us = 0 if rx_pc_us is None else time.perf_counter_ns()//1000-rx_pc_us
+            if dispatch_us < 0 or dispatch_us > 250000:
+                self.f407_sample_pc_us = None
+                self.f407_status.set("姿态接收队列已过期/时间异常，本帧已拒绝")
+                return
             cache_fresh = status == 0 and bool(p[2])
             default_mode = p[3]
             chain_sync_valid = bool(p[5])
@@ -2959,6 +2964,8 @@ class App(tk.Tk):
                 self.f407_status.set("F103↔F407时间同步无效，本帧已拒绝")
                 return
             age_us, sync_rtt_us = struct.unpack_from("<II", p, 8)
+            age_us += dispatch_us
+            cache_fresh = cache_fresh and age_us <= 200000
             f407_sample_time_us = (
                 struct.unpack_from("<Q", p, 248)[0] if len(p) >= 256 else None
             )
@@ -3970,8 +3977,10 @@ class App(tk.Tk):
         if context and context[0] == "vehicle":
             if vehicle:
                 vehicle.response_rx_us = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
-                # TODO(TS-02)：接收时间尚未传入事务接收校验，CMD40 状态仍可能在积压后刷新有效期。
-                vehicle.session.receive(cmd, seq, p)
+                # perf_counter 与 session 单调时钟用当前锚点换算，不混用下位机时钟域。
+                queue_age = (time.perf_counter_ns()//1000-vehicle.response_rx_us)/1e6
+                received_at = vehicle.session.clock()-queue_age
+                vehicle.session.receive(cmd, seq, p, received_at=received_at)
             return
         if cmd == 0xC0:
             return  # Late/unsolicited vehicle ACK cannot complete a new transaction.

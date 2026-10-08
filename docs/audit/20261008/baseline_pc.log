@@ -1,0 +1,35 @@
+BOOT_PROBE drain_stamps=[1002000, 1001000] final_boot=42 cached_boots=[42]
+test_coalescing_cannot_restore_previous_boot (__main__.NewTimestampChecks) ... FAIL
+POSE_PROBE queued_us=5000000 render_calls=1 cache_fresh=True
+test_pose_reply_queued_five_seconds_cannot_render_fresh (__main__.NewTimestampChecks) ... FAIL
+STATUS_PROBE current=15.0 rx=10.001 status_at=15 ready=True
+test_status_reply_queued_five_seconds_cannot_be_fresh (__main__.NewTimestampChecks) ... FAIL
+
+======================================================================
+FAIL: test_coalescing_cannot_restore_previous_boot (__main__.NewTimestampChecks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware\103wit\PC\test_review_boundaries.py", line 53, in test_coalescing_cannot_restore_previous_boot
+    self.assertEqual(panel.arm_record_boot,43,'latest inbox replacement reordered boot generations')
+AssertionError: 42 != 43 : latest inbox replacement reordered boot generations
+
+======================================================================
+FAIL: test_pose_reply_queued_five_seconds_cannot_render_fresh (__main__.NewTimestampChecks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware\103wit\PC\test_review_boundaries.py", line 40, in test_pose_reply_queued_five_seconds_cannot_render_fresh
+    self.assertFalse(calls and calls[0][2], '5-second-old P3 pose rendered as fresh')
+AssertionError: True is not false : 5-second-old P3 pose rendered as fresh
+
+======================================================================
+FAIL: test_status_reply_queued_five_seconds_cannot_be_fresh (__main__.NewTimestampChecks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware\103wit\PC\test_review_boundaries.py", line 26, in test_status_reply_queued_five_seconds_cannot_be_fresh
+    with self.assertRaises(ValueError,msg='5-second-old status became ready again'):s.ready()
+AssertionError: ValueError not raised : 5-second-old status became ready again
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (failures=3)

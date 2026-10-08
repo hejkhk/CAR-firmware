@@ -64,10 +64,10 @@ extern TIM_HandleTypeDef htim5;
 #define F407_PROTOCOL_MINOR      4u
 #define F407_FIRMWARE_MAJOR      0u
 #define F407_FIRMWARE_MINOR      10u
-#define F407_FIRMWARE_PATCH      4u
+#define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            20261004u
+#define F407_BUILD_ID            20261008u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
@@ -907,6 +907,7 @@ static uint8_t uart_message_matches_transaction(TransactionKind transaction,
     return 0u;
 }
 
+static void fail_active_transaction(uint64_t now, uint8_t uart_abort);
 static void on_uart_message(const ProtocolMessage *m)
 {
     uint64_t now = F103Link_NowUs();
@@ -934,6 +935,14 @@ static void on_uart_message(const ProtocolMessage *m)
         return;
     }
 
+    /* 在消费事务与续在线时间之前检查期限；解析完成时间不冒充 ISR 接收时间。 */
+    if (now < g_transaction_start_us) return;
+    if (now - g_transaction_start_us > (transaction == TXN_DEBUG_PROXY ?
+                                         1000000u : F103_TRANSACTION_TIMEOUT_US))
+    {
+        fail_active_transaction(now, 0u);
+        return;
+    }
     g_transaction = TXN_NONE;
     g_last_f103_response_us = now;
     if (now - g_transaction_start_us > g_diag.f103_max_transaction_us)

@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-08",
+  "scope": "Full production C included, ARMCC compiled, Unicorn ARM emulation with HAL mocks; not hardware/NVIC integration; no production source modifications",
+  "tests": [
+    {
+      "test": "baseline_node_test",
+      "compile_command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M3 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F103xB -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Src -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\STM32F1xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\review_fixes_20261008\\final_regressions\\node_boundaries\\baseline_node_test.c -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\review_fixes_20261008\\final_regressions\\node_boundaries\\baseline_node_test.axf",
+      "compile_exit": 0,
+      "assertions": 356,
+      "c_result": 0
+    },
+    {
+      "test": "current_node_repro",
+      "compile_command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M3 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F103xB -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Src -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\STM32F1xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\review_fixes_20261008\\final_regressions\\node_boundaries\\current_node_repro.c -o C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\review_fixes_20261008\\final_regressions\\node_boundaries\\current_node_repro.axf",
+      "compile_exit": 0,
+      "assertions": 22,
+      "c_result": 0,
+      "observed": [
+        4500,
+        1,
+        7,
+        99,
+        4,
+        99,
+        4,
+        2,
+        123,
+        1,
+        0,
+        0
+      ],
+      "literal_output": [
+        "LATE_CAN lateness_us=4500 timeouts=1 status=7",
+        "REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2",
+        "INVALID_REQUEST last_host=123 host_lost=1",
+        "ON_TIME_LATE_DISPATCH status=0 timeouts=0"
+      ]
+    }
+  ],
+  "sources_sha256": {
+    "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Src\\arm_node.c": "be641df2eff1a7a5abbc8dde680e9adfaaa2845030d58a46373604e3cc35ef8e",
+    "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Core\\Src\\arm_motor.c": "c871347bc1e1e73f80aba2de02f8e1f1f4185a354c5bc042932e4868d8824d16",
+    "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\F407Project\\Core\\Src\\vehicle_wire.c": "21de56010607e1f23f214052bddae26fd17387c17e715a312b71b2ac7cb983b7",
+    "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware\\103arm\\Tests\\node_test.c": "d1d97a3259e70aa63a16ec2f6b3d62884c336c03fe1230e0134877fa39e4bb74"
+  },
+  "source_unchanged": true,
+  "counter_race": "static risk only, interrupt preemption not reproduced",
+  "stale_entry_time": "static timing risk; not individually reproduced"
+}

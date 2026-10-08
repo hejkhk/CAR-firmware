@@ -247,8 +247,8 @@
               </IRAM>
               <IROM>
                 <Type>1</Type>
-                <StartAddress>0x8000000</StartAddress>
-                <Size>0x10000</Size>
+                <StartAddress>0x08002000</StartAddress>
+                <Size>0xDC00</Size>
               </IROM>
               <XRAM>
                 <Type>0</Type>
@@ -272,8 +272,8 @@
               </OCR_RVCT3>
               <OCR_RVCT4>
                 <Type>1</Type>
-                <StartAddress>0x8000000</StartAddress>
-                <Size>0x10000</Size>
+                <StartAddress>0x08002000</StartAddress>
+                <Size>0xDC00</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
@@ -335,7 +335,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F103xB</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc;../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F1xx/Include;../Drivers/CMSIS/Include;..\..\F407Project\Core\Inc;..\..\F407Project\TimeSync</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -508,6 +508,51 @@
         </Group>
         <Group>
           <GroupName>::CMSIS</GroupName>
+        </Group>
+        <Group>
+          <GroupName>Arm node</GroupName>
+          <Files>
+            <File>
+              <FileName>arm_node.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/arm_node.c</FilePath>
+            </File>
+            <File>
+              <FileName>arm_motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/arm_motor.c</FilePath>
+            </File>
+            <File>
+              <FileName>pps_capture.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/pps_capture.c</FilePath>
+            </File>
+            <File>
+              <FileName>ota_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/ota_port.c</FilePath>
+            </File>
+            <File>
+              <FileName>ota_engine.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/ota_engine.c</FilePath>
+            </File>
+            <File>
+              <FileName>ota_health.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/ota_health.c</FilePath>
+            </File>
+            <File>
+              <FileName>vehicle_wire.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../F407Project/Core/Src/vehicle_wire.c</FilePath>
+            </File>
+            <File>
+              <FileName>pps_core.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../../F407Project/TimeSync/pps_core.c</FilePath>
+            </File>
+          </Files>
         </Group>
       </Groups>
     </Target>
