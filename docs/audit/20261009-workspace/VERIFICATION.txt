@@ -26,3 +26,14 @@ Reproduce record consistency: python -B -X utf8 docs/audit/20261009-workspace/ch
 Manifest records original locations, sizes and SHA256; payloads retain all literal
 commands, outputs and exit statuses. Live source modifications after the migration
 are not retroactively covered by these historical PASS results.
+
+2026-10-10 PR5 audit guard correction (reviewed978481e):
+Root validation_runs/ is generated offline regression output and ignored by .gitignore.
+Selected reviewed evidence remains under docs/audit/; this directory is not ignored.
+check_records.py uses 49 explicit require/AuditError checks, retained in normal,
+-O, -OO and PYTHONOPTIMIZE=1 modes. Invalid records exit nonzero without PASS.
+Reproduce negative/control/ignore tests: python -B -X utf8 -m unittest discover
+-s docs/audit/20261009-workspace -p test_*.py (22 tests). Repeat with -OO.
+Exact original failure and modified argv/cwd/environment/output/exit are in
+pr5_optimized_review_results.json. Immutable historical payloads are unchanged;
+these new offline tests are not new deployment or physical alignment acceptance.

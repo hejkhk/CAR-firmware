@@ -164,6 +164,19 @@ python -X utf8 F407Project/Tests/run_sync_test.py
 python -X utf8 F407Project/Tests/run_bridge_tests.py
 ```
 
+`validation_runs/`是仓库根目录内的临时回归输出，已由`.gitignore`整目录忽略；生成的C测试桩、JSON汇总和日志不随日常源码提交。需要交付的精选审计证据放`docs/audit/`，明确记录输入/输出/退出码后单独审核提交，不以忽略目录代替发布证据。
+
+公开记录一致性与文档守卫（离线，不操作板卡）：
+
+```powershell
+python -B -X utf8 docs/audit/20261009-workspace/check_records.py
+python -B -O -X utf8 docs/audit/20261009-workspace/check_records.py
+python -B -X utf8 -m unittest discover -s docs/audit/20261009-workspace -p test_*.py
+```
+
+审计脚本用显式`require/AuditError`校验，`-O`、`-OO`和`PYTHONOPTIMIZE`不跳过失败门禁；无效记录非零退出且不打印PASS。这只是记录/文本一致性检查，不独立重现实物历史，也不证明全链路实机验收。
+
+
 上述配置守卫本轮全部通过。`tools/check_import.py`仅核验首次导入的3511文件是否字节不变；本轮正式修复后出现差异是预期行为，不覆盖原始导入清单来伪装通过。当前版本使用Git diff与新的构建/发布指纹验证。
 
 ### PC 联调程序
