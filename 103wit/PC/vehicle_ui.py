@@ -475,6 +475,8 @@ class VehicleUI:
 
     def tick(self):
         try:
+            # 即使本50ms回调先于20ms串口poll运行，也先消费已收回复，不误删及时事务。
+            self.app.drain_serial_frames()
             now=time.monotonic()
             self.app.f407_check_sync_freshness(now)
             self.session.tick()

@@ -43,12 +43,19 @@ class VehicleSession:
         # received_at 属于 PC 单调时钟；它是串口 read 批次完成时刻，不是 UI 处理时刻。
         # 超时/排队超过250ms/未来时戳均失败闭合，不续状态或继续升级回调。
         if (not math.isfinite(received_at) or received_at > now or
-                now-received_at > .25 or now > job[1] or received_at > job[1]):
+                now-received_at > .25 or received_at > job[1]):
             del self.jobs[seq]
             self.forget(seq)
             error = '响应超时/接收队列过期；执行状态未知，不自动重发'
             if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
                 self.halt(error, send_stop=True)
+            if job[2]: job[2](None, error)
+            self.event('timeout', job[0][0])
+            return False
+        # 按接收时刻判断事务及时性，但旧心跳不能复活已经到期的运动租约。
+        if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+            self.forget(seq)
+            error = '运行上限/界面停顿/状态过期；旧控制回复不续跑'
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
             return False
@@ -132,12 +139,17 @@ class VehicleSession:
         self.transition = False
         self.cancel_stage()
 
-    def tick(self):
-        now = self.clock()
-        # UI 停顿、状态过期或租约到期均停止动作；恢复事件循环也不自动续跑。
+    def _check_lease(self, now):
+        # 收包回调也检查绝对租约、UI停顿和旧状态，不能等待下一个tick才停止。
         if self.lease_until and (now-self.last_tick > .25 or now >= self.lease_until
                                  or now-self.status_at > 1.5):
             self.halt('运行上限/界面停顿/状态过期；停止，不自动续跑', send_stop=True)
+            return True
+        return False
+
+    def tick(self):
+        now = self.clock()
+        self._check_lease(now)
         self.last_tick = now
         for seq, job in list(self.jobs.items()):
             if seq not in self.jobs: continue

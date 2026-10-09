@@ -6,6 +6,16 @@ GitHub `hejkhk/CAR-firmware` 是本次迁移后的版本管理入口。首次本
 
 其他开发者克隆整个仓库，保持 F407Project、103wit、103arm 三个目录相邻。PC 当前目录为 103wit/PC；不要只复制某一个板卡而遗漏共享源码。
 
+## 独立分支与用户批准合并（2026-10-09确认）
+
+- 所有功能、配置、测试、发布包及文档修改先创建独立 `codex/` 分支，禁止直接在main修改、提交或推送。
+- 完成修改与相应测试后，只推送开发分支并创建PR；同一事项的后续修复继续提交到该PR分支。
+- 等待自动Code Review，核对已完成审查的提交号与PR最新head一致；意见需逐项核验，真实问题修复后补测并重新审查。完成审查不代表问题已修好。
+- 向用户交付PR链接、具体修改、测试证据、剩余意见及未实机验收项，等待用户审核。
+- **未经用户明确批准不得合并**；测试通过、自动审查完成、用户要求“继续”或“推送”均不能替代对当前PR及最新提交的明确合并批准。
+- 禁止自行执行merge、启用auto-merge或以直接推送main绕过PR；不自行更改仓库保护规则。用户批准后如又新增改动，需重新测试、审查并取得针对新版本的批准。
+- 这是一条项目维护要求，不等于GitHub已经设置强制分支保护。GitHub合并、固件构建、烧录和实机验收分别记录。
+
 ## 日常修改
 
 ```powershell
@@ -18,6 +28,20 @@ git push -u origin codex/your-change
 ```
 
 通过 PR 合入 main；不要强推 main、提交凭据、串口记录里的私人信息或编译缓存。项目目前没有自动合并与强制分支规则，不能把这份约定当成已部署规则。公开仓库或更改可见性另行决定，本次先私有。
+
+## 可复现的差异检查（保留原始CRLF）
+
+本仓库`.gitattributes`设置`* -text`以保留导入文件与第三方文件字节，包括CRLF。不要为通过检查顺手格式化整个源码树。对已提交的PR最新版本，在仓库根目录执行：
+
+```powershell
+git fetch origin
+git --version
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check origin/main HEAD
+```
+
+提交前比较工作树时，最后一条改为`git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check origin/main`。命令用`-c`显式限定本次检查，不依赖本机/全局配置；保留真实尾部空格、空白文件尾和空格在Tab前的检查，不是忽略全部空白问题。
+
+复核记录：Git 2.54.0.windows.1，本机`.git/config`原有`core.whitespace=cr-at-eol`，因此当时裸`git diff --check`确实退出0；显式使用默认空白规则`blank-at-eol,blank-at-eof,space-before-tab`检查`23312bd^ 23312bd`退出2，报告CRLF尾部CR。加入`cr-at-eol`后同一比较退出0。纯CRLF样例通过，但增加真实尾部空格的样例仍退出2。记录准确命令和退出码，不能将前者写成默认配置也通过。
 
 ## 跨板改动清单
 
