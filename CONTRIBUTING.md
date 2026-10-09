@@ -29,6 +29,20 @@ git push -u origin codex/your-change
 
 通过 PR 合入 main；不要强推 main、提交凭据、串口记录里的私人信息或编译缓存。项目目前没有自动合并与强制分支规则，不能把这份约定当成已部署规则。公开仓库或更改可见性另行决定，本次先私有。
 
+## 可复现的差异检查（保留原始CRLF）
+
+本仓库`.gitattributes`设置`* -text`以保留导入文件与第三方文件字节，包括CRLF。不要为通过检查顺手格式化整个源码树。对已提交的PR最新版本，在仓库根目录执行：
+
+```powershell
+git fetch origin
+git --version
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check origin/main HEAD
+```
+
+提交前比较工作树时，最后一条改为`git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check origin/main`。命令用`-c`显式限定本次检查，不依赖本机/全局配置；保留真实尾部空格、空白文件尾和空格在Tab前的检查，不是忽略全部空白问题。
+
+复核记录：Git 2.54.0.windows.1，本机`.git/config`原有`core.whitespace=cr-at-eol`，因此当时裸`git diff --check`确实退出0；显式使用默认空白规则`blank-at-eol,blank-at-eof,space-before-tab`检查`23312bd^ 23312bd`退出2，报告CRLF尾部CR。加入`cr-at-eol`后同一比较退出0。纯CRLF样例通过，但增加真实尾部空格的样例仍退出2。记录准确命令和退出码，不能将前者写成默认配置也通过。
+
 ## 跨板改动清单
 
 1. 区分传感器 / CAN 接收 / F407 接收 / PC 接收 / UI 处理时间，说明每个字段的来源、单位与有效期。
