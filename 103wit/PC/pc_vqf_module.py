@@ -3763,6 +3763,20 @@ class App(tk.Tk):
     # ========================================================
     # 接收处理
     # ========================================================
+    def drain_serial_frames(self):
+        # poll(20ms)与整车tick(50ms)共用入口；先分派已收帧，再清理事务期限。
+        # 快照最多512项，与接收队列容量一致；旧连接帧也占预算，不会无限循环。
+        frames = self.serial_rx_frames
+        budget = min(frames.qsize(), 512)
+        for _ in range(budget):
+            try:
+                token, rx_pc_us, cmd, seq, payload = frames.get_nowait()
+            except queue.Empty:
+                break
+            if token == self.serial_open_token:
+                self.handle(cmd, seq, payload, rx_pc_us)
+        return frames.empty()
+
     def poll(self):
         try:
             while True:
@@ -3796,17 +3810,7 @@ class App(tk.Tk):
                     self.close_serial()
                     messagebox.showerror("串口接收失败", str(rx_error))
 
-            processed = 0
-            while processed < 128:
-                try:
-                    token, rx_pc_us, cmd, seq, payload = \
-                        self.serial_rx_frames.get_nowait()
-                except queue.Empty:
-                    break
-                if token == self.serial_open_token:
-                    # 连接代次隔离旧串口数据；接收时间必须继续传下去，由各响应分支检查新鲜度。
-                    self.handle(cmd, seq, payload, rx_pc_us)
-                    processed += 1
+            self.drain_serial_frames()
 
             if self.serial_opening and time.monotonic() >= self.serial_open_deadline:
                 self._cancel_serial_open("打开超时，请重新选择COM口")

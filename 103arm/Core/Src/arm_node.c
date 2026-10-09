@@ -1,4 +1,4 @@
-/* 103-2 v1.0.1: six-node acquisition and OTA. Mechanical commissioning is
+/* 103-2 v1.0.2: six-node acquisition and OTA. Mechanical commissioning is
  * deliberately fail-closed: no joint conversion, homing or motion is armed.
  * Read-only raw commands cannot bypass the physical-parameter interlock. */
 #include "main.h"
@@ -128,7 +128,7 @@ static void request(const VW_Message *m,uint64_t now){
   PpsCapture_Get(&cap);VW_P64(reply+2,boot_id);VW_P64(reply+10,cap.edge_us);VW_P64(reply+18,cap.now_us);
   VW_P32(reply+26,cap.sequence);VW_P32(reply+30,cap.errors);reply[34]=cap.valid;reply[35]=1;ack(m->seq,sub,0,36);
  }else if(sub==5&&m->len==1){
-  VW_P64(reply+2,boot_id);VW_P32(reply+10,0x010001);VW_P32(reply+14,can_errors);VW_P32(reply+18,uart_errors);
+  VW_P64(reply+2,boot_id);VW_P32(reply+10,0x010002);VW_P32(reply+14,can_errors);VW_P32(reply+18,uart_errors);
   VW_P32(reply+22,timeouts);VW_P32(reply+26,telemetry_drops);reply[30]=home_bits();reply[31]=debug_mode;reply[32]=0;
   ack(m->seq,sub,0,33);
  }else if(sub==0x14&&m->len==2&&p[1]<=1){debug_mode=p[1];debug_until=now+2000000;ack(m->seq,sub,0,2);}
@@ -158,8 +158,27 @@ void ArmNode_Init(void){
  last_host=last_loop=PpsCapture_NowUs();stop_pending=1;
  if(HAL_TIM_Base_Start_IT(&htim2)!=HAL_OK)Error_Handler();
 }
+/* 跳过隔离节点只推进对应扫描游标；邮箱忙/HAL失败仍保留健康节点重试。 */
+static void advance_scan(void){
+ if(debug_mode&&fast_turn){if(++slow_node>6){slow_node=1;slow_index=(uint8_t)((slow_index+1)%ARM_QUERY_COUNT);}}
+ else {if(++query_node>6)query_node=1;}
+}
+static void scan_background(void){
+ unsigned budget;uint8_t node,fn;uint64_t now;
+ for(budget=0;budget<6;budget++){
+  now=PpsCapture_NowUs();
+  if(debug_mode&&fast_turn){node=slow_node;fn=arm_queries[slow_index];}
+  else {node=query_node;fn=0x31;}
+  if(now<node_quarantine_until[node-1]){advance_scan();continue;}
+  if(send_can(node,fn,now)){advance_scan();fast_turn^=1;}
+  return;
+ }
+ /* 六节点均隔离：有界返回并等待，不忙转，也不阻塞UART/STOP/OTA。 */
+ next_query=PpsCapture_NowUs()+5000;
+ if(debug_mode)fast_turn^=1;
+}
 void ArmNode_Process(void){
- uint64_t now=PpsCapture_NowUs();unsigned budget=512;uint8_t fn,node;CanRx c;
+ uint64_t now=PpsCapture_NowUs();unsigned budget=512;CanRx c;
  if(now-last_loop>50000)stop_pending=1;last_loop=now;
  if(stop_pending){uint32_t k=lock();stop_pending=0;unlock(k);stop_all();}
  if(uart_error||(tx_busy&&now-tx_started>100000)){
@@ -191,16 +210,12 @@ void ArmNode_Process(void){
    if(now<node_quarantine_until[raw_node-1]){raw_ack(4,2);raw_wait=0;}
    else if(send_can(raw_node,raw_fn,now))raw_wait=1;
   }
-  else if(echo_node<=6){if(send_can(echo_node,0x6F,now))echo_node++;}
-  else {
-   if(debug_mode&&fast_turn){node=slow_node;fn=arm_queries[slow_index];}
-   else {node=query_node;fn=0x31;}
-   if(send_can(node,fn,now)){
-    if(debug_mode&&fast_turn){if(++slow_node>6){slow_node=1;slow_index=(uint8_t)((slow_index+1)%ARM_QUERY_COUNT);}}
-    else {if(++query_node>6)query_node=1;}
-    fast_turn^=1;
-   }
+  else if(echo_node<=6){
+   /* 启动echo也跳过隔离项，否则进入正式扫描前仍可能卡住。 */
+   while(echo_node<=6&&PpsCapture_NowUs()<node_quarantine_until[echo_node-1])echo_node++;
+   if(echo_node<=6&&send_can(echo_node,0x6F,now))echo_node++;
   }
+  else scan_background();
  }
  promote_raw();
  now=PpsCapture_NowUs();

@@ -16,6 +16,8 @@ tests=[
  ('bridge',['F407Project/Tests/run_bridge_tests.py']),
  ('node',['103arm/Tests/run_node_tests.py']),
  ('node_boundaries',['tools/run_review_node.py',str(root),str(out/'node_boundaries')]),
+ ('scanner',['tools/run_review_scanner.py',str(root),str(out/'scanner')]),
+ ('release_semantics',['tools/test_release.py']),
  ('link_boundaries',['tools/run_review_boundaries.py',str(root),str(out/'link_boundaries')]),
  ('stability',['F407Project/Tests/run_stability_review.py',str(root),'20261008']),
  ('boot',['F407Project/Bootloader/tests/run.py','boot']),
