@@ -1,0 +1,137 @@
+Desktop 407 workspace correction 2026-10-09 Asia/Shanghai
+Canonical target: C:\Users\Administrator\Desktop\407
+Branch: codex/desktop-workspace-20261009; commit 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9
+PR5 open/unmerged: https://github.com/hejkhk/CAR-firmware/pull/5
+Changes: restore canonical desktop workspace and latest 3 projects/PC/release/build outputs; 5 docs updated; firmware and PC source remain approved 76e8da3 bytes.
+Baseline old desktop PC 96; modified PC122; 9-release and 3-config guards passed; Git diff exit0.
+Original hashes and full desktop 3-project backups retained under original_desktop. Rollback only on isolated PC copy; active desktop retains latest files. Original Documents working copy remains unmodified historical archive; future work only Desktop407.
+Old GUI process not terminated or relaunched: must close and reopen desktop 103wit/PC/run_pc.bat. No serial opened/motion/flash operation in migration batch.
+Artifacts:
+C:\Users\Administrator\Desktop\407\workspace_sync_20261009\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\workspace_sync_20261009\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\workspace_sync_20261009\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\workspace_sync_20261009\ROLLBACK.sh
+
+BASELINE
+COMMAND: "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 "C:\Users\Administrator\Desktop\407\workspace_sync_20261009\transaction.py" BASELINE
+INPUT: BASELINE; C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+................................................................................................
+----------------------------------------------------------------------
+Ran 96 tests in 1.231s
+
+OK
+BASELINE PASS: desktop PC tests passed; original overlap hashes preserved
+
+PHASE RECORD:
+{
+  "test": {
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\103wit\\PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "output": "................................................................................................\n----------------------------------------------------------------------\nRan 96 tests in 1.231s\n\nOK\n",
+    "exit": 0
+  },
+  "existing_overlap_files": 3468,
+  "original_hashes": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\original_sha256.json",
+  "exit": 0
+}
+
+MODIFIED
+COMMAND: "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 "C:\Users\Administrator\Desktop\407\workspace_sync_20261009\transaction.py" MODIFIED
+INPUT: MODIFIED; C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..........................................................................................................................
+----------------------------------------------------------------------
+Ran 122 tests in 1.201s
+
+OK
+F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+MODIFIED PASS: PC 122 tests; release and all three configuration guards passed at Desktop/407
+
+PHASE RECORD:
+{
+  "tests": [
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s 103wit/PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.201s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 tools/check_release.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 103wit/check_cubemx_ota.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 103arm/check_cubemx_ota.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Tests/check_pps_config.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n",
+      "exit": 0
+    },
+    {
+      "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check origin/main",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "",
+      "exit": 0
+    }
+  ],
+  "exit": 0
+}
+
+ROLLBACK
+COMMAND: "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 "C:\Users\Administrator\Desktop\407\workspace_sync_20261009\transaction.py" ROLLBACK
+INPUT: ROLLBACK; C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK PASS: all original overlap hashes verified in backup; independent PC copy restored; active desktop retains latest version
+
+PHASE RECORD:
+{
+  "result": "ROLLBACK PASS: all original overlap hashes verified in backup; independent PC copy restored; active desktop retains latest version",
+  "exit": 0,
+  "restored_sha256": "39626f4169aa024030e319b061ad0b86a5758a7aedd1a0936354406f3a2329e0",
+  "active_desktop_retains_modified": true
+}
+
+MIGRATION operation: failed directory rename WinError32 before modifying projects; corrected to complete-copy backup, file overlays, verified backup before archiving source-only extras; final migration exit0.
+{
+  "branch": {
+    "command": "git switch -c codex/desktop-workspace-20261009 origin/main",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "output": "branch 'codex/desktop-workspace-20261009' set up to track 'origin/main'.\nSwitched to a new branch 'codex/desktop-workspace-20261009'\n",
+    "exit": 0
+  },
+  "source": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware",
+  "target": "C:\\Users\\Administrator\\Desktop\\407",
+  "tracked_files_verified": 3575,
+  "original_files_verified": 3468,
+  "backup": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\original_desktop",
+  "source_head": "76e8da3b7e9691aebf50cfe80ad0b060ef0622f5",
+  "main": "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+  "old_location_preserved": true
+}
+Current source and release tests run from Desktop407; old baseline timing label retained as actual output.

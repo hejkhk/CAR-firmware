@@ -1,0 +1,188 @@
+{
+  "scope": "Fresh offline tests of approved Git source 5eaa7df plus candidate documentation, in an isolated copy inside canonical Desktop407; active user-edited uvprojx is preserved and not covered by release PASS. No build, flash, serial or motor operation. Earlier migration/deployment records are historical, not rerun.",
+  "tests": [
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "103wit/PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.345s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/check_release.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "103wit/check_cubemx_ota.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "103arm/check_cubemx_ota.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "F407Project/Tests/check_pps_config.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261009-workspace/check_records.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_review_fix_20261009\\approved_source",
+      "source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+      "docs_overlay": "PR5 review correction candidate",
+      "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "--version"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "git version 2.54.0.windows.1\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check",
+        "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+        "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "range": "HEAD 5eaa7df -> staged PR5 review documentation only; unstaged existing Keil edit excluded",
+      "output": "",
+      "exit": 0
+    }
+  ],
+  "exit": 0,
+  "new_local_links_verified": [
+    {
+      "file": "README.md",
+      "target": "docs/audit/20261009-workspace/VERIFICATION.txt"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/f407/RUNTIME.json"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/f407/VERIFICATION.txt"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/VERIFICATION.txt"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/f407/RUNTIME.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/f407/VERIFICATION.txt"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/VERIFICATION.txt"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/pr5_review_results.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/migration/BASELINE.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/migration/MODIFIED.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/manifest.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/migration/ROLLBACK.json"
+    }
+  ],
+  "preserved_user_file": {
+    "path": "F407Project/MDK-ARM/F407Project.uvprojx",
+    "sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+    "not_staged": true
+  }
+}

@@ -1,0 +1,22 @@
+PR #5 review correction: published historical audit records
+These are the already-executed 2026-10-09 records, published without byte changes.
+They are NOT new hardware tests. Original paths/commands in raw VERIFICATION.txt
+remain historical; do not execute the old migration/flash transactions blindly.
+Canonical active workspace: C:\Users\Administrator\Desktop\407.
+Migration records: migration/BASELINE.json (96 tests), MODIFIED.json (122 tests,
+release and three guards, explicit CRLF working-tree diff; each exit 0),
+ROLLBACK.json (isolated PC copy only), MIGRATION.json, VERIFICATION.txt.
+Hardware records: f407/BASELINE.json, PROGRAM.json, MODIFIED.json, RUNTIME.json,
+ROLLBACK.json, VERIFICATION.txt. Full 524288-byte readback before reset matched;
+options unchanged; COM8, 11 SWD samples over about 10 seconds. No serial protocol,
+motor, three-board PPS alignment, power-cut OTA or full acceptance was performed.
+Raw binary backups remain local, are identified by SHA256 in these records and
+are not shipped here. A fresh clone can audit recorded outcomes and hash/record
+consistency; it cannot independently reproduce a past hardware observation.
+Git diff audit: Git 2.54.0.windows.1, approved main 699b3b2 -> 5eaa7df,
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9
+exit 0, empty output. Confirmed again in this documentation correction batch.
+Reproduce record consistency: python -B -X utf8 docs/audit/20261009-workspace/check_records.py
+Manifest records original locations, sizes and SHA256; payloads retain all literal
+commands, outputs and exit statuses. Live source modifications after the migration
+are not retroactively covered by these historical PASS results.

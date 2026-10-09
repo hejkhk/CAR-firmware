@@ -1,0 +1,388 @@
+F407 USB启动恢复与完整包烧录实测记录 2026-10-09 Asia/Shanghai
+Firmware source head: 76e8da3b7e9691aebf50cfe80ad0b060ef0622f5; merged main 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc; repository source unchanged.
+Changed fields: device Bootloader factory size/CRC/version; application plus 16-byte OTA tail; reset installation metadata.
+Package version: 20261009; STM32F407VE 512KiB; USB CDC VID0483/PID5740; observed COM8.
+Original behavior: old desktop application has no OTA tail; stored 20261004 metadata CRC fails; PCSR0x08000B6A, VTOR0, USB disabled.
+Modified behavior: full expected overlay matches all524288 bytes before reset; option bytes unchanged; application VTOR0x08020000,168MHz,confirmed1,fatal0,CFSR/HFSR0,11 samples tick/PPS advance,lease0.
+Rollback: tested only on independent file copy; original hash/state restored in copy; active hardware retains new firmware; no device rollback performed.
+Acceptance: F407 Flash/startup/SWD observations/USB enumeration only. Serial protocol and end-to-end103/PC timestamp alignment not tested in this batch.
+Artifacts:
+C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\MODIFIED_FILE.hex
+C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\DIFF_FILE.patch
+C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\VERIFICATION.txt
+C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\ROLLBACK.sh
+
+[BASELINE]
+COMMAND: "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 "C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\flash_transaction.py" BASELINE
+INPUT: BASELINE; F407_FIRST_INSTALL.hex SHA256 a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339
+EXIT: 0
+RESULT: BASELINE PASS: two full 524288-byte reads identical; original Flash/options backed up; package SHA256 verified
+LITERAL OUTPUT:
+BASELINE PASS: two full 524288-byte reads identical; original Flash/options backed up; package SHA256 verified
+
+
+[MODIFIED]
+COMMAND: "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 "C:\Users\Administrator\Documents\ChatGPT\CAR\usb_flash_20261009\flash_transaction.py" MODIFIED
+INPUT: MODIFIED; F407_FIRST_INSTALL.hex SHA256 a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339
+EXIT: 0
+RESULT: MODIFIED PASS: full Flash verified; 11 runtime samples healthy; boot confirmed; USB CDC COM8; motion lease inactive
+LITERAL OUTPUT:
+PROGRAM START: sector erase; preserve unwritten Flash; no option-byte change
+[---|---|---|---|---|---|---|---|---|----]
+[========================================]
+[---|---|---|---|---|---|---|---|---|----]
+[========================================]
+PROGRAM PASS: all 524288 bytes match expected; option bytes unchanged
+RUNTIME {"uwTick": 2418, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [2424, 2424, 2424, 2413, 2273], "index": 0, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 2000000, "pps_seq": 2, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 3434, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [3440, 3440, 3440, 3433, 3277], "index": 1, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 3000000, "pps_seq": 3, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 4463, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [4475, 4475, 4475, 4473, 4281], "index": 2, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 4000000, "pps_seq": 4, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 5501, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [5512, 5512, 5512, 5493, 5285], "index": 3, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 5000000, "pps_seq": 5, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 6529, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [6540, 6540, 6540, 6533, 6540], "index": 4, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 6000000, "pps_seq": 6, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 7566, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [7570, 7570, 7571, 7553, 7544], "index": 5, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 7000000, "pps_seq": 7, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 8588, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [8593, 8593, 8593, 8593, 8548], "index": 6, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 8000000, "pps_seq": 8, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 9607, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [9614, 9614, 9614, 9613, 9552], "index": 7, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 9000000, "pps_seq": 9, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 10629, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [10636, 10636, 10636, 10633, 10556], "index": 8, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 10000000, "pps_seq": 10, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 11654, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [11660, 11660, 11660, 11653, 11560], "index": 9, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 11000000, "pps_seq": 11, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+RUNTIME {"uwTick": 12682, "SystemCoreClock": 168000000, "fatal_reason": 0, "lease_active": 0, "confirmed": 1, "beats": [12688, 12688, 12688, 12673, 12564], "index": 10, "state": "State.RUNNING", "vtor": "0x8020000", "cfsr": "0x0", "hfsr": "0x0", "pps_us": 12000000, "pps_seq": 12, "pps_faults": 0, "pps_valid": 1, "tim5_psc": 83}
+MODIFIED PASS: full Flash verified; 11 runtime samples healthy; boot confirmed; USB CDC COM8; motion lease inactive
+
+
+[ROLLBACK]
+COMMAND: "C:\Program Files\Git\bin\bash.exe" -c "/c/Users/Administrator/Documents/ChatGPT/CAR/usb_flash_20261009/ROLLBACK.sh"
+INPUT: ROLLBACK; isolated Flash file copy, original backup
+EXIT: 0
+RESULT: ROLLBACK PASS: isolated copy restored to original SHA256; old missing-trailer state restored in copy; device retains installed firmware
+LITERAL OUTPUT:
+ROLLBACK PASS: isolated copy restored to original SHA256; old missing-trailer state restored in copy; device retains installed firmware
+
+
+BASELINE.json
+{
+  "identity": {
+    "idcode": "0x101f6413",
+    "uid": "580033000851343039363234",
+    "flash_kib": 512,
+    "options": "ffaa0055ffaa0055ffff0000ffff0000",
+    "optcr": "0xfffaaed"
+  },
+  "original_sha256": "d4759398eea7656817907d6c9d47ba38665c66eb2a95322c1460eab5249dd3fd",
+  "expected_sha256": "eb540d8f137d75f97596dd5ebd47df034308881abed84f8425448e6e6b40c768",
+  "changed_bytes": 56587,
+  "result": "BASELINE PASS: two full 524288-byte reads identical; original Flash/options backed up; package SHA256 verified",
+  "exit": 0
+}
+
+PROGRAM.json
+{
+  "full_readback_match": true,
+  "checked_bytes": 524288,
+  "sha256": "eb540d8f137d75f97596dd5ebd47df034308881abed84f8425448e6e6b40c768",
+  "options_unchanged": true,
+  "exit": 0
+}
+
+RUNTIME.json
+{
+  "symbols": {
+    "beats": 536903604,
+    "fatal_reason": 536871616,
+    "lease_active": 536871628,
+    "confirmed": 536871842,
+    "snapshot": 536941928,
+    "uwTick": 536871304,
+    "SystemCoreClock": 536871308
+  },
+  "samples": [
+    {
+      "uwTick": 2418,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        2424,
+        2424,
+        2424,
+        2413,
+        2273
+      ],
+      "index": 0,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 2000000,
+      "pps_seq": 2,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 3434,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        3440,
+        3440,
+        3440,
+        3433,
+        3277
+      ],
+      "index": 1,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 3000000,
+      "pps_seq": 3,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 4463,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        4475,
+        4475,
+        4475,
+        4473,
+        4281
+      ],
+      "index": 2,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 4000000,
+      "pps_seq": 4,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 5501,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        5512,
+        5512,
+        5512,
+        5493,
+        5285
+      ],
+      "index": 3,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 5000000,
+      "pps_seq": 5,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 6529,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        6540,
+        6540,
+        6540,
+        6533,
+        6540
+      ],
+      "index": 4,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 6000000,
+      "pps_seq": 6,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 7566,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        7570,
+        7570,
+        7571,
+        7553,
+        7544
+      ],
+      "index": 5,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 7000000,
+      "pps_seq": 7,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 8588,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        8593,
+        8593,
+        8593,
+        8593,
+        8548
+      ],
+      "index": 6,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 8000000,
+      "pps_seq": 8,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 9607,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        9614,
+        9614,
+        9614,
+        9613,
+        9552
+      ],
+      "index": 7,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 9000000,
+      "pps_seq": 9,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 10629,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        10636,
+        10636,
+        10636,
+        10633,
+        10556
+      ],
+      "index": 8,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 10000000,
+      "pps_seq": 10,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 11654,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        11660,
+        11660,
+        11660,
+        11653,
+        11560
+      ],
+      "index": 9,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 11000000,
+      "pps_seq": 11,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    },
+    {
+      "uwTick": 12682,
+      "SystemCoreClock": 168000000,
+      "fatal_reason": 0,
+      "lease_active": 0,
+      "confirmed": 1,
+      "beats": [
+        12688,
+        12688,
+        12688,
+        12673,
+        12564
+      ],
+      "index": 10,
+      "state": "State.RUNNING",
+      "vtor": "0x8020000",
+      "cfsr": "0x0",
+      "hfsr": "0x0",
+      "pps_us": 12000000,
+      "pps_seq": 12,
+      "pps_faults": 0,
+      "pps_valid": 1,
+      "tim5_psc": 83
+    }
+  ],
+  "ports": [
+    {
+      "device": "COM8",
+      "description": "USB 串行设备 (COM8)",
+      "vid": 1155,
+      "pid": 22336,
+      "serial_number": "346536913034"
+    }
+  ]
+}
+
+MODIFIED.json
+{
+  "result": "MODIFIED PASS: full Flash verified; 11 runtime samples healthy; boot confirmed; USB CDC COM8; motion lease inactive",
+  "exit": 0,
+  "ports": [
+    "COM8"
+  ],
+  "hardware_scope": "F407 startup/USB enumeration/SWD runtime only; no serial protocol/motor/103/PPS external alignment acceptance"
+}
+
+ROLLBACK.json
+{
+  "result": "ROLLBACK PASS: isolated copy restored to original SHA256; old missing-trailer state restored in copy; device retains installed firmware",
+  "exit": 0,
+  "restored_sha256": "d4759398eea7656817907d6c9d47ba38665c66eb2a95322c1460eab5249dd3fd",
+  "device_rollback_tested": false
+}

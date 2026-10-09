@@ -1,0 +1,6 @@
+{
+  "result": "ROLLBACK PASS: all original overlap hashes verified in backup; independent PC copy restored; active desktop retains latest version",
+  "exit": 0,
+  "restored_sha256": "39626f4169aa024030e319b061ad0b86a5758a7aedd1a0936354406f3a2329e0",
+  "active_desktop_retains_modified": true
+}
