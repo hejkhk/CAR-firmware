@@ -4,6 +4,17 @@ import hashlib
 import json
 
 
+def check_readme_text(text):
+    # 顶部摘要与“当前状态”不能相互替代，直接检查被链接的第8节。
+    section = text.split('## 8. 已知问题与当前验证状态', 1)[1].split('## 9.', 1)[0]
+    for obsolete in ('源码与三目标包在独立分支，等待用户批准后合并',
+                     '本轮无烧录/串口实测'):
+        assert obsolete not in section, obsolete
+    for required in ('PR #4', '699b3b2', 'PR #5', 'COM8', '524288',
+                     '11次', '两个F103', '全链路', '仍待验收'):
+        assert required in section, required
+
+
 def check_records():
     audit = Path(__file__).resolve().parent
     root = audit.parents[2]
@@ -52,6 +63,7 @@ def check_records():
     change_log = (root / '修改.md').read_text(encoding='utf-8')
     assert '检查需通过' not in change_log
     assert 'docs/audit/20261009-workspace/migration/MODIFIED.json' in change_log
+    check_readme_text((root / 'README.md').read_text(encoding='utf-8'))
     print('RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; '
           'F407 readback and 11 samples; current docs consistent; no hardware operation')
 

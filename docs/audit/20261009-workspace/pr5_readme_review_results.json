@@ -1,0 +1,128 @@
+{
+  "scope": "PR5 review of 7ebb31c: correct README current-state omission; offline text/PC tests only. Prior 11 deployment/migration records and production firmware/config/release remain unchanged. Existing unstaged Keil edit is preserved, not validated as a release.",
+  "baseline": {
+    "phase": "BASELINE",
+    "head": "7ebb31cfe4260f252130e0139b7531f0b664a710",
+    "issues": [
+      "README section 8 says approved software awaits merge",
+      "hardware row omits completed F407 deployment/USB enumeration"
+    ],
+    "test": {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261009-workspace/check_records.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+      "exit": 0
+    },
+    "result": "BASELINE PASS: two stale README claims reproduced; old checker accepts them; original hashes preserved",
+    "exit": 0,
+    "new_checker_baseline": {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261009-workspace/test_current_docs.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "F....\n======================================================================\nFAIL: test_current_readme (__main__.CurrentDocsTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261009-workspace\\test_current_docs.py\", line 15, in test_current_readme\n    check_readme_text(self.text)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261009-workspace\\check_records.py\", line 12, in check_readme_text\n    assert obsolete not in section, obsolete\nAssertionError: 源码与三目标包在独立分支，等待用户批准后合并\n\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nFAILED (failures=1)\n",
+      "exit": 1
+    }
+  },
+  "modified": {
+    "phase": "MODIFIED",
+    "tests": [
+      {
+        "argv": [
+          "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "docs/audit/20261009-workspace/test_current_docs.py"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n",
+        "exit": 0
+      },
+      {
+        "argv": [
+          "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "docs/audit/20261009-workspace/check_records.py"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+        "exit": 0
+      },
+      {
+        "argv": [
+          "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "103wit/PC",
+          "-p",
+          "test_*.py"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.139s\n\nOK\n",
+        "exit": 0
+      }
+    ],
+    "result": "MODIFIED PASS: README section 8 reconciled; 5 docs tests and PC122 pass; 11 original records and unrelated files unchanged",
+    "exit": 0
+  },
+  "rollback": {
+    "phase": "ROLLBACK",
+    "result": "ROLLBACK PASS: four original hashes and stale README state restored in isolated copy; active corrections retained; Keil edit preserved",
+    "exit": 0,
+    "device_operation": false
+  },
+  "baseline_phase": {
+    "phase": "BASELINE",
+    "input": "archived original README/checker at 7ebb31c plus captured baseline test outputs",
+    "result": "BASELINE PASS: two stale README claims reproduced; old checker accepts them; original hashes preserved",
+    "exit": 0
+  },
+  "diff_check": {
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "range": "7ebb31c -> staged documentation changes only; existing unstaged Keil edit excluded",
+    "git_version": "git version 2.54.0.windows.1",
+    "output": "",
+    "exit": 0
+  },
+  "new_local_links_verified": [
+    {
+      "file": "交接文档.md",
+      "link": "docs/audit/20261009-workspace/pr5_readme_review_results.json"
+    },
+    {
+      "file": "修改.md",
+      "link": "docs/audit/20261009-workspace/pr5_readme_review_results.json"
+    }
+  ],
+  "user_keil_edit": {
+    "path": "F407Project/MDK-ARM/F407Project.uvprojx",
+    "sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+    "unchanged_and_not_staged": true
+  }
+}
