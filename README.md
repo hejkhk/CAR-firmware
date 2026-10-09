@@ -154,7 +154,7 @@ F103 保留 `0x0800FC00` 起的配置页；Bootloader 位于各自应用前方�
 在仓库根目录执行：
 
 ```powershell
-python -X utf8 tools/run_regressions.py --out ../review_runtime_release_20261009/recheck
+python -X utf8 tools/run_regressions.py --out validation_runs/current
 python -X utf8 tools/check_release.py
 python -X utf8 103wit/check_cubemx_ota.py
 python -X utf8 103arm/check_cubemx_ota.py

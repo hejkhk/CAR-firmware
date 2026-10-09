@@ -13,9 +13,15 @@ motor, three-board PPS alignment, power-cut OTA or full acceptance was performed
 Raw binary backups remain local, are identified by SHA256 in these records and
 are not shipped here. A fresh clone can audit recorded outcomes and hash/record
 consistency; it cannot independently reproduce a past hardware observation.
-Git diff audit: Git 2.54.0.windows.1, approved main 699b3b2 -> 5eaa7df,
-git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9
-exit 0, empty output. Confirmed again in this documentation correction batch.
+Historical diff audit (actually executed): Git2.54.0.windows.1, base699b3b2 -> 5eaa7df, exit0/empty output. Original full commands remain in migration/VERIFICATION.txt as past evidence, not prerequisites for a new checkout.
+Actual PR history at reviewed94d253c is 699b3b2 -> 5eaa7df -> 7ebb31c -> 94d253c. The review's b7960e5 is not a resolvable object here. Future squash merges can legitimately omit intermediate PR commits.
+Fresh-checkout instructions (full history, repository root; no old PR ref required):
+git --version
+git merge-base --is-ancestor 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc HEAD
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc HEAD
+For a shallow checkout, obtain base history first; do not treat a missing object as a successful diff. Record actual HEAD/version/output/exit when rerunning.
+The exact historical699b3b2 -> 5eaa7df patch is shipped as migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch, size/hash in historical_patch.json, independent of old PR object availability. Use git apply --check --unidiff-zero for this zero-context patch only in an isolated base699b3b2 fixture, not the active workspace which already contains the changes.
+E4 evidence: e4/RESULTS.json and manifest.json are byte-identical historical offline records. e4/VERIFICATION.txt states inputs/limits; no actual CAN TX root cause was captured.
 Reproduce record consistency: python -B -X utf8 docs/audit/20261009-workspace/check_records.py
 Manifest records original locations, sizes and SHA256; payloads retain all literal
 commands, outputs and exit statuses. Live source modifications after the migration

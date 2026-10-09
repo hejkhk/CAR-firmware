@@ -1,0 +1,102 @@
+{
+  "scope": "offline frame check; no serial opened and no motor command sent; production files unchanged",
+  "command_frames": [
+    {
+      "addr": 1,
+      "cmd": "0xfc",
+      "frame": "C5 01 FC C2 5C",
+      "valid": true
+    },
+    {
+      "addr": 1,
+      "cmd": "0xfa",
+      "frame": "C5 01 FA 01 C1 5C",
+      "valid": true
+    },
+    {
+      "addr": 2,
+      "cmd": "0xfc",
+      "frame": "C5 02 FC C3 5C",
+      "valid": true
+    },
+    {
+      "addr": 2,
+      "cmd": "0xfa",
+      "frame": "C5 02 FA 01 C2 5C",
+      "valid": true
+    },
+    {
+      "addr": 3,
+      "cmd": "0xfc",
+      "frame": "C5 03 FC C4 5C",
+      "valid": true
+    },
+    {
+      "addr": 3,
+      "cmd": "0xfa",
+      "frame": "C5 03 FA 01 C3 5C",
+      "valid": true
+    },
+    {
+      "addr": 4,
+      "cmd": "0xfc",
+      "frame": "C5 04 FC C5 5C",
+      "valid": true
+    },
+    {
+      "addr": 4,
+      "cmd": "0xfa",
+      "frame": "C5 04 FA 01 C4 5C",
+      "valid": true
+    }
+  ],
+  "screenshot_reply_frames": [
+    {
+      "frame": "C5 01 FC E4 A6 5C",
+      "checksum_valid": true,
+      "status": "0xe4"
+    },
+    {
+      "frame": "C5 02 FC E4 A7 5C",
+      "checksum_valid": true,
+      "status": "0xe4"
+    },
+    {
+      "frame": "C5 04 FC 01 C6 5C",
+      "checksum_valid": true,
+      "status": "0x1"
+    },
+    {
+      "frame": "C5 04 FA 01 01 C5 5C",
+      "checksum_valid": true,
+      "status": "0x1"
+    }
+  ],
+  "pc_files": [
+    {
+      "file": "pc_vqf_module.py",
+      "desktop_sha256": "39626f4169aa024030e319b061ad0b86a5758a7aedd1a0936354406f3a2329e0",
+      "repo_sha256": "cfc910127ea8ba236a1cc560895837e9dbb8914c330938ee9c7a8acd158e9753",
+      "same": false
+    },
+    {
+      "file": "vehicle_session.py",
+      "desktop_sha256": "c7d9273eded49a783960b89745b7a768224671d66f1b982ceb00389fc6c37f81",
+      "repo_sha256": "706eceb46e3bfe7f0cc07526b27c7a2a57f9fcd7230845ff9d177ebcf87db117",
+      "same": false
+    },
+    {
+      "file": "vehicle_ui.py",
+      "desktop_sha256": "b469c1d12966459ad813d37c32fdecbccdd3b2ec5f3bacde61851e9cceb88695",
+      "repo_sha256": "186b4be28f6911cf721d7b41dca6025d762de1a5a9b2e66ee4c4b859159be709",
+      "same": false
+    },
+    {
+      "file": "motor_official_ui.py",
+      "desktop_sha256": "2cb98db98cd3a2ef0d2928ccf8bf178abc72b6bf7556164fbd703e3522b48da1",
+      "repo_sha256": "2cb98db98cd3a2ef0d2928ccf8bf178abc72b6bf7556164fbd703e3522b48da1",
+      "same": true
+    }
+  ],
+  "result": "8 PC STOP/disable frames and 4 screenshot replies have valid checksums; E4 is driver status, not bad reply checksum; desktop PC entry differs from current repository; intermittent driver rejection root cause not proven"
+}

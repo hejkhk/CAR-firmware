@@ -2,6 +2,8 @@
 from pathlib import Path
 import hashlib
 import json
+import re
+import ast
 
 
 def check_readme_text(text):
@@ -13,6 +15,56 @@ def check_readme_text(text):
     for required in ('PR #4', '699b3b2', 'PR #5', 'COM8', '524288',
                      '11次', '两个F103', '全链路', '仍待验收'):
         assert required in section, required
+
+
+def check_handoff_text(text):
+    # 只检查现行1～30章；明确标历史的正式修复表和原始附录不改写。
+    current = text.split('# 正式修复作用与验证', 1)[0]
+    def chapter(number):
+        part = current.split('# '+str(number)+' ', 1)[1]
+        return re.split(r'\n# \d+ ', part, maxsplit=1)[0]
+    blocks = re.findall(r'```powershell\r?\n(.*?)```', current, re.S)
+    for block in blocks:
+        assert 'Documents\\ChatGPT\\CAR' not in block, 'old executable root'
+        assert '--out ../' not in block, 'output outside canonical root'
+    for number in (22, 23):
+        assert "$R = 'C:\\Users\\Administrator\\Desktop\\407'" in chapter(number)
+        assert 'Set-Location -LiteralPath $R' in chapter(number)
+    config = chapter(23)
+    assert '本文复核中 ARM 检查实际退出 1' not in config
+    assert '87 checks' in config and '41 checks' in config and '均退出0' in config
+    deployment = chapter(26)
+    assert '不代表当前0.10.5已部署' not in deployment
+    assert '首烧三个目标' not in deployment
+    assert 'F407已安装当前20261009' in deployment and '两个F103待硬件齐备' in deployment
+    evidence = chapter(29).split('## 20261004历史证据', 1)[0]
+    assert 'PC122项' in evidence and '40/41' not in evidence and '当前为 96' not in current
+    assert 'docs/audit/20261009-workspace/e4/RESULTS.json' in evidence
+
+
+def check_e4_records(audit, root):
+    info = json.loads((audit / 'e4/manifest.json').read_text(encoding='utf-8'))
+    payload = (audit / 'e4/RESULTS.json').read_bytes()
+    assert len(payload) == info['bytes'] and hashlib.sha256(payload).hexdigest() == info['sha256']
+    record = json.loads(payload)
+    assert len(record['command_frames']) == 8 and len(record['screenshot_reply_frames']) == 4
+    # 提取真实生产构帧函数，不实例化GUI/串口；历史回包只验证转录字节。
+    tree = ast.parse((root / '103wit/PC/pc_vqf_module.py').read_text(encoding='utf-8'))
+    function = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                    and n.name == 'motor_build_command')
+    function.decorator_list = []
+    env = {}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), '<production motor_build_command>', 'exec'), env)
+    for row in record['command_frames']:
+        params = b'\x01' if int(row['cmd'], 16) == 0xFA else b''
+        frame = env['motor_build_command'](row['addr'], int(row['cmd'], 16), params)
+        assert frame == bytes.fromhex(row['frame'])
+    for row in record['command_frames'] + record['screenshot_reply_frames']:
+        frame = bytes.fromhex(row['frame'])
+        assert frame[0] == 0xC5 and frame[-1] == 0x5C
+        assert sum(frame[:-2]) & 255 == frame[-2]
+    # PC差异列是迁移前历史，不用它判定当前源漂移；没有实测CAN TX。
+    assert 'no motor command sent' in record['scope']
 
 
 def check_records():
@@ -64,6 +116,11 @@ def check_records():
     assert '检查需通过' not in change_log
     assert 'docs/audit/20261009-workspace/migration/MODIFIED.json' in change_log
     check_readme_text((root / 'README.md').read_text(encoding='utf-8'))
+    check_handoff_text((root / '交接文档.md').read_text(encoding='utf-8'))
+    check_e4_records(audit, root)
+    patch = json.loads((audit / 'historical_patch.json').read_text(encoding='utf-8'))
+    payload = (audit / patch['path']).read_bytes()
+    assert len(payload) == patch['bytes'] and hashlib.sha256(payload).hexdigest() == patch['sha256']
     print('RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; '
           'F407 readback and 11 samples; current docs consistent; no hardware operation')
 

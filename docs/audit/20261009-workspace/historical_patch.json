@@ -1,0 +1,9 @@
+{
+  "base": "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+  "historical_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+  "path": "migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch",
+  "sha256": "01605469f105da13da502137e9a3bfe54f89a17829cea9838f368b9d037a4507",
+  "bytes": 8439,
+  "scope": "Published exact historical diff for auditing even if a later squash omits the old PR objects. Apply-check only in an isolated base699b3b2 checkout, never blindly to the active workspace.",
+  "format": "Git full-index binary-capable zero-context diff; use git apply --unidiff-zero"
+}
