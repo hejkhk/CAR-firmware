@@ -1,0 +1,7 @@
+Historical E4 offline audit, now published for checkout inspection.
+RESULTS.json is byte-identical to the original local file; SHA256 and size in manifest.json.
+Inputs: eight offline PC STOP/disable frames and four screenshot-transcribed replies.
+Checks: C5 header, 5C tail, modulo256 additive checksum. E4 is a driver status.
+No actual CAN TX capture, serial exchange or motor command was performed; intermittent rejection root cause remains unproven.
+The desktop-vs-repo PC hash comparison describes the state before migration. It is not a claim that the current synchronized PC still differs.
+Recheck via python -B -X utf8 docs/audit/20261009-workspace/check_records.py.

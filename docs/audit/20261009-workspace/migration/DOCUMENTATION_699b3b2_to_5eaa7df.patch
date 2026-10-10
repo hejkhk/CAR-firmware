@@ -1,0 +1,57 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index d85af81ec2207aae12c9de1607bbc1496b5963bc..badf3391282d2b75c90d9a2b0b3638d12175d614 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -24 +24 @@
+-- 本仓库是开发入口；旧桌面工程保留为迁移前备份，不自动同步。保持三个工程相邻以及共享 Bootloader / TimeSync 源码关系。
++- 唯一工作目录为 `C:\Users\Administrator\Desktop\407`，该目录本身是 Git 仓库根目录。三下位机、PC、发布包、唯一交接、修改日志及后续测试证据都在此目录；禁止另建并行开发入口。旧 Documents\ChatGPT\CAR 工作副本只留作历史备份，不再开发或启动。保持三个工程相邻以及共享 Bootloader / TimeSync 源码关系。
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 4bbe09339bfd58ac1d7d3db756c6867ace20e068..3bbd72fa50be26565331631defc2804e359e35be 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -5 +5 @@
+-GitHub `hejkhk/CAR-firmware` 是本次迁移后的版本管理入口。首次本地工作副本位于 `C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware`。原 `C:\Users\Administrator\Desktop\407` 保留为迁移前备份，不自动同步。
++GitHub `hejkhk/CAR-firmware` 负责版本管理；用户指定唯一工作副本为 `C:\Users\Administrator\Desktop\407`，此目录本身是仓库根目录。2026-10-09已同步最新三工程、PC、发布包和完整文档，并迁入Git历史。原Documents工作副本停用，仅作历史备份；后续源码、构建、调试和证据均写在桌面407内。PC入口固定为 `103wit\PC\run_pc.bat`。
+diff --git a/README.md b/README.md
+index c168096bcd7fe2240543e0d878a7361562ee4f19..c68cef7abc6c34cff3d6494df274c22f47da0f47 100644
+--- a/README.md
++++ b/README.md
+@@ -6,0 +7,2 @@ GitHub 仓库名：`CAR-firmware`；项目中文名：**CAR下位机**。
++**唯一工作目录：`C:\Users\Administrator\Desktop\407`（目录本身为Git仓库根目录）。最新版PC入口：`103wit\PC\run_pc.bat`；三工程、发布包、交接文档和修改日志均在此目录。旧Documents工作副本停用。**
++
+diff --git a/交接文档.md b/交接文档.md
+index e7fc83fca91a0cccfb03f4de97b50e78093ae592..6ecbd885b7d82aea3cb5aeb82400e7dd232fd841 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -6,0 +7,10 @@
++## 当前实际部署与唯一工作目录（2026-10-09 20:54:23 +08:00更新）
++
++- 用户纠正目录要求：唯一工作目录为 `C:\Users\Administrator\Desktop\407`，此目录本身是 Git 仓库根目录；PC固定 `103wit\PC\run_pc.bat`，F407Project/103wit/103arm保持相邻，发布包在 `F407Project\Bootloader\release`。源码、构建、调试、交接、修改日志、后续证据都放这里，不再以 Documents 工作副本开发。
++- PR #4已由用户批准合并，main合并提交 `699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc`，审核源提交 `76e8da3b7e9691aebf50cfe80ad0b060ef0622f5`。以下旧批次“尚未合并/未烧录”描述为当时记录，不是当前状态。
++- 已将3575个受版本控制文件逐文件SHA256核对同步，并同步三工程Keil产物和共享Boot构建产物。旧桌面三工程完整备份在 `workspace_sync_20261009\original_desktop`；额外旧源文件也先存备份，避免旧源码进入新的发布快照。PCB/手册/旧ZIP等未覆盖。
++- 发现旧上位机实际启动自桌面103wit/PC，仅96项测试；本次同步PC到已审核122项版本。同步不会替换已运行进程中的Python模块；用户须关闭旧窗口再运行相同入口。不是修改协议/算法的新修复。
++- F407已安装20261009完整包。之前板上旧桌面应用缺16字节尾标记，与20261004元数据CRC不符，停在Bootloader0x08000B6A。首次安装包SHA256 `a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339`。实测完整524288字节回读匹配预期叠加，选项字节不变，复位后COM8枚举，11次约10秒观察主频168MHz、VTOR0x08020000、confirmed=1、fatal/CFSR/HFSR=0、tick/PPS递增、运动租约0。证据在 `usb_flash_20261009`；只验证F407启动/USB枚举/SWD运行，不声称跨板时间精度、运动或全部功能实机通过。
++- 电机截图E4为驱动器状态码，截图回包本身校验正确；PC停止/失能构帧离线通过，间歇拒绝的真实CAN发送帧根因尚未捕获，不把同步PC直接宣称修复E4。证据在 `motor_checksum_audit_20261009`。
++- 当前仅路径/部署记录文档更新在 `codex/desktop-workspace-20261009` 分支，不改固件/PC源码、不重建或重新烧录；后续仍需最新PR审查和用户批准合并。历史交接原文保留，过去的路径作为历史证据追溯。
++
+@@ -115 +125 @@ PPS 只有脉冲边沿，本身不携带日期、UTC 或设备身份。这里由
+-唯一开发入口是整个Git仓库，不是旧桌面备份。仓库：`hejkhk/CAR-firmware`；本机：`C:\Users\Administrator\Documents\ChatGPT\CAR\CAR-firmware`。其他开发者可克隆至自己的目录，保持三工程相邻。
++唯一开发入口是 `C:\Users\Administrator\Desktop\407` 内的整个Git仓库。仓库：`hejkhk/CAR-firmware`；其他开发者可克隆至自己的目录，保持三工程相邻。
+@@ -130 +140 @@ PPS 只有脉冲边沿，本身不携带日期、UTC 或设备身份。这里由
+-两个F103引用F407目录中的共享源，不能只复制单板目录。旧 `C:\Users\Administrator\Desktop\407` 保留为迁移前备份，不自动双向同步；旧ZIP不作为最新源。隔离验证/回滚资料位于仓库父目录，仅回滚文件副本，不代表设备固件回滚。
++两个F103引用F407目录中的共享源，不能只复制单板目录。桌面407现为唯一工作仓库；旧ZIP与 workspace_sync_20261009/original_desktop 仅作历史备份，不作为最新源。后续隔离验证/回滚资料放在桌面407内，仅回滚文件副本，不代表设备固件回滚。
+diff --git a/修改.md b/修改.md
+index 0e42b61af4804d8163cabb7d0bed2a3fa96fafc3..7afcf42b656def48f734db86e57b36b62948ef84 100644
+--- a/修改.md
++++ b/修改.md
+@@ -305,0 +306,10 @@ PPS交付依据：pps_sync_20261004/VERIFICATION.txt；版本F4070.10.2/F1031.1.
++## 2026-10-09 20:54:23 +08:00 — 恢复用户指定桌面407唯一工作目录，并记录F407实机部署
++
++- 原因：此前入Git后错误把Documents副本当开发入口，桌面仍保留旧F407/PC，导致用户从常用路径运行96项旧PC并用Keil旧应用下载；板上应用缺尾标记、旧元数据CRC失败，USB未启动。用户明确要求所有东西放桌面407。
++- 正式变更：桌面407迁入原Git历史与最新3575 tracked文件（三下位机/PC/九件发布包/完整文档），逐文件SHA核对；同步Keil和Boot构建产物，旧三工程完整备份到workspace_sync_20261009/original_desktop，旧额外源也先归档。只迁移部署，不改代码/协议/引脚/分区/机械运动门禁。PCB、手册和旧ZIP保留。
++- 文档：AGENTS.md、CONTRIBUTING.md、README.md、交接文档.md统一当前工作目录/PC启动入口；本条在修改.md按时间追加。旧Documents副本仅历史备份不再开发；所有后续源码/构建/测试证据位于桌面407内。历史原文路径不抹除。
++- 已完成部署：PR #4合并699b3b2，源76e8da3；F407完整20261009 FIRST_INSTALL通过SWD安装，完整512KiB回读符合预期，选项字节未改，USB CDC COM8，11样本/约10秒运行健康、启动确认、PPS/tick递增、运动租约0。备份/独立副本回滚测试证据放usb_flash_20261009；没有把文件回滚写成实机回滚。
++- 验证：旧桌面PC unittest discover 96项通过；同步后122项、tools/check_release.py、两个F103配置守卫、F407 PPS守卫与显式CRLF diff检查需通过，准确命令/输出/退出码封存在workspace_sync_20261009/VERIFICATION.txt。已核对现有发布包源快照不因路径变更而漂移。
++- 实际作用：用户同一桌面路径现在取得最新PC、固件工程、发布包和完整交接，不再误用平行开发目录；旧进程须退出后重启才能加载新版。电机E4间歇根因尚未查明，不宣称目录同步解决驱动器错误。跨板时间对齐与电机实测未完成；103-2保持运动锁定。
++- 当前分支：codex/desktop-workspace-20261009。用户本轮批准路径同步，不视为对新文档提交的合并批准；不直接main提交/推送。
++

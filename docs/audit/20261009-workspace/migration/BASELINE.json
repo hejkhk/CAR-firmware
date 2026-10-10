@@ -1,0 +1,11 @@
+{
+  "test": {
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\103wit\\PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "output": "................................................................................................\n----------------------------------------------------------------------\nRan 96 tests in 1.231s\n\nOK\n",
+    "exit": 0
+  },
+  "existing_overlap_files": 3468,
+  "original_hashes": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\original_sha256.json",
+  "exit": 0
+}

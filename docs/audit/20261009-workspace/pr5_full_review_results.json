@@ -1,0 +1,391 @@
+{
+  "scope": "Fresh main-only clone plus documentation-only synthetic squash fixture inside Desktop407. Fixture commit is not GitHub history. Production source/config/release and 11 original records unchanged. Active user Keil edit preserved and not covered by release PASS. No compilation, flashing, serial or motor operation.",
+  "baseline": {
+    "result": "BASELINE PASS: stale build roots/current chapters and local-only E4 evidence reproduced; actual PR ancestry contradicts claimed b7960e5",
+    "git_checks": [
+      {
+        "argv": [
+          "git",
+          "merge-base",
+          "--is-ancestor",
+          "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+          "94d253cc4ed8d3fb88a3328f42ed866b109fd454"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "",
+        "exit": 0
+      },
+      {
+        "argv": [
+          "git",
+          "cat-file",
+          "-t",
+          "b7960e5"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "fatal: Not a valid object name b7960e5\n",
+        "exit": 128
+      },
+      {
+        "argv": [
+          "git",
+          "ls-remote",
+          "origin",
+          "refs/heads/main",
+          "refs/heads/codex/desktop-workspace-20261009"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "94d253cc4ed8d3fb88a3328f42ed866b109fd454\trefs/heads/codex/desktop-workspace-20261009\n699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc\trefs/heads/main\n",
+        "exit": 0
+      },
+      {
+        "argv": [
+          "git",
+          "log",
+          "--format=%H %P",
+          "-4"
+        ],
+        "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+        "output": "94d253cc4ed8d3fb88a3328f42ed866b109fd454 7ebb31cfe4260f252130e0139b7531f0b664a710\n7ebb31cfe4260f252130e0139b7531f0b664a710 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9\n5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc\n699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc bc37c4072737b2aac8c823af27993b7b7ed50ce7 76e8da3b7e9691aebf50cfe80ad0b060ef0622f5\n",
+        "exit": 0
+      }
+    ],
+    "exit": 0
+  },
+  "fresh_fixture_commit": "d913b552e27b5422f745704488e8a0803a1da6c1",
+  "fresh_clone_checks": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "cat-file",
+        "-e",
+        "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9^{commit}"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "fatal: Not a valid object name 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9^{commit}\n",
+      "exit": 128
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "apply",
+        "--check",
+        "--unidiff-zero",
+        "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261009-workspace\\migration\\DOCUMENTATION_699b3b2_to_5eaa7df.patch"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--unidiff-zero",
+        "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261009-workspace\\migration\\DOCUMENTATION_699b3b2_to_5eaa7df.patch"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "C:/Users/Administrator/Desktop/407/docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch:20: trailing whitespace.\n**唯一工作目录：`C:\\Users\\Administrator\\Desktop\\407`（目录本身为Git仓库根目录）。最新版PC入口：`103wit\\PC\\run_pc.bat`；三工程、发布包、交接文档和修改日志均在此目录。旧Documents工作副本停用。**\nC:/Users/Administrator/Desktop/407/docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch:21: trailing whitespace.\n\nC:/Users/Administrator/Desktop/407/docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch:27: trailing whitespace.\n## 当前实际部署与唯一工作目录（2026-10-09 20:54:23 +08:00更新）\nC:/Users/Administrator/Desktop/407/docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch:28: trailing whitespace.\n\nC:/Users/Administrator/Desktop/407/docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch:29: trailing whitespace.\n- 用户纠正目录要求：唯一工作目录为 `C:\\Users\\Administrator\\Desktop\\407`，此目录本身是 Git 仓库根目录；PC固定 `103wit\\PC\\run_pc.bat`，F407Project/103wit/103arm保持相邻，发布包在 `F407Project\\Bootloader\\release`。源码、构建、调试、交接、修改日志、后续证据都放这里，不再以 Documents 工作副本开发。\nwarning: squelched 17 whitespace errors\nwarning: 22 lines add whitespace errors.\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "add",
+        "--",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/audit/20261009-workspace/VERIFICATION.txt",
+        "docs/audit/20261009-workspace/check_records.py",
+        "docs/audit/20261009-workspace/e4/RESULTS.json",
+        "docs/audit/20261009-workspace/e4/VERIFICATION.txt",
+        "docs/audit/20261009-workspace/e4/manifest.json",
+        "docs/audit/20261009-workspace/f407/BASELINE.json",
+        "docs/audit/20261009-workspace/f407/MODIFIED.json",
+        "docs/audit/20261009-workspace/f407/PROGRAM.json",
+        "docs/audit/20261009-workspace/f407/ROLLBACK.json",
+        "docs/audit/20261009-workspace/f407/RUNTIME.json",
+        "docs/audit/20261009-workspace/f407/VERIFICATION.txt",
+        "docs/audit/20261009-workspace/historical_patch.json",
+        "docs/audit/20261009-workspace/manifest.json",
+        "docs/audit/20261009-workspace/migration/BASELINE.json",
+        "docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch",
+        "docs/audit/20261009-workspace/migration/MIGRATION.json",
+        "docs/audit/20261009-workspace/migration/MODIFIED.json",
+        "docs/audit/20261009-workspace/migration/ROLLBACK.json",
+        "docs/audit/20261009-workspace/migration/VERIFICATION.txt",
+        "docs/audit/20261009-workspace/pr5_readme_review_results.json",
+        "docs/audit/20261009-workspace/pr5_review_results.json",
+        "docs/audit/20261009-workspace/test_current_docs.py",
+        "交接文档.md",
+        "修改.md"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "user.name=Audit Fixture",
+        "-c",
+        "user.email=fixture@invalid",
+        "commit",
+        "-m",
+        "Synthetic squash-like docs fixture; not a published commit"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "[codex/isolated-audit d913b55] Synthetic squash-like docs fixture; not a published commit\n 27 files changed, 1822 insertions(+), 32 deletions(-)\n create mode 100644 docs/audit/20261009-workspace/VERIFICATION.txt\n create mode 100644 docs/audit/20261009-workspace/check_records.py\n create mode 100644 docs/audit/20261009-workspace/e4/RESULTS.json\n create mode 100644 docs/audit/20261009-workspace/e4/VERIFICATION.txt\n create mode 100644 docs/audit/20261009-workspace/e4/manifest.json\n create mode 100644 docs/audit/20261009-workspace/f407/BASELINE.json\n create mode 100644 docs/audit/20261009-workspace/f407/MODIFIED.json\n create mode 100644 docs/audit/20261009-workspace/f407/PROGRAM.json\n create mode 100644 docs/audit/20261009-workspace/f407/ROLLBACK.json\n create mode 100644 docs/audit/20261009-workspace/f407/RUNTIME.json\n create mode 100644 docs/audit/20261009-workspace/f407/VERIFICATION.txt\n create mode 100644 docs/audit/20261009-workspace/historical_patch.json\n create mode 100644 docs/audit/20261009-workspace/manifest.json\n create mode 100644 docs/audit/20261009-workspace/migration/BASELINE.json\n create mode 100644 docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch\n create mode 100644 docs/audit/20261009-workspace/migration/MIGRATION.json\n create mode 100644 docs/audit/20261009-workspace/migration/MODIFIED.json\n create mode 100644 docs/audit/20261009-workspace/migration/ROLLBACK.json\n create mode 100644 docs/audit/20261009-workspace/migration/VERIFICATION.txt\n create mode 100644 docs/audit/20261009-workspace/pr5_readme_review_results.json\n create mode 100644 docs/audit/20261009-workspace/pr5_review_results.json\n create mode 100644 docs/audit/20261009-workspace/test_current_docs.py\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "d913b552e27b5422f745704488e8a0803a1da6c1\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "cat-file",
+        "-e",
+        "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9^{commit}"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "fatal: Not a valid object name 5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9^{commit}\n",
+      "exit": 128
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check",
+        "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261009-workspace/test_current_docs.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.074s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261009-workspace/check_records.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "103wit/PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.191s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/check_release.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "103wit/check_cubemx_ota.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "103arm/check_cubemx_ota.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "F407Project/Tests/check_pps_config.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009\\main_only_clone",
+      "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n",
+      "exit": 0
+    },
+    {
+      "argv": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "$bad=0; Get-ChildItem -LiteralPath 'C:\\Users\\Administrator\\Desktop\\407\\pr5_full_docs_review_20261009' -Filter 'current_example_*.ps1' | ForEach-Object { $tok=$null; $err=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tok,[ref]$err); if($err.Count){$err|ForEach-Object{Write-Output $_};$bad++} }; if($bad){exit 1}; Write-Output 'POWERSHELL PARSE PASS: all current examples parse; none executed'"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "POWERSHELL PARSE PASS: all current examples parse; none executed\n",
+      "exit": 0
+    }
+  ],
+  "historical_patch_reconstructs_exact_five_files": {
+    "AGENTS.md": "a56b67d76bbc89e4e3ce9a0227e130f4089a4647d49713ed1c640451e0aad6bd",
+    "CONTRIBUTING.md": "0b3536d4b4e3c230993f02dcbf3133de07067115eb632e89a9d599c8e4dec37d",
+    "README.md": "39864af575ee3976196413f05dd79d3dfd13c00d995565563d3a00f2b5a36a98",
+    "交接文档.md": "3c397988d1794f875fbfd674a2fa6629760724865a39a1f051cf83d1a6778c69",
+    "修改.md": "5d9e33f7f691f5e7b2a222e43a628dee6d0d5a6221ece7eb6f5f9ad95eee5268"
+  },
+  "result": "MODIFIED PASS: 12 docs tests, PC122, release9 and 3 guards; main-only/squash fixture and historical patch pass; unrelated bytes preserved",
+  "exit": 0,
+  "rollback": {
+    "phase": "ROLLBACK",
+    "result": "ROLLBACK PASS: six original document/checker hashes restored in isolated copy; active canonical instructions retained; Keil edit and devices unchanged",
+    "exit": 0
+  },
+  "baseline_phase": {
+    "phase": "BASELINE",
+    "result": "BASELINE PASS: stale build roots/current chapters and local-only E4 evidence reproduced; actual PR ancestry contradicts claimed b7960e5",
+    "exit": 0
+  },
+  "modified_phase": {
+    "phase": "MODIFIED",
+    "result": "MODIFIED PASS: 12 docs tests, PC122, release9 and 3 guards; main-only/squash fixture and historical patch pass; unrelated bytes preserved",
+    "exit": 0
+  },
+  "new_links_verified": [
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/e4/manifest.json"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/pr5_review_results.json"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/migration/MODIFIED.json"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/migration/ROLLBACK.json"
+    },
+    {
+      "file": "交接文档.md",
+      "target": "docs/audit/20261009-workspace/e4/RESULTS.json"
+    },
+    {
+      "file": "修改.md",
+      "target": "docs/audit/20261009-workspace/pr5_full_review_results.json"
+    }
+  ],
+  "git_version": "git version 2.54.0.windows.1",
+  "existing_keil_edit": {
+    "path": "F407Project/MDK-ARM/F407Project.uvprojx",
+    "sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+    "untouched_and_not_staged": true
+  },
+  "actual_staged_diff": {
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "range": "94d253c -> staged docs; pre-existing Keil edit not included",
+    "output": "",
+    "exit": 0
+  }
+}

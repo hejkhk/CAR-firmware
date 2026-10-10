@@ -1,0 +1,16 @@
+{
+  "branch": {
+    "command": "git switch -c codex/desktop-workspace-20261009 origin/main",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "output": "branch 'codex/desktop-workspace-20261009' set up to track 'origin/main'.\nSwitched to a new branch 'codex/desktop-workspace-20261009'\n",
+    "exit": 0
+  },
+  "source": "C:\\Users\\Administrator\\Documents\\ChatGPT\\CAR\\CAR-firmware",
+  "target": "C:\\Users\\Administrator\\Desktop\\407",
+  "tracked_files_verified": 3575,
+  "original_files_verified": 3468,
+  "backup": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\original_desktop",
+  "source_head": "76e8da3b7e9691aebf50cfe80ad0b060ef0622f5",
+  "main": "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+  "old_location_preserved": true
+}

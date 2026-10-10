@@ -1,0 +1,39 @@
+PR #5 review correction: published historical audit records
+These are the already-executed 2026-10-09 records, published without byte changes.
+They are NOT new hardware tests. Original paths/commands in raw VERIFICATION.txt
+remain historical; do not execute the old migration/flash transactions blindly.
+Canonical active workspace: C:\Users\Administrator\Desktop\407.
+Migration records: migration/BASELINE.json (96 tests), MODIFIED.json (122 tests,
+release and three guards, explicit CRLF working-tree diff; each exit 0),
+ROLLBACK.json (isolated PC copy only), MIGRATION.json, VERIFICATION.txt.
+Hardware records: f407/BASELINE.json, PROGRAM.json, MODIFIED.json, RUNTIME.json,
+ROLLBACK.json, VERIFICATION.txt. Full 524288-byte readback before reset matched;
+options unchanged; COM8, 11 SWD samples over about 10 seconds. No serial protocol,
+motor, three-board PPS alignment, power-cut OTA or full acceptance was performed.
+Raw binary backups remain local, are identified by SHA256 in these records and
+are not shipped here. A fresh clone can audit recorded outcomes and hash/record
+consistency; it cannot independently reproduce a past hardware observation.
+Historical diff audit (actually executed): Git2.54.0.windows.1, base699b3b2 -> 5eaa7df, exit0/empty output. Original full commands remain in migration/VERIFICATION.txt as past evidence, not prerequisites for a new checkout.
+Actual PR history at reviewed94d253c is 699b3b2 -> 5eaa7df -> 7ebb31c -> 94d253c. The review's b7960e5 is not a resolvable object here. Future squash merges can legitimately omit intermediate PR commits.
+Fresh-checkout instructions (full history, repository root; no old PR ref required):
+git --version
+git merge-base --is-ancestor 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc HEAD
+git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc HEAD
+For a shallow checkout, obtain base history first; do not treat a missing object as a successful diff. Record actual HEAD/version/output/exit when rerunning.
+The exact historical699b3b2 -> 5eaa7df patch is shipped as migration/DOCUMENTATION_699b3b2_to_5eaa7df.patch, size/hash in historical_patch.json, independent of old PR object availability. Use git apply --check --unidiff-zero for this zero-context patch only in an isolated base699b3b2 fixture, not the active workspace which already contains the changes.
+E4 evidence: e4/RESULTS.json and manifest.json are byte-identical historical offline records. e4/VERIFICATION.txt states inputs/limits; no actual CAN TX root cause was captured.
+Reproduce record consistency: python -B -X utf8 docs/audit/20261009-workspace/check_records.py
+Manifest records original locations, sizes and SHA256; payloads retain all literal
+commands, outputs and exit statuses. Live source modifications after the migration
+are not retroactively covered by these historical PASS results.
+
+2026-10-10 PR5 audit guard correction (reviewed978481e):
+Root validation_runs/ is generated offline regression output and ignored by .gitignore.
+Selected reviewed evidence remains under docs/audit/; this directory is not ignored.
+check_records.py uses 49 explicit require/AuditError checks, retained in normal,
+-O, -OO and PYTHONOPTIMIZE=1 modes. Invalid records exit nonzero without PASS.
+Reproduce negative/control/ignore tests: python -B -X utf8 -m unittest discover
+-s docs/audit/20261009-workspace -p test_*.py (22 tests). Repeat with -OO.
+Exact original failure and modified argv/cwd/environment/output/exit are in
+pr5_optimized_review_results.json. Immutable historical payloads are unchanged;
+these new offline tests are not new deployment or physical alignment acceptance.

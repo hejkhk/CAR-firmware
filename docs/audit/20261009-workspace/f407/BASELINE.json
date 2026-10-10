@@ -1,0 +1,14 @@
+{
+  "identity": {
+    "idcode": "0x101f6413",
+    "uid": "580033000851343039363234",
+    "flash_kib": 512,
+    "options": "ffaa0055ffaa0055ffff0000ffff0000",
+    "optcr": "0xfffaaed"
+  },
+  "original_sha256": "d4759398eea7656817907d6c9d47ba38665c66eb2a95322c1460eab5249dd3fd",
+  "expected_sha256": "eb540d8f137d75f97596dd5ebd47df034308881abed84f8425448e6e6b40c768",
+  "changed_bytes": 56587,
+  "result": "BASELINE PASS: two full 524288-byte reads identical; original Flash/options backed up; package SHA256 verified",
+  "exit": 0
+}

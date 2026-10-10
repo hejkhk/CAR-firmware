@@ -1,0 +1,74 @@
+{
+  "scope": "Historical 2026-10-09 migration and F407 deployment records; byte-identical publication, not new test execution or flashing. Raw original commands/paths are historical; local binary backups are not included.",
+  "migration_source_head": "5eaa7dfdf18f2e9cc1835b0c385b758e6b8657c9",
+  "approved_firmware_source": "76e8da3b7e9691aebf50cfe80ad0b060ef0622f5",
+  "merged_main": "699b3b29c60925e57cb6ad2b7eb8b0ec5b8473fc",
+  "files": [
+    {
+      "path": "migration/BASELINE.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\BASELINE.json",
+      "sha256": "73e8d0fbfd76e883ca83623c3d175c5de7d74cf429c8175ea0a59d7ebb61db4c",
+      "bytes": 656
+    },
+    {
+      "path": "migration/MODIFIED.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\MODIFIED.json",
+      "sha256": "3db5e3d533e6fadaa3fa835bf9478aefbb3d25b135b501eb1b6ae007c1455c21",
+      "bytes": 2544
+    },
+    {
+      "path": "migration/ROLLBACK.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\ROLLBACK.json",
+      "sha256": "806213b20fb4a39e4739619d61ac6ae6c411778307ee6dec428525d1e1650e1b",
+      "bytes": 298
+    },
+    {
+      "path": "migration/MIGRATION.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\MIGRATION.json",
+      "sha256": "0f91fec648713fdd4d2ac70ad9e6448a941dd81c8c21ced8626f0b6f9c28466e",
+      "bytes": 781
+    },
+    {
+      "path": "migration/VERIFICATION.txt",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\workspace_sync_20261009\\VERIFICATION.txt",
+      "sha256": "0414cd78687c260051d81010c15d7cc00e4fe59a6a8b71914948d3cf5a995901",
+      "bytes": 8275
+    },
+    {
+      "path": "f407/BASELINE.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\BASELINE.json",
+      "sha256": "e4e1ac291bf9a76f6054df09c8a99a8cd3428bc4c042ac631c9db50716fd1a65",
+      "bytes": 544
+    },
+    {
+      "path": "f407/PROGRAM.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\PROGRAM.json",
+      "sha256": "030a4a7bc578b01ace619c3fb69bb8f7ce26202fd2ca32c3f109529094c4607d",
+      "bytes": 188
+    },
+    {
+      "path": "f407/MODIFIED.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\MODIFIED.json",
+      "sha256": "2ccf1e8a9b1c096bb29e21b48c3fefe890d6b18fc7cb854a84aa6ff2fa73382a",
+      "bytes": 315
+    },
+    {
+      "path": "f407/RUNTIME.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\RUNTIME.json",
+      "sha256": "d0f7a4bc8333906a5ed4968c7b50263112d06d3211437f3043ba9aed889029a1",
+      "bytes": 5877
+    },
+    {
+      "path": "f407/ROLLBACK.json",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\ROLLBACK.json",
+      "sha256": "991e0dd2b99480b9db1069c3d663df15e2d278891b585e597b835b521fffbb06",
+      "bytes": 295
+    },
+    {
+      "path": "f407/VERIFICATION.txt",
+      "original_local_path": "C:\\Users\\Administrator\\Desktop\\407\\usb_flash_20261009\\VERIFICATION.txt",
+      "sha256": "1a29e26aafed58fd975410100d3fbf3071bacaff13e804618991148d2c3182fc",
+      "bytes": 14278
+    }
+  ]
+}

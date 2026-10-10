@@ -1,0 +1,8 @@
+{
+  "result": "MODIFIED PASS: full Flash verified; 11 runtime samples healthy; boot confirmed; USB CDC COM8; motion lease inactive",
+  "exit": 0,
+  "ports": [
+    "COM8"
+  ],
+  "hardware_scope": "F407 startup/USB enumeration/SWD runtime only; no serial protocol/motor/103/PPS external alignment acceptance"
+}

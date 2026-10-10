@@ -44,3 +44,6 @@ recordings/
 *.zip
 Thumbs.db
 Desktop.ini
+
+# Generated regression evidence stays in the workspace, not in commits.
+/validation_runs/

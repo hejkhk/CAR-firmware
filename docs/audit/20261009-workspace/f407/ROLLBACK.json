@@ -1,0 +1,6 @@
+{
+  "result": "ROLLBACK PASS: isolated copy restored to original SHA256; old missing-trailer state restored in copy; device retains installed firmware",
+  "exit": 0,
+  "restored_sha256": "d4759398eea7656817907d6c9d47ba38665c66eb2a95322c1460eab5249dd3fd",
+  "device_rollback_tested": false
+}
