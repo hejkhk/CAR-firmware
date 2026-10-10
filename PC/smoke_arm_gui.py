@@ -6,6 +6,9 @@ from test_vehicle import status
 from test_arm_info import sample, READ_FUNCTIONS
 app=App();app.withdraw();errors=[]
 app.report_callback_exception=lambda *args:errors.append(str(args))
+# 先完成Tk/Matplotlib首次布局，再启动模拟事务；不让初始化耗时污染接收年龄。
+# 不放宽生产代码的250ms队列门禁，也不把布局预热说成串口实测。
+app.update()
 app.ser=type('SimulatedSerial',(),{'is_open':True,'close':lambda self:None})()
 app.serial_tx_queue=queue.Queue(maxsize=128)
 app.vehicle.connected()

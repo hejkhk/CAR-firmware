@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib
 
-SOURCE_FOLDERS = ('F407Project', '103wit', '103arm', 'tools')
+SOURCE_FOLDERS = ('F407Project', '103wit', '103arm', 'PC', 'tools')
 SOURCE_SUFFIXES = {'.c', '.cpp', '.h', '.hpp', '.s', '.sct', '.uvprojx', '.ioc', '.py'}
 EXCLUDED_PARTS = {'build', '__pycache__', 'release'}
 

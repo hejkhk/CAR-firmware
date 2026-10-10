@@ -59,7 +59,7 @@ def check_e4_records(audit, root):
     record = json.loads(payload)
     require(len(record['command_frames']) == 8 and len(record['screenshot_reply_frames']) == 4, "audit condition failed: len(record['command_frames']) == 8 and len(record['screenshot_reply_frames']) == 4")
     # 提取真实生产构帧函数，不实例化GUI/串口；历史回包只验证转录字节。
-    tree = ast.parse((root / '103wit/PC/pc_vqf_module.py').read_text(encoding='utf-8'))
+    tree = ast.parse((root / 'PC/pc_vqf_module.py').read_text(encoding='utf-8'))
     function = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
                     and n.name == 'motor_build_command')
     function.decorator_list = []

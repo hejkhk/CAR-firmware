@@ -58,7 +58,7 @@ class ReleaseSemanticTests(unittest.TestCase):
         build = json.loads((ROOT / REL / 'BUILD_MANIFEST.json').read_text(encoding='utf-8'))
         # Use the frozen package's complete snapshot; copy unlisted source too so positive
         # verification detects stale packages instead of silently hiding new inputs.
-        for folder in ('F407Project', '103wit', '103arm', 'tools'):
+        for folder in ('F407Project', '103wit', '103arm', 'PC', 'tools'):
             for p in (ROOT / folder).rglob('*'):
                 if (p.is_file() and p.suffix.lower() in
                     {'.c', '.cpp', '.h', '.hpp', '.s', '.sct', '.uvprojx', '.ioc', '.py'} and
@@ -112,6 +112,14 @@ class ReleaseSemanticTests(unittest.TestCase):
 
     def test_new_checker_source_not_in_manifest(self):
         (self.fixture / 'tools/new_guard.py').write_text('value=1\n')
+        self.check()
+
+    def test_new_pc_source_not_in_manifest(self):
+        (self.fixture / 'PC/new_unlisted.py').write_text('value=1\n')
+        self.check()
+
+    def test_deleted_pc_source(self):
+        (self.fixture / 'PC/vehicle_protocol.py').unlink()
         self.check()
 
     def test_deleted_source(self):

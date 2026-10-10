@@ -2,9 +2,9 @@
 
 ## 工作目录
 
-GitHub `hejkhk/CAR-firmware` 负责版本管理；用户指定唯一工作副本为 `C:\Users\Administrator\Desktop\407`，此目录本身是仓库根目录。2026-10-09已同步最新三工程、PC、发布包和完整文档，并迁入Git历史。原Documents工作副本停用，仅作历史备份；后续源码、构建、调试和证据均写在桌面407内。PC入口固定为 `103wit\PC\run_pc.bat`。
+GitHub `hejkhk/CAR-firmware` 负责版本管理；用户指定唯一工作副本为 `C:\Users\Administrator\Desktop\407`，此目录本身是仓库根目录。2026-10-09已同步最新三工程、PC、发布包和完整文档，并迁入Git历史。原Documents工作副本停用，仅作历史备份；后续源码、构建、调试和证据均写在桌面407内。PC入口固定为 `PC\run_pc.bat`。
 
-其他开发者克隆整个仓库，保持 F407Project、103wit、103arm 三个目录相邻。PC 当前目录为 103wit/PC；不要只复制某一个板卡而遗漏共享源码。
+其他开发者克隆整个仓库，保持 F407Project、103wit、103arm 三个目录相邻。PC 当前目录为 PC；不要只复制某一个板卡而遗漏共享源码。
 
 ## 独立分支与用户批准合并（2026-10-09确认）
 

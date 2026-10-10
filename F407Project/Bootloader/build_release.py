@@ -82,6 +82,6 @@ dirty=subprocess.run(['git','status','--porcelain'],cwd=ROOT,capture_output=True
 evidence={'package_version':VERSION,'git_base_commit':git.stdout.strip() if git.returncode==0 else None,
           'worktree_dirty':bool(dirty.stdout) if dirty.returncode==0 else None,
           'source_sha256':inputs,'application_axf_sha256':axf_inputs(),'artifacts':manifest,'hardware_validated':False,
-          'source_note':'Source/config/test Python/C/C++/ASM files under three projects and tools, excluding build/release; not a claim that every recorded file is a linker dependency.'}
+          'source_note':'Source/config/test Python/C/C++/ASM files under three projects, root PC and tools, excluding build/release; not a claim that every recorded file is a linker dependency.'}
 (DIST/'BUILD_MANIFEST.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning')

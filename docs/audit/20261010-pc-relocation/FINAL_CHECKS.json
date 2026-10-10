@@ -1,0 +1,91 @@
+{
+  "unrelated_original_files_preserved": 3582,
+  "historical_handoff_suffix_byte_identical": true,
+  "legacy_pc_full_hash_identical": true,
+  "release_snapshot_only_live_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "git_version": "git version 2.54.0.windows.1",
+  "tests": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "final active documentation and moved PC; no serial opened",
+      "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.141s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "tools/test_pc_layout.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "final active documentation and moved PC; no serial opened",
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.748s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/audit/20261009-workspace",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "final active documentation and moved PC; no serial opened",
+      "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 6.889s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-OO",
+        "docs/audit/20261009-workspace/check_records.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "final active documentation and moved PC; no serial opened",
+      "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "Git9a3f76f -> staged candidate; user Keil edit excluded",
+      "output": "",
+      "exit": 0
+    }
+  ],
+  "exit": 0
+}

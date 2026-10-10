@@ -28,7 +28,7 @@ class AuditGuardTests(unittest.TestCase):
         shutil.copytree(ROOT / AUDIT, self.root / AUDIT,
                         ignore=shutil.ignore_patterns('__pycache__'))
         for rel in ('.gitignore', 'README.md', '交接文档.md', '修改.md',
-                    '103wit/PC/pc_vqf_module.py'):
+                    'PC/pc_vqf_module.py'):
             target = self.root / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, target)

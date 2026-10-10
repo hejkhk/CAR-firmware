@@ -1,0 +1,47 @@
+{
+  "command": "ROLLBACK.sh -> transaction.py ROLLBACK",
+  "input": "new independent rollback_candidate; original file backups",
+  "restored_hashes": 3600,
+  "tests": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "103wit/PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\rollback_candidate",
+      "input": "offline files; no device IO",
+      "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.549s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/audit/20261009-workspace",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\rollback_candidate",
+      "input": "offline files; no device IO",
+      "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 7.707s\n\nOK\n",
+      "exit": 0
+    }
+  ],
+  "exit": 0,
+  "output": "ROLLBACK PASS: all original tracked/source-PC/legacy-PC hashes restored; PC122 and audit22 pass; active root PC remains changed; Keil edit preserved; no device operation"
+}

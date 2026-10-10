@@ -4,7 +4,7 @@
 
 GitHub 仓库名：`CAR-firmware`；项目中文名：**CAR下位机**。
 
-**唯一工作目录：`C:\Users\Administrator\Desktop\407`（目录本身为Git仓库根目录）。最新版PC入口：`103wit\PC\run_pc.bat`；三工程、发布包、交接文档和修改日志均在此目录。旧Documents工作副本停用。**
+**唯一工作目录：`C:\Users\Administrator\Desktop\407`（目录本身为Git仓库根目录）。最新版PC入口：`PC\run_pc.bat`；三工程、发布包、交接文档和修改日志均在此目录。旧Documents工作副本停用。**
 
 > **20261009软件修复已通过PR #4合入main（699b3b2），F407完成完整包安装及启动/USB枚举初验，尚未完成三板实机验收。** 同行复核确认的配置、发布一致性、时间戳和回复关联问题已修改正式工程并增加回归；三工程0错误/0警告，PC122项通过。103-2运动、回零、轨迹仍锁定。详见 [当前状态](#8-已知问题与当前验证状态) 和 [本轮修复说明](docs/同行评价复核与正式修复-20261008.md)。
 
@@ -12,8 +12,10 @@ GitHub 仓库名：`CAR-firmware`；项目中文名：**CAR下位机**。
 
 - **[交接文档.md](交接文档.md)**：唯一完整交接，从架构/配置/接线/协议/时间戳/升级到构建验收，并内嵌最初时间戳修复以来的历史和全部原始技术细节；不按日期拆文件。
 - **[修改.md](修改.md)**：按时间从最初修复到现在逐项记录文件、行为变化、实际作用、验证和待完成项。
-- 初次全量交付通过 [PR #2](https://github.com/hejkhk/CAR-firmware/pull/2) 合入；20261009审查修复与维护规则通过 [PR #4](https://github.com/hejkhk/CAR-firmware/pull/4) 合入main（699b3b2）。当前 [PR #5](https://github.com/hejkhk/CAR-firmware/pull/5) 是工作目录/部署记录与文档修正，未经用户批准不合并。
+- 初次全量交付通过 [PR #2](https://github.com/hejkhk/CAR-firmware/pull/2) 合入；20261009审查修复与维护规则通过 [PR #4](https://github.com/hejkhk/CAR-firmware/pull/4) 合入main（699b3b2）。[PR #5](https://github.com/hejkhk/CAR-firmware/pull/5) 已按用户批准合并（9a3f76f）；本次独立PC目录迁移在新分支codex/pc-root-20261010进行，另开PR等待审核批准。
 - [目录同步与F407限定初验原始审计记录](docs/audit/20261009-workspace/VERIFICATION.txt) 已随仓库公开，含实际命令、原样输出、退出码及记录哈希；历史通过不代表后续本地修改或三板全功能已验收。
+
+**2026-10-10目录调整：** 上位机已独立到根目录`PC`，共享CLI/回归/打包路径同步。PC122项、目录7项、发布语义18项及完整16组回归通过；三应用/三Boot重新构建，九件固件字节不变，无需因移动文件夹重烧。旧rootpc完整归档，旧103wit/PC仅剩被进程占用的空目录。详见[本批实际验证](docs/audit/20261010-pc-relocation/RESULTS.json)，新分支待PR审核和用户批准。
 
 ## 1. 系统组成
 
@@ -22,7 +24,7 @@ GitHub 仓库名：`CAR-firmware`；项目中文名：**CAR下位机**。
 | `F407Project` | STM32F407VET6，整车主控 | FreeRTOS 任务调度、USB PC 接口、四电机 CAN 网关、双 F103 串口桥接、主时钟与 PPS 输出、维护及升级管理 | 0.10.5 |
 | `103wit` / 103-1 | STM32F103C8T6，惯导节点 | JY901B 读取、VQF 姿态处理、标定与诊断、UART / PPS 对时、外部 Flash 升级暂存 | 1.1.8 |
 | `103arm` / 103-2 | STM32F103C8T6，机械臂采集节点 | 六电机只读查询、原始回包和诊断、原点 / 急停输入、UART / PPS 对时、升级适配 | 1.0.2 |
-| `103wit/PC` | Python PC 联调程序 | 单串口会话、姿态与整车 UI、底盘 / 机械臂信息、时间同步诊断、JSONL 记录、维护及 OTA | 与上述协议配套 |
+| `PC` | Python PC 联调程序 | 单串口会话、姿态与整车 UI、底盘 / 机械臂信息、时间同步诊断、JSONL 记录、维护及 OTA | 与上述协议配套 |
 
 版本字段并不能代替 Git 提交号和镜像 SHA256；后续交付同时记录这三项。
 
@@ -84,7 +86,7 @@ CAR-firmware/
 │   │   └── release/        20261009离线重建镜像、SHA256及源/AXF指纹
 │   └── Tests/              PPS、桥接、同步寿命及稳定性回归
 ├── 103wit/                 103-1 .ioc、Core、驱动、CubeMX 守卫
-│   └── PC/                 当前有效的 PC 联调程序与单元测试
+├── PC/                     当前有效的 PC 联调程序与单元测试
 ├── 103arm/                 103-2 .ioc、Core、驱动、测试、CubeMX 守卫
 ├── docs/                   协议、历史交接、硬件与最新审核文档
 │   ├── audit/20261007/     本次审核日志、复现 C 夹具与结果记录
@@ -92,7 +94,7 @@ CAR-firmware/
 └── tools/                  入库完整性检查工具
 ```
 
-三个工程必须保持相邻：F103 工程使用 F407 目录中的共享 Bootloader / TimeSync 源码。当前 PC 入口位于 `103wit/PC`；旧桌面 `pc`、`wit` 目录未作为当前版本重复入库。
+三个工程必须保持相邻：F103 工程使用 F407 目录中的共享 Bootloader / TimeSync 源码。当前 PC 入口位于根目录 `PC`。原根目录旧版`pc`已完整归档到`validation_runs/pc_relocation_20261010/legacy_pc`，不与新上位机混合；旧`wit`仍仅历史资料。
 
 ## 4. 关键接线
 
@@ -182,18 +184,18 @@ python -B -X utf8 -m unittest discover -s docs/audit/20261009-workspace -p test_
 ### PC 联调程序
 
 ```powershell
-python -m pip install -r 103wit/PC/requirements.txt
-python -X utf8 -m unittest discover -s 103wit/PC -p "test_*.py"
-python -X utf8 103wit/PC/pc_vqf_module.py
+python -m pip install -r PC/requirements.txt
+python -X utf8 -m unittest discover -s PC -p "test_*.py"
+python -X utf8 PC/pc_vqf_module.py
 ```
 
-也可双击 `103wit/PC/run_pc.bat`。PC 单元测试不需要连接设备；真实 USB 串口联调是单独验收步骤。
+也可双击 `PC/run_pc.bat`。PC 单元测试不需要连接设备；真实 USB 串口联调是单独验收步骤。
 
 ## 8. 已知问题与当前验证状态
 
-2026-10-09已正式修复PR #2五项反馈及PC队列先清理遗漏，最新详细作用/验证见唯一[交接文档](交接文档.md#2026-10-09-pr-2五项反馈及相关遗漏的正式修复)，该源码与三目标包已通过PR #4合入main（699b3b2，审核源76e8da3）。当前待审的是PR #5的目录/部署记录和文档修正，不是功能修复仍待合并；PR #5需用户批准后才能合并。2026-10-08的历史逐项判断见 [同行评价复核与正式修复](docs/同行评价复核与正式修复-20261008.md)。原20261007审核作为历史证据保留。
+2026-10-09已正式修复PR #2五项反馈及PC队列先清理遗漏，最新详细作用/验证见唯一[交接文档](交接文档.md#2026-10-09-pr-2五项反馈及相关遗漏的正式修复)，该源码与三目标包已通过PR #4合入main（699b3b2，审核源76e8da3）。PR #5文档与审计修正已由用户批准合入main（9a3f76f，审核源2a70b63）。本批根目录PC迁移在`codex/pc-root-20261010`分支，尚待新PR审核和用户批准，不沿用PR #5合并授权。2026-10-08的历史逐项判断见 [同行评价复核与正式修复](docs/同行评价复核与正式修复-20261008.md)。原20261007审核作为历史证据保留。
 
-编译/离线回归数据来自20261009正式修复批次，当时未进行硬件操作；后续F407安装与限定初验单独列出，原始命令、输出和观测见[已公开审计](docs/audit/20261009-workspace/VERIFICATION.txt)。此次README修正没有重新编译、烧录或操作串口。
+编译/离线回归数据来自20261009正式修复批次，当时未进行硬件操作；后续F407安装与限定初验单独列出，原始命令、输出和观测见[已公开审计](docs/audit/20261009-workspace/VERIFICATION.txt)。此前README修正批次没有重编译或硬件操作；本批PC搬迁为更新完整源快照在隔离已审配置副本全量重编译，具体结果见下方迁移说明。
 
 | 项目 | 当前结果 |
 |---|---|
@@ -220,7 +222,7 @@ python -X utf8 103wit/PC/pc_vqf_module.py
 - [底盘四电机网关协议](docs/F407四电机CAN网关协议.md)
 - [PPS 接线与验收](F407Project/PPS同步联动与验收-20261004.md)
 - [103-2 联动与只读采集](103arm/103-2联动与验收-20261004.md)
-- [PC 使用说明](103wit/PC/PC-RTOS上位机使用说明-20261003.md)
+- [PC 使用说明](PC/PC-RTOS上位机使用说明-20261003.md)
 - [Bootloader 分区与维护流程](F407Project/Bootloader/README-OTA-20261003.md)
 - [Git 版本管理约定](CONTRIBUTING.md)
 

@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "PYTHONPATH": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\test_deps"
+    },
+    "exit": 0,
+    "output": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "PC/smoke_arm_gui.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "PYTHONPATH": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\test_deps"
+    },
+    "exit": 0,
+    "output": "GUI_SIMULATION PASS: 3s event loop; five existing streams plus all 126 joint/function records; shared ACK/time-sync; no motion; no Tk callback errors\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/run_regressions.py",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\validation_runs\\relocation"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "PYTHONPATH": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\test_deps"
+    },
+    "exit": 0,
+    "output": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nboot EXIT 0\nstorage EXIT 0\nREGRESSION_SUITE 16 FAILURES 0\n"
+  }
+]

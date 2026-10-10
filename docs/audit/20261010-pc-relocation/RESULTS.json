@@ -1,0 +1,74 @@
+{
+  "base": "9a3f76f233aba55de65a64d8a99743b51a117322",
+  "branch": "codex/pc-root-20261010",
+  "change": "103wit/PC -> PC; 22 tracked files; CLI/test/documentation paths and release source scope updated",
+  "scope": "Offline rebuild/regression and file-copy rollback only; no flashing, serial, CAN or motion; 103-2 stays locked",
+  "local_user_keil_sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+  "build_configuration": "Isolated candidate_source uses approved Git Keil configuration, not the uncommitted user edit; full three application rebuilds and three boots; exact source and AXF hashes in BUILD_MANIFEST",
+  "dependencies": {
+    "unicorn": "2.1.4",
+    "pyelftools": "0.32",
+    "location": "validation_runs/pc_relocation_20261010/test_deps",
+    "via": "PYTHONPATH; no existing environment modified"
+  },
+  "results": {
+    "pc_tests": 122,
+    "layout_tests": 7,
+    "release_semantic_tests": 18,
+    "regression_groups": 16,
+    "regression_failures": 0,
+    "audit_tests": 22,
+    "unchanged_firmware_artifacts": 9
+  },
+  "initial_failures": "GUI baseline/candidate failed because first Tk layout expired mock transactions; test-only app.update warmup fixed it. Full regression first failed for absent Unicorn; local pinned dependencies fixed execution environment. Initial raw failures are retained, not represented as PASS.",
+  "legacy_pc": "Previous untracked root pc kept intact at validation_runs/pc_relocation_20261010/legacy_pc, original hash-verified backups retained",
+  "old_folder": "103wit/PC contains no files; empty Windows directory still held by another process. It is not Git-tracked and is not an active launcher.",
+  "files": [
+    {
+      "path": "BASELINE.json",
+      "bytes": 1992,
+      "sha256": "9c6772cc46539961d1467509277db6e6d19faa853d65cd7313c6445d588db529"
+    },
+    {
+      "path": "INITIAL_DEPENDENCY_TESTS.json",
+      "bytes": 5917,
+      "sha256": "243e0feff7b81168463f4d4954fe365c920402b0c4516131f30c9cbae6d60da9"
+    },
+    {
+      "path": "INITIAL_TESTS.json",
+      "bytes": 1697,
+      "sha256": "fade057d72cb4425466a5b1af2558b263299c968bc8157a1f3b673dca32b4011"
+    },
+    {
+      "path": "MODIFIED_TESTS.json",
+      "bytes": 3029,
+      "sha256": "60ad9038e5216f860953462d262a83f56e0ac83008d2aefad783ac1ff02be81c"
+    },
+    {
+      "path": "REBUILD_FINAL.json",
+      "bytes": 891,
+      "sha256": "0d1752cfd83bf9190a7d994e1e5b51b607667f17f5eac9ffbc9c11a6d0a534c1"
+    },
+    {
+      "path": "regressions.json",
+      "bytes": 9436,
+      "sha256": "b8e92365619ef6398d7b6bf43cd0fd6d4a8830cd3f8d1f8c83f44bf732bf9755"
+    },
+    {
+      "path": "release_comparison.json",
+      "bytes": 1302,
+      "sha256": "28184290a2b92cded48369df606eff71cec4f226f212985bc95a78bfab577a85"
+    },
+    {
+      "path": "ROLLBACK.json",
+      "bytes": 1959,
+      "sha256": "5413b2cffcb3d144497ee80f7a8813e601867bd7948c970c84e6d00e9d22b5eb"
+    },
+    {
+      "path": "FINAL_CHECKS.json",
+      "bytes": 3280,
+      "sha256": "206c6f1da5eb4d0874fd9f8d15c11031162bd83adb7a42caca322ea8dc30b2fa"
+    }
+  ],
+  "final_active_checks": "PC122/layout7/audit22/optimized audit exit0; unrelated tracked hashes and historical suffix preserved; staged diff clean; Keil user edit not staged"
+}

@@ -27,11 +27,11 @@ for name,family in [('gateway','F4'),('imu','F1'),('clock_soak','F4')]:
     failures=u.reg_read(UC_ARM_REG_R0);count=int.from_bytes(u.mem_read(syms['tests_run'],4),'little')
     line=f'{name.upper()} REVIEW assertions={count} failures={failures}'
     print(line,flush=True);results.append(dict(test=name,command=subprocess.list2cmdline(cmd),compile_output=p.stdout+p.stderr,compile_exit=p.returncode,output=line,failures=failures))
-env=os.environ.copy();env['PYTHONPATH']=str(root/'103wit/PC')
+env=os.environ.copy();env['PYTHONPATH']=str(root/'PC')
 cmd=[r'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe','-X','utf8',str(r/'review_tests/test_dispatch_age.py')]
 p=subprocess.run(cmd,capture_output=True,text=True,encoding='utf-8',errors='replace',env=env)
 print(p.stdout+p.stderr);match=re.search(r'FAILED \(failures=(\d+)\)',p.stdout+p.stderr)
-results.append(dict(test='PC',command=subprocess.list2cmdline(cmd),input=str(root/'103wit/PC'),output=p.stdout+p.stderr,exit=p.returncode,failures=int(match[1]) if match else p.returncode))
+results.append(dict(test='PC',command=subprocess.list2cmdline(cmd),input=str(root/'PC'),output=p.stdout+p.stderr,exit=p.returncode,failures=int(match[1]) if match else p.returncode))
 (r/(label+'_review_evidence.json')).write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
 failed=sum(x['failures'] for x in results)
 print('REVIEW',label,'DETECTED_FAILURES',failed)

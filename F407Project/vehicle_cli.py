@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # Share the GUI validator: target, partition, vector and mandatory OTA footer.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "103wit" / "PC"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "PC"))
 from vehicle_protocol import validate_image
 
 def frame(cmd, seq, payload):

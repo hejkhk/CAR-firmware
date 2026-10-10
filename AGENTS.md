@@ -22,7 +22,7 @@
 ## 工程边界
 
 - 唯一工作目录为 `C:\Users\Administrator\Desktop\407`，该目录本身是 Git 仓库根目录。三下位机、PC、发布包、唯一交接、修改日志及后续测试证据都在此目录；禁止另建并行开发入口。旧 Documents\ChatGPT\CAR 工作副本只留作历史备份，不再开发或启动。保持三个工程相邻以及共享 Bootloader / TimeSync 源码关系。
-- 当前 PC 工程位于 `103wit/PC`。机械参数未确定前保持 103-2 运动 / 回零 / 轨迹锁定。
+- 当前 PC 工程位于 `PC`。机械参数未确定前保持 103-2 运动 / 回零 / 轨迹锁定。
 - 保留第三方文件许可证与原始导入字节；不要顺手格式化整个 HAL / CMSIS 或把模拟测试当作实机结果。
 - 差异检查需可复现：本仓库 `* -text` 保留CRLF；使用 `git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check <base> <head>`，注明Git版本/比较范围/退出状态，不把未声明的本机配置下通过说成默认配置通过。`cr-at-eol`只认可CRLF行尾，真实尾部空格仍必须检出；不修改用户全局Git配置。
 
