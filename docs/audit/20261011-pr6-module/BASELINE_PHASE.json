@@ -1,0 +1,35 @@
+{
+  "old": {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_copy_final\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_copy_final"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK PASS: 5 PC/installation Markdown documents; 7 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  "expanded": {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_copy_final"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\n",
+    "exit": 1
+  },
+  "input": "original38cd376 module guide and checker in a separate copy; active checker tests same copy",
+  "exit": 0,
+  "output": "BASELINE PASS: old checker exit0 misses module guide; expanded checker exit1 rejects PC/run_pc.bat and PC"
+}

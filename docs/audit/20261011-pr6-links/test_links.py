@@ -78,6 +78,55 @@ class MovedLinkTests(unittest.TestCase):
         self.write('# PC guide')
         self.assertEqual(main(['--root', str(self.root)]), 1)
 
+    def module_check(self, text):
+        module = self.root / '103wit/README_模块使用.md'
+        module.parent.mkdir(exist_ok=True)
+        module.write_text(text, encoding='utf-8')
+        return check_document(self.root, module)
+
+    def test_module_inline_launcher_rejected(self):
+        count, errors = self.module_check('双击 `PC/run_pc.bat`。')
+        self.assertEqual(count, 1)
+        self.assertIn('not root PC entry', errors[0])
+
+    def test_module_inline_directory_rejected(self):
+        _, errors = self.module_check('在 `PC` 目录执行程序。')
+        self.assertIn('not root PC entry', errors[0])
+
+    def test_module_correct_inline_entries(self):
+        (self.pc / 'run_pc.bat').write_text('@echo off', encoding='utf-8')
+        self.assertEqual(self.module_check('双击 `../PC/run_pc.bat`，或在 `../PC` 目录执行 `python pc_vqf_module.py`。'), (2, []))
+
+    def test_module_windows_relative_entries(self):
+        (self.pc / 'run_pc.bat').write_text('@echo off', encoding='utf-8')
+        self.assertEqual(self.module_check(r'双击 `..\PC\run_pc.bat`，或在 `..\PC` 目录执行程序。'), (2, []))
+
+    def test_old_existing_module_pc_decoy_rejected(self):
+        decoy = self.root / '103wit/PC'
+        decoy.mkdir(parents=True)
+        (decoy / 'run_pc.bat').write_text('old fixture', encoding='utf-8')
+        count, errors = self.module_check('`PC/run_pc.bat` 与 `PC`。')
+        self.assertEqual(count, 2)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all('not root PC entry' in e for e in errors))
+
+    def test_missing_root_launcher_rejected(self):
+        _, errors = self.module_check('双击 `../PC/run_pc.bat`。')
+        self.assertIn('missing target', errors[0])
+
+    def test_required_module_guide_in_layout_regression(self):
+        self.write('# PC guide')
+        for relative in RELATED_DOCUMENTS:
+            target = self.root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('# fixture', encoding='utf-8')
+        self.assertIn('103wit/README_模块使用.md', RELATED_DOCUMENTS)
+        self.module_check('`PC/run_pc.bat`，在 `PC` 目录启动。')
+        self.assertEqual(main(['--root', str(self.root)]), 1)
+        (self.pc / 'run_pc.bat').write_text('@echo off', encoding='utf-8')
+        self.module_check('`../PC/run_pc.bat`，在 `../PC` 目录启动。')
+        self.assertEqual(main(['--root', str(self.root)]), 0)
+
 
 if __name__ == '__main__':
     unittest.main()

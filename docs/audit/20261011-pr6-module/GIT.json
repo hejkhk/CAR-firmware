@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "git",
+      "--version"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "explicit CRLF rules; staged batch vs38cd376; original user uvprojx not staged / rollback shell syntax",
+    "output": "git version 2.54.0.windows.1\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check",
+      "38cd37627a5e78c1a284a20a8409cf57d5b0fe76"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "explicit CRLF rules; staged batch vs38cd376; original user uvprojx not staged / rollback shell syntax",
+    "output": "",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "-n",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\ROLLBACK.sh"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "explicit CRLF rules; staged batch vs38cd376; original user uvprojx not staged / rollback shell syntax",
+    "output": "",
+    "exit": 0
+  }
+]

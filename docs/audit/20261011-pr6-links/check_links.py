@@ -11,16 +11,18 @@ RELATED_DOCUMENTS = (
     'F407Project/IMU联动与同步验收-20261003.md',
     'F407Project/PPS同步联动与验收-20261004.md',
     '103arm/103-2联动与验收-20261004.md',
+    '103wit/README_模块使用.md',
 )
 
 
 def local_references(text):
-    # 同时覆盖可点击的Markdown链接及旧说明里的反引号.md路径。
+    # 模块说明里的反引号PC启动路径/目录也按该文档目录解析。
     without_blocks = re.sub(r'```.*?```', '', text, flags=re.S)
     links = re.findall(r'\[[^\]\n]*\]\(([^)\n]+)\)', without_blocks)
-    inline = re.findall(r'`([^`\n]+\.md)`', without_blocks)
+    inline = [value for value in re.findall(r'`([^`\n]+)`', without_blocks)
+              if value.endswith('.md') or re.fullmatch(r'(?:\.{1,2}[/\\])*PC(?:[/\\][^`\n]+)?', value)]
     for value in links + inline:
-        value = value.strip().strip('<>')
+        value = value.strip().strip('<>').replace('\\', '/')
         parsed = urlsplit(value)
         if parsed.scheme or parsed.netloc or not parsed.path:
             continue
@@ -41,6 +43,9 @@ def check_document(root, document):
         # 仓库外同名文件即使存在，也不是可随克隆交付的目标。
         if not target.is_relative_to(root.resolve()):
             errors.append(f'{document.relative_to(root)}: outside repository: {reference}')
+        elif 'PC' in Path(reference).parts and target != (root / 'PC').resolve() and not target.is_relative_to((root / 'PC').resolve()):
+            # 旧模块内空目录/同名旧程序即使仍存在，也不是新的唯一入口。
+            errors.append(f'{document.relative_to(root)}: not root PC entry: {reference}')
         elif not target.exists():
             errors.append(f'{document.relative_to(root)}: missing target: {reference}')
     return count, errors

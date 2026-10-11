@@ -23,7 +23,7 @@ I2C 的 SCL、SDA 各接一个约 4.7 kΩ 上拉到 3.3 V，F103、JY901B、USB-
 
 - Keil 工程：`MDK-ARM/103wit.uvprojx`
 - 已生成固件：`MDK-ARM/103wit/103wit.hex`
-- 上位机：双击 `PC/run_pc.bat`，或在 `PC` 目录执行 `python pc_vqf_module.py`。
+- 上位机已移到仓库根目录，与103wit并列。以下路径以本说明所在的103wit目录为基准：双击 `../PC/run_pc.bat`，或在 `../PC` 目录执行 `python pc_vqf_module.py`。
 - 上位机只有两个主页面：JY901B 配置/校准、VQF 姿态显示。
 
 上电后先让模块完全静止至少 3～5 秒，再开始转动，以便学习陀螺零偏。P5 默认使用 6 轴 VQF；只有完成磁场矩阵校准并确认安装位置磁场稳定时才使用 9 轴。

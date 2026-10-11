@@ -19,3 +19,7 @@ python -B -X utf8 -m unittest discover -s docs/audit/20261011-pr6-links -p test_
 ## 2026-10-11后续范围补全
 
 上面的7项/PC范围描述是dab9639第一轮修正时记录，不是现行检查脚本的全部范围。后续审核发现Bootloader所引用IMU补充仍有旧启动入口；现行check_links.py覆盖PC文档和四份安装/同步文档，11项链接/布局正反例。原JSON及当时命令输出不改，后续结果见[第二轮审核记录](../20261011-pr6-followup/RESULTS.json)。
+
+## 2026-10-11第三轮模块入口补全
+
+上述11项/五文档属于38cd376之前的第二轮记录。第三轮发现103wit模块README使用相对模块的PC/run_pc.bat及PC目录，原范围仍漏检。现行检查加入该必需README，解析反引号PC文件/目录及Windows分隔符；即使模块内旧同名文件或空目录存在，也必须拒绝非根PC入口。现行18项正反例、六文档九个本地引用，实际结果见[第三轮记录](../20261011-pr6-module/RESULTS.json)。此前原始JSON和输出保持字节，不以新范围重写旧PASS。

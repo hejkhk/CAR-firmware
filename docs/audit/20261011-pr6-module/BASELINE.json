@@ -1,0 +1,49 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\original\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "original five-document checker and unchanged module guide at head38cd376",
+    "output": "LOCAL LINK PASS: 5 PC/installation Markdown documents; 7 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "expanded checker with original module guide at38cd376",
+    "output": "LOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\n",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite",
+      "-p",
+      "test_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "new18 regression tests with original five-document checker copied from38cd376",
+    "output": "LOCAL LINK FAIL: no moved PC Markdown documents found\nLOCAL LINK FAIL: missing required installation document: F407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 5 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n.....E.FEFFF....F.\n======================================================================\nERROR: test_missing_root_launcher_rejected (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 115, in test_missing_root_launcher_rejected\n    self.assertIn('missing target', errors[0])\nIndexError: list index out of range\n\n======================================================================\nERROR: test_module_inline_directory_rejected (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 94, in test_module_inline_directory_rejected\n    self.assertIn('not root PC entry', errors[0])\nIndexError: list index out of range\n\n======================================================================\nFAIL: test_module_correct_inline_entries (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 98, in test_module_correct_inline_entries\n    self.assertEqual(self.module_check('双击 `../PC/run_pc.bat`，或在 `../PC` 目录执行 `python pc_vqf_module.py`。'), (2, []))\nAssertionError: Tuples differ: (0, []) != (2, [])\n\nFirst differing element 0:\n0\n2\n\n- (0, [])\n?  ^\n\n+ (2, [])\n?  ^\n\n\n======================================================================\nFAIL: test_module_inline_launcher_rejected (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 89, in test_module_inline_launcher_rejected\n    self.assertEqual(count, 1)\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_module_windows_relative_entries (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 102, in test_module_windows_relative_entries\n    self.assertEqual(self.module_check(r'双击 `..\\PC\\run_pc.bat`，或在 `..\\PC` 目录执行程序。'), (2, []))\nAssertionError: Tuples differ: (0, []) != (2, [])\n\nFirst differing element 0:\n0\n2\n\n- (0, [])\n?  ^\n\n+ (2, [])\n?  ^\n\n\n======================================================================\nFAIL: test_old_existing_module_pc_decoy_rejected (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 109, in test_old_existing_module_pc_decoy_rejected\n    self.assertEqual(count, 2)\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_required_module_guide_in_layout_regression (test_links.MovedLinkTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\baseline_suite\\test_links.py\", line 123, in test_required_module_guide_in_layout_regression\n    self.assertIn('103wit/README_模块使用.md', RELATED_DOCUMENTS)\nAssertionError: '103wit/README_模块使用.md' not found in ('F407Project/Bootloader/README-OTA-20261003.md', 'F407Project/IMU联动与同步验收-20261003.md', 'F407Project/PPS同步联动与验收-20261004.md', '103arm/103-2联动与验收-20261004.md')\n\n----------------------------------------------------------------------\nRan 18 tests in 0.057s\n\nFAILED (failures=5, errors=2)\n",
+    "exit": 1
+  }
+]
