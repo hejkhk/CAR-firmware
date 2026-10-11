@@ -1,0 +1,113 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "LOCAL LINK PASS: 1 moved PC Markdown documents; 1 local references; repository targets exist\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "LOCAL LINK PASS: 1 moved PC Markdown documents; 1 local references; repository targets exist\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-pr6-links",
+      "-p",
+      "test_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "LOCAL LINK FAIL: no moved PC Markdown documents found\n.......\n----------------------------------------------------------------------\nRan 7 tests in 0.020s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.173s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/test_pc_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.775s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261009-workspace",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 6.898s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261009-workspace/check_records.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file checks; no hardware",
+    "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+    "exit": 0
+  }
+]

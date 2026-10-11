@@ -1,0 +1,17 @@
+# PR #6迁移文档链接审核修正（2026-10-11）
+
+唯一完整交接仍是根目录交接文档.md；此处为本批审核和验证记录。
+
+- REVIEW.json保存直接从GitHub取得的91d752a审核；CodexCompleted一项P2，Copilot因配额未执行。
+- BASELINE.json是修正前实际PC说明，退出1且路径在仓库外；MODIFIED.json保留全部实际命令/输出/退出码：普通与-OO链接检查、7项链接正反例、PC122、布局7、审计22及优化审计。
+- ROLLBACK.json只恢复独立副本文档，原hash还原且原缺陷恢复，活动文档保持修正。不表示设备回滚。
+- INTEGRITY.json核对历史交接附录、已构建源集合、九件镜像、原用户Keil编辑；生产源和构建清单不改。上一批16组回归/全量构建仍引用91d752a原记录，不冒充本批重跑。
+- RESULTS.json列出原始记录哈希。四事务产物及原文备份位于桌面407/validation_runs/pr6_links_20261011，不公开用户缓存。
+
+在仓库根目录执行：
+```powershell
+python -B -X utf8 docs/audit/20261011-pr6-links/check_links.py
+python -B -X utf8 -OO docs/audit/20261011-pr6-links/check_links.py
+python -B -X utf8 -m unittest discover -s docs/audit/20261011-pr6-links -p test_links.py
+```
+检查范围明确是PC/*.md（移出的文档，未来新增PC文档也纳入）；不声称已扫全仓库历史文档。脚本读取文件，不启动上位机/设备；远程链接、纯锚点与代码块示例不当本地文件，检查本地文件存在和仓库边界，不验证Markdown锚点内容。

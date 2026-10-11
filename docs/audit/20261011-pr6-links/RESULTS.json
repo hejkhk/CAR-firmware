@@ -1,0 +1,38 @@
+{
+  "reviewed_commit": "91d752a2f7c0fef20d123df214964f4c2ea52f5d",
+  "branch": "codex/pc-root-20261010",
+  "pr": 6,
+  "finding": "P2 moved guide still climbs ../../ outside repository",
+  "fixed": "PC guide uses clickable ../F407Project/Bootloader/README-OTA-20261003.md",
+  "validation": "baseline checker exit1 -> modified checker ordinary and -OO exit0; link7, PC122, layout7, audit22 pass",
+  "rollback": "independent copy restores three original doc hashes; original bad link fails exit1 again; active guide remains fixed",
+  "scope": "Docs/audit tests only; no production code/build manifest/binaries changed; no rebuild/flash/serial/CAN/motion; new head awaits review and user approval",
+  "files": [
+    {
+      "path": "BASELINE.json",
+      "bytes": 452,
+      "sha256": "04d3c0df91d9a82a1bae5d671cd4168ac048ca24455afe9512b335bf2f7597e4"
+    },
+    {
+      "path": "INTEGRITY.json",
+      "bytes": 1754,
+      "sha256": "b124e47629ab03628d3ba1ee53e78a809e9e3933055756e2f7a559d261b64bc9"
+    },
+    {
+      "path": "MODIFIED.json",
+      "bytes": 3882,
+      "sha256": "48d73e147b9069d468a42d2ee8ad9f47d2c716f545803596cf8b9f6f0becc5bc"
+    },
+    {
+      "path": "REVIEW.json",
+      "bytes": 3432,
+      "sha256": "4f17facaa5e90f21d89b3c9595299c7d6f588385c0cc2dd704b484f1e18eb506"
+    },
+    {
+      "path": "ROLLBACK.json",
+      "bytes": 1416,
+      "sha256": "541f5ea4319f236d2dcaab66efc6e4f4f0e7a286e0f24b9436452cf58b1c82ca"
+    }
+  ],
+  "exit": 0
+}
