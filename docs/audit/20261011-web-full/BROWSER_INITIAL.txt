@@ -1,0 +1,3 @@
+Error: fabricated t3 no longer reproduced
+    at requireThat (C:\Users\Administrator\Desktop\407\docs\audit\20261011-web-full\check_browser.cjs:8:44)
+    at C:\Users\Administrator\Desktop\407\docs\audit\20261011-web-full\check_browser.cjs:94:2

@@ -1,0 +1,122 @@
+{
+  "README.md": {
+    "bytes": 4607,
+    "sha256": "ea9ed76daeaaae4fce0ec4a3fdfaa1607b19e341bd7afb90ddbf825d4035adf5"
+  },
+  "run_web.bat": {
+    "bytes": 720,
+    "sha256": "584cdcb9104b33d9d5ffc6f95016464d76ef3d9a8fe6cfc80d6f6aa6925d7944"
+  },
+  "网页上位机制作交接.md": {
+    "bytes": 57097,
+    "sha256": "792ba40713e08775219cf57ee817591b491f553731ffd45b54c1a869a0098a29"
+  },
+  "bridge/controller_guard.py": {
+    "bytes": 7150,
+    "sha256": "74a7f7dc75475fe31089c94784d8eb0ab1447ad6e3dd0052f6e62a5a77987573"
+  },
+  "bridge/mock_device.py": {
+    "bytes": 17325,
+    "sha256": "886b8492f0fe7596228d69be916359713d10d31ac913d1c13c5ae331f5086d12"
+  },
+  "bridge/serial_transport.py": {
+    "bytes": 13203,
+    "sha256": "5046077134cdf6d8b55f07220895644fcdfa36c78b5fe7f5d1a6d18248e9e58b"
+  },
+  "bridge/server.py": {
+    "bytes": 19302,
+    "sha256": "2606a4460ffd6486085f82279dbce1849bfe8ff0bdd46f51727a285c05bce0c3"
+  },
+  "bridge/telemetry_recorder.py": {
+    "bytes": 4829,
+    "sha256": "9ccec8d352895873206bb7169ac40ba884eb3f88ef6ce9024e68467572c646d9"
+  },
+  "bridge/__init__.py": {
+    "bytes": 48,
+    "sha256": "79f8ca2e468d5f485df3e94bee6b88c271713c89ad214a1cb4eada1a61613146"
+  },
+  "tests/test_bridge_codec.py": {
+    "bytes": 2844,
+    "sha256": "5123b84b8891d3fe60b397c9bf0c981a0aa647bb68bd59dddc7f01b3b13870c5"
+  },
+  "tests/test_controller_guard.py": {
+    "bytes": 2582,
+    "sha256": "46f6ea96d6e83ffd0a96787ef4ee35dfd7b3f104fb4aecab116bd81a30e79775"
+  },
+  "tests/test_timestamp_drain.py": {
+    "bytes": 1890,
+    "sha256": "3a19f6c615b126218f34dbf838d9f4fe887f8ac7f70da6c0001597f682167b6a"
+  },
+  "web/index.html": {
+    "bytes": 3963,
+    "sha256": "fc715625ac30f38f4935e9f64ef1430204368cee37c6ffb3e1159450f05b9529"
+  },
+  "web/css/components.css": {
+    "bytes": 5533,
+    "sha256": "0d482ff8ffd64baa8e45c95f04ac299fcfae76098e1be871f28e07de56978f96"
+  },
+  "web/css/horizon.css": {
+    "bytes": 2050,
+    "sha256": "6254503978fd6980782f13754f5c3a12dfea03da69f271c810f89722293057c1"
+  },
+  "web/css/layout.css": {
+    "bytes": 6828,
+    "sha256": "3e90a60391ec2a372606859af824f11feff9fba8e89e9a9f730a180aae579485"
+  },
+  "web/css/variables.css": {
+    "bytes": 1509,
+    "sha256": "2ab2bbae0d146c07c4f34fb08840aeed03a2998d5627f4ff909f21fbd73e905e"
+  },
+  "web/js/app.js": {
+    "bytes": 3644,
+    "sha256": "21ff7435d91b88997f41d9bbd1e0966f6ad45140e70eeef7b12d89f5f3175d7f"
+  },
+  "web/js/core/controller.js": {
+    "bytes": 3927,
+    "sha256": "ae5d46b8664dc0c6174d2d99034a74f2515d89b1ca746cf035efc70db3e2a11a"
+  },
+  "web/js/core/store.js": {
+    "bytes": 9032,
+    "sha256": "36738574a30cb53eb4b396ebbae48a44c7ab039c7e4b43ecad15b17143708c4b"
+  },
+  "web/js/core/ws_client.js": {
+    "bytes": 3772,
+    "sha256": "a62c0da4bda0bdc12f584d68488a1e494d6b9dc22ee9c57e9dfd24cdecaaab8d"
+  },
+  "web/js/views/view_conn.js": {
+    "bytes": 9076,
+    "sha256": "43e2d39cb159a50bbd6d77edcbaa738c9a7726fb31db2e7f69758e2d64c4382c"
+  },
+  "web/js/views/view_f407.js": {
+    "bytes": 6430,
+    "sha256": "38e750c3ed11d6a7433acf634bff60e6da9527da5e1287f6ed61a01301a54ba8"
+  },
+  "web/js/views/view_jy.js": {
+    "bytes": 10168,
+    "sha256": "dee70560bf34e6136e9d6fd3e6e8f2bba3dfecdea29fcab4a6e9e3e4dd07e5b7"
+  },
+  "web/js/views/view_motor.js": {
+    "bytes": 11462,
+    "sha256": "1f89d6b1b87b56a656c62f3b2dd9fea47d3f63258323e2c30ca284615261274f"
+  },
+  "web/js/views/view_rtos.js": {
+    "bytes": 10313,
+    "sha256": "2a87bd3b096b010a1089607e73f169e41787f174af235245fdc587a9e7ce25ee"
+  },
+  "web/js/views/view_vqf.js": {
+    "bytes": 6597,
+    "sha256": "d1239a547b7f336795ebe40358753e1f9cdd602d85eb33aa5cd37c7f31cc2667"
+  },
+  "web/js/visual/artificial_horizon.js": {
+    "bytes": 3475,
+    "sha256": "477698b5179353b19c564c3a7c0bce6293855bf34e4fe01d380f7d1412ffaa93"
+  },
+  "web/js/visual/attitude_webgl.js": {
+    "bytes": 8293,
+    "sha256": "eee3017a4576c98e1c051eeb619465edd37666f84127e55e81b41b580872207e"
+  },
+  "web/js/visual/sparkline.js": {
+    "bytes": 1190,
+    "sha256": "95f0c01a2a7cbec187c1f49ab002e5928d7e36810488c8665309d1a1e39c8dda"
+  }
+}

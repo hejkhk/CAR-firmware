@@ -1,0 +1,958 @@
+{
+  "meaning": "observational audit; BUG signatures are not acceptance PASS",
+  "screens": [
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "conn",
+      "shot": "1366-conn.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "jy",
+      "shot": "1366-jy.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "vqf",
+      "shot": "1366-vqf.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "f407",
+      "shot": "1366-f407.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "motor",
+      "shot": "1366-motor.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "rtos",
+      "shot": "1366-rtos.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "conn",
+      "shot": "768-conn.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "jy",
+      "shot": "768-jy.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "vqf",
+      "shot": "768-vqf.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "f407",
+      "shot": "768-f407.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "motor",
+      "shot": "768-motor.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "rtos",
+      "shot": "768-rtos.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 552.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "conn",
+      "shot": "390-conn.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "jy",
+      "shot": "390-jy.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "vqf",
+      "shot": "390-vqf.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "f407",
+      "shot": "390-f407.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "motor",
+      "shot": "390-motor.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "rtos",
+      "shot": "390-rtos.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 177.6875,
+        "y": 97,
+        "w": 196.3125,
+        "h": 50,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "conn",
+      "shot": "320-conn.png",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "jy",
+      "shot": "320-jy.png",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "vqf",
+      "shot": "320-vqf.png",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "f407",
+      "shot": "320-f407.png",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "motor",
+      "shot": "320-motor.png",
+      "innerWidth": 320,
+      "scrollWidth": 323,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": [
+        {
+          "id": "",
+          "tag": "DIV",
+          "left": 16,
+          "right": 323
+        },
+        {
+          "id": "",
+          "tag": "DIV",
+          "left": 16,
+          "right": 323
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "rtos",
+      "shot": "320-rtos.png",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "stop": {
+        "x": 161.421875,
+        "y": 104.25,
+        "w": 142.578125,
+        "h": 68,
+        "visible": true
+      },
+      "overflow": []
+    }
+  ],
+  "actions": [
+    {
+      "button": "btn-echo-handshake",
+      "apiRequests": [],
+      "dialogs": [
+        "已发送 ECHO 握手报文，请观察终端返回！"
+      ]
+    },
+    {
+      "button": "btn-query-info",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-toggle-axis",
+      "apiRequests": [],
+      "dialogs": [
+        "已切换为 6轴算法模式 (Yaw 为相对航向，不跟踪磁场北向)"
+      ]
+    },
+    {
+      "button": "btn-run-speed",
+      "apiRequests": [],
+      "dialogs": [
+        "已下发四轮闭环转速指令: 300 RPM"
+      ]
+    },
+    {
+      "button": "btn-trigger-homing",
+      "apiRequests": [],
+      "dialogs": [
+        "已触发四电机回零流程 (功能 0x92)！"
+      ]
+    },
+    {
+      "button": "btn-abort-homing",
+      "apiRequests": [],
+      "dialogs": [
+        "已强制中断回零流程 (功能 0x93)！"
+      ]
+    },
+    {
+      "button": "btn-run-rel-pos",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-read-21-params",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-apply-geom",
+      "apiRequests": [],
+      "dialogs": [
+        "已应用临时底盘物理几何配置！"
+      ]
+    },
+    {
+      "button": "btn-ota-stage",
+      "apiRequests": [],
+      "dialogs": [
+        "已开始 OTA 候选区擦除 (超时600s) 并准备逐块192B分发..."
+      ]
+    },
+    {
+      "button": "btn-ota-verify",
+      "apiRequests": [],
+      "dialogs": [
+        "CRC 校验通过！镜像已验证但未激活。"
+      ]
+    },
+    {
+      "button": "btn-ota-activate",
+      "apiRequests": [],
+      "dialogs": [
+        "警告: 显式激活将使下位机重启，USB连接将暂时中断。是否确认激活？",
+        "已下发显式激活指令 (功能 0x43)！"
+      ]
+    },
+    {
+      "button": "btn-trigger-sync",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"sync_time\",\"client_id\":\"client_wnhr4cjj\"}"
+        }
+      ],
+      "dialogs": [
+        "操作失败: Unexpected token '<', \"<html><tit\"... is not valid JSON"
+      ]
+    },
+    {
+      "button": "btn-start-record",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/record/start",
+          "method": "POST",
+          "body": "{}"
+        }
+      ],
+      "dialogs": [
+        "已启动 JSONL 录制: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\web_full_audit_20261011\\recordings\\telemetry_20261011_230809.jsonl"
+      ]
+    },
+    {
+      "button": "btn-stop-record",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/record/stop",
+          "method": "POST",
+          "body": "{}"
+        }
+      ],
+      "dialogs": [
+        "录制完成并保存！写入帧数: 4, 丢弃: 0"
+      ]
+    }
+  ],
+  "decoder": [
+    {
+      "probe": "real_defaults",
+      "syncValid": true,
+      "offset": -150,
+      "ppsSource": 2,
+      "armOnline": true,
+      "motorPing": true
+    },
+    {
+      "probe": "invalid_schema_validity",
+      "updatedAt": 1791731290235,
+      "accepted": true
+    },
+    {
+      "probe": "nonfinite_quaternion",
+      "rollIsNaN": true
+    },
+    {
+      "probe": "actual_can_id_1_ignored",
+      "voltage": 24.1,
+      "expected": 12.3
+    },
+    {
+      "probe": "truncated_can",
+      "exception": "RangeError"
+    },
+    {
+      "probe": "parent_notification_only",
+      "mode": 1,
+      "rtosModeSubscriberCalls": 0
+    },
+    {
+      "probe": "time_reply",
+      "actualReadUs": "7000000",
+      "displayT3": "1000420",
+      "stateT3": "0",
+      "rtt": 420,
+      "offset": -150
+    },
+    {
+      "probe": "expired_disconnected_mapping",
+      "valid": true,
+      "oldT0": "1000000"
+    },
+    {
+      "probe": "pps_reply_ignored",
+      "ppsSource": 2
+    }
+  ],
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[API] Error on /api/v1/operation: SyntaxError: Unexpected token '<', \"<html><tit\"... is not valid JSON"
+  ],
+  "pageErrors": [
+    "Unexpected token '<', \"<html><tit\"... is not valid JSON"
+  ],
+  "browser": "154.0.4258.53",
+  "buttonBindings": [
+    {
+      "id": "btn-refresh-ports",
+      "text": "🔄",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-connect",
+      "text": "打开连接",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-disconnect",
+      "text": "断开连接",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-echo-handshake",
+      "text": "🤝 ECHO 握手 (STM32-GW?)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-query-info",
+      "text": "📋 查询固件协议版本",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-acquire-control",
+      "text": "🔑 申请独占控制器权限",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-release-control",
+      "text": "释放控制权限",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-start-record",
+      "text": "⏺ 开始 JSONL 录制",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-stop-record",
+      "text": "⏹ 停止录制并落盘",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-clear-log",
+      "text": "清空",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🔓 解锁 (KEY=0xB588)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "💾 保存参数",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🔄 重启传感器",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "⚠️ 恢复出厂设置",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🎯 开始自动加速度校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🛑 结束加速度校准并保存",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "⛰️ 高度清零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🧭 航向角/Yaw 清零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🌐 开始磁场球形校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "📐 开始磁场双平面校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "💾 结束磁场校准并保存",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "📍 设置角度参考",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "✅ 恢复正常工作模式",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-export-cal-csv",
+      "text": "📥 导出校准数据 CSV",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-read-reg",
+      "text": "读取",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-toggle-axis",
+      "text": "切为 6轴相对航向",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-zero-attitude",
+      "text": "姿态归零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-reset-view",
+      "text": "重置视角",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-trigger-sync",
+      "text": "🔄 手动触发一次高精度对时",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-run-speed",
+      "text": "速度运行",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-enable",
+      "text": "使能四轮",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-disable",
+      "text": "失能四轮",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-run-rel-pos",
+      "text": "相对定位",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-stop",
+      "text": "立即停止",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-save-param",
+      "text": "保存参数",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-trigger-homing",
+      "text": "触发回零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-abort-homing",
+      "text": "中断回零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-io-toggle",
+      "text": "IO 启停",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-pwm-mode",
+      "text": "PWM 模式",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-read-21-params",
+      "text": "读取全量参数",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-send-c5",
+      "text": "发送",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-switch-mode",
+      "text": "切换模式 (先停机)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-send-drive",
+      "text": "下发速度 (NORMAL)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-zero-speed",
+      "text": "速度归零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-apply-geom",
+      "text": "DEBUG 应用临时几何",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-ota-stage",
+      "text": "1. 擦除候选区并开始暂存",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-ota-verify",
+      "text": "2. 完整 CRC 与目标校验",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-ota-activate",
+      "text": "3. 用户确认并显式激活",
+      "bound": true,
+      "disabled": false
+    }
+  ],
+  "csvExport": {
+    "contents": "Index,Time_us,AX_g,AY_g,AZ_g,HX_lsb,HY_lsb,HZ_lsb\n1,1000000,0.01,-0.02,0.99,240,-120,410\n2,1010000,0.02,-0.01,1.00,242,-118,412\n3,1020000,0.00,-0.02,0.98,239,-121,408\n",
+    "rows": 3,
+    "source": "three literal rows in view_jy.js, no acquisition history"
+  },
+  "fakeSuccessButtons": [
+    "btn-echo-handshake",
+    "btn-toggle-axis",
+    "btn-run-speed",
+    "btn-trigger-homing",
+    "btn-abort-homing",
+    "btn-apply-geom",
+    "btn-ota-stage",
+    "btn-ota-verify",
+    "btn-ota-activate"
+  ],
+  "clientConnectedText": "仿真演示",
+  "networkRequests": [
+    {
+      "url": "http://127.0.0.1:18783/api/v1/ports",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"sync_time\",\"client_id\":\"client_wnhr4cjj\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/record/start",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/record/stop",
+      "method": "POST",
+      "body": "{}"
+    }
+  ]
+}
