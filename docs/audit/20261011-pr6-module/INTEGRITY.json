@@ -1,0 +1,20 @@
+{
+  "base": "38cd37627a5e78c1a284a20a8409cf57d5b0fe76",
+  "changed_original_paths": [
+    "103wit/README_模块使用.md",
+    "docs/audit/20261011-pr6-links/README.md",
+    "docs/audit/20261011-pr6-links/check_links.py",
+    "docs/audit/20261011-pr6-links/test_links.py",
+    "交接文档.md",
+    "修改.md"
+  ],
+  "unchanged_original_file_count": 3622,
+  "historical_handoff_suffix_identical": true,
+  "only_preexisting_user_keil_drift": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_keil_original_hash": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+  "release_source_collection_unchanged": true,
+  "nine_firmware_files_and_build_manifest_unchanged": true,
+  "exit": 0
+}

@@ -1,0 +1,40 @@
+{
+  "reviewed_head": "dab963972917a48b3cd210d0b26f64accef6450f",
+  "branch": "codex/pc-root-20261010",
+  "pr": 6,
+  "review_comment": 4240140906,
+  "finding": "active IMU sync supplement still points to removed 103wit/PC entry",
+  "fix": "root PC entry and launcher; clickable relative Boot/IMU/PPS/ARM navigation; mandatory five-document layout coverage",
+  "results": "link/layout11, PC122, root layout7, audit22 pass; normal and -OO checks: five docs, seven local references",
+  "baseline": "original PC-only checker exit0 despite omitted old IMU entry; expanded checker detects it with exit1",
+  "rollback": "independent copy restores eight original hashes and rejects old entry with exit1; active docs stay fixed",
+  "scope": "Documentation/audit only; production sources, nine artifacts, build manifest and original user Keil edit byte-preserved; no rebuild/flash/serial/CAN/motion; next head needs new review/user approval",
+  "files": [
+    {
+      "path": "BASELINE.json",
+      "bytes": 1144,
+      "sha256": "6d47c389bf647b4e8b96b456ae506b84a3f23d0774da55e3d3106977f46ae69a"
+    },
+    {
+      "path": "INTEGRITY.json",
+      "bytes": 862,
+      "sha256": "9b81df07625d90263476576333426acf3e94e5f882ecb2382b3b5d698e71a9a3"
+    },
+    {
+      "path": "MODIFIED.json",
+      "bytes": 4342,
+      "sha256": "9f18f3e3483bf57635b48bd61d599d31ee40e0ce0b2b482a2fac7c2b6ab2c94b"
+    },
+    {
+      "path": "REVIEW.json",
+      "bytes": 7262,
+      "sha256": "110482d3194f013d935eba22bd5892e449732e662172cc9e3d0cffe63c3b3253"
+    },
+    {
+      "path": "ROLLBACK.json",
+      "bytes": 1503,
+      "sha256": "d290e5f01f9e25987ab3169605f2ba3861baf2b470681996099f804c97974077"
+    }
+  ],
+  "exit": 0
+}

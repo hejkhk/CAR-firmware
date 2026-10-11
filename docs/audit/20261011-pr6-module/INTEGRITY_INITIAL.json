@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py",
+    "INTEGRITY"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "initial whole-file CRLF normalization inadvertently changed mixed historical suffix; validation gate caught it",
+  "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py\", line 63, in <module>\n    {'TEST':tests,'ROLLBACK':rollback,'INTEGRITY':integrity,'PACKAGE':package}[sys.argv[1]]()\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py\", line 41, in integrity\n    if (R/'交接文档.md').read_bytes().split(marker,1)[1]!=(O/'original/交接文档.md').read_bytes().split(marker,1)[1]:raise RuntimeError('historical handoff drift')\nRuntimeError: historical handoff drift\n",
+  "exit": 1
+}

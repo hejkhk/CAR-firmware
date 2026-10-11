@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp"
+    },
+    "exit": 0,
+    "output": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "PC/smoke_arm_gui.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp"
+    },
+    "exit": 0,
+    "output": "GUI_SIMULATION PASS: 3s event loop; five existing streams plus all 126 joint/function records; shared ACK/time-sync; no motion; no Tk callback errors\n"
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/run_regressions.py",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\validation_runs\\relocation"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source",
+    "environment": {
+      "TEMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp",
+      "TMP": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\temp"
+    },
+    "exit": 1,
+    "output": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Tests\\run_pps_tests.py\", line 4, in <module>\n    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nsync EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Tests\\run_sync_test.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nbridge EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Tests\\run_bridge_tests.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nnode EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\103arm\\Tests\\run_node_tests.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nnode_boundaries EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\tools\\run_review_node.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nscanner EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\tools\\run_review_scanner.py\", line 7, in <module>\n    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nrelease_semantics EXIT 0\nlink_boundaries EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\tools\\run_review_boundaries.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nstability EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Tests\\run_stability_review.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nboot EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Bootloader\\tests\\run.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nstorage EXIT 1\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\candidate_source\\F407Project\\Bootloader\\tests\\run.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n\nREGRESSION_SUITE 16 FAILURES 10\n"
+  }
+]

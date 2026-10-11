@@ -1,0 +1,56 @@
+{
+  "base": "38cd37627a5e78c1a284a20a8409cf57d5b0fe76",
+  "branch": "codex/pc-root-20261010",
+  "pr": 6,
+  "review_comment_id": 4240165112,
+  "classification": "documentation and audit regression only",
+  "records": {
+    "BASELINE.json": {
+      "bytes": 6389,
+      "sha256": "e7ca5d46656a353b992ee8634862f73b2709dd95df3bde8ce9742c27ecf26c22"
+    },
+    "BASELINE_PHASE.json": {
+      "bytes": 1649,
+      "sha256": "012dbecbe50dc6f03f8b8def092fe55a1cc8dfad86b744abaa9e413f8d8fd24c"
+    },
+    "GIT.json": {
+      "bytes": 1166,
+      "sha256": "4baf7cb2a469448ec23bcb40043074b3866ba53adb883e682684891085b38686"
+    },
+    "INTEGRITY.json": {
+      "bytes": 732,
+      "sha256": "a809af0e94b3b7feda2371ef30ec3d5172ce85ae1daae06892aafd185a3ba16c"
+    },
+    "INTEGRITY_INITIAL.json": {
+      "bytes": 1062,
+      "sha256": "df1a4062d4731ada04b5f30b37e7b32bf457e23c17092e341f0d82ff5cc514a4"
+    },
+    "MODIFIED.json": {
+      "bytes": 5845,
+      "sha256": "848dc1996c51b04b9d4541aed4b752be8bde2c26dfe2d23c0e1fd8c5d127086d"
+    },
+    "PHASES.json": {
+      "bytes": 4687,
+      "sha256": "3aeeb041bf54799e7270c000e2a05539c5e820a962cb0e48e1e405309f0f9d60"
+    },
+    "README.md": {
+      "bytes": 2761,
+      "sha256": "a5f2abb08421a926fe50784b77d275ca972734f9556f898d72b3ff274fa6668a"
+    },
+    "REVIEW.json": {
+      "bytes": 17441,
+      "sha256": "1ba912817dda4fd7e11164ed849f963ad7ba1add20a550246ffaa8ca575f980f"
+    },
+    "ROLLBACK.json": {
+      "bytes": 1549,
+      "sha256": "10a617ae7373343c1d297972fc11b75c285cf1d17e9cf2d59d0aa444eff281eb"
+    }
+  },
+  "summary": "module-relative PC entries fixed; link layout18 normal/-OO, PC122, root layout7, audit22 PASS; six original hash rollback verified",
+  "preexisting_user_keil_edit_preserved": true,
+  "firmware_and_manifest_unchanged": true,
+  "historic_handoff_suffix_preserved": true,
+  "initial_line_end_integrity_failure_recorded_and_corrected": true,
+  "no_hardware_operations": true,
+  "merge_requires_user_approval": true
+}

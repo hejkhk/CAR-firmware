@@ -7,7 +7,8 @@ p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
 p.add_argument('--out',type=Path,required=True)
 args=p.parse_args();root=args.root.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
 tests=[
- ('pc',['-m','unittest','discover','-s','103wit/PC','-p','test_*.py']),
+ ('pc',['-m','unittest','discover','-s','PC','-p','test_*.py']),
+ ('pc_layout',['tools/test_pc_layout.py']),
  ('arm_config',['103arm/check_cubemx_ota.py']),
  ('imu_config',['103wit/check_cubemx_ota.py']),
  ('pps_config',['F407Project/Tests/check_pps_config.py']),

@@ -1,0 +1,58 @@
+[
+  {
+    "phase": "BASELINE",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py",
+      "BASELINE"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "baseline independent38cd376 original six files",
+    "output": "BASELINE PASS: old checker exit0 misses module guide; expanded checker exit1 rejects PC/run_pc.bat and PC\n",
+    "exit": 0
+  },
+  {
+    "phase": "MODIFIED",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py",
+      "MODIFIED"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "active fixed six files; separate-copy rollback for ROLLBACK; no hardware",
+    "output": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n\nF407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 2 local references; repository targets exist; no obsolete PC entries\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n..................\n----------------------------------------------------------------------\nRan 18 tests in 0.084s\n\nOK\n\nF407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 2 local references; repository targets exist; no obsolete PC entries\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n..................\n----------------------------------------------------------------------\nRan 18 tests in 0.082s\n\nOK\n\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.184s\n\nOK\n\n.......\n----------------------------------------------------------------------\nRan 7 tests in 1.768s\n\nOK\n\n......................\n----------------------------------------------------------------------\nRan 22 tests in 6.811s\n\nOK\n\nRECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n\nMODIFIED PASS: installation link/layout18, PC122, root layout7, audit22; normal and optimized checks\n",
+    "exit": 0
+  },
+  {
+    "phase": "ROLLBACK",
+    "command": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\ROLLBACK.sh"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "active fixed six files; separate-copy rollback for ROLLBACK; no hardware",
+    "output": "ROLLBACK PASS: six original file hashes restored; expanded checker rejects old PC entry again (exit1); active documentation remains fixed\n",
+    "exit": 0
+  },
+  {
+    "phase": "INTEGRITY",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_module_20261011\\transaction.py",
+      "INTEGRITY"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "active fixed six files; separate-copy rollback for ROLLBACK; no hardware",
+    "output": "INTEGRITY PASS: only six allowed files changed; production files, release package, historic appendix and user Keil edit preserved\n",
+    "exit": 0
+  }
+]

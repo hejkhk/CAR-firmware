@@ -1,0 +1,38 @@
+{
+  "reviewed_commit": "91d752a2f7c0fef20d123df214964f4c2ea52f5d",
+  "reviews": [
+    {
+      "id": "PRR_kwDOU_sx5c8AAAABRozUUg",
+      "state": "COMMENTED",
+      "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+      "submitted_at": "2026-10-10T10:21:32Z",
+      "author": {
+        "login": "copilot-pull-request-reviewer",
+        "name": "copilot-pull-request-reviewer",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+        "id": null
+      }
+    },
+    {
+      "id": "PRR_kwDOU_sx5c8AAAABRo0DyA",
+      "state": "COMMENTED",
+      "body": "\n### 💡 Codex Review\n\nhttps://github.com/hejkhk/CAR-firmware/blob/91d752a2f7c0fef20d123df214964f4c2ea52f5d/PC/PC-RTOS%E4%B8%8A%E4%BD%8D%E6%9C%BA%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E-20261003.md#L78\n**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Fix the Bootloader guide path after moving the PC docs**\n\nAfter this guide moves from `103wit/PC` to root-level `PC`, `../../F407Project/Bootloader/README-OTA-20261003.md` resolves one directory above the repository, so users following the first-install instructions cannot find the referenced Bootloader guide. Change it to `../F407Project/Bootloader/README-OTA-20261003.md` and include moved documents in the local-link check.\n\nAGENTS.md reference: [AGENTS.md:L20-L20](https://github.com/hejkhk/CAR-firmware/blob/91d752a2f7c0fef20d123df214964f4c2ea52f5d/AGENTS.md#L20-L20)\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+      "submitted_at": "2026-10-10T10:26:08Z",
+      "author": {
+        "login": "chatgpt-codex-connector",
+        "name": "chatgpt-codex-connector",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": null
+      }
+    }
+  ],
+  "review_threads": [],
+  "summary": [
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/6#issuecomment-6096516634",
+      "body": "<!-- codex-pull-request-review-summary -->\n\n## Codex Review Summary\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-10-10T10:26:09.995886Z\">2026-10-10T10:26:09.995886Z</relative-time> | `91d752a` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>"
+    }
+  ]
+}

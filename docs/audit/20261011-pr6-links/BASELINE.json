@@ -1,0 +1,13 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "docs/audit/20261011-pr6-links/check_links.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "actual pre-fix moved PC guide",
+  "output": "LOCAL LINK FAIL: PC\\PC-RTOS上位机使用说明-20261003.md: outside repository: ../../F407Project/Bootloader/README-OTA-20261003.md\n",
+  "exit": 1
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_followup_20261011\\original\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "original checker only covered PC docs; overlooked active synchronization supplement",
+    "output": "LOCAL LINK PASS: 1 moved PC Markdown documents; 1 local references; repository targets exist\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "expanded installation/document layout checker on original dab9639 documents",
+    "output": "LOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\n",
+    "exit": 1
+  }
+]

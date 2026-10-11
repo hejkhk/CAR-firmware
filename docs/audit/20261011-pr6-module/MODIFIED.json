@@ -1,0 +1,133 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-pr6-links",
+      "-p",
+      "test_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK FAIL: no moved PC Markdown documents found\nLOCAL LINK FAIL: missing required installation document: F407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 2 local references; repository targets exist; no obsolete PC entries\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n..................\n----------------------------------------------------------------------\nRan 18 tests in 0.084s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-pr6-links",
+      "-p",
+      "test_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK FAIL: no moved PC Markdown documents found\nLOCAL LINK FAIL: missing required installation document: F407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 2 local references; repository targets exist; no obsolete PC entries\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n..................\n----------------------------------------------------------------------\nRan 18 tests in 0.082s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.184s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/test_pc_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.768s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261009-workspace",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 6.811s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261009-workspace/check_records.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+    "exit": 0
+  }
+]
