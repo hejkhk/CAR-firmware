@@ -6,6 +6,14 @@ import re
 import sys
 
 
+RELATED_DOCUMENTS = (
+    'F407Project/Bootloader/README-OTA-20261003.md',
+    'F407Project/IMU联动与同步验收-20261003.md',
+    'F407Project/PPS同步联动与验收-20261004.md',
+    '103arm/103-2联动与验收-20261004.md',
+)
+
+
 def local_references(text):
     # 同时覆盖可点击的Markdown链接及旧说明里的反引号.md路径。
     without_blocks = re.sub(r'```.*?```', '', text, flags=re.S)
@@ -22,7 +30,12 @@ def local_references(text):
 def check_document(root, document):
     errors = []
     count = 0
-    for reference in local_references(document.read_text(encoding='utf-8')):
+    text = document.read_text(encoding='utf-8')
+    # 相邻工程文档可能用纯文本写启动入口，不能只检查Markdown语法。
+    without_blocks = re.sub(r'```.*?```', '', text, flags=re.S)
+    if re.search(r'103wit[/\\]PC[/\\](?:pc_vqf_module\.py|run_pc\.bat)', without_blocks):
+        errors.append(f'{document.relative_to(root)}: obsolete PC entry: 103wit/PC')
+    for reference in local_references(text):
         count += 1
         target = (document.parent / reference).resolve()
         # 仓库外同名文件即使存在，也不是可随克隆交付的目标。
@@ -42,6 +55,13 @@ def main(argv=None):
     if not documents:
         print('LOCAL LINK FAIL: no moved PC Markdown documents found')
         return 1
+    # 启动/安装文档链是现行入口，不能因文件名带日期就忽略它们。
+    for relative in RELATED_DOCUMENTS:
+        document = root / relative
+        if not document.is_file():
+            print(f'LOCAL LINK FAIL: missing required installation document: {relative}')
+            return 1
+        documents.append(document)
     total = 0
     errors = []
     for document in documents:
@@ -51,7 +71,7 @@ def main(argv=None):
     if errors:
         print('LOCAL LINK FAIL: ' + '\n'.join(errors))
         return 1
-    print(f'LOCAL LINK PASS: {len(documents)} moved PC Markdown documents; {total} local references; repository targets exist')
+    print(f'LOCAL LINK PASS: {len(documents)} PC/installation Markdown documents; {total} local references; repository targets exist; no obsolete PC entries')
     return 0
 
 

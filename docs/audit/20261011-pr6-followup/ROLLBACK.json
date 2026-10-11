@@ -1,0 +1,35 @@
+{
+  "before": {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_followup_20261011\\rollback_copy"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK PASS: 5 PC/installation Markdown documents; 7 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  "after": {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-pr6-links\\check_links.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr6_followup_20261011\\rollback_copy"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline file/document layout check; no hardware",
+    "output": "LOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\n",
+    "exit": 1
+  },
+  "original_hashes_restored": 8,
+  "exit": 0,
+  "output": "ROLLBACK PASS: eight original file hashes restored; expanded checker rejects old PC entry again (exit1); active documentation remains fixed"
+}

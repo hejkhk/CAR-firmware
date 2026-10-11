@@ -15,3 +15,7 @@ python -B -X utf8 -OO docs/audit/20261011-pr6-links/check_links.py
 python -B -X utf8 -m unittest discover -s docs/audit/20261011-pr6-links -p test_links.py
 ```
 检查范围明确是PC/*.md（移出的文档，未来新增PC文档也纳入）；不声称已扫全仓库历史文档。脚本读取文件，不启动上位机/设备；远程链接、纯锚点与代码块示例不当本地文件，检查本地文件存在和仓库边界，不验证Markdown锚点内容。
+
+## 2026-10-11后续范围补全
+
+上面的7项/PC范围描述是dab9639第一轮修正时记录，不是现行检查脚本的全部范围。后续审核发现Bootloader所引用IMU补充仍有旧启动入口；现行check_links.py覆盖PC文档和四份安装/同步文档，11项链接/布局正反例。原JSON及当时命令输出不改，后续结果见[第二轮审核记录](../20261011-pr6-followup/RESULTS.json)。

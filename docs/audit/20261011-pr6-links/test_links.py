@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from check_links import check_document, local_references, main
+from check_links import check_document, local_references, main, RELATED_DOCUMENTS
 
 
 class MovedLinkTests(unittest.TestCase):
@@ -51,6 +51,32 @@ class MovedLinkTests(unittest.TestCase):
         empty = self.root / 'empty'
         empty.mkdir()
         self.assertEqual(main(['--root', str(empty)]), 1)
+
+    def test_old_plain_text_pc_entry_rejected(self):
+        _, errors = self.write('PC主入口仍为相邻103wit/PC/pc_vqf_module.py。')
+        self.assertIn('obsolete PC entry', errors[0])
+
+    def test_current_pc_entry_target_checked(self):
+        self.assertTrue(self.write('[PC](pc_vqf_module.py)')[1])
+        (self.pc / 'pc_vqf_module.py').write_text('# fixture', encoding='utf-8')
+        self.assertEqual(self.write('[PC](pc_vqf_module.py)'), (1, []))
+
+    def test_required_sync_document_in_layout_regression(self):
+        self.write('# PC guide')
+        for relative in RELATED_DOCUMENTS:
+            target = self.root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text('# fixture', encoding='utf-8')
+        sync = self.root / 'F407Project/IMU联动与同步验收-20261003.md'
+        sync.write_text('PC主入口103wit/PC/pc_vqf_module.py', encoding='utf-8')
+        self.assertEqual(main(['--root', str(self.root)]), 1)
+        (self.pc / 'pc_vqf_module.py').write_text('# fixture', encoding='utf-8')
+        sync.write_text('[当前PC](../PC/pc_vqf_module.py)', encoding='utf-8')
+        self.assertEqual(main(['--root', str(self.root)]), 0)
+
+    def test_missing_related_document_rejected(self):
+        self.write('# PC guide')
+        self.assertEqual(main(['--root', str(self.root)]), 1)
 
 
 if __name__ == '__main__':
