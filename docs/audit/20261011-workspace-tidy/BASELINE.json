@@ -1,0 +1,60 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-workspace-tidy/check_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "baseline main443f78a plus original user Keil edit; 40 scattered local objects",
+    "output": "LAYOUT FAIL: unorganized root objects: 103-1-PCB固件引脚核验-20261007.json, 103-1新版PCB硬件检查清单-20261007.md, 103-2现有代码专项复核-20261007.md, 103wit.zip, F103-F407-JY901B-VQF通信协议.md, F407Project.zip, F407四电机CAN完整调试协议与UI说明-20260919.md, F407四电机CAN网关协议.md, PD42S1_manual_extracted.txt, PD42S1_manual_extracted_utf8.txt, STM32F407数据手册.pdf, STM32F4xx参考手册.pdf, f.pdf, motor_checksum_audit_20261009, motor_gateway_artifacts_20260919, motor_official_ui_artifacts_20260919, motor_ping_fix_artifacts_20260921, pose_motor_smooth_fix_artifacts_20260922, pr5_audit_guards_20261010, pr5_full_docs_review_20261009, pr5_readme_review_20261009, pr5_review_fix_20261009, test, usb_diagnosis_20261009, usb_flash_20261009, wit, workspace_sync_20261009, 三下位机与上位机完整开发交接文档-20261004.docx, 三下位机与上位机完整开发交接文档-20261004.md, 三下位机与上位机完整开发交接文档-20261007.md, 上位机开发交接文档-F103-F407-VQF.md, 交接核验记录-20261002.txt, 全链路再次审核报告-20261007.md, 全链路审核报告-F103-F407-PC-20260906.md, 天空星-STM32-引脚分配图.pdf, 天空星STM32F407背面图片.png, 天空星_STM32F407VET6_青春版_初学者完整使用手册.md, 支架, 整车开发完整交接文档-20261002.md, 立创梁山派·天空星开发板原理图_2024-01-17.pdf\n",
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "baseline main443f78a plus original user Keil edit; 40 scattered local objects",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.279s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "baseline main443f78a plus original user Keil edit; 40 scattered local objects",
+    "output": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/test_pc_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "baseline main443f78a plus original user Keil edit; 40 scattered local objects",
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.936s\n\nOK\n",
+    "exit": 0
+  }
+]

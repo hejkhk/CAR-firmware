@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "git",
+      "--version"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "staged tidy batch vs443f78a, original user edit unstaged; explicit CRLF rules; shell syntax",
+    "output": "git version 2.54.0.windows.1\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check",
+      "443f78a87e8e26f76a48c3d365879240ba644bd4"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "staged tidy batch vs443f78a, original user edit unstaged; explicit CRLF rules; shell syntax",
+    "output": "",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "-n",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\workspace_tidy_20261011\\ROLLBACK.sh"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "staged tidy batch vs443f78a, original user edit unstaged; explicit CRLF rules; shell syntax",
+    "output": "",
+    "exit": 0
+  }
+]

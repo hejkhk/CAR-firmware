@@ -47,3 +47,6 @@ Desktop.ini
 
 # Generated regression evidence stays in the workspace, not in commits.
 /validation_runs/
+
+# Local archived backups, hardware reference files and old audit copies.
+/archive/
