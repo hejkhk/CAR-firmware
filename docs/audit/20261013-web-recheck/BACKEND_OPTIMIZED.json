@@ -1,0 +1,309 @@
+{
+  "meaning": "observations include FIXED and OPEN; not product acceptance",
+  "tests": 32,
+  "failures": 0,
+  "errors": 0,
+  "evidence": [
+    {
+      "probe": "wrong_device_identity",
+      "status": "OPEN",
+      "epoch": 1,
+      "token": 100,
+      "known_demo_epoch": 101,
+      "known_demo_token": 1000,
+      "ack_received": false,
+      "http_success": true
+    },
+    {
+      "probe": "no_device_heartbeat",
+      "status": "OPEN",
+      "browser_ack": true,
+      "serial_frames": 0
+    },
+    {
+      "probe": "demo_switch",
+      "status": "OPEN",
+      "active_motion": true,
+      "stop_calls": 0
+    },
+    {
+      "probe": "expired_lease",
+      "status": "OPEN",
+      "http": 200,
+      "demo_vx": 1.0
+    },
+    {
+      "probe": "fixed_seq",
+      "status": "OPEN",
+      "seqs": [
+        5,
+        5
+      ],
+      "pending": 0
+    },
+    {
+      "probe": "http_sync_time",
+      "status": "FIXED",
+      "http": 200
+    },
+    {
+      "probe": "http_subscribe_telemetry",
+      "status": "FIXED",
+      "http": 200
+    },
+    {
+      "probe": "http_chassis_drive",
+      "status": "FIXED",
+      "http": 200
+    },
+    {
+      "probe": "http_enable_wheels",
+      "status": "FIXED",
+      "http": 200
+    },
+    {
+      "probe": "invalid_hex",
+      "status": "OPEN",
+      "http": 500
+    },
+    {
+      "probe": "invalid_lease",
+      "status": "OPEN",
+      "http": 200,
+      "demo_vx": 1,
+      "motion_watchdog": false
+    },
+    {
+      "probe": "raw_motor_no_holder",
+      "status": "OPEN",
+      "http": 200,
+      "frame": "040bc501f6000064006400845c",
+      "holder": false
+    },
+    {
+      "probe": "auth_set_mode",
+      "status": "FIXED",
+      "http": 401
+    },
+    {
+      "probe": "auth_motor_cmd",
+      "status": "FIXED",
+      "http": 401
+    },
+    {
+      "probe": "offline",
+      "status": "FIXED",
+      "http": 503
+    },
+    {
+      "probe": "read_anchor",
+      "status": "FIXED",
+      "rx_us": "5000000"
+    },
+    {
+      "probe": "record_no_auth",
+      "status": "OPEN",
+      "http": 200
+    },
+    {
+      "probe": "wire_jy_action",
+      "status": "FIXED",
+      "hex": "045007"
+    },
+    {
+      "probe": "wire_jy_read_reg",
+      "status": "FIXED",
+      "hex": "02503401"
+    },
+    {
+      "probe": "wire_motor_cmd",
+      "status": "FIXED",
+      "hex": "0405c50120e65c"
+    },
+    {
+      "probe": "ws_lan_rejection",
+      "status": "FIXED",
+      "foreign_origin_http": 403,
+      "no_token_closed": true
+    },
+    {
+      "probe": "ws_lease_public",
+      "status": "OPEN",
+      "lease_disclosed": true
+    },
+    {
+      "probe": "guard_replay_takeover",
+      "status": "FIXED",
+      "stop_calls": 1
+    },
+    {
+      "probe": "mock_jy_motor",
+      "status": "PARTIAL",
+      "gravity_g": 1,
+      "request_node": 4,
+      "reply_node": 1,
+      "function": 36
+    },
+    {
+      "probe": "mock_topics",
+      "status": "PARTIAL",
+      "topics": [
+        1,
+        2,
+        3
+      ],
+      "missing": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "probe": "parse_controller_guard.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_mock_device.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_serial_transport.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_server.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_telemetry_recorder.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse___init__.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_test_audit_defects.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_test_bridge_codec.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_test_controller_guard.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "parse_test_timestamp_drain.py",
+      "status": "CHECKED"
+    },
+    {
+      "probe": "recorder_disk",
+      "status": "FIXED",
+      "recording": false,
+      "u64": "9007199254740993"
+    },
+    {
+      "probe": "close_cleanup",
+      "status": "FIXED",
+      "token": 2,
+      "callback_error": "DISCONNECTED"
+    },
+    {
+      "probe": "late_error_bypass",
+      "status": "OPEN",
+      "error": "DEVICE_ERROR_0x05",
+      "arrival_past_deadline_us": 100000
+    },
+    {
+      "probe": "queue_full",
+      "status": "FIXED",
+      "pending": 0
+    },
+    {
+      "probe": "late_raw_forward",
+      "status": "OPEN",
+      "callback_error": "TIMEOUT_LATE",
+      "forwarded_raw_frames": 1
+    },
+    {
+      "probe": "future_10ms",
+      "status": "OPEN",
+      "callback_error": null,
+      "future_us": 10000
+    },
+    {
+      "probe": "late",
+      "status": "FIXED",
+      "error": "TIMEOUT_LATE"
+    },
+    {
+      "probe": "stale",
+      "status": "FIXED",
+      "error": "STALE_QUEUE"
+    },
+    {
+      "probe": "far_future",
+      "status": "FIXED",
+      "error": "FUTURE_TIMESTAMP"
+    },
+    {
+      "probe": "on_time",
+      "status": "FIXED",
+      "error": null
+    },
+    {
+      "probe": "old_tx_new_port",
+      "status": "FIXED",
+      "new_port_writes": 0,
+      "old_port_writes": 1
+    },
+    {
+      "probe": "partial_write",
+      "status": "FIXED",
+      "calls": [
+        "abcdef",
+        "cdef",
+        "ef"
+      ],
+      "accounted": 6
+    },
+    {
+      "probe": "rx_exception",
+      "status": "OPEN",
+      "is_open": true
+    },
+    {
+      "probe": "short_sub",
+      "status": "FIXED",
+      "callbacks": 0
+    },
+    {
+      "probe": "wrong_error",
+      "status": "FIXED",
+      "callbacks": 0
+    },
+    {
+      "probe": "stop_inflight_queue_race",
+      "status": "OPEN",
+      "sent_sub": 17,
+      "queued_stop_frames": 2
+    },
+    {
+      "probe": "stop_queue",
+      "status": "PARTIAL",
+      "queued_old_motion_removed": true,
+      "pending_old_motion": 1,
+      "payloads": [
+        "0303",
+        "03"
+      ]
+    },
+    {
+      "probe": "empty_body_no_sub",
+      "status": "OPEN",
+      "callback_error": null
+    }
+  ]
+}

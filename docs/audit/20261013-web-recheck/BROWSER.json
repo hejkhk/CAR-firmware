@@ -1,0 +1,1182 @@
+{
+  "meaning": "observational audit; BUG signatures are not acceptance PASS",
+  "screens": [
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "conn",
+      "shot": "1366-conn.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "jy",
+      "shot": "1366-jy.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "vqf",
+      "shot": "1366-vqf.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "f407",
+      "shot": "1366-f407.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "motor",
+      "shot": "1366-motor.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 1366,
+      "height": 900,
+      "view": "rtos",
+      "shot": "1366-rtos.png",
+      "innerWidth": 1366,
+      "scrollWidth": 1366,
+      "stop": {
+        "x": 1150.734375,
+        "y": 8,
+        "w": 199.265625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "conn",
+      "shot": "768-conn.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 554.265625,
+        "y": 8,
+        "w": 197.734375,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "jy",
+      "shot": "768-jy.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 557.109375,
+        "y": 8,
+        "w": 194.890625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "vqf",
+      "shot": "768-vqf.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 557.109375,
+        "y": 8,
+        "w": 194.890625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "f407",
+      "shot": "768-f407.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 557.109375,
+        "y": 8,
+        "w": 194.890625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "motor",
+      "shot": "768-motor.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 557.109375,
+        "y": 8,
+        "w": 194.890625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "view": "rtos",
+      "shot": "768-rtos.png",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "stop": {
+        "x": 557.109375,
+        "y": 8,
+        "w": 194.890625,
+        "h": 32,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "conn",
+      "shot": "390-conn.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 174.296875,
+        "h": 31,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "jy",
+      "shot": "390-jy.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 159.078125,
+        "h": 29,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "vqf",
+      "shot": "390-vqf.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 159.078125,
+        "h": 29,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "f407",
+      "shot": "390-f407.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 159.078125,
+        "h": 29,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "motor",
+      "shot": "390-motor.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 159.078125,
+        "h": 29,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "view": "rtos",
+      "shot": "390-rtos.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "stop": {
+        "x": 179.203125,
+        "y": 42,
+        "w": 159.078125,
+        "h": 29,
+        "visible": true
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "conn",
+      "shot": "320-conn.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "jy",
+      "shot": "320-jy.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "vqf",
+      "shot": "320-vqf.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "f407",
+      "shot": "320-f407.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "motor",
+      "shot": "320-motor.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": [
+        {
+          "id": "",
+          "tag": "DIV",
+          "left": 16,
+          "right": 323
+        },
+        {
+          "id": "",
+          "tag": "DIV",
+          "left": 16,
+          "right": 323
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "view": "rtos",
+      "shot": "320-rtos.png",
+      "innerWidth": 320,
+      "scrollWidth": 325,
+      "stop": {
+        "x": 166,
+        "y": 73,
+        "w": 159.078125,
+        "h": 29,
+        "visible": false
+      },
+      "overflow": []
+    }
+  ],
+  "actions": [
+    {
+      "button": "btn-echo-handshake",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"echo\",\"params\":{\"text\":\"STM32-GW?\"},\"lease_id\":null}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-query-info",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"query_protocol_info\",\"params\":{},\"lease_id\":null}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-toggle-axis",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-run-speed",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-trigger-homing",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-abort-homing",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        },
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-run-rel-pos",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-read-21-params",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-apply-geom",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-ota-stage",
+      "disabled": true,
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-ota-verify",
+      "disabled": true,
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-ota-activate",
+      "disabled": true,
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-trigger-sync",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"sync_time\",\"lease_id\":null}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-query-pps",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/operation",
+          "method": "POST",
+          "body": "{\"kind\":\"query_pps\",\"lease_id\":null}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-ota-stage",
+      "apiRequests": [],
+      "dialogs": []
+    },
+    {
+      "button": "btn-start-record",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/record/start",
+          "method": "POST",
+          "body": "{}"
+        }
+      ],
+      "dialogs": []
+    },
+    {
+      "button": "btn-stop-record",
+      "apiRequests": [
+        {
+          "url": "http://127.0.0.1:18783/api/v1/record/stop",
+          "method": "POST",
+          "body": "{}"
+        }
+      ],
+      "dialogs": []
+    }
+  ],
+  "decoder": [
+    {
+      "probe": "initial",
+      "sync": false,
+      "offset": null,
+      "motorPing": true
+    },
+    {
+      "probe": "real_t3",
+      "valid": true,
+      "offset_us": 999800,
+      "rtt_us": 400,
+      "path_delay_us": 500,
+      "t0_str": "1000000",
+      "t1_str": "2000000",
+      "t2_str": "2000100",
+      "t3_str": "1000500",
+      "last_good_at": 1791889931664,
+      "history": [
+        {
+          "t0": "1000000",
+          "t1": "2000000",
+          "t2": "2000100",
+          "t3": "1000500",
+          "offset": 999800,
+          "rtt": 400,
+          "pathDelay": 500,
+          "time": 1791889931664
+        }
+      ],
+      "sync_count": 1,
+      "reject_count": 0
+    },
+    {
+      "probe": "sync_expiry",
+      "valid": false
+    },
+    {
+      "probe": "error_status_sync",
+      "valid": true,
+      "status": 5
+    },
+    {
+      "probe": "device_time_reversal",
+      "valid": true,
+      "rtt": 600
+    },
+    {
+      "probe": "negative_delay",
+      "valid": false
+    },
+    {
+      "probe": "u64_exact",
+      "t0": "9007199254740993",
+      "t3": "9007199254741493",
+      "offset": 999800
+    },
+    {
+      "probe": "disconnect_retains_mapping",
+      "valid": true,
+      "history": 1
+    },
+    {
+      "probe": "single_jump_rebase",
+      "previous": 999800,
+      "offset": 5000000,
+      "valid": true
+    },
+    {
+      "probe": "old_reply_dispatch_fresh",
+      "valid": true,
+      "last_good_is_dispatch": true
+    },
+    {
+      "probe": "schema9_invalid_imu",
+      "updated": 1791889931665,
+      "valid": false,
+      "stale": false
+    },
+    {
+      "probe": "nonfinite_gyro",
+      "accepted": true,
+      "gyro_nan": true
+    },
+    {
+      "probe": "nonfinite_quaternion_rejected",
+      "updated": 0
+    },
+    {
+      "probe": "truncated_can",
+      "exception": ""
+    },
+    {
+      "probe": "actual_can_id1",
+      "voltage": 24.1,
+      "expected": 12.3
+    },
+    {
+      "probe": "arm_nan",
+      "q_is_nan": true
+    },
+    {
+      "probe": "invalid_pps_locked",
+      "source": 2,
+      "boot": "0"
+    },
+    {
+      "probe": "pps_no_expiry",
+      "source": 2
+    },
+    {
+      "probe": "rtos_child_notification",
+      "mode": 1,
+      "header_calls": 0
+    },
+    {
+      "probe": "yaw_unwrap",
+      "yaw_cont": 181.00000001601225
+    },
+    {
+      "probe": "wrong_minimum_delay",
+      "chosen_rtt": 500,
+      "minimum_actual_rtt": 100,
+      "chosen_path": 500
+    },
+    {
+      "probe": "jy_read",
+      "reg": 2048,
+      "sensor_az": 1
+    }
+  ],
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "pageErrors": [],
+  "browser": "154.0.4258.53",
+  "buttonBindings": [
+    {
+      "id": "btn-refresh-ports",
+      "text": "🔄",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-connect",
+      "text": "打开连接",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-disconnect",
+      "text": "断开连接",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-echo-handshake",
+      "text": "🤝 ECHO 握手 (STM32-GW?)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-query-info",
+      "text": "📋 查询固件协议版本",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-acquire-control",
+      "text": "🔑 申请独占控制器权限",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-release-control",
+      "text": "释放控制权限",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-start-record",
+      "text": "⏺ 开始 JSONL 录制",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-stop-record",
+      "text": "⏹ 停止录制并落盘",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-clear-log",
+      "text": "清空",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🔓 解锁 (KEY=0xB588)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "💾 保存参数",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🔄 重启传感器",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "⚠️ 恢复出厂设置",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🎯 开始自动加速度校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🛑 结束加速度校准并保存",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "⛰️ 高度清零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🧭 航向角/Yaw 清零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "🌐 开始磁场球形校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "📐 开始磁场双平面校准",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "💾 结束磁场校准并保存",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "📍 设置角度参考",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "✅ 恢复正常工作模式",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-export-cal-csv",
+      "text": "📥 导出校准数据 CSV",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-read-reg",
+      "text": "读取",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-export-csv",
+      "text": "📥 导出姿态 CSV",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-toggle-axis",
+      "text": "切为 6轴相对航向",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-zero-attitude",
+      "text": "姿态归零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-reset-view",
+      "text": "重置视角",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-trigger-sync",
+      "text": "🔄 触发四时间戳对时",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-query-pps",
+      "text": "⚡ 查询 PPS 诊断",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "Ping 检测",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "",
+      "text": "清错误",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-run-speed",
+      "text": "速度运行",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-enable",
+      "text": "使能四轮",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-disable",
+      "text": "失能四轮",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-run-rel-pos",
+      "text": "相对定位",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-stop",
+      "text": "立即停止",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-motor-save-param",
+      "text": "保存参数",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-trigger-homing",
+      "text": "触发回零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-abort-homing",
+      "text": "中断回零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-io-toggle",
+      "text": "IO 启停",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-pwm-mode",
+      "text": "PWM 模式",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-read-21-params",
+      "text": "读取全量参数",
+      "bound": false,
+      "disabled": false
+    },
+    {
+      "id": "btn-send-c5",
+      "text": "发送",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-switch-mode",
+      "text": "切换模式 (先停机)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-send-drive",
+      "text": "下发速度 (NORMAL)",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-zero-speed",
+      "text": "速度归零",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-apply-geom",
+      "text": "DEBUG 应用临时几何",
+      "bound": true,
+      "disabled": false
+    },
+    {
+      "id": "btn-ota-stage",
+      "text": "1. 擦除候选区并开始暂存",
+      "bound": false,
+      "disabled": true
+    },
+    {
+      "id": "btn-ota-verify",
+      "text": "2. 完整 CRC 与目标校验",
+      "bound": false,
+      "disabled": true
+    },
+    {
+      "id": "btn-ota-activate",
+      "text": "3. 用户确认并显式激活",
+      "bound": false,
+      "disabled": true
+    }
+  ],
+  "csvExport": {
+    "contents": "index,timestamp_ms,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps,hx_lsb,hy_lsb,hz_lsb,temp_c\n1,1791889924507,0.0153,0.1706,0.9852,1.15,-0.57,8.59,0,0,0,26.5\n2,1791889924511,0.0193,0.1654,0.9860,1.15,-0.57,8.59,0,0,0,26.5\n3,1791889924579,0.0247,0.1582,0.9871,1.15,-0.57,8.59,0,0,0,26.5\n4,1791889924611,0.0273,0.1545,0.9876,1.15,-0.57,8.59,0,0,0,26.5\n5,1791889924686,0.0338,0.1447,0.9889,1.15,-0.57,8.59,0,0,0,26.5\n6,1791889924716,0.0364,0.1406,0.9894,1.15,-0.57,8.59,0,0,0,26.5\n7,1791889924801,0.0416,0.1322,0.9904,1.15,-0.57,8.59,0,0,0,26.5\n8,1791889924806,0.0442,0.1278,0.9908,1.15,-0.57,8.59,0,0,0,26.5\n9,1791889924886,0.0505,0.1167,0.9919,1.15,-0.57,8.59,0,0,0,26.5\n10,1791889924920,0.0530,0.1121,0.9923,1.15,-0.57,8.59,0,0,0,26.5\n11,1791889924980,0.0579,0.1026,0.9930,1.15,-0.57,8.59,0,0,0,26.5\n12,1791889925042,0.0628,0.0929,0.9937,1.15,-0.57,8.59,0,0,0,26.5\n13,1791889925072,0.0652,0.0879,0.9940,1.15,-0.57,8.59,0,0,0,26.5\n14,1791889925144,0.0699,0.0779,0.9945,1.15,-0.57,8.59,0,0,0,26.5\n15,1791889925180,0.0734,0.0702,0.9948,1.15,-0.57,8.59,0,0,0,26.5\n16,1791889925242,0.0779,0.0597,0.9952,1.15,-0.57,8.59,0,0,0,26.5\n17,1791889925291,0.0790,0.0572,0.9952,1.15,-0.57,8.59,0,0,0,26.5\n18,1791889925370,0.0835,0.0466,0.9954,1.15,-0.57,8.59,0,0,0,26.5\n19,1791889925377,0.0867,0.0386,0.9955,1.15,-0.57,8.59,0,0,0,26.5\n20,1791889925443,0.0908,0.0279,0.9955,1.15,-0.57,8.59,0,0,0,26.5\n21,1791889925473,0.0929,0.0225,0.9954,1.15,-0.57,8.59,0,0,0,26.5\n22,1791889925507,0.0949,0.0170,0.9953,1.15,-0.57,8.59,0,0,0,26.5\n23,1791889925582,0.0998,0.0035,0.9950,1.15,-0.57,8.59,0,0,0,26.5\n24,1791889925617,0.1017,-0.0019,0.9948,1.15,-0.57,8.59,0,0,0,26.5\n25,1791889925676,0.1053,-0.0127,0.9944,1.15,-0.57,8.59,0,0,0,26.5\n26,1791889925720,0.1080,-0.0208,0.9939,1.15,-0.57,8.59,0,0,0,26.5\n27,1791889925784,0.1114,-0.0316,0.9933,1.15,-0.57,8.59,0,0,0,26.5\n28,1791889925809,0.1131,-0.0369,0.9929,1.15,-0.57,8.59,0,0,0,26.5\n29,1791889925877,0.1163,-0.0476,0.9921,1.15,-0.57,8.59,0,0,0,26.5\n30,1791889925910,0.1178,-0.0528,0.9916,1.15,-0.57,8.59,0,0,0,26.5\n31,1791889925971,0.1207,-0.0631,0.9907,1.15,-0.57,8.59,0,0,0,26.5\n32,1791889926017,0.1228,-0.0708,0.9899,1.15,-0.57,8.59,0,0,0,26.5\n33,1791889926079,0.1254,-0.0810,0.9888,1.15,-0.57,8.59,0,0,0,26.5\n34,1791889926112,0.1267,-0.0859,0.9882,1.15,-0.57,8.59,0,0,0,26.5\n35,1791889926173,0.1290,-0.0956,0.9870,1.15,-0.57,8.59,0,0,0,26.5\n36,1791889926206,0.1302,-0.1005,0.9864,1.15,-0.57,8.59,0,0,0,26.5\n37,1791889926282,0.1327,-0.1121,0.9848,1.15,-0.57,8.59,0,0,0,26.5\n38,1791889926313,0.1337,-0.1166,0.9841,1.15,-0.57,8.59,0,0,0,26.5\n39,1791889926378,0.1355,-0.1255,0.9828,1.15,-0.57,8.59,0,0,0,26.5\n40,1791889926408,0.1363,-0.1298,0.9821,1.15,-0.57,8.59,0,0,0,26.5\n41,1791889926486,0.1381,-0.1402,0.9804,1.15,-0.57,8.59,0,0,0,26.5\n42,1791889926533,0.1390,-0.1462,0.9794,1.15,-0.57,8.59,0,0,0,26.5\n43,1791889926579,0.1399,-0.1519,0.9784,1.15,-0.57,8.59,0,0,0,26.5\n44,1791889926611,0.1404,-0.1556,0.9778,1.15,-0.57,8.59,0,0,0,26.5\n45,1791889926673,0.1412,-0.1627,0.9765,1.15,-0.57,8.59,0,0,0,26.5\n46,1791889926706,0.1416,-0.1662,0.9759,1.15,-0.57,8.59,0,0,0,26.5\n47,1791889926780,0.1422,-0.1743,0.9744,1.15,-0.57,8.59,0,0,0,26.5\n48,1791889926816,0.1424,-0.1773,0.9738,1.15,-0.57,8.59,0,0,0,26.5\n49,1791889926873,0.1426,-0.1831,0.9727,1.15,-0.57,8.59,0,0,0,26.5\n50,1791889926935,0.1426,-0.1884,0.9717,1.15,-0.57,8.59,0,0,0,26.5\n51,1791889926982,0.1425,-0.1921,0.9710,1.15,-0.57,8.59,0,0,0,26.5\n52,1791889927048,0.1421,-0.1965,0.9701,1.15,-0.57,8.59,0,0,0,26.5\n53,1791889927075,0.1419,-0.1986,0.9697,1.15,-0.57,8.59,0,0,0,26.5\n54,1791889927115,0.1416,-0.2006,0.9694,1.15,-0.57,8.59,0,0,0,26.5\n55,1791889927182,0.1406,-0.2049,0.9686,1.15,-0.57,8.59,0,0,0,26.5\n56,1791889927214,0.1402,-0.2064,0.9684,1.15,-0.57,8.59,0,0,0,26.5\n57,1791889927276,0.1391,-0.2090,0.9680,1.15,-0.57,8.59,0,0,0,26.5\n58,1791889927316,0.1385,-0.2102,0.9678,1.15,-0.57,8.59,0,0,0,26.5\n59,1791889927384,0.1367,-0.2124,0.9676,1.15,-0.57,8.59,0,0,0,26.5\n60,1791889927431,0.1355,-0.2134,0.9675,1.15,-0.57,8.59,0,0,0,26.5\n61,1791889927475,0.1347,-0.2139,0.9675,1.15,-0.57,8.59,0,0,0,26.5\n62,1791889927507,0.1333,-0.2144,0.9676,1.15,-0.57,8.59,0,0,0,26.5\n63,1791889927584,0.1313,-0.2145,0.9678,1.15,-0.57,8.59,0,0,0,26.5\n64,1791889927615,0.1302,-0.2144,0.9680,1.15,-0.57,8.59,0,0,0,26.5\n65,1791889927677,0.1280,-0.2138,0.9684,1.15,-0.57,8.59,0,0,0,26.5\n66,1791889927709,0.1268,-0.2133,0.9687,1.15,-0.57,8.59,0,0,0,26.5\n67,1791889927798,0.1236,-0.2115,0.9695,1.15,-0.57,8.59,0,0,0,26.5\n68,1791889927806,0.1222,-0.2106,0.9699,1.15,-0.57,8.59,0,0,0,26.5\n69,1791889927880,0.1194,-0.2083,0.9708,1.15,-0.57,8.59,0,0,0,26.5\n70,1791889927911,0.1179,-0.2069,0.9712,1.15,-0.57,8.59,0,0,0,26.5\n71,1791889927972,0.1148,-0.2039,0.9722,1.15,-0.57,8.59,0,0,0,26.5\n72,1791889928006,0.1132,-0.2021,0.9728,1.15,-0.57,8.59,0,0,0,26.5\n73,1791889928084,0.1090,-0.1973,0.9743,1.15,-0.57,8.59,0,0,0,26.5\n74,1791889928107,0.1073,-0.1952,0.9749,1.15,-0.57,8.59,0,0,0,26.5\n75,1791889928175,0.1037,-0.1905,0.9762,1.15,-0.57,8.59,0,0,0,26.5\n76,1791889928210,0.1018,-0.1879,0.9769,1.15,-0.57,8.59,0,0,0,26.5\n77,1791889928284,0.0970,-0.1811,0.9787,1.15,-0.57,8.59,0,0,0,26.5\n78,1791889928307,0.0951,-0.1782,0.9794,1.15,-0.57,8.59,0,0,0,26.5\n79,1791889928375,0.0910,-0.1720,0.9809,1.15,-0.57,8.59,0,0,0,26.5\n80,1791889928406,0.0889,-0.1687,0.9816,1.15,-0.57,8.59,0,0,0,26.5\n81,1791889928483,0.0836,-0.1601,0.9835,1.15,-0.57,8.59,0,0,0,26.5\n82,1791889928517,0.0814,-0.1565,0.9843,1.15,-0.57,8.59,0,0,0,26.5\n83,1791889928577,0.0769,-0.1489,0.9859,1.15,-0.57,8.59,0,0,0,26.5\n84,1791889928608,0.0747,-0.1450,0.9866,1.15,-0.57,8.59,0,0,0,26.5\n85,1791889928685,0.0689,-0.1348,0.9885,1.15,-0.57,8.59,0,0,0,26.5\n86,1791889928714,0.0666,-0.1306,0.9892,1.15,-0.57,8.59,0,0,0,26.5\n87,1791889928778,0.0617,-0.1218,0.9906,1.15,-0.57,8.59,0,0,0,26.5\n88,1791889928811,0.0593,-0.1173,0.9913,1.15,-0.57,8.59,0,0,0,26.5\n89,1791889928886,0.0532,-0.1058,0.9930,1.15,-0.57,8.59,0,0,0,26.5\n90,1791889928915,0.0507,-0.1011,0.9936,1.15,-0.57,8.59,0,0,0,26.5\n91,1791889928981,0.0456,-0.0913,0.9948,1.15,-0.57,8.59,0,0,0,26.5\n92,1791889929011,0.0431,-0.0864,0.9953,1.15,-0.57,8.59,0,0,0,26.5\n93,1791889929073,0.0379,-0.0762,0.9964,1.15,-0.57,8.59,0,0,0,26.5\n94,1791889929134,0.0328,-0.0661,0.9973,1.15,-0.57,8.59,0,0,0,26.5\n95,1791889929180,0.0288,-0.0582,0.9979,1.15,-0.57,8.59,0,0,0,26.5\n96,1791889929211,0.0262,-0.0530,0.9983,1.15,-0.57,8.59,0,0,0,26.5\n97,1791889929288,0.0209,-0.0423,0.9989,1.15,-0.57,8.59,0,0,0,26.5\n98,1791889929314,0.0182,-0.0370,0.9991,1.15,-0.57,8.59,0,0,0,26.5\n99,1791889929363,0.0142,-0.0289,0.9995,1.15,-0.57,8.59,0,0,0,26.5\n100,1791889929443,0.0076,-0.0153,0.9999,1.15,-0.57,8.59,0,0,0,26.5\n101,1791889929463,0.0062,-0.0126,0.9999,1.15,-0.57,8.59,0,0,0,26.5\n102,1791889929538,-0.0005,0.0011,1.0000,1.15,-0.57,8.59,0,0,0,26.5\n103,1791889929584,-0.0046,0.0093,0.9999,1.15,-0.57,8.59,0,0,0,26.5\n104,1791889929614,-0.0072,0.0147,0.9999,1.15,-0.57,8.59,0,0,0,26.5\n105,1791889929677,-0.0125,0.0254,0.9996,1.15,-0.57,8.59,0,0,0,26.5\n106,1791889929708,-0.0153,0.0310,0.9994,1.15,-0.57,8.59,0,0,0,26.5\n107,1791889929785,-0.0219,0.0443,0.9988,1.15,-0.57,8.59,0,0,0,26.5\n108,1791889929815,-0.0245,0.0496,0.9985,1.15,-0.57,8.59,0,0,0,26.5\n109,1791889929880,-0.0298,0.0602,0.9977,1.15,-0.57,8.59,0,0,0,26.5\n110,1791889929911,-0.0324,0.0654,0.9973,1.15,-0.57,8.59,0,0,0,26.5\n111,1791889929980,-0.0376,0.0756,0.9964,1.15,-0.57,8.59,0,0,0,26.5\n112,1791889930014,-0.0415,0.0832,0.9957,1.15,-0.57,8.59,0,0,0,26.5\n113,1791889930081,-0.0466,0.0932,0.9946,1.15,-0.57,8.59,0,0,0,26.5\n114,1791889930114,-0.0491,0.0980,0.9940,1.15,-0.57,8.59,0,0,0,26.5\n115,1791889930175,-0.0541,0.1074,0.9927,1.15,-0.57,8.59,0,0,0,26.5\n116,1791889930218,-0.0578,0.1144,0.9918,1.15,-0.57,8.59,0,0,0,26.5\n117,1791889930282,-0.0627,0.1235,0.9904,1.15,-0.57,8.59,0,0,0,26.5\n118,1791889930316,-0.0651,0.1278,0.9897,1.15,-0.57,8.59,0,0,0,26.5\n119,1791889930375,-0.0698,0.1364,0.9882,1.15,-0.57,8.59,0,0,0,26.5\n120,1791889930414,-0.0732,0.1425,0.9871,1.15,-0.57,8.59,0,0,0,26.5\n121,1791889930481,-0.0778,0.1504,0.9856,1.15,-0.57,8.59,0,0,0,26.5\n122,1791889930514,-0.0800,0.1542,0.9848,1.15,-0.57,8.59,0,0,0,26.5\n123,1791889930580,-0.0844,0.1615,0.9833,1.15,-0.57,8.59,0,0,0,26.5\n124,1791889930614,-0.0866,0.1650,0.9825,1.15,-0.57,8.59,0,0,0,26.5\n125,1791889930684,-0.0918,0.1732,0.9806,1.15,-0.57,8.59,0,0,0,26.5\n126,1791889930714,-0.0938,0.1763,0.9799,1.15,-0.57,8.59,0,0,0,26.5\n127,1791889930777,-0.0978,0.1822,0.9784,1.15,-0.57,8.59,0,0,0,26.5\n128,1791889930809,-0.0997,0.1850,0.9777,1.15,-0.57,8.59,0,0,0,26.5\n129,1791889930886,-0.1044,0.1914,0.9760,1.15,-0.57,8.59,0,0,0,26.5\n130,1791889930914,-0.1061,0.1937,0.9753,1.15,-0.57,8.59,0,0,0,26.5\n131,1791889930981,-0.1097,0.1981,0.9740,1.15,-0.57,8.59,0,0,0,26.5\n132,1791889931013,-0.1113,0.2001,0.9734,1.15,-0.57,8.59,0,0,0,26.5\n133,1791889931075,-0.1146,0.2037,0.9723,1.15,-0.57,8.59,0,0,0,26.5\n134,1791889931106,-0.1162,0.2053,0.9718,1.15,-0.57,8.59,0,0,0,26.5\n135,1791889931169,-0.1192,0.2081,0.9708,1.15,-0.57,8.59,0,0,0,26.5\n136,1791889931214,-0.1213,0.2099,0.9702,1.15,-0.57,8.59,0,0,0,26.5\n137,1791889931279,-0.1234,0.2114,0.9696,1.15,-0.57,8.59,0,0,0,26.5\n138,1791889931371,-0.1278,0.2138,0.9685,1.15,-0.57,8.59,0,0,0,26.5\n139,1791889931432,-0.1301,0.2144,0.9680,1.15,-0.57,8.59,0,0,0,26.5",
+    "rows": 139,
+    "source": "new rolling history; attitude-derived acceleration, not raw JY measurement"
+  },
+  "themeBefore": null,
+  "themeAfter": "light",
+  "fakeSuccessButtons": [],
+  "networkRequests": [
+    {
+      "url": "http://127.0.0.1:18783/api/v1/ports",
+      "method": "GET",
+      "body": null
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"echo\",\"params\":{\"text\":\"STM32-GW?\"},\"lease_id\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"query_protocol_info\",\"params\":{},\"lease_id\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":41,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":146,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":1,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":2,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":3,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"motor_cmd\",\"params\":{\"node\":4,\"function\":147,\"data_hex\":\"\"},\"client_id\":\"client_p00ybwc7\"}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"sync_time\",\"lease_id\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/operation",
+      "method": "POST",
+      "body": "{\"kind\":\"query_pps\",\"lease_id\":null}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/record/start",
+      "method": "POST",
+      "body": "{}"
+    },
+    {
+      "url": "http://127.0.0.1:18783/api/v1/record/stop",
+      "method": "POST",
+      "body": "{}"
+    }
+  ]
+}

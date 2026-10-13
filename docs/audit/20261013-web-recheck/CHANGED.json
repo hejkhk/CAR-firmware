@@ -1,0 +1,18 @@
+[
+  "bridge/controller_guard.py",
+  "bridge/mock_device.py",
+  "bridge/serial_transport.py",
+  "bridge/server.py",
+  "bridge/telemetry_recorder.py",
+  "tests/test_audit_defects.py",
+  "web/css/layout.css",
+  "web/index.html",
+  "web/js/app.js",
+  "web/js/core/store.js",
+  "web/js/views/view_conn.js",
+  "web/js/views/view_f407.js",
+  "web/js/views/view_jy.js",
+  "web/js/views/view_motor.js",
+  "web/js/views/view_rtos.js",
+  "web/js/views/view_vqf.js"
+]
