@@ -1,6 +1,9 @@
 """复查探针：分别记录已改善行为与仍存缺陷；全为模拟I/O，不连接真实设备。"""
 import argparse,sys,pathlib,json,time,struct,tempfile,unittest,ast
 from unittest.mock import patch
+# 审计共享夹具仅提取真实分派函数，不改产品文件。
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'replay'))
+from receive_path import serial_tick
 p=argparse.ArgumentParser();p.add_argument('--source',required=True);p.add_argument('--out',required=True);a=p.parse_args();source=pathlib.Path(a.source).resolve();sys.path.insert(0,str(source))
 from bridge import server
 from bridge.serial_transport import SerialTransport,Transaction,FrameParser,encode_frame
@@ -30,7 +33,13 @@ class TransportReview(unittest.TestCase):
    c,_=tx(transport(),rx);self.assertEqual(c[0][-1],err);note(name,'FIXED',error=c[0][-1])
  def test_short_sub_and_wrong_error_fixed(self):
   for name,cmd,payload in [('short_sub',0xc0,b'\0'),('wrong_error',0xff,b'\x10\5')]:
-   c,_=tx(transport(),100490000,cmd,payload);self.assertEqual(c,[]);note(name,'FIXED',callbacks=0)
+   t=transport(); c,_=tx(t,100490000,cmd,payload);self.assertEqual(c,[])
+   self.assertIn(7,t.pending)  # 无效帧不得吞掉事务，后续正确帧必须仍能完成。
+   pending_after_invalid=len(t.pending)
+   t.rx_frames.put((1,100490001,0xc0,7,b'\0\1'))
+   with patch('bridge.serial_transport.time.perf_counter_ns',return_value=100500000000),patch('bridge.serial_transport.time.monotonic',return_value=100.5):t.drain_frames()
+   self.assertEqual(len(c),1);self.assertIsNone(c[0][-1]);self.assertNotIn(7,t.pending)
+   note(name,'FIXED',callbacks_after_invalid=0,pending_after_invalid=pending_after_invalid,valid_reply_callbacks=len(c))
  def test_near_future_still_accepted(self):
   c,_=tx(transport(),100510000);self.assertIsNone(c[0][-1]);note('future_10ms','OPEN',callback_error=c[0][-1],future_us=10000)
  def test_error_reply_bypasses_time_gate(self):
@@ -78,7 +87,7 @@ class ApiReview(tornado.testing.AsyncHTTPTestCase):
   r=self.fetch(path,method='POST',headers=h,body=json.dumps(data));return r,json.loads(r.body) if r.code!=500 else r.body.decode()
  def op(self,kind,params=None,auth=True,**kw):return self.post('/api/v1/operation',dict(kind=kind,params=params or {},**kw),auth)
  def capture(self):
-  self.state.demo_mode=False;self.state.transport.is_open=lambda:True;self.state.transport.send_frame=lambda b,**kw:self.sent.extend(FrameParser().feed(b));self.state.transport.send_emergency_stop=lambda:None
+  self.state.demo_mode=False;self.state.transport.is_open=lambda:True;self.state.transport.send_frame=lambda b,**kw:self.sent.extend(FrameParser().feed(b));self.transport_stop_calls=[];self.state.transport.send_emergency_stop=lambda:self.transport_stop_calls.append('STOP')
  def holder(self):return self.state.guard.acquire_controller('A','local',True)['lease_id']
  def test_four_500_branches_fixed(self):
   self.capture();lease=self.holder()
@@ -94,9 +103,14 @@ class ApiReview(tornado.testing.AsyncHTTPTestCase):
    r,_=self.op(kind,auth=False);self.assertEqual(r.code,401);note('auth_'+kind,'FIXED',http=r.code)
   r,_=self.post('/api/v1/connect',{'port':'DEMO'},False);self.assertEqual(r.code,401)
  def test_receipt_anchor_fixed(self):
-  events=[];self.state.broadcast_event=lambda *x:events.append(x)
-  with patch.object(server.time,'perf_counter_ns',return_value=5500000000):self.state.on_device_frame(0xa0,7,b'\0\4'+bytes(24),rx_us=5000000)
-  self.assertEqual(events[0][1]['rx_us'],'5000000');note('read_anchor','FIXED',rx_us=events[0][1]['rx_us'])
+  events=[];self.state.broadcast_event=lambda *x:events.append(x);t=transport();self.state.transport=t
+  encoded=encode_frame(0xa0,7,b'\0\4'+bytes(24))
+  def read(_):t.running=False;return encoded
+  t.ser.read=read
+  with patch.object(server.time,'perf_counter_ns',return_value=5000000000):t._rx_loop()
+  queued=list(t.rx_frames.queue);self.assertEqual(len(queued),1);actual_input=queued[0][1];self.assertEqual(actual_input,5000000);t.running=True
+  with patch.object(server.time,'perf_counter_ns',return_value=5500000000):serial_tick(source,self.state)()
+  out=events[0][1]['rx_us'];self.assertEqual(out,str(actual_input));note('read_anchor','FIXED',queued_rx_us=actual_input,rx_us=out,path='actual _rx_loop→drain_frames→extracted main.serial_tick→on_device_frame')
  def test_offline_503_fixed(self):
   self.state.demo_mode=False;r,_=self.op('query_rtos_status');self.assertEqual(r.code,503);note('offline','FIXED',http=503)
  def test_invalid_lease_still_drives(self):
@@ -110,20 +124,43 @@ class ApiReview(tornado.testing.AsyncHTTPTestCase):
   for act in [1,7]:self.op('jy_action',{'action_id':act})
   self.assertEqual([s for c,s,p in self.sent],[5,5]);self.assertEqual(len(self.state.transport.pending),0);note('fixed_seq','OPEN',seqs=[5,5],pending=0)
  def test_bad_epoch_token_and_no_ack(self):
-  self.capture();lease=self.holder();r,_=self.op('chassis_drive',{'vx':1},client_id='A',lease_id=lease);epoch,token=struct.unpack_from('<II',self.sent[-1][2],1);self.assertEqual((epoch,token),(1,100));self.assertEqual(r.code,200);note('wrong_device_identity','OPEN',epoch=epoch,token=token,known_demo_epoch=self.state.mock.epoch,known_demo_token=self.state.mock.token,ack_received=False,http_success=True)
+  self.capture();lease=self.holder();requests=[];callbacks=[];original_request=self.state.transport.request
+  def request_spy(*args,**kwargs):
+   requests.append((args[0],args[1].hex()));original_callback=kwargs.get('callback',args[3] if len(args)>3 else None)
+   def callback(*x):callbacks.append(x);return original_callback(*x)
+   if 'callback' in kwargs:kwargs['callback']=callback
+   else:args=(*args[:3],callback,*args[4:])
+   return original_request(*args,**kwargs)
+  with patch.object(self.state.transport,'request',side_effect=request_spy):r,_=self.op('chassis_drive',{'vx':1},client_id='A',lease_id=lease)
+  epoch,token=struct.unpack_from('<II',self.sent[-1][2],1);self.assertEqual((epoch,token),(1,100));self.assertEqual(r.code,200)
+  pending_before_reply=list(self.state.transport.pending);self.assertEqual(requests,[]);self.assertEqual(pending_before_reply,[])
+  reply_seq=self.sent[-1][1];self.state.transport.rx_frames.put((self.state.transport.token,time.perf_counter_ns()//1000,0xc0,reply_seq,b'\0\x11'))
+  forwarded=self.state.transport.drain_frames();self.assertEqual(len(forwarded),1);self.assertEqual(callbacks,[])
+  note('wrong_device_identity','OPEN',epoch=epoch,token=token,known_demo_epoch=self.state.mock.epoch,known_demo_token=self.state.mock.token,
+       http_success=r.code==200,request_calls=len(requests),pending_before_reply=pending_before_reply,
+       injected_reply_seq=reply_seq,forwarded_reply_count=len(forwarded),transaction_callback_count=len(callbacks),
+       transaction_ack_completed=any(x[-1] is None for x in callbacks))
  def test_demo_switch_retains_holder_and_motion(self):
-  self.capture();lease=self.holder();self.state.guard.start_motion_lease('A',lease,10);stops=[];self.state.on_emergency_stop=lambda:stops.append(1);r,_=self.post('/api/v1/connect',{'port':'DEMO'});self.assertEqual(r.code,200);self.assertTrue(self.state.guard.motion_active);self.assertEqual(stops,[]);note('demo_switch','OPEN',active_motion=True,stop_calls=0)
+  self.capture();lease=self.holder();self.state.guard.start_motion_lease('A',lease,10)
+  with patch.object(self.state,'on_emergency_stop',wraps=self.state.on_emergency_stop) as app_stop:r,_=self.post('/api/v1/connect',{'port':'DEMO'})
+  self.assertEqual(r.code,200);self.assertTrue(self.state.guard.motion_active);self.assertEqual(app_stop.call_count,0);self.assertEqual(self.transport_stop_calls,[])
+  note('demo_switch','OPEN',active_motion=self.state.guard.motion_active,application_stop_calls=app_stop.call_count,transport_stop_calls=len(self.transport_stop_calls))
  def test_invalid_input_500(self):
   r,_=self.op('motor_cmd',{'data_hex':'NOTHEX'});self.assertEqual(r.code,500);note('invalid_hex','OPEN',http=500)
  def test_record_auth_missing(self):
-  r,_=self.post('/api/v1/record/start',{},False);self.assertEqual(r.code,200);self.post('/api/v1/record/stop',{},False);note('record_no_auth','OPEN',http=200)
+  r,_=self.post('/api/v1/record/start',{},False);self.assertEqual(r.code,200)
+  stopped,_=self.post('/api/v1/record/stop',{},False);self.assertEqual(stopped.code,200)
+  note('record_no_auth','OPEN',start_http=r.code,stop_http=stopped.code)
  @tornado.testing.gen_test
  async def test_ws_auth_and_origin_fixed_but_lease_broadcast(self):
   url=self.get_url('/api/v1/ws').replace('http:','ws:')
-  try:await tornado.websocket.websocket_connect(tornado.httpclient.HTTPRequest(url,headers={'Origin':'https://untrusted.invalid'}))
-  except tornado.httpclient.HTTPClientError as e:self.assertEqual(e.code,403)
+  try:foreign=await tornado.websocket.websocket_connect(tornado.httpclient.HTTPRequest(url,headers={'Origin':'https://untrusted.invalid'}))
+  except tornado.httpclient.HTTPClientError as e:foreign_status=e.code;self.assertEqual(foreign_status,403)
+  else:
+   foreign.close()
+   self.fail('foreign-origin WebSocket unexpectedly connected')
   ws=await tornado.websocket.websocket_connect(url);self.assertIsNone(await ws.read_message());ws.close()
-  note('ws_lan_rejection','FIXED',foreign_origin_http=403,no_token_closed=True)
+  note('ws_lan_rejection','FIXED',foreign_origin_http=foreign_status,no_token_closed=True)
   ws=await tornado.websocket.websocket_connect(url+'?token=audit-token');await ws.read_message();lease=self.holder();event=json.loads(await ws.read_message());self.assertEqual(event['data']['lease_id'],lease);ws.close();note('ws_lease_public','OPEN',lease_disclosed=True)
  @tornado.testing.gen_test
  async def test_browser_heartbeat_no_device_heartbeat(self):

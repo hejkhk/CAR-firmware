@@ -8,6 +8,9 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
+# 使用交付原件中的完整RX→drain→serial_tick→广播逻辑。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'replay'))
+from receive_path import serial_tick
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--source', required=True)
@@ -24,6 +27,8 @@ from bridge import server
 from bridge.serial_transport import SerialTransport, Transaction, FrameParser, encode_frame
 from bridge.controller_guard import ControllerGuard
 from bridge.mock_device import MockDevice
+# 原件server有历史PC绝对路径；审计必须重新优先绑定当前checkout的PC。
+sys.path.insert(0, str(Path(args.pc).resolve()))
 from vehicle_protocol import decode_telemetry
 
 EVIDENCE = []
@@ -190,11 +195,18 @@ class BackendApiAudit(tornado.testing.AsyncHTTPTestCase):
         observed('fixed_seq_no_job',seqs=[s for c,s,p in self.sent],pending=0)
     def test_dispatch_replaces_receipt_anchor(self):
         frames=[]; self.state.broadcast_event=lambda *a:frames.append(a)
-        # main.serial_tick丢掉5000000us原锚点，仅传(cmd,seq,payload)。
-        with patch.object(server.time,'perf_counter_ns',return_value=5500000000):
-            self.state.on_device_frame(0xA0,7,b'\0\4'+bytes(24))
+        t=transport(); self.state.transport=t
+        encoded=encode_frame(0xA0,7,b'\0\4'+bytes(24))
+        def read(_): t.running=False; return encoded
+        t.ser.read=read
+        with patch.object(server.time,'perf_counter_ns',return_value=5000000000): t._rx_loop()
+        queued=list(t.rx_frames.queue); self.assertEqual(len(queued),1)
+        actual_input_us=queued[0][1]; self.assertEqual(actual_input_us,5000000)
+        t.running=True
+        with patch.object(server.time,'perf_counter_ns',return_value=5500000000): serial_tick(source,self.state)()
         out=frames[0][1]['rx_us']; self.assertEqual(out,'5500000')
-        observed('replaced_t3',serial_read_us='5000000',dispatch_us=out,added_queue_delay_us=500000)
+        observed('replaced_t3', serial_read_us=str(actual_input_us), queued_rx_us=queued[0][1], dispatch_us=out,
+                 added_queue_delay_us=int(out)-actual_input_us, path='actual _rx_loop→drain_frames→extracted main.serial_tick→on_device_frame')
     def test_lan_acquire_auth_rejected_but_lease_public(self):
         r,_=self.post('/api/v1/controller/acquire',{'client_id':'A'}); self.assertEqual(r.code,403)
         res=self.state.guard.acquire_controller('A','local',True)
@@ -235,7 +247,8 @@ class SourceAndMockAudit(unittest.TestCase):
     def test_all_python_sources_parse(self):
         files=sorted(source.rglob('*.py'))
         for file in files: ast.parse(file.read_text(encoding='utf8'),filename=str(file))
-        observed('python_syntax',files=len(files),result='OK')
+        self.assertEqual(Path(decode_telemetry.__code__.co_filename).resolve().parent,Path(args.pc).resolve())
+        observed('python_syntax',files=len(files),result='OK',production_pc_source=decode_telemetry.__code__.co_filename)
     def test_mock_jy_reply_missing_address_and_gravity_unit_wrong(self):
         import struct
         frames=[]; d=MockDevice(lambda *a:frames.append(a))

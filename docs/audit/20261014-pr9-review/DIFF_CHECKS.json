@@ -1,0 +1,88 @@
+[
+  {
+    "git_version": "git version 2.54.0.windows.1",
+    "version_command": [
+      "git",
+      "--version"
+    ],
+    "version_exit_status": 0,
+    "base": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+    "head": "9e0967cced17fd7cd8a58c9a65805594c9650e05",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "1ecb98ab5f9875443df00ba46d691a76331f055f",
+      "9e0967cced17fd7cd8a58c9a65805594c9650e05"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "actual committed objects; explicit CRLF rules",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "git_version": "git version 2.54.0.windows.1",
+    "version_command": [
+      "git",
+      "--version"
+    ],
+    "version_exit_status": 0,
+    "base": "9e0967cced17fd7cd8a58c9a65805594c9650e05",
+    "head": "23ed61cbce50ba60b23306cf1486d18b12d0c3d5",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "9e0967cced17fd7cd8a58c9a65805594c9650e05",
+      "23ed61cbce50ba60b23306cf1486d18b12d0c3d5"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "actual committed objects; explicit CRLF rules",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+    "head": "INDEX captured before this evidence field update",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check",
+      "1ecb98ab5f9875443df00ba46d691a76331f055f"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "staged complete PR delta before provenance metadata self-update",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+    "head": "INDEX captured before this evidence field update",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--cached",
+      "--check",
+      "1ecb98ab5f9875443df00ba46d691a76331f055f"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "staged complete PR delta before provenance metadata self-update",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0
+  }
+]

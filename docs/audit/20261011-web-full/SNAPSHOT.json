@@ -1,0 +1,7 @@
+{
+  "archive": "SOURCE_SNAPSHOT.zip",
+  "sha256": "07873abf6a52d870b3c4b6f0e7823bb04953c03494d7128f5708c9e7dcb07565",
+  "manifest": "SOURCE_MANIFEST.json",
+  "files": 30,
+  "source": "immutable original delivered files, never repaired candidate"
+}

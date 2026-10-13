@@ -7,7 +7,7 @@ fs.mkdirSync(out,{recursive:true});
 const data={meaning:'observational audit; BUG signatures are not acceptance PASS',screens:[],actions:[],decoder:[],console:[],pageErrors:[]};
 function requireThat(ok,text){if(!ok)throw Error(text);}
 (async()=>{
-const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+const browser=await chromium.launch({...(process.env.AUDIT_BROWSER?{executablePath:process.env.AUDIT_BROWSER}:{}),headless:true});
 data.browser=browser.version();
 try {
  const ctx=await browser.newContext({viewport:{width:1366,height:900},acceptDownloads:true});
@@ -16,7 +16,7 @@ try {
  page.on('console',m=>{if(m.type()==='error')data.console.push(m.text());});
  page.on('pageerror',e=>data.pageErrors.push(e.message));
  page.on('dialog',async d=>{dialogs.push(d.message());await d.accept();});
- await page.goto('http://127.0.0.1:18783');
+ await page.goto(process.env.AUDIT_URL || 'http://127.0.0.1:18783');
  await page.waitForSelector('#btn-connect');
  await page.waitForFunction(()=>document.getElementById('log-terminal').textContent.includes('RX-E0'));
  data.buttonBindings=await page.evaluate(()=>Array.from(document.querySelectorAll('.view-container button')).map(b=>({id:b.id,text:b.textContent.trim(),bound:typeof b.onclick==='function',disabled:b.disabled})));

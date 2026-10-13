@@ -179,5 +179,12 @@
     "external_files_unchanged": 30,
     "keil_sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
     "historical_suffix_unchanged": true
+  },
+  "review_fix_20261014": {
+    "diff_provenance": "../20261014-pr9-review/DIFF_CHECKS.json",
+    "replay_entry": "../replay/run_audit.py",
+    "snapshot": "SNAPSHOT.json",
+    "verification": "see ../20261014-pr9-review/审查意见处理.md; original command evidence retained",
+    "fresh_results": "../20261014-pr9-review/FRESH_RESULTS.json"
   }
 }

@@ -1,0 +1,100 @@
+{
+  "exported_index_tree": "6c486641a100064d579f696f1052431eed7901bf",
+  "no_old_validation_runs": true,
+  "commands": [
+    {
+      "label": "fresh_20261011",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\docs\\audit\\replay\\run_audit.py",
+        "--round",
+        "20261011",
+        "--out",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\validation_runs\\20261011",
+        "--node",
+        "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--playwright",
+        "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright",
+        "--browser",
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final",
+      "input": "new exported index; no previous validation_runs; pinned snapshot only",
+      "stdout": "supplied exit 0\nbackend exit 0\nbackend_optimized exit 0\nbrowser exit 0\nREPLAY 20261011 PASS PINNED_SOURCE NO_DEVICE_IO\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "label": "fresh_20261013",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\docs\\audit\\replay\\run_audit.py",
+        "--round",
+        "20261013",
+        "--out",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\validation_runs\\20261013",
+        "--node",
+        "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+        "--playwright",
+        "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright",
+        "--browser",
+        "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final",
+      "input": "new exported index; no previous validation_runs; pinned snapshot only",
+      "stdout": "supplied exit 0\nbackend exit 0\nbackend_optimized exit 0\nbrowser exit 0\nREPLAY 20261013 PASS PINNED_SOURCE NO_DEVICE_IO\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "label": "fresh_mutations",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\docs\\audit\\replay\\check_probe_mutations.py",
+        "--script",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\docs\\audit\\20261013-web-recheck\\check_backend.py",
+        "--source",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\validation_runs\\20261013\\sample",
+        "--out",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\validation_runs\\MUTATIONS.json",
+        "--expect",
+        "caught"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final",
+      "input": "6 in-memory candidate regressions",
+      "stdout": "foreign_origin DETECTED\ntransaction_registered DETECTED\nrecord_stop_secured DETECTED\npending_deleted DETECTED\ntransport_stop_called DETECTED\nreceive_anchor_dropped DETECTED\nMUTATIONS 6 DETECTED 6\n",
+      "stderr": "2026-10-14 07:35:06,945 [INFO] tornado.access: 101 GET /api/v1/ws (127.0.0.1) 0.53ms\n2026-10-14 07:35:06,945 [WARNING] bridge_server: Rejecting unauthenticated WebSocket connection in LAN mode\n2026-10-14 07:35:06,946 [INFO] bridge_server: WebSocket client disconnected (127.0.0.1)\n2026-10-14 07:35:06,950 [INFO] controller_guard: Controller lease granted to A (local), epoch=1, lease=lease-1-1791934506\n2026-10-14 07:35:06,954 [INFO] controller_guard: Motion lease activated for 10.0 s (until +10.0s)\n2026-10-14 07:35:06,955 [INFO] tornado.access: 200 POST /api/v1/operation (127.0.0.1) 1.07ms\n2026-10-14 07:35:06,963 [INFO] telemetry_recorder: Started telemetry recording to C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\validation_runs\\temp\\tmpi0zfehkk\\telemetry_20261014_073506.jsonl\n2026-10-14 07:35:06,963 [INFO] tornado.access: 200 POST /api/v1/record/start (127.0.0.1) 1.05ms\n2026-10-14 07:35:06,967 [WARNING] tornado.access: 401 POST /api/v1/record/stop (127.0.0.1) 0.00ms\n2026-10-14 07:35:07,080 [INFO] telemetry_recorder: Telemetry recording stopped. Frames written: 0, drops: 0, error: \n2026-10-14 07:35:07,085 [INFO] controller_guard: Controller lease granted to A (local), epoch=1, lease=lease-1-1791934507\n2026-10-14 07:35:07,085 [INFO] controller_guard: Motion lease activated for 10.0 s (until +10.0s)\n2026-10-14 07:35:07,088 [INFO] serial_transport: Serial transport closed and isolated\n2026-10-14 07:35:07,089 [INFO] tornado.access: 200 POST /api/v1/connect (127.0.0.1) 0.52ms\n",
+      "exit_status": 0
+    },
+    {
+      "label": "fresh_PC",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final",
+      "input": "exported production PC tests",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.263s\n\nOK\n",
+      "exit_status": 0
+    }
+  ]
+}

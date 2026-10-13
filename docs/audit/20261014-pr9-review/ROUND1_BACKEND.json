@@ -1,0 +1,264 @@
+{
+  "meaning": "PASS means defect signature reproduced, NOT product acceptance",
+  "tests": 27,
+  "failures": 0,
+  "errors": 0,
+  "evidence": [
+    {
+      "probe": "browser_vs_device_heartbeat",
+      "browser_lease_valid": true,
+      "serial_heartbeat_frames": 0
+    },
+    {
+      "probe": "replaced_t3",
+      "serial_read_us": "5000000",
+      "queued_rx_us": 5000000,
+      "dispatch_us": "5500000",
+      "added_queue_delay_us": 500000,
+      "path": "actual _rx_loop→drain_frames→extracted main.serial_tick→on_device_frame"
+    },
+    {
+      "probe": "invalid_motor_hex",
+      "status": 500
+    },
+    {
+      "probe": "invalid_lease_motion",
+      "status": 200,
+      "vx": 1.0,
+      "motion_watchdog_active": false
+    },
+    {
+      "probe": "wire_jy_action",
+      "actual": "0407",
+      "expected": "045007"
+    },
+    {
+      "probe": "wire_jy_read_reg",
+      "actual": "023401",
+      "expected": "02503401"
+    },
+    {
+      "probe": "wire_motor_cmd",
+      "actual": "04c50120e65c",
+      "expected": "0405c50120e65c"
+    },
+    {
+      "probe": "lease_leak",
+      "info_status": 200,
+      "acquire_without_token_status": 403,
+      "lease_disclosed": true
+    },
+    {
+      "probe": "unauthenticated_motor",
+      "status": 200,
+      "controller": false,
+      "frame": "04c501f00000640064007e5c",
+      "cors": "https://untrusted.invalid"
+    },
+    {
+      "probe": "unauthenticated_mode_demo",
+      "status": 200,
+      "demo_mode": true
+    },
+    {
+      "probe": "offline_fallback",
+      "demo_mode": false,
+      "status": 200,
+      "virtual_response_cmd": 192
+    },
+    {
+      "probe": "after_in_memory_import_only",
+      "sent_epoch": 1,
+      "sent_token": 100,
+      "known_mock_device_epoch": 101,
+      "known_mock_device_token": 1000,
+      "seqs": [
+        2,
+        2
+      ],
+      "production_file_modified": false
+    },
+    {
+      "probe": "fixed_seq_no_job",
+      "seqs": [
+        5,
+        5
+      ],
+      "pending": 0
+    },
+    {
+      "probe": "http_sync_time",
+      "status": 500,
+      "cause": "NameError: struct is not defined"
+    },
+    {
+      "probe": "http_subscribe_telemetry",
+      "status": 500,
+      "cause": "NameError: struct is not defined"
+    },
+    {
+      "probe": "http_chassis_drive",
+      "status": 500,
+      "cause": "NameError: struct is not defined"
+    },
+    {
+      "probe": "http_enable_wheels",
+      "status": 500,
+      "cause": "NameError: struct is not defined"
+    },
+    {
+      "probe": "ws_origin_auth",
+      "connected": true,
+      "token_supplied": false,
+      "origin": "https://untrusted.invalid"
+    },
+    {
+      "probe": "replay_after_expiry",
+      "holder": "A",
+      "stop_calls": 0,
+      "counter": 5
+    },
+    {
+      "probe": "takeover_A",
+      "motion_active": false,
+      "stop_calls": 0
+    },
+    {
+      "probe": "takeover_B",
+      "motion_active": false,
+      "stop_calls": 0
+    },
+    {
+      "probe": "python_syntax",
+      "files": 9,
+      "result": "OK",
+      "production_pc_source": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr9_review_fix_20261014\\fresh_final\\PC\\vehicle_protocol.py"
+    },
+    {
+      "probe": "mock_wire_shapes",
+      "motor_request_node": 4,
+      "motor_request_fn": 36,
+      "reply_node": 1,
+      "reply_fn": 4,
+      "arm_raw_actual_len": 28,
+      "arm_raw_expected_len": 22
+    },
+    {
+      "probe": "mock_jy_shape_gravity",
+      "actual_len": 6,
+      "expected_len": 7,
+      "decoded_az_g": 9.7998046875,
+      "expected_stationary_g": 1.0
+    },
+    {
+      "probe": "mock_topics",
+      "actual": [
+        1,
+        3
+      ],
+      "claimed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "probe": "record_positive",
+      "frames": 1,
+      "rx_us": "9007199254740993",
+      "schema": "F407-PC-telemetry-v1"
+    },
+    {
+      "probe": "record_write_error",
+      "is_recording": true,
+      "writer_alive": false,
+      "error": "[Errno 13] Permission denied: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr9_review_fix_20261014\\\\fresh_final\\\\validation_runs\\\\20261011\\\\temp\\\\tmpr_y4ri1w\\\\blocked'"
+    },
+    {
+      "probe": "close_queues",
+      "tx": 1,
+      "rx": 1,
+      "token": 1,
+      "epoch": "OLD"
+    },
+    {
+      "probe": "late_reply",
+      "callback_error": null,
+      "payload": "0001",
+      "age_seconds": 0,
+      "deadline_age_seconds": 0.1
+    },
+    {
+      "probe": "stale_reply",
+      "callback_error": null,
+      "payload": "0001",
+      "age_seconds": 0.5,
+      "deadline_age_seconds": 0.1
+    },
+    {
+      "probe": "future_reply",
+      "callback_error": null,
+      "payload": "0001",
+      "age_seconds": -0.1,
+      "deadline_age_seconds": -0.2
+    },
+    {
+      "probe": "short_reply",
+      "callback_error": null,
+      "payload": "00",
+      "age_seconds": 0,
+      "deadline_age_seconds": -0.2
+    },
+    {
+      "probe": "old_read_new_token",
+      "accepted_token": 2,
+      "original_token": 1
+    },
+    {
+      "probe": "old_worker_new_serial",
+      "new_serial_writes": 1,
+      "old_motion_sent": true
+    },
+    {
+      "probe": "stop_queue",
+      "commands": [
+        {
+          "cmd": 48,
+          "seq": 0,
+          "payload": "03"
+        },
+        {
+          "cmd": 64,
+          "seq": 0,
+          "payload": "03"
+        },
+        {
+          "cmd": 64,
+          "seq": 4,
+          "payload": "1100000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "probe": "io_error",
+      "is_open_after_worker_exit": true
+    },
+    {
+      "probe": "partial_write",
+      "bytes_returned": 2,
+      "bytes_accounted": 6
+    },
+    {
+      "probe": "tx_full_orphan",
+      "pending_count": 1
+    },
+    {
+      "probe": "wrong_target_error",
+      "payload": "10ee",
+      "callback_error": null
+    }
+  ]
+}

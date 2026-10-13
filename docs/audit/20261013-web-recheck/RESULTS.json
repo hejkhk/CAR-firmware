@@ -243,5 +243,12 @@
       "output": "ROLLBACK PASS: two prior documents restored in isolated copy; revised web27/backend32 behavior unchanged; active second-review retained",
       "exit_status": 0
     }
-  ]
+  ],
+  "review_fix_20261014": {
+    "diff_provenance": "../20261014-pr9-review/DIFF_CHECKS.json",
+    "replay_entry": "../replay/run_audit.py",
+    "snapshot": "SNAPSHOT.json",
+    "verification": "see ../20261014-pr9-review/审查意见处理.md; original command evidence retained",
+    "fresh_results": "../20261014-pr9-review/FRESH_RESULTS.json"
+  }
 }
