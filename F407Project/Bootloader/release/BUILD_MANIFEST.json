@@ -1,17 +1,18 @@
 {
   "package_version": 20261009,
-  "git_base_commit": "9a3f76f233aba55de65a64d8a99743b51a117322",
+  "git_base_commit": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
     "F407Project/Bootloader/boot_engine.h": "dafe88c34ec261e409379df275f138c06324361f76a4be6b3b31298c68616ffc",
     "F407Project/Bootloader/boot_main.c": "7ba81a4fdcd1abcec0054d788d4970b3e9e7f76ec5e78d433f93a5f5a1b49790",
-    "F407Project/Bootloader/boot_port.c": "4ede5fa53087e244ce251cfe3455fc71b2b311a533aebef5384ef4a620d393e2",
+    "F407Project/Bootloader/boot_port.c": "460356dfd550513ac3240db969b0ed5b4d6b80601d5cc872dd67ccb3ba77dee8",
     "F407Project/Bootloader/boot_port.h": "9a7c350ad4642a3e06a48854cd46925dc587a0a97167d15cf533a995e784a83d",
     "F407Project/Bootloader/build_release.py": "56700fb233280c174411cbb070c31ac9e9d849b27981ab3bae104adefdfb92e7",
     "F407Project/Bootloader/release_inputs.py": "71a97324ee40a637e556ef226344d37cd0599b8bd9c77af7cacdfe58af74da8b",
     "F407Project/Bootloader/tests/boot_test.c": "eba4285a97d70d06c0b25e07e3701e50b0e0aa61cd00dd261e56441cb9547f3e",
     "F407Project/Bootloader/tests/run.py": "dce560a292c2c671bfe9b6a5968ad27cc6050f181563ac9a4c064643c6ff4eba",
+    "F407Project/Bootloader/tests/run_handoff_test.py": "b6e070a2c73208d3be94552ad562f81a25b0ce95b67e3e8cfe2d97ab99d9552d",
     "F407Project/Bootloader/tests/storage_bridge_test.c": "66352aaf76d1d1f77b5e6124a98a40f1e2a97a0cd7001e2827825d775f9eae3e",
     "F407Project/Core/Inc/arm_link.h": "c71d904e4b35f5db10f7043e7c47e89f16e66466ea350d8ff81c6d09ff804c6e",
     "F407Project/Core/Inc/chassis.h": "f84c2638e0859faf97111b9d306545d92ed5f085a34b9f7ea77df2f406a227f7",
@@ -3137,9 +3138,10 @@
     "103arm/Tests/run_node_tests.py": "c765b75dc925dfeb06bd83606a46a0de09cfa0601cda2d5bc4916ea594962c5c",
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
-    "PC/motor_official_ui.py": "2cb98db98cd3a2ef0d2928ccf8bf178abc72b6bf7556164fbd703e3522b48da1",
-    "PC/pc_vqf_module.py": "cfc910127ea8ba236a1cc560895837e9dbb8914c330938ee9c7a8acd158e9753",
+    "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
+    "PC/pc_vqf_module.py": "82f4267c83ceff62f7d88fa00103486ed6877d5cd8f92eabe2451eafe945a289",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
+    "PC/simple_ui.py": "79c8581b270b96e4a1f5321008934b8ae04cd8e50269a9da66be5206bf5cd5b5",
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
@@ -3148,6 +3150,7 @@
     "PC/test_pr2_deadlines.py": "baed9ca13b9e86d7ee51b090c9cb3fec348ea4bbb945f3e9fbf904aa1e983ee4",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
     "PC/test_review_boundaries.py": "946e5a5d575bd35c9706df2d80f608f2b5ab93760f678a9053881f05a05274a7",
+    "PC/test_simple_ui.py": "d686cf0b0a99cb73ce4fe893f851fcbd61973f11bafae3b4c5af1644bd41ae01",
     "PC/test_sync_lifetime.py": "c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4",
     "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
     "PC/vehicle_protocol.py": "0e25ea8dcfc49bb36d879131795a9c44c55788396b2e9bd9ee8eab4b7140a853",
@@ -3163,30 +3166,30 @@
     "tools/test_release.py": "435bfa28cf14fcaedf739ca023ad6136f73aa29a39568138b8776a91a7a4acc0"
   },
   "application_axf_sha256": {
-    "F407Project": "75988505e21dce42289da9041f23db004116da70d2ed628a4a0416e4f9b68f50",
-    "103wit": "ff290efb4e3b2f8407c3900f27fbf2a797482e9d99815471eeaf205116ca277a",
-    "103arm": "79b442b048a6ca99e583f7ccb172b5a530d5f78c061194b9be0caaee534301c5"
+    "F407Project": "67d7f1e189ffc18aeabb076e2f05b25119f1d32417f0fc04043fa7b856bd1568",
+    "103wit": "0a21fbac6303c35909d1b058fc35fe7fef3df4ef673a89e78173363c95d9b6f4",
+    "103arm": "b282bad1ea4488e7ef4380076eef8454fe4093c4b3d36bb67eb46d621d19e055"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {
-      "size": 14647,
-      "sha256": "fa25880c258cd4035a75a15d055a44bfde376c1de2bb64af35b60d028d63f41b"
+      "size": 14864,
+      "sha256": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69"
     },
     "F103_ARM_FIRST_INSTALL.hex": {
-      "size": 69073,
-      "sha256": "330dacd59b1ba534f3ad103d15ad8b6da5e8239ad5813af306710a176fdde7c3"
+      "size": 69290,
+      "sha256": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27"
     },
     "F103_ARM_OTA.bin": {
       "size": 19348,
       "sha256": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860"
     },
     "F103_IMU_BOOT.hex": {
-      "size": 14647,
-      "sha256": "9b9eff5f110173546120bc00661ac43043ad19c147208cc1f632484fa02710e7"
+      "size": 14864,
+      "sha256": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225"
     },
     "F103_IMU_FIRST_INSTALL.hex": {
-      "size": 156299,
-      "sha256": "e48d37d6cf9fd4f3139b224fd627176ff85d0d9a7e2f0a7191050eb7483b86db"
+      "size": 156516,
+      "sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6"
     },
     "F103_IMU_OTA.bin": {
       "size": 50364,
