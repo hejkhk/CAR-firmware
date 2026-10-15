@@ -15,6 +15,7 @@ from serial.tools import list_ports
 
 from jy_calibration import AccelCalibrationDialog, MagCalibrationWindow
 from vehicle_ui import VehicleUI
+from simple_ui import SimpleHome
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -572,7 +573,7 @@ class App(tk.Tk):
     JY_ACT_MAG_STOP = JY_ACT_MAG_STOP
     def __init__(self):
         super().__init__()
-        self.title("F407 RTOS 整车 / JY901B VQF / 四轮与六轴机械臂调试器")
+        self.title("CAR 控制台 · 设备与电机")
         self.geometry("1180x860")
         self.minsize(1050, 760)
 
@@ -673,7 +674,7 @@ class App(tk.Tk):
     # 总界面
     # ========================================================
     def _ui(self):
-        top = ttk.LabelFrame(self, text="F103 USART1 / USB-TTL 或 F407 USB CDC 连接")
+        top = ttk.LabelFrame(self, text="连接设备（F407 板载 USB / F103 USB-TTL）")
         top.pack(fill="x", padx=10, pady=8)
 
         ttk.Label(top, text="COM：").pack(side="left", padx=(8, 2), pady=8)
@@ -684,15 +685,29 @@ class App(tk.Tk):
 
         ttk.Label(
             top,
-            text="固定460800 baud · 8N1 · 3.3V TTL；同一接口也可拔下后接F407"
+            text="选择串口 → 连接；程序自动完成协议握手"
         ).pack(side="left", padx=16)
 
-        self.btn_conn = ttk.Button(top, text="打开", command=self.toggle)
+        self.btn_conn = ttk.Button(top, text="连接", command=self.toggle)
         self.btn_conn.pack(side="right", padx=10)
         self.lbl_conn = ttk.Label(top, text="未连接")
         self.lbl_conn.pack(side="right")
 
-        nb = ttk.Notebook(self)
+        tools = ttk.Frame(self)
+        tools.pack(fill="x", padx=12, pady=(0, 3))
+        self.advanced_ui = tk.BooleanVar(value=False)
+        ttk.Checkbutton(tools, text="展开高级调试", variable=self.advanced_ui,
+                        command=self.set_advanced_ui).pack(side="left")
+        self.show_logs = tk.BooleanVar(value=False)
+        ttk.Checkbutton(tools, text="显示通信日志", variable=self.show_logs,
+                        command=self.set_log_visible).pack(side="left", padx=15)
+        self.stop_notice = tk.StringVar(value="停止按钮始终可用；软件请求不等于已确认停机")
+        # 先为停止按钮保留右侧空间；长错误提示换行，不能把停止按钮挤出窗口。
+        self.stop_button = tk.Button(tools, text="全车停止 / 撤销解锁", bg="#b42318", fg="white",
+                                     command=self.stop_from_toolbar)
+        self.stop_button.pack(side="right")
+        ttk.Label(tools, textvariable=self.stop_notice, wraplength=380).pack(side="left", padx=8)
+        nb = self.main_tabs = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=10, pady=5)
 
         self.t_echo = ttk.Frame(nb)
@@ -703,23 +718,66 @@ class App(tk.Tk):
         self.t_f407 = ttk.Frame(nb)
         self.t_motor = ttk.Frame(nb)
 
-        nb.add(self.t_jy, text="1. JY901B配置/校准")
-        nb.add(self.t_pose, text="2. VQF姿态显示")
-        nb.add(self.t_f407, text="3. 407接收调试")
-        nb.add(self.t_motor, text="4. 四电机控制")
+        self.t_home = ttk.Frame(nb)
+        nb.add(self.t_home, text="首页 / 设备状态")
+        nb.add(self.t_f407, text="姿态 / 时间同步")
+        nb.add(self.t_motor, text="四电机常用操作")
+        nb.add(self.t_jy, text="高级：陀螺仪配置 / 校准")
+        nb.add(self.t_pose, text="高级：F103 直连姿态")
 
         self._jy_ui()
         self._pose_ui()
         self._f407_ui()
         self._motor_ui()
         self.vehicle = VehicleUI(self, nb)
+        nb.tab(self.vehicle.frame, text="高级：整车 / 六轴 / 升级")
+        self.motor_ui.attach_vehicle_controls(self.vehicle)
+        self.advanced_pages = (self.t_jy, self.t_pose, self.vehicle.frame)
+        self.set_advanced_ui()
+        self.home = SimpleHome(self, self.t_home)
+        nb.select(self.t_home)
 
-        lf = ttk.LabelFrame(self, text="通信日志")
+        lf = self.communication_log = ttk.LabelFrame(self, text="通信日志（排查问题时展开）")
         lf.pack(fill="both", expand=False, padx=10, pady=(5, 10))
-        self.logbox = ScrolledText(lf, height=9, font=("Consolas", 9))
+        self.logbox = ScrolledText(lf, height=5, font=("Consolas", 9))
         self.logbox.pack(fill="both", expand=True, padx=6, pady=6)
         self.logbox.configure(state="disabled")
         ttk.Button(lf, text="清空日志", command=self.clear_log).pack(anchor="e", padx=6, pady=(0, 6))
+        self.set_log_visible()
+
+    def set_advanced_ui(self):
+        # 隐藏而非销毁页面；切换布局不发送命令，也不更改当前设备状态。
+        expanded = self.advanced_ui.get()
+        if not expanded and self.main_tabs.select() in tuple(map(str, self.advanced_pages)):
+            self.main_tabs.select(self.t_home)
+        for page in self.advanced_pages:
+            if expanded:
+                self.main_tabs.add(page)
+            else:
+                self.main_tabs.hide(page)
+        self.motor_ui.set_advanced(expanded)
+
+    def set_log_visible(self):
+        if self.show_logs.get():
+            self.communication_log.pack(fill="x", padx=10, pady=(5, 10))
+        else:
+            self.communication_log.pack_forget()
+
+    def stop_from_toolbar(self):
+        # 复用原 STOP/撤销租约路径；断线时只清本机控制，不声称硬件已停止。
+        v = self.vehicle
+        v.clear_legacy_motion()
+        v.unlocked.set(False)
+        self.motor_armed.set(False)
+        if not self.ser or not self.ser.is_open:
+            v.session.halt("未连接：本机控制已撤销，硬件停止未确认")
+            self.stop_notice.set("未连接：本机控制已撤销，硬件停止未确认")
+            return
+        try:
+            v.stop()
+            self.stop_notice.set("停止请求已入队；请以设备反馈确认停机")
+        except (ValueError, RuntimeError, OSError) as exc:
+            self.stop_notice.set(f"停止发送失败：{exc}；硬件停止未确认")
 
     # ========================================================
     # ECHO
@@ -1587,7 +1645,7 @@ class App(tk.Tk):
                     break
                 time.sleep(0.01)
             if not matched:
-                raise TimeoutError("该COM口没有响应F103姿态模块握手，请检查460800波特率和TX/RX接线")
+                raise TimeoutError("串口已打开，但未收到本项目协议握手。F407请检查板载USB及应用启动；F103直连请检查460800和TX/RX接线")
         except Exception as exc:
             error = exc
             if candidate is not None:
@@ -1602,7 +1660,7 @@ class App(tk.Tk):
         self.serial_open_token += 1
         self.serial_opening = False
         self.serial_open_deadline = 0.0
-        self.btn_conn.config(text="打开")
+        self.btn_conn.config(text="连接")
         self.lbl_conn.config(text=status_text)
 
     def _finish_serial_open(self, token, port_name, candidate, error):
@@ -1618,7 +1676,7 @@ class App(tk.Tk):
         self.serial_open_deadline = 0.0
         if error is not None or candidate is None:
             self.ser = None
-            self.btn_conn.config(text="打开")
+            self.btn_conn.config(text="连接")
             self.lbl_conn.config(text="连接失败")
             messagebox.showerror("打开失败", str(error or "未知串口错误"))
             return
@@ -1639,7 +1697,7 @@ class App(tk.Tk):
             name="serial-rx",
             daemon=True,
         ).start()
-        self.btn_conn.config(text="关闭")
+        self.btn_conn.config(text="断开")
         self.lbl_conn.config(text=f"已连接 {port_name}")
         self.log(f"OPEN {port_name}（STM32协议握手通过）")
         self.vehicle.connected()
@@ -1793,7 +1851,7 @@ class App(tk.Tk):
             except Exception:
                 pass
         self.ser = None
-        self.btn_conn.config(text="打开")
+        self.btn_conn.config(text="连接")
         self.lbl_conn.config(text="未连接")
 
     def send_frame(self, cmd, payload, context=None):

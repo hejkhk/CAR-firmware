@@ -1,0 +1,79 @@
+{
+  "BASELINE": {
+    "input": "Preserved original PC snapshot; serial open forbidden in GUI probe",
+    "tests": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_simple_ui_20261015\\baseline_PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.533s\n\nOK\n",
+      "exit_status": 0
+    },
+    "gui": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -c \"import sys\nfrom unittest.mock import patch\nsys.path.insert(0, sys.argv[1])\nfrom pc_vqf_module import App\nwith patch('pc_vqf_module.serial.Serial',side_effect=AssertionError('real serial forbidden')), patch('pc_vqf_module.list_ports.comports',return_value=[]):\n a=App();a.withdraw();a.update()\n assert not hasattr(a,'home')\n assert len(a.vehicle.frame.master.tabs())==5\n assert not a.vehicle.session.lease_until\n a.destroy()\nprint('ORIGINAL_GUI PASS: five pages; no simple home; no motion')\n\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_simple_ui_20261015\\baseline_PC",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "ORIGINAL_GUI PASS: five pages; no simple home; no motion\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "command": "python validation_runs/pc_simple_ui_20261015/verify.py BASELINE",
+    "stdout": "BASELINE PASS (122 tests; original five-page UI)\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  "MODIFIED": {
+    "input": "Active Desktop/407/PC; unit fixtures; 1050x760 and 1180x860 Tk; no physical serial",
+    "tests": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...........................................................................................................................................\n----------------------------------------------------------------------\nRan 139 tests in 5.751s\n\nOK\n",
+      "exit_status": 0
+    },
+    "optimized_tests": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...........................................................................................................................................\n----------------------------------------------------------------------\nRan 139 tests in 5.658s\n\nOK\n",
+      "exit_status": 0
+    },
+    "gui_stream": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 PC/smoke_arm_gui.py C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "GUI_SIMULATION PASS: 3s event loop; five existing streams plus all 126 joint/function records; shared ACK/time-sync; no motion; no Tk callback errors\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "unchanged_guard": {
+      "files": 4290,
+      "result": "PASS",
+      "user_keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344"
+    },
+    "visual_check": "Computer Use: 1050x760 offline home, basic motor, advanced expanded; no connection or movement; preview closed",
+    "initial_layout_probe": "139 tests first run failed: 1533 not <= 1415; fixture consumed only idle events. After processing WM events via update(), real layout checks pass; production gate not relaxed.",
+    "command": "python validation_runs/pc_simple_ui_20261015/verify.py MODIFIED",
+    "stdout": "MODIFIED PASS (139 tests x2; 3s GUI simulation; no hardware I/O)\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  "ROLLBACK": {
+    "input": "Independent rollback_copy only; active PC retained modified",
+    "tests": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_simple_ui_20261015\\rollback_copy\\PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 2.049s\n\nOK\n",
+      "exit_status": 0
+    },
+    "gui": {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -c \"import sys\nfrom unittest.mock import patch\nsys.path.insert(0, sys.argv[1])\nfrom pc_vqf_module import App\nwith patch('pc_vqf_module.serial.Serial',side_effect=AssertionError('real serial forbidden')), patch('pc_vqf_module.list_ports.comports',return_value=[]):\n a=App();a.withdraw();a.update()\n assert not hasattr(a,'home')\n assert len(a.vehicle.frame.master.tabs())==5\n assert not a.vehicle.session.lease_until\n a.destroy()\nprint('ORIGINAL_GUI PASS: five pages; no simple home; no motion')\n\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_simple_ui_20261015\\rollback_copy\\PC",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "ORIGINAL_GUI PASS: five pages; no simple home; no motion\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    "command": "python validation_runs/pc_simple_ui_20261015/verify.py ROLLBACK",
+    "stdout": "ROLLBACK PASS (122 tests; original UI restored on copy; active UI unchanged)\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+}

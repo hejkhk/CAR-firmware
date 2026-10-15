@@ -1,0 +1,9 @@
+{
+  "git_version": "git version 2.54.0.windows.1",
+  "base": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+  "target": "staged content on codex/pc-simple-ui-20261015 (final commit SHA recorded in PR after commit)",
+  "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+  "stdout": "",
+  "stderr": "",
+  "exit_status": 0
+}

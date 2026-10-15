@@ -74,7 +74,7 @@ class MotorOfficialUI:
     def __init__(self, app, parent):
         self.app = app
         self.parent = parent
-        self.status_var = tk.StringVar(value="选择电机后可Ping；命令CAN ID固定0x1000，C5帧地址1~4选择电机")
+        self.status_var = tk.StringVar(value="先选择电机并读取状态；需要转动时，按下方第 2 步进入调试并解锁")
         self.armed_var = tk.BooleanVar(value=False)
         self.slot_var = tk.StringVar(value="电机1")
         self.slot_can = [tk.StringVar(value="--") for _ in range(4)]
@@ -104,34 +104,39 @@ class MotorOfficialUI:
         return body
 
     def _build(self):
-        select = ttk.LabelFrame(self.parent, text="四电机目标选择（原工程：命令CAN ID固定0x1000，地址字节选择电机）")
+        select = ttk.LabelFrame(self.parent, text="选择底盘电机（不是机械臂关节；下列为上次 Ping 结果）")
         select.pack(fill="x", padx=8, pady=(8, 4))
         ttk.Label(select, text="控制对象").grid(row=0, column=0, padx=5, pady=5)
         cb = ttk.Combobox(select, textvariable=self.slot_var,
                           values=("电机1", "电机2", "电机3", "电机4"), width=8, state="readonly")
         cb.grid(row=0, column=1, padx=4)
         cb.bind("<<ComboboxSelected>>", lambda _e: self._slot_changed())
+        ttk.Button(select, text="Ping选中电机", command=self.ping).grid(row=0, column=2, padx=5)
+        ttk.Button(select, text="读取网关状态", command=self.app.motor_request_status).grid(row=0, column=3, padx=5)
         for i in range(4):
-            base = 2 + i * 4
-            ttk.Label(select, text=f"M{i+1} 地址").grid(row=0, column=base, padx=(8, 2))
-            ttk.Entry(select, textvariable=self.slot_addr[i], width=5).grid(row=0, column=base+1)
-            ttk.Label(select, text="收到ID").grid(row=0, column=base+2, padx=(4, 1))
-            ttk.Label(select, textvariable=self.slot_can[i], width=9, relief="sunken").grid(row=0, column=base+3)
-            ttk.Label(select, textvariable=self.slot_online[i]).grid(row=1, column=base, columnspan=4)
-        ttk.Button(select, text="Ping选中电机", command=self.ping).grid(row=1, column=0, columnspan=2, padx=5, pady=5)
-        ttk.Checkbutton(select, text="运动控制解锁（调试时车轮架空）", variable=self.armed_var).grid(row=2, column=0, columnspan=6, sticky="w", padx=6)
-        ttk.Button(select, text="读取F407网关状态", command=self.app.motor_request_status).grid(row=2, column=6, columnspan=3, padx=4)
-        ttk.Label(select, textvariable=self.status_var).grid(row=2, column=9, columnspan=9, sticky="w", padx=8)
-
-        nb = ttk.Notebook(self.parent)
+            ttk.Label(select, text=f"M{i+1}：").grid(row=1+i//2, column=(i%2)*2, sticky="e", pady=3)
+            ttk.Label(select, textvariable=self.slot_online[i]).grid(row=1+i//2, column=(i%2)*2+1, sticky="w", padx=5)
+        self.address_panel = ttk.LabelFrame(self.parent, text="高级：协议地址 / 回传 CAN ID")
+        for i in range(4):
+            row = ttk.Frame(self.address_panel); row.pack(side="left", padx=8, pady=5)
+            ttk.Label(row, text=f"M{i+1} 地址").pack(side="left")
+            ttk.Entry(row, textvariable=self.slot_addr[i], width=5).pack(side="left", padx=4)
+            ttk.Label(row, textvariable=self.slot_can[i], width=9).pack(side="left")
+        ttk.Label(self.parent, textvariable=self.status_var, wraplength=950).pack(fill="x", padx=12, pady=4)
+        nb = self.tabs = ttk.Notebook(self.parent)
         nb.pack(fill="both", expand=True, padx=8, pady=4)
         sys_tab, motion_tab = ttk.Frame(nb), ttk.Frame(nb)
-        nb.add(sys_tab, text="设备系统")
-        nb.add(motion_tab, text="运动控制")
+        self.basic_tab = ttk.Frame(nb)
+        nb.add(self.basic_tab, text="常用操作")
+        nb.add(sys_tab, text="高级：设备参数")
+        nb.add(motion_tab, text="高级：完整运动指令")
+        self.advanced_tabs = (sys_tab, motion_tab)
         self._build_system(self._scroll_page(sys_tab))
         self._build_motion(self._scroll_page(motion_tab))
+        self._build_basic(self._scroll_page(self.basic_tab))
+        nb.select(self.basic_tab)
 
-        lf = ttk.LabelFrame(self.parent, text="日志记录 / 官方协议原始帧")
+        lf = self.raw_panel = ttk.LabelFrame(self.parent, text="高级：日志 / 官方协议原始帧")
         lf.pack(fill="both", padx=8, pady=(4, 8))
         rawbar = ttk.Frame(lf); rawbar.pack(fill="x")
         self.raw_var = tk.StringVar(value="C5 01 20 E6 5C")
@@ -142,8 +147,70 @@ class MotorOfficialUI:
         self.log.pack(fill="both", expand=True, padx=4, pady=3)
         self.log.configure(state="disabled")
 
+    def _build_basic(self, parent):
+        read = self._section(parent, "1. 读取选中电机（不需要运动解锁）")
+        for i, (title, code) in enumerate((("读取版本", 0x20), ("读取系统状态", 0x31),
+                                           ("读取转速", 0x29), ("读取位置", 0x2A))):
+            ttk.Button(read, text=title, command=lambda c=code: self.guard(lambda: self.send(c))).grid(row=0, column=i, padx=6, pady=7)
+        for i, (title, key) in enumerate((("转速", "rpm"), ("位置（脉冲）", "actual_pos"),
+                                          ("电压", "voltage"), ("使能", "enabled"))):
+            ttk.Label(read, text=title).grid(row=1, column=i, pady=3)
+            ttk.Label(read, textvariable=self.outputs[key], relief="sunken", width=18).grid(row=2, column=i, padx=6, pady=5)
+        ttk.Label(read, text="手动查询快照，不是实时读数；切换电机会清空。Ping 会打开电机指令回传。",
+                  wraplength=850).grid(row=3, column=0, columnspan=4, sticky="w", padx=8, pady=5)
+        self.lease_panel = self._section(parent, "2. 需要转动时才操作（先架空车轮）")
+        ttk.Button(self.lease_panel, text="进入电机调试（先停止）", command=self.enter_debug).grid(row=0, column=0, columnspan=2, sticky="w", padx=8, pady=6)
+        ttk.Checkbutton(self.lease_panel, text="确认车轮架空，解锁四电机", variable=self.armed_var).grid(row=1, column=0, columnspan=2, sticky="w", padx=8)
+        move = self._section(parent, "3. 单电机常用控制（显式点击才执行）")
+        for i, (title, key) in enumerate((("方向", "direction"), ("速度 RPM", "move_rpm"), ("加减速度", "accel"))):
+            ttk.Label(move, text=title).grid(row=0, column=i, padx=8, pady=4)
+            if key == "direction":
+                ttk.Combobox(move, textvariable=self.values[key], values=("0:正转", "1:反转"), state="readonly", width=12).grid(row=1, column=i, padx=8)
+            else:
+                ttk.Entry(move, textvariable=self.values[key], width=12).grid(row=1, column=i, padx=8)
+        for i, (title, code, data) in enumerate((("使能选中电机", 0xFA, b"\x00"), ("失能选中电机", 0xFA, b"\x01"), ("停止选中电机", 0xFC, b""))):
+            ttk.Button(move, text=title, command=lambda c=code, d=data: self.guard(lambda: self.send(c, d))).grid(row=2, column=i, padx=8, pady=10)
+        ttk.Button(move, text="按设定速度运行", command=lambda: self.guard(self.basic_speed)).grid(row=3, column=0, columnspan=2, padx=8, pady=6, sticky="w")
+        ttk.Label(move, text="保持原 DEBUG / 双解锁 / 运行时限 / 应答门禁；不自动使能或重试。",
+                  wraplength=850).grid(row=4, column=0, columnspan=4, sticky="w", padx=8, pady=6)
+
+    def attach_vehicle_controls(self, vehicle):
+        self.mode_text = tk.StringVar(value="等待设备状态")
+        ttk.Label(self.lease_panel, textvariable=self.mode_text).grid(row=0, column=2, columnspan=2, sticky="w", padx=5)
+        # 同一变量映射到常用页，避免用户来回切页解锁；不创建第二套租约状态。
+        ttk.Checkbutton(self.lease_panel, text="允许本次控制（取消即停止）", variable=vehicle.unlocked,
+                        command=vehicle.unlock_changed).grid(row=2, column=0, columnspan=2, sticky="w", padx=8, pady=5)
+        ttk.Label(self.lease_panel, text="运行上限 s（1~120）").grid(row=1, column=2, padx=5)
+        ttk.Entry(self.lease_panel, textvariable=vehicle.duration, width=8).grid(row=1, column=3, padx=5)
+
+    def enter_debug(self):
+        def change():
+            self.app.vehicle.mode.set("DEBUG")
+            self.app.vehicle.change_mode()
+        self.app.vehicle.action(change)
+
+    def basic_speed(self):
+        self.send(0xF1, bytes([self.dirv(), self.accv()])+_be_f32(self.fv("move_rpm", 0.1, 6000)), motion=True, repeat=True)
+
+    def set_advanced(self, expanded):
+        if not expanded:
+            self.tabs.select(self.basic_tab)
+        for page in self.advanced_tabs:
+            if expanded:
+                self.tabs.add(page)
+            else:
+                self.tabs.hide(page)
+        if expanded:
+            self.address_panel.pack(fill="x", padx=8, pady=4, before=self.tabs)
+            self.raw_panel.pack(fill="x", padx=8, pady=(4, 8))
+        else:
+            self.address_panel.pack_forget()
+            self.raw_panel.pack_forget()
+
     def _slot_changed(self):
         self.app.motor_address = self.slot_addr[self.slot_index()]
+        for value in self.outputs.values():
+            value.set("--")
         if "slave" in self.values:
             self.values["slave"].set(self.slot_addr[self.slot_index()].get())
         self.status_var.set(f"当前：{self.slot_var.get()} / 命令CAN 0x1000 / 地址 {self.address()}")
@@ -415,6 +482,8 @@ class MotorOfficialUI:
                     self.slot_online[i].set(f"在线 FW{data[1]}.{data[2]} / RX 0x{can_id:X}")
                     self.ping_generation[i] += 1
         if not data or data[0]!=1: return
+        # 其他电机的后台回复仍更新各自 Ping 状态，但不能污染当前选中电机的读数/参数。
+        if addr != self.address(): return
         try: self._decode(code,data)
         except (IndexError,struct.error,ValueError) as e: self.append(f"解码失败 cmd=0x{code:02X}: {e}")
 
