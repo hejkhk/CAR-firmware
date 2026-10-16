@@ -2,6 +2,7 @@
 import hashlib
 import json
 import struct
+import time
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -112,12 +113,15 @@ class UpgradeFlow:
             status = self.session.ready(2)
             if status['fatal'] or status['lease']:
                 raise ValueError('设备尚未停止或存在故障，本次升级已停止。')
-            self.show('upload', '3/4 正在进入目标升级程序并准备候选区…')
-            self.stage_generation = self.session.stage_generation + 1
-            self.session.begin_stage(package['image'], package['target'], package['version'])
+            self.start_stage(package)
 
         try: self.session.request(b'\x01', step(checked), timeout=2)
         except (ValueError, RuntimeError) as exc: self.fail(str(exc))
+
+    def start_stage(self, package):
+        self.show('upload', '3/4 正在进入目标升级程序并准备候选区…')
+        self.stage_generation = self.session.stage_generation + 1
+        self.session.begin_stage(package['image'], package['target'], package['version'])
 
     def fail(self, error):
         self.release_transition()
@@ -155,107 +159,221 @@ class UpgradeFlow:
                 self.session.release_update()
 
 
-class FirmwareUpdateDialog(tk.Toplevel):
-    def __init__(self, vehicle):
-        super().__init__(vehicle.app)
-        self.vehicle = vehicle
-        self.title('固件升级'); self.geometry('700x550'); self.minsize(620, 520)
-        self.target = tk.StringVar(value=TARGETS[1])
-        self.package = None
-        self.info = tk.StringVar(value='')
-        self.progress = tk.StringVar(value='先选设备，再上传；版本由固件自动识别。')
-        self.flow = UpgradeFlow(vehicle.session, self.render, self.clear_motion)
-        ttk.Label(self, text='固件升级', font=('Microsoft YaHei UI', 18, 'bold')).pack(anchor='w', padx=20, pady=12)
-        row = ttk.Frame(self); row.pack(fill='x', padx=20)
-        ttk.Label(row, text='更新设备：').pack(side='left')
-        self.selector = ttk.Combobox(row, textvariable=self.target, values=TARGETS, state='readonly', width=24)
-        self.selector.pack(side='left'); self.selector.bind('<<ComboboxSelected>>', lambda _: self.load_default())
-        self.default_button = ttk.Button(row, text='使用项目自带固件', command=self.load_default)
-        self.default_button.pack(side='left', padx=8)
-        self.browse_button = ttk.Button(row, text='选择其他固件', command=self.choose)
-        self.browse_button.pack(side='left')
-        ttk.Label(self, textvariable=vehicle.version_text, wraplength=650, justify='left').pack(fill='x', padx=20, pady=(10, 0))
-        ttk.Label(self, textvariable=self.info, wraplength=650, justify='left').pack(fill='x', padx=20, pady=14)
-        self.upload_button = ttk.Button(self, text='① 上传并校验', command=self.upload)
-        self.upload_button.pack(anchor='w', padx=20, pady=6)
-        self.install_button = ttk.Button(self, text='② 确认安装并重启', command=self.install, state='disabled')
-        self.install_button.pack(anchor='w', padx=20, pady=6)
-        ttk.Label(self, textvariable=self.progress, wraplength=650, justify='left').pack(fill='x', padx=20, pady=10)
-        ttk.Button(self, text='取消升级', command=self.cancel).pack(anchor='w', padx=20)
-        ttk.Label(self, text='自动停止设备、切换维护模式；不会自动恢复运动。\n首次安装或更换Bootloader仍使用ST-Link，不是此处的应用升级。', wraplength=650).pack(anchor='w', padx=20, pady=10)
-        self.protocol('WM_DELETE_WINDOW', self.close)
-        self.load_default()
+class OneClickUpgrade(UpgradeFlow):
+    """一次明确确认涵盖上传、CRC和安装；不是看到任意校验结果就自动激活。"""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.install_authorization = None
 
-    def clear_motion(self):
-        self.vehicle.clear_legacy_motion()
-        self.vehicle.unlocked.set(False); self.vehicle.app.motor_armed.set(False)
+    def begin(self, package):
+        raise ValueError('本流程需要先确认文件、目标及安装重启，再开始烧录。')
 
-    def render(self, phase, text):
-        self.progress.set(text)
-        busy = self.flow.busy
-        self.selector.configure(state='disabled' if busy or phase == 'ready' else 'readonly')
-        for button in (self.default_button, self.browse_button, self.upload_button):
-            button.configure(state='disabled' if busy or phase == 'ready' else 'normal')
-        self.install_button.configure(state='normal' if phase == 'ready' else 'disabled')
+    def begin_confirmed(self, package):
+        if self.busy or self.session.stage is not None or self.session.transition:
+            raise ValueError('已有烧录或模式切换正在进行，请等待结果。')
+        package = dict(package, image=bytes(package['image']))
+        validate_image(package['image'], package['target'], package['version'])
+        self.install_authorization = (self.generation+1, package['target'], package['version'], package['image'])
+        try: super().begin(package)
+        except Exception:
+            self.install_authorization = None
+            raise
 
-    def load(self, path, expected=None, bundled=False):
-        self.package = None
-        try:
-            package = read_image(path, expected, bundled)
-            self.package = package; self.target.set(TARGETS[package['target']])
-            self.info.set(f"固件：{Path(package['path']).name}\n设备：{TARGETS[package['target']]}　待安装包版本：{package['version']}　大小：{len(package['image'])} 字节")
-            self.progress.set('已识别固件；无需手填版本。点击“上传并校验”。')
-        except (ValueError, OSError, KeyError) as exc:
-            self.info.set('尚无可用固件'); self.progress.set(str(exc))
+    def fail(self, error):
+        self.install_authorization = None
+        super().fail(error)
 
-    def load_default(self):
-        target = TARGETS.index(self.target.get())
-        self.load(RELEASE / PACKAGES[target], target, True)
+    def cancel(self, release=True):
+        self.install_authorization = None
+        super().cancel(release)
 
-    def choose(self):
-        path = filedialog.askopenfilename(parent=self, initialdir=RELEASE, filetypes=[('OTA固件', '*.bin')])
-        if path: self.load(path)
+    def start_stage(self, package):
+        # 用户已确认本次烧录，自动释放上次遗留候选会话，不再要求找“取消/释放”按钮。
+        generation = self.generation
+        self.owns_transition = True
+        self.session.transition = True
+        self.show('prepare', '正在释放旧升级会话并重新核对维护状态…')
 
-    def upload(self):
-        if not self.package: self.progress.set('请先选择有效的OTA固件。'); return
-        if not messagebox.askyesno('上传固件', f"上传至 {TARGETS[self.package['target']]}？\n设备将停止并进入维护模式。本步骤不安装新固件。", parent=self): return
-        try: self.flow.begin(self.package)
-        except (ValueError, RuntimeError) as exc: self.progress.set(str(exc))
+        def current():
+            return self.generation == generation and self.phase == 'prepare' and self.install_authorization is not None
 
-    def install(self):
-        if self.flow.phase != 'ready': return
-        if not messagebox.askyesno('确认安装', '确认安装已校验固件并重启目标设备？不会自动恢复运动。', parent=self): return
-        try:
-            self.vehicle.session.ready(2)
-            self.flow.show('activate', '正在再次核对候选状态并提交安装请求…')
-            self.vehicle.session.activate()
-        except (ValueError, RuntimeError) as exc: self.flow.fail(str(exc))
+        def refreshed(_, error):
+            if not current(): return
+            if error: self.fail(error); return
+            self.release_transition()
+            try:
+                status = self.session.ready(2)
+                if status['fatal'] or status['lease']: raise ValueError('设备未停止或存在故障。')
+                super(OneClickUpgrade, self).start_stage(package)
+            except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
+
+        def released(_, error):
+            if not current(): return
+            if error: self.fail(error); return
+            self.session.cancel_stage()
+            try: self.session.request(b'\1', refreshed, timeout=2)
+            except (ValueError, RuntimeError) as exc: self.fail(str(exc))
+        try: self.session.request(b'\x44', released, timeout=8)
+        except (ValueError, RuntimeError) as exc: self.fail(str(exc))
+
+    def show(self, phase, message):
+        if phase == 'ready': message = '上传校验通过，正在准备安装…'
+        super().show(phase, message)
 
     def event(self, kind, value):
         if kind == 'halt' and '连接已断开' in str(value):
-            if self.flow.phase == 'activate':
-                self.flow.generation += 1
-                self.flow.show('unknown', '连接已断开，安装结果待核验；重连后查询设备，不自动重试安装。')
+            if self.phase == 'activate':
+                self.generation += 1
+                self.install_authorization = None
+                self.show('unknown', '连接已断开，安装结果待核验；重连后点击“读取已烧录固件”，不自动重试。')
+            elif self.busy or self.phase == 'ready':
+                self.cancel(release=False)
+                self.show('idle', '连接已断开，烧录流程已停止；已提交的Flash操作仍可能完成，重连后读取设备。')
+            return
+        if kind != 'stage': return
+        if self.phase == 'activate':
+            self.install_authorization = None
+            if str(value).startswith('已接受激活'):
+                self.stage_generation = None
+                self.show('submitted', '安装请求已接受，等待设备重启并自动刷新版本供核验；F407可能需要重连USB。此回执不是烧录验收。')
             else:
-                self.flow.cancel(release=False); self.progress.set('连接已断开；请重连并重新上传，不沿用旧校验结果。')
-        elif kind == 'stage' and self.flow.phase == 'activate':
-            self.progress.set(str(value))
-            self.flow.show('done' if str(value).startswith('已接受激活') else 'error', str(value))
-        else: self.flow.event(kind, value)
+                self.show('unknown', '安装结果待核验：'+str(value)+'；不自动重试，请读取设备状态。')
+            return
+        super().event(kind, value)
+        if self.phase != 'ready': return
+        package = self.package
+        expected = (self.generation, package['target'], package['version'], package['image'])
+        if self.install_authorization != expected:
+            self.fail('没有匹配本次文件与代次的安装确认。')
+            return
+        self.show('activate', '校验通过，正在读取新状态并安装固件…')
+        generation = self.generation
 
-    def cancel(self):
+        def checked(_, error):
+            if (self.generation != generation or self.phase != 'activate' or
+                    self.install_authorization != expected): return
+            if error:
+                self.fail(error); return
+            try:
+                status = self.session.ready(2)
+                if status['fatal'] or status['lease']:
+                    raise ValueError('设备未停止或存在故障，未提交安装。')
+                # 原activate仍检查本次候选、目标后端、大小与能力，不跳过0x30复核。
+                self.session.activate()
+            except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
+        try: self.session.request(b'\1', checked, timeout=2)
+        except (ValueError, RuntimeError) as exc: self.fail(str(exc))
+
+
+class FirmwareController:
+    """全应用只有一份烧录事务；首页页签和原Flash页只是同一控制器的视图。"""
+    def __init__(self, vehicle):
+        import weakref
+        self.vehicle = vehicle
+        self.views = weakref.WeakSet()
+        self.info = tk.StringVar(value='')
+        self.progress = tk.StringVar(value='连接后自动读取版本；也可以点击“读取已烧录固件”刷新。')
+        self.read_generation = None
+        self.read_deadline = 0
+        self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion)
+
+    def clear_motion(self):
+        self.vehicle.clear_legacy_motion()
+        self.vehicle.unlocked.set(False)
+        self.vehicle.app.motor_armed.set(False)
+
+    def render(self, phase, text):
+        self.progress.set(text)
+        for view in tuple(self.views):
+            if view.winfo_exists(): view.set_busy(self.flow.busy)
+
+    def connected(self):
+        return bool(self.vehicle.app.ser and self.vehicle.app.ser.is_open)
+
+    def read(self):
+        if self.flow.busy: return
+        if not self.connected():
+            self.progress.set('请先选择串口并连接设备，再读取已烧录固件的版本。'); return
+        self.vehicle.versions.reset(connected=True)
+        self.vehicle.version_text.set(self.vehicle.versions.text())
+        self.read_generation = self.vehicle.versions.generation
+        self.read_deadline = time.perf_counter()+3
+        self.progress.set('正在读取三块控制板的应用版本和构建号…')
+        try:
+            self.vehicle.online = True
+            for sub in (1, 0x24, 0x27):
+                if not self.vehicle.session.has(sub): self.vehicle.session.request(bytes([sub]))
+        except (ValueError, RuntimeError) as exc: self.progress.set('读取请求未提交：'+str(exc))
+
+    def burn(self):
+        if self.flow.busy: return
+        if not self.connected():
+            self.progress.set('请先连接F407，再选择需要烧录的OTA.bin。'); return
+        path = filedialog.askopenfilename(parent=self.vehicle.app, initialdir=RELEASE,
+                                         title='选择要烧录的固件（自动识别设备与版本）',
+                                         filetypes=[('应用升级固件', '*.bin')])
+        if not path: return
+        try:
+            file = Path(path)
+            bundled = file.resolve().parent == RELEASE.resolve() and file.name in PACKAGES
+            package = read_image(path, bundled=bundled)
+        except (ValueError, OSError, KeyError) as exc:
+            self.progress.set(str(exc)); return
+        self.info.set(f"所选文件：{file.name}\n目标：{TARGETS[package['target']]}　待安装包版本：{package['version']}")
+        if not messagebox.askyesno('确认烧录固件',
+                f"设备：{TARGETS[package['target']]}\n固件：{file.name}\n待安装包版本：{package['version']}\n\n"
+                '确认后自动停止设备、进入维护、上传校验、安装并重启；不会自动恢复运动。继续？',
+                parent=self.vehicle.app):
+            self.progress.set('已取消，未提交烧录命令。'); return
+        self.read_generation = None
+        try: self.flow.begin_confirmed(package)
+        except (ValueError, RuntimeError, OSError) as exc: self.progress.set(str(exc))
+
+    def event(self, kind, value):
+        self.flow.event(kind, value)
+        if kind == 'halt' and '连接已断开' in str(value): self.read_generation = None
+
+    def interrupt(self):
+        """顶部STOP也撤销尚未提交的安装；已发0x43时只标结果未知，绝不假称回退。"""
         if self.flow.phase == 'activate':
-            self.progress.set('安装请求已经提交，取消不代表硬件回退；请等待设备重启后核验。'); return
-        try: self.flow.cancel()
-        except (ValueError, RuntimeError) as exc: self.progress.set(str(exc))
+            self.flow.generation += 1
+            self.flow.install_authorization = None
+            self.vehicle.session.cancel_stage()
+            self.flow.show('unknown', '已停止后续烧录步骤；若安装请求已发出，结果待读取设备核验。')
+        elif self.flow.busy or self.flow.phase == 'ready':
+            self.flow.cancel(release=False)
 
-    def close(self):
-        if self.flow.phase in ('prepare', 'upload', 'ready'):
-            if not messagebox.askyesno('关闭升级窗口', '关闭会取消尚未提交的上传，并释放候选会话。已提交的Flash操作仍会完成。', parent=self): return
-            self.cancel()
-        elif self.flow.phase == 'error' and self.flow.stage_generation is not None:
-            self.cancel()  # 失败后仍释放可能保留的节点会话；不自动重试升级。
-        elif self.flow.phase == 'activate':
-            if not messagebox.askyesno('安装已确认', '已确认的安装可能仍会继续，关闭窗口不代表取消。确认关闭？', parent=self): return
-        self.vehicle.upgrade_wizard = None
-        self.destroy()
+    def tick(self):
+        if (self.read_generation is not None and self.read_generation == self.vehicle.versions.generation and
+                self.vehicle.versions.info is not None and not self.flow.busy):
+            self.read_generation = None
+            self.progress.set('已读取设备报告；离线或待核验项以各设备行的说明为准。')
+        elif self.read_generation is not None and time.perf_counter() >= self.read_deadline:
+            self.read_generation = None
+            self.progress.set('本次尚未读到有效版本，请检查连接与设备状态；后台仍会低速重新读取。')
+
+
+class FirmwarePanel(ttk.Frame):
+    """日常固件页只保留读取与烧录两个按钮，没有路径/版本输入或手动暂存/激活。"""
+    def __init__(self, vehicle, parent):
+        super().__init__(parent)
+        self.controller = vehicle.firmware
+        self.pack(fill='both', expand=True, padx=16, pady=12)
+        ttk.Label(self, text='固件', font=('Microsoft YaHei UI', 18, 'bold')).pack(anchor='w', pady=(0, 16))
+        actions = ttk.Frame(self); actions.pack(fill='x', pady=(0, 20))
+        self.read_button = ttk.Button(actions, text='读取已烧录固件', command=self.controller.read)
+        self.read_button.pack(side='left', padx=(0, 16), ipady=8)
+        self.burn_button = ttk.Button(actions, text='烧录固件', command=self.controller.burn)
+        self.burn_button.pack(side='left', ipady=8)
+        ttk.Label(self, textvariable=vehicle.version_text, justify='left', wraplength=850).pack(anchor='w', pady=8)
+        ttk.Label(self, textvariable=self.controller.info, justify='left', wraplength=850).pack(anchor='w', pady=8)
+        ttk.Label(self, textvariable=self.controller.progress, justify='left', wraplength=850).pack(anchor='w', pady=12)
+        ttk.Label(self, text='读取：显示三块控制板的应用版本/构建号，不导出固件二进制。\n'
+                  '烧录：选OTA.bin并确认一次，后续步骤自动完成；首次安装/更换Bootloader仍用ST-Link。',
+                  justify='left', wraplength=850).pack(anchor='w', pady=12)
+        self.controller.views.add(self)
+        self.set_busy(self.controller.flow.busy)
+
+    def set_busy(self, busy):
+        for button in (self.read_button, self.burn_button):
+            button.configure(state='disabled' if busy else 'normal')

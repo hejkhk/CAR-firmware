@@ -733,6 +733,10 @@ class App(tk.Tk):
         self._motor_ui()
         self.vehicle = VehicleUI(self, nb)
         nb.tab(self.vehicle.frame, text="高级：整车 / 六轴 / 升级")
+        from firmware_update import FirmwarePanel
+        self.t_firmware = ttk.Frame(nb)
+        nb.insert(3, self.t_firmware, text="固件")
+        self.firmware_panel = FirmwarePanel(self.vehicle, self.t_firmware)
         self.motor_ui.attach_vehicle_controls(self.vehicle)
         self.advanced_pages = (self.t_jy, self.t_pose, self.vehicle.frame)
         self.set_advanced_ui()

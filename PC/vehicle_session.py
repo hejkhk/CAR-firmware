@@ -228,9 +228,18 @@ class VehicleSession:
         image=self.verified_image
         if image is None or self.stage is not None: raise ValueError('先完成本次镜像暂存与校验')
         if not status['caps'] & (0x40 if image['target']==0 else 0x80): raise ValueError('固件升级能力不匹配')
+        generation=self.stage_generation
         def checked(p,error):
+            # STOP/取消/断线后到达的候选状态回包不得续发安装命令。
+            if generation!=self.stage_generation or self.verified_image is not image or self.stage is not None:return
             if error:
                 self.event('stage',error);return
+            try:
+                current=self.ready(2)
+                if not current['caps'] & (0x40 if image['target']==0 else 0x80):raise ValueError('固件升级能力已改变，未提交安装。')
+                if current['fatal'] or current['lease']:raise ValueError('设备未停止或存在故障，未提交安装。')
+            except ValueError as exc:
+                self.event('stage',str(exc));return
             flash=decode_flash(p)
             if not flash['verified'] or flash['backend']!=1+image['target'] or flash['image_size']!=len(image['image']):
                 self.verified_image=None

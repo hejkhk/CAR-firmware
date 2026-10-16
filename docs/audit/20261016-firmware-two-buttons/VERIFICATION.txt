@@ -1,0 +1,195 @@
+Branch: codex/firmware-two-buttons-20261016
+Base: 5e14ab6bb3b56f24975a99f759b9f37d7d38f57a
+Changed fields/behavior: actual Flash/default firmware UI now two buttons; one explicit confirmation covers immutable package/target/version/generation; cancelled activation callback cannot emit 0x43.
+CWD: C:\Users\Administrator\Desktop\407
+Four artifacts:
+C:\Users\Administrator\Desktop\407\validation_runs\firmware_two_buttons_20261016\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\validation_runs\firmware_two_buttons_20261016\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\validation_runs\firmware_two_buttons_20261016\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\validation_runs\firmware_two_buttons_20261016\ROLLBACK.sh
+
+BASELINE
+Command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs\firmware_two_buttons_20261016\transaction.py BASELINE
+Input: BASELINE saved PC213 / MODIFIED active PC240 / ROLLBACK modified copy restored to originals; no physical COM
+Literal stdout/result: BASELINE PASS: PC213; Flash10 buttons; cancelled candidate still emits 0x43 in host simulation
+Exit status: 0
+Full nested commands, input, literal stdout/stderr and exit:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\baseline_PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "full PC tests; GUI COM is mocked; original release copied as sibling",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 13.698s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\behavior_probe.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\baseline_PC",
+      "old"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "actual original/modified Tk Flash button mapping; simulated 0x30 callback after cancellation; no physical COM",
+    "stdout": "{\"old\": true, \"flash_visible_buttons\": [\"读取升级存储状态\", \"读取持久配置\", \"保存勾选配置\", \"复位 IMU 103-1\", \"复位机械臂 103-2\", \"选择\", \"MAINT 暂存并校验\", \"取消并释放升级会话\", \"显式激活已校验镜像\", \"读取 F407 启动状态\"], \"manual_activate_control_exists\": true, \"activation_after_cancel\": true, \"physical_com_opened\": false}\n",
+    "stderr": "",
+    "exit": 0
+  }
+]
+
+MODIFIED
+Command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs\firmware_two_buttons_20261016\transaction.py MODIFIED
+Input: BASELINE saved PC213 / MODIFIED active PC240 / ROLLBACK modified copy restored to originals; no physical COM
+Literal stdout/result: MODIFIED PASS: PC240 normal/-OO; Flash2 buttons; one-confirmation flow; cancelled candidate emits no 0x43
+Exit status: 0
+Full nested commands, input, literal stdout/stderr and exit:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "full PC tests; GUI COM is mocked; original release copied as sibling",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 240 tests in 16.814s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "full PC tests; GUI COM is mocked; original release copied as sibling",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 240 tests in 14.044s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\behavior_probe.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "new"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "actual original/modified Tk Flash button mapping; simulated 0x30 callback after cancellation; no physical COM",
+    "stdout": "{\"old\": false, \"flash_visible_buttons\": [\"读取已烧录固件\", \"烧录固件\"], \"manual_activate_control_exists\": false, \"activation_after_cancel\": false, \"physical_com_opened\": false}\n",
+    "stderr": "",
+    "exit": 0
+  }
+]
+
+ROLLBACK
+Command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs/firmware_two_buttons_20261016/transaction.py ROLLBACK
+Input: BASELINE saved PC213 / MODIFIED active PC240 / ROLLBACK modified copy restored to originals; no physical COM
+Literal stdout/result: ROLLBACK PASS: independent PC213/docs restored; Flash10/old callback reproduced; active two-button UI retained; hardware untouched
+Exit status: 0
+Full nested commands, input, literal stdout/stderr and exit:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\rollback_PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "full PC tests; GUI COM is mocked; original release copied as sibling",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 14.782s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\behavior_probe.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\rollback_PC",
+      "old"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "actual original/modified Tk Flash button mapping; simulated 0x30 callback after cancellation; no physical COM",
+    "stdout": "{\"old\": true, \"flash_visible_buttons\": [\"读取升级存储状态\", \"读取持久配置\", \"保存勾选配置\", \"复位 IMU 103-1\", \"复位机械臂 103-2\", \"选择\", \"MAINT 暂存并校验\", \"取消并释放升级会话\", \"显式激活已校验镜像\", \"读取 F407 启动状态\"], \"manual_activate_control_exists\": true, \"activation_after_cancel\": true, \"physical_com_opened\": false}\n",
+    "stderr": "",
+    "exit": 0
+  }
+]
+
+Actual outer ROLLBACK command: & "C:\Program Files\Git\bin\bash.exe" validation_runs/firmware_two_buttons_20261016/ROLLBACK.sh
+Restored behavior/status: modified independent PC copied first, original files and document hashes restored; PC213 passes and original Flash10/old cancelled callback is reproduced. Active PC remains two buttons. No hardware was opened or written.
+Original SHA256: ORIGINAL_SHA256.json and public INTEGRITY.json
+Reopened artifact checks:
+MODIFIED_FILE.zip reopened all 12 source/document members and compared exact active bytes: PASS
+MODIFIED_FILE.zip: 294255 bytes SHA256 440ad69c68efa77ef49b8902e743807193c1a44cb9d42974162af4ba842c4fcb
+DIFF_FILE.patch: 90772 bytes SHA256 657bce41312f377a54b9787ffc3c7bc53562569dc45adda38db08f128ff640af
+ROLLBACK.sh: 218 bytes SHA256 7a0f3cf17966ccefb26307101f88e524603624779580480b5d65626cdaa0fde4
+DIFF_FILE.patch records staged production/docs/evidence before this verification file was added.
+ROLLBACK.sh reopened and actually executed with Git Bash, exit0. VERIFICATION.txt reopened after writing.
+Computer Use: offline preview two buttons visually verified; clicked read got connect-first prompt. Preview expired before second intended click; that action not counted. No saved screenshot file claimed.
+Remaining: no physical OTA/Flash/serial performed; previous PC0->NRST/IO_ERROR, full OTA and 103-2 physical acceptance remain unverified.
+Staged diff check:
+{
+  "command": [
+    "git",
+    "-c",
+    "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "range": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a -> staged index",
+  "git_version": "git version 2.54.0.windows.1",
+  "stdout": "",
+  "stderr": "",
+  "exit": 0
+}

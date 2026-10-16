@@ -72,10 +72,10 @@ class SimpleGuiTests(unittest.TestCase):
         self.app.show_logs.set(False); self.app.set_log_visible()
         self.app.vehicle.unlocked.set(False); self.app.motor_armed.set(False)
 
-    def test_default_has_three_tabs_and_no_io(self):
+    def test_default_has_four_tabs_and_no_io(self):
         app = self.app
         visible = [t for t in app.main_tabs.tabs() if app.main_tabs.tab(t, 'state') != 'hidden']
-        self.assertEqual(len(visible), 3)
+        self.assertEqual(len(visible), 4)
         self.assertEqual(app.main_tabs.select(), str(app.t_home))
         self.assertFalse(app.vehicle.session.jobs)
         self.assertFalse(app.vehicle.session.lease_until)

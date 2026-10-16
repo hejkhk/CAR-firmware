@@ -177,15 +177,11 @@ class IntegrationTests(unittest.TestCase):
         for timer in cls.a.tk.call('after', 'info'): cls.a.after_cancel(timer)
         cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
 
-    def test_home_and_upgrade_share_actual_version_not_package(self):
-        from firmware_update import FirmwareUpdateDialog
+    def test_home_and_firmware_share_actual_version_not_package(self):
         a = self.a; a.vehicle.version_text.set('F407：0.10.5\n103-1：1.1.8\n103-2：离线')
-        d = FirmwareUpdateDialog(a.vehicle)
-        try:
-            self.assertIn('待安装包版本：20261009', d.info.get())
-            self.assertIn('1.1.8', a.vehicle.version_text.get())
-            self.assertFalse(a.vehicle.session.jobs)
-        finally: d.destroy()
+        self.assertIn('1.1.8', a.vehicle.version_text.get())
+        self.assertIs(a.firmware_panel.controller, a.vehicle.firmware)
+        self.assertFalse(a.vehicle.session.jobs)
 
     def test_app_context_matcher_exact_and_error(self):
         self.assertTrue(App._response_matches_context(0xA1, protocol(), ('device_versions', 3)))
@@ -232,16 +228,15 @@ class IntegrationTests(unittest.TestCase):
                 self.assertLessEqual(button.winfo_rooty()+button.winfo_height(), a.winfo_rooty()+a.winfo_height())
         finally: a.withdraw()
 
-    def test_upgrade_current_and_package_labels_fit(self):
-        from firmware_update import FirmwareUpdateDialog
-        d = FirmwareUpdateDialog(self.a.vehicle)
+    def test_firmware_two_buttons_fit_minimum_window(self):
+        a = self.a
         try:
-            d.geometry('620x520'); d.update(); d.update_idletasks()
-            for button in (d.upload_button, d.install_button, d.browse_button):
+            a.deiconify(); a.geometry('1050x760'); a.vehicle.open_upgrade(); a.update()
+            for button in (a.firmware_panel.read_button, a.firmware_panel.burn_button):
                 self.assertTrue(button.winfo_ismapped())
-                self.assertLessEqual(button.winfo_rooty()+button.winfo_height(), d.winfo_rooty()+d.winfo_height())
-            self.assertEqual(str(d.install_button['state']), 'disabled')
-        finally: d.destroy()
+                self.assertLessEqual(button.winfo_rooty()+button.winfo_height(), a.winfo_rooty()+a.winfo_height())
+            self.assertFalse(a.vehicle.firmware.flow.busy)
+        finally: a.withdraw()
 
 
 if __name__ == '__main__': unittest.main()

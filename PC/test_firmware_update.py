@@ -1,12 +1,13 @@
 """简洁升级流程离线回归；不打开COM、不擦写实物。"""
 import hashlib
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from firmware_update import read_image, UpgradeFlow, FirmwareUpdateDialog, RELEASE, PACKAGES
+from firmware_update import read_image, UpgradeFlow, OneClickUpgrade, RELEASE, PACKAGES
 from vehicle_session import VehicleSession
 from test_vehicle import status, ota_image, Clock
 
@@ -126,45 +127,284 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(sum(p[1][0] == 0x40 for p in self.sent), 1)
 
 
-class DialogTests(unittest.TestCase):
+class OneClickTests(unittest.TestCase):
+    send = FlowTests.send
+    event = FlowTests.event
+    reply = FlowTests.reply
+
+    def setUp(self):
+        FlowTests.setUp(self)
+        self.flow = OneClickUpgrade(self.s, lambda *v: self.messages.append(v), self.clear)
+
+    def prepared(self, confirmed=True):
+        if confirmed: self.flow.begin_confirmed(self.package)
+        else: self.flow.begin(self.package)
+        self.reply(status()); self.reply(); self.reply(); self.reply(status(mode=2, epoch=2))
+        self.assertEqual(self.sent[-1][1], b'\x44')
+        self.reply();self.assertEqual(self.sent[-1][1], b'\1')
+        self.reply(status(mode=2, epoch=2))
+
+    def verified(self):
+        self.prepared()
+        while self.s.stage is not None: self.reply()
+        self.assertEqual(self.flow.phase, 'activate')
+        self.assertEqual(self.sent[-1][1], b'\1')
+
+    def flash(self, backend=2, verified=1, size=512):
+        p = bytearray(30); p[1:6] = bytes([0x30, 1, 0, verified, backend])
+        struct.pack_into('<I', p, 26, size)
+        return p
+
+    def test_single_confirmation_runs_full_ack_crc_backend_activate_sequence(self):
+        self.verified()
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+        self.reply(status(mode=2, epoch=2)); self.assertEqual(self.sent[-1][1], b'\x30')
+        self.reply(self.flash()); self.assertEqual(self.sent[-1][1], b'\x43')
+        self.reply(); self.assertEqual(self.flow.phase, 'submitted')
+        self.assertIsNone(self.flow.install_authorization)
+        self.assertIn('不是烧录验收', self.messages[-1][1])
+
+    def test_missing_install_authorization_does_not_install(self):
+        self.prepared()
+        self.flow.install_authorization=None
+        while self.s.stage is not None: self.reply()
+        self.assertEqual(self.flow.phase, 'error')
+        self.assertFalse(any(p[1][0] in (0x30, 0x43) for p in self.sent))
+
+    def test_unconfirmed_public_begin_rejected_without_commands(self):
+        with self.assertRaises(ValueError):self.flow.begin(self.package)
+        self.assertFalse(self.sent)
+
+    def test_corrupted_crc_never_activates(self):
+        self.prepared()
+        while self.sent[-1][1] != b'\x42': self.reply()
+        self.reply(b'\x06\x42')
+        self.assertEqual(self.flow.phase, 'error')
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_wrong_backend_does_not_activate(self):
+        self.verified(); self.reply(status(mode=2, epoch=2)); self.reply(self.flash(backend=1))
+        self.assertEqual(self.flow.phase, 'unknown')
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_fresh_status_required_before_automatic_install(self):
+        self.verified(); self.reply(status(mode=0, epoch=2))
+        self.assertEqual(self.flow.phase, 'error')
+        self.assertFalse(any(p[1][0] in (0x30, 0x43) for p in self.sent))
+
+    def test_fault_before_install_is_not_ignored(self):
+        self.verified(); p=bytearray(status(mode=2, epoch=2));p[20]=1;self.reply(p)
+        self.assertEqual(self.flow.phase, 'error')
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_cancel_upload_drops_authorization_and_late_response_cannot_install(self):
+        self.prepared(); q=len(self.sent)-1;self.flow.cancel(release=False);count=len(self.sent)
+        self.assertTrue(self.s.receive(0xC0,q,b'\0\x40'))
+        self.assertEqual(len(self.sent),count);self.assertIsNone(self.flow.install_authorization)
+
+    def test_disconnect_during_install_reports_unknown(self):
+        self.verified(); self.flow.event('halt','连接已断开')
+        self.assertEqual(self.flow.phase,'unknown');self.assertIsNone(self.flow.install_authorization)
+        self.reply(status(mode=2,epoch=2))
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_invalid_shape_does_not_consume_flash_check(self):
+        self.verified();self.reply(status(mode=2,epoch=2));q=len(self.sent)-1
+        self.assertFalse(self.s.receive(0xC0,q,b'\0\x30'))
+        self.assertIn(q,self.s.jobs)
+        self.reply(self.flash());self.assertEqual(self.sent[-1][1],b'\x43')
+
+    def test_cancel_after_flash_query_prevents_late_activation(self):
+        self.verified();self.reply(status(mode=2,epoch=2));q=len(self.sent)-1
+        self.s.cancel_stage();count=len(self.sent)
+        self.assertTrue(self.s.receive(0xC0,q,self.flash()))
+        self.assertEqual(len(self.sent),count)
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_replaced_candidate_does_not_use_old_activation_callback(self):
+        self.verified();self.reply(status(mode=2,epoch=2));q=len(self.sent)-1
+        self.s.verified_image=dict(self.s.verified_image)
+        self.assertTrue(self.s.receive(0xC0,q,self.flash()))
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_status_expires_while_flash_check_queued(self):
+        self.verified();self.reply(status(mode=2,epoch=2));self.clock.t+=.5;self.s.status_at-=2
+        self.reply(self.flash())
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_target_capability_loss_while_flash_check_pending(self):
+        self.verified();self.reply(status(mode=2,epoch=2));self.s.status['caps'] &= ~0x80
+        self.reply(self.flash())
+        self.assertFalse(any(p[1][0] == 0x43 for p in self.sent))
+
+    def test_confirmed_package_is_immutable_for_authorization(self):
+        self.flow.begin_confirmed(self.package)
+        self.package['version']=8;self.package['target']=2
+        self.assertEqual(self.flow.install_authorization[1:3],(1,7))
+        self.assertEqual(self.flow.package['target'],1)
+
+    def test_release_old_session_error_never_starts_new_upload(self):
+        self.flow.begin_confirmed(self.package)
+        self.reply(status());self.reply();self.reply();self.reply(status(mode=2,epoch=2))
+        self.assertEqual(self.sent[-1][1],b'\x44');self.reply(b'\x06\x44')
+        self.assertEqual(self.flow.phase,'error')
+        self.assertFalse(self.s.transition)
+        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_cancel_while_releasing_old_session_does_not_resume(self):
+        self.flow.begin_confirmed(self.package)
+        self.reply(status());self.reply();self.reply();self.reply(status(mode=2,epoch=2))
+        q=len(self.sent)-1;self.flow.cancel(release=False);count=len(self.sent)
+        self.assertTrue(self.s.receive(0xC0,q,b'\0\x44'))
+        self.assertEqual(len(self.sent),count)
+
+    def test_old_session_release_timeout_releases_prepare_lock(self):
+        self.flow.begin_confirmed(self.package)
+        self.reply(status());self.reply();self.reply();self.reply(status(mode=2,epoch=2))
+        self.clock.t+=8.01;self.s.tick()
+        self.assertEqual(self.flow.phase,'error')
+        self.assertFalse(self.s.transition)
+        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+
+class PanelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from pc_vqf_module import App
-        cls.ports = patch('pc_vqf_module.list_ports.comports', return_value=[])
-        cls.serial = patch('pc_vqf_module.serial.Serial', side_effect=AssertionError('no COM'))
-        cls.ports.start(); cls.serial.start(); cls.a = App(); cls.a.withdraw(); cls.a.update()
+        cls.ports=patch('pc_vqf_module.list_ports.comports',return_value=[])
+        cls.serial=patch('pc_vqf_module.serial.Serial',side_effect=AssertionError('no COM'))
+        cls.ports.start();cls.serial.start();cls.a=App();cls.a.withdraw();cls.a.update()
+
     @classmethod
     def tearDownClass(cls):
-        for timer in cls.a.tk.call('after', 'info'): cls.a.after_cancel(timer)
-        cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
+        for timer in cls.a.tk.call('after','info'):cls.a.after_cancel(timer)
+        cls.a.destroy();cls.ports.stop();cls.serial.stop()
+
     def setUp(self):
-        self.d = FirmwareUpdateDialog(self.a.vehicle); self.a.vehicle.upgrade_wizard = self.d
-        self.d.withdraw(); self.a.update()
+        self.a.ser=None
+        self.c=self.a.vehicle.firmware
+        self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
+        self.c.info.set('');self.c.read_generation=None
+        self.c.render('idle','')
+
     def tearDown(self):
-        self.a.vehicle.upgrade_wizard = None; self.d.destroy()
-    def test_default_imu_and_no_io_on_open(self):
-        self.assertEqual(self.d.package['target'], 1)
+        self.a.ser=None;self.a.vehicle.session.disconnect()
+
+    def walk(self,w):
+        for c in w.winfo_children():
+            yield c
+            yield from self.walk(c)
+
+    def test_normal_page_has_exact_two_buttons_and_no_edit_fields(self):
+        p=self.a.firmware_panel
+        buttons=[w['text'] for w in self.walk(p) if w.winfo_class()=='TButton']
+        self.assertEqual(buttons,['读取已烧录固件','烧录固件'])
+        self.assertFalse(any(w.winfo_class() in ('TEntry','TCombobox') for w in self.walk(p)))
         self.assertFalse(self.a.vehicle.session.jobs)
-        self.assertEqual(str(self.d.install_button['state']), 'disabled')
-    def test_singleton_window_entry(self):
-        old = self.d; self.a.vehicle.open_upgrade()
-        self.assertIs(self.a.vehicle.upgrade_wizard, old)
-    def test_invalid_file_does_not_send(self):
-        self.d.load(''); self.assertIsNone(self.d.package)
-        self.d.upload(); self.assertFalse(self.a.vehicle.session.jobs)
-    def test_user_cancels_upload_confirmation_no_commands(self):
-        with patch('firmware_update.messagebox.askyesno', return_value=False): self.d.upload()
+
+    def test_original_flash_page_also_uses_two_buttons_and_hides_maintenance(self):
+        v=self.a.vehicle
+        self.assertIs(v.flash_panel.controller,self.c)
+        self.assertEqual(v.maintenance_details.winfo_manager(),'')
+        all_buttons=[w['text'] for w in self.walk(v.flash_page) if w.winfo_class()=='TButton']
+        for old in ('选择','MAINT 暂存并校验','显式激活已校验镜像','取消并释放升级会话'):
+            self.assertNotIn(old,all_buttons)
+
+    def test_home_entry_navigates_to_same_normal_firmware_tab(self):
+        self.a.advanced_ui.set(False);self.a.set_advanced_ui();self.a.vehicle.open_upgrade()
+        self.assertEqual(self.a.main_tabs.select(),str(self.a.t_firmware))
+        self.assertEqual(self.a.main_tabs.tab(self.a.t_firmware,'state'),'normal')
+
+    def test_read_disconnected_never_opens_com_or_submits_commands(self):
+        self.c.read();self.assertIn('先选择串口',self.c.progress.get())
         self.assertFalse(self.a.vehicle.session.jobs)
-    def test_install_button_is_not_authority(self):
-        with patch('firmware_update.messagebox.askyesno', side_effect=AssertionError('must not confirm')):
-            self.d.install()
-        self.assertFalse(self.a.vehicle.session.jobs)
-    def test_disconnect_after_install_confirmation_is_unknown_not_cancelled(self):
-        self.d.flow.phase = 'activate'
-        self.d.event('halt', '连接已断开；重新连接后需显式启动')
-        self.assertEqual(self.d.flow.phase, 'unknown')
-        self.assertIn('安装结果待核验', self.d.progress.get())
-        self.assertEqual(str(self.d.install_button['state']), 'disabled')
+
+    def test_read_only_queries_status_arm_and_refreshes_version_generation(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        gen=self.a.vehicle.versions.generation
+        with patch.object(self.a.vehicle.session,'request') as request:
+            self.c.read()
+        self.assertEqual([x.args[0] for x in request.call_args_list],[b'\1',b'\x24',b'\x27'])
+        self.assertGreater(self.a.vehicle.versions.generation,gen)
+
+    def test_manual_read_has_bounded_wait_not_permanent_spinner(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        with patch.object(self.a.vehicle.session,'request'),patch('firmware_update.time.perf_counter',return_value=100):
+            self.c.read()
+        with patch('firmware_update.time.perf_counter',return_value=103.01):self.c.tick()
+        self.assertIsNone(self.c.read_generation)
+        self.assertIn('尚未读到有效版本',self.c.progress.get())
+
+    def test_burn_disconnected_does_not_open_file_picker(self):
+        with patch('firmware_update.filedialog.askopenfilename') as picker:self.c.burn()
+        picker.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_cancel_file_selection_does_not_confirm_or_write(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        with patch('firmware_update.filedialog.askopenfilename',return_value=''),patch('firmware_update.messagebox.askyesno') as ask:
+            self.c.burn()
+        ask.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_confirm_once_auto_detects_target_and_version(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        with patch('firmware_update.filedialog.askopenfilename',return_value=str(RELEASE/PACKAGES[1])), \
+             patch('firmware_update.messagebox.askyesno',return_value=True) as ask, \
+             patch.object(self.c.flow,'begin_confirmed') as begin:
+            self.c.burn()
+        ask.assert_called_once();begin.assert_called_once()
+        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,20261009))
+        self.assertIn('安装并重启',ask.call_args.args[1])
+        self.assertIn('待安装包版本：20261009',self.c.info.get())
+
+    def test_cancel_confirmation_never_prepares_or_stages(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        with patch('firmware_update.filedialog.askopenfilename',return_value=str(RELEASE/PACKAGES[1])), \
+             patch('firmware_update.messagebox.askyesno',return_value=False),patch.object(self.c.flow,'begin_confirmed') as begin:
+            self.c.burn()
+        begin.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_invalid_file_never_confirms(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        with patch('firmware_update.filedialog.askopenfilename',return_value=str(RELEASE/'F407_BOOT.hex')), \
+             patch('firmware_update.messagebox.askyesno') as ask:self.c.burn()
+        ask.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_busy_disables_both_views_and_blocks_duplicate_reads_and_burns(self):
+        self.c.flow.phase='prepare';self.c.render('prepare','busy')
+        for p in (self.a.firmware_panel,self.a.vehicle.flash_panel):
+            self.assertEqual(str(p.read_button['state']),'disabled')
+            self.assertEqual(str(p.burn_button['state']),'disabled')
+        with patch('firmware_update.filedialog.askopenfilename') as picker:
+            self.c.read();self.c.burn()
+        picker.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_stop_revokes_activation_and_marks_result_unknown(self):
+        self.c.flow.phase='activate';self.c.flow.install_authorization=('confirmed',)
+        self.c.interrupt()
+        self.assertIsNone(self.c.flow.install_authorization)
+        self.assertEqual(self.c.flow.phase,'unknown')
+        self.assertIsNone(self.a.vehicle.session.verified_image)
+
+    def test_maintenance_expand_never_submits_commands(self):
+        v=self.a.vehicle
+        for flag in (True,False):
+            v.maintenance_expanded.set(flag);v.toggle_maintenance()
+        self.assertEqual(v.maintenance_details.winfo_manager(),'')
+        self.assertFalse(v.session.jobs)
+
+    def test_manual_mode_change_blocked_during_burn_but_stop_remains_available(self):
+        self.c.flow.phase='upload'
+        fn=Mock()
+        with patch('vehicle_ui.messagebox.showwarning'):self.a.vehicle.action(fn)
+        fn.assert_not_called()
+        with patch.object(self.a.vehicle.session,'stop') as stop:self.a.vehicle.action(self.a.vehicle.stop)
+        stop.assert_called_once()
 
 
 if __name__ == '__main__': unittest.main()

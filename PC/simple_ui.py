@@ -49,7 +49,7 @@ class SimpleHome:
         self.pose_button = ttk.Button(actions, text='查看 F407 姿态', command=self.show_pose)
         self.pose_button.pack(side='left', padx=(0, 12))
         ttk.Button(actions, text='四电机常用操作', command=lambda: app.main_tabs.select(app.t_motor)).pack(side='left', padx=12)
-        ttk.Button(actions, text='固件升级', command=app.vehicle.open_upgrade).pack(side='left', padx=12)
+        ttk.Button(actions, text='固件（读取 / 烧录）', command=app.vehicle.open_upgrade).pack(side='left', padx=12)
         ttk.Button(actions, text='机械臂 / 详细诊断', command=self.show_vehicle).pack(side='left', padx=12)
         ttk.Label(parent, text='没有 COM 口：检查 F407 板载 USB 数据线；ST-Link 只负责下载。\n'
                   '103-2 未到货时不影响先验证 F407 与 103-1；机械臂运动仍保持锁定。\n'
