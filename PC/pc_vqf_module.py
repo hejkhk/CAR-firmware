@@ -82,6 +82,8 @@ MOTOR_PC_WATCHDOG_MS = 350
 # P3 reads are independent from 1 Hz time-sync/diagnostic traffic.  At 20 ms
 # the PC follows the F407's 50 Hz cache without the old periodic 50-150 ms gap.
 F407_POSE_POLL_MS = 20
+SERIAL_UI_POLL_MS = 5
+SERIAL_READ_TIMEOUT_S = 0.02
 
 STATUS = {
     0: "OK",
@@ -667,7 +669,7 @@ class App(tk.Tk):
 
         self._ui()
         self.refresh_ports()
-        self.after(20, self.poll)
+        self.after(SERIAL_UI_POLL_MS, self.poll)
         self.protocol("WM_DELETE_WINDOW", self.close_app)
 
     # ========================================================
@@ -1646,6 +1648,9 @@ class App(tk.Tk):
                 time.sleep(0.01)
             if not matched:
                 raise TimeoutError("串口已打开，但未收到本项目协议握手。F407请检查板载USB及应用启动；F103直连请检查460800和TX/RX接线")
+            # 握手后改为后台限时阻塞读：数据到达即唤醒，不靠Windows短sleep轮询。
+            # 超时只用于空闲时检查连接代次；这不改变协议/事务超时门限。
+            candidate.timeout = SERIAL_READ_TIMEOUT_S
         except Exception as exc:
             error = exc
             if candidate is not None:
@@ -1721,17 +1726,20 @@ class App(tk.Tk):
     def _serial_rx_worker(self, token, serial_port):
         """Parse frames off the Tk thread and timestamp receipt immediately.
 
-        Capturing t3 here avoids the 20 ms Tk polling interval becoming part
+        Capturing t3 here avoids Tk polling/dispatch delay becoming part
         of the PC/F407 clock-offset estimate.
         """
         parser = FrameParser()
         try:
             while token == self.serial_open_token and serial_port.is_open:
-                waiting = min(int(serial_port.in_waiting), 4096)
-                if waiting <= 0:
-                    time.sleep(0.0005)
-                    continue
+                # 无缓存时等首字节；有缓存时批量读，read不进入Tk线程。
+                # 保留CRC分帧、真实read完成时间和旧连接token隔离。
+                waiting = max(1, min(int(serial_port.in_waiting), 4096))
                 data = serial_port.read(waiting)
+                if token != self.serial_open_token:
+                    return  # read等待期间可能已断开/重连，不让旧帧覆盖新连接缓存。
+                if not data:
+                    continue
                 # 这里记录串口读取完成的主机时间，不是硬件采样时刻；同批解析帧共享该时间。
                 rx_pc_us = time.perf_counter_ns() // 1000
                 for cmd, seq, payload in parser.feed(data):
@@ -2451,6 +2459,14 @@ class App(tk.Tk):
             self.f407_system_since = time.monotonic()
         return seq
 
+    def f407_mark_sync_pending(self):
+        # 映射过期时撤下上一帧的“全链同步有效”，不能让旧画面伪装实时。
+        label = self.__dict__.get("f407_link_text")
+        if label is not None:
+            text = "PC↔F407对时预热/失效：暂停姿态更新，等待3个新样本；暂无可信PC采样年龄"
+            if label.get() != text:
+                label.set(text)
+
     def f407_check_sync_freshness(self, now=None):
         """Expire clock mappings even when pose/status traffic still arrives."""
         if now is None:
@@ -2466,6 +2482,7 @@ class App(tk.Tk):
             self.f407_sample_pc_us = None
             self.f407_pc_sync_next = 0.0
             self.f407_pc_sync_warmup = 3
+            self.f407_mark_sync_pending()
             vehicle = self.__dict__.get("vehicle")
             if vehicle:
                 vehicle.sync_good_at = 0.0
@@ -2522,6 +2539,7 @@ class App(tk.Tk):
             self.f407_request_pending = False
             self.f407_status.set("F407缓存读取超时")
         if not self.f407_pc_sync_valid:
+            self.f407_mark_sync_pending()
             if (not self.f407_system_pending and
                     not self.f407_pc_sync_pending and
                     now >= self.f407_pc_sync_next):
@@ -2574,7 +2592,7 @@ class App(tk.Tk):
 
     def update_f407_pose_view(self, p, default_mode, cache_fresh, age_us,
                               sync_rtt_us, chain_sync_valid,
-                              f407_sample_time_us=None):
+                              f407_sample_time_us=None, pc_queue_us=0):
         if len(p) < 232:
             self.f407_status.set(f"F407缓存中的姿态包过短：{len(p)}")
             return
@@ -2624,6 +2642,18 @@ class App(tk.Tk):
         for key, value in zip(("gx", "gy", "gz"), gyr_dps):
             self.f407_vars[key].set(f"{value:+10.3f}")
         self.f407_canvas.set_pose(quat, yaw_deg)
+        self.f407_check_sync_freshness()
+        # 逐包更新可信采样映射；长文本诊断降为10Hz，避免Tk重排阻塞收包/姿态绘图。
+        # 新鲜度、同步状态或传感器flags改变时立即刷新，不等待节流期限。
+        self.f407_sample_pc_us = (float(f407_sample_time_us) - self.f407_minus_pc_us
+            if chain_sync_valid and self.f407_pc_sync_valid and f407_sample_time_us else None)
+        detail_state = (cache_fresh, chain_sync_valid, self.f407_pc_sync_valid, flags)
+        detail_now = time.monotonic()
+        if (detail_now < self.__dict__.get("_f407_detail_next", 0.0) and
+                detail_state == self.__dict__.get("_f407_detail_state")):
+            return
+        self._f407_detail_next = detail_now + 0.1
+        self._f407_detail_state = detail_state
 
         self.f407_mode.set(
             "9轴 VQF（使用磁力计）" if fusion_mode == 9 else "6轴 VQF（推荐）"
@@ -2641,8 +2671,9 @@ class App(tk.Tk):
                 pc_age_text = f"{pc_age_us / 1000.0:.2f} ms"
         self.f407_link_text.set(
             f"缓存：{cache_text}　config.h默认：{9 if default_mode else 6}轴　"
-            f"当前：{fusion_mode}轴　F407数据年龄：{age_us / 1000.0:.2f} ms　"
-            f"PC端年龄：{pc_age_text}　103↔407 RTT：{sync_rtt_us} us　"
+            f"当前：{fusion_mode}轴　F407缓存年龄：{(age_us-pc_queue_us) / 1000.0:.2f} ms　"
+            f"PC排队：{pc_queue_us / 1000.0:.2f} ms　PC采样总年龄：{pc_age_text}\n"
+            f"103↔407 RTT：{sync_rtt_us} us　"
             f"407↔PC RTT：{self.f407_pc_sync_rtt_us:.0f} us　"
             f"全链同步：{'有效' if chain_sync_valid and self.f407_pc_sync_valid else '无效'}　"
             f"PC同步样本={len(self.f407_pc_sync_samples)}/16　"
@@ -2693,11 +2724,13 @@ class App(tk.Tk):
         return self.__dict__.get("f407_pps_summary", "PPS：等待能力协商")
 
     def refresh_f407_system_text(self):
-        self.f407_system_text.set(
-            f"{self.f407_protocol_summary}\n{self.f407_diag_summary}\n"
-            f"{self.f407_recovery_diag_summary}\n"
-            f"{self.f407_pps_text()}"
-        )
+        text = (f"{self.f407_protocol_summary}\n{self.f407_diag_summary}\n"
+                f"{self.f407_recovery_diag_summary}\n{self.f407_pps_text()}")
+        # 长诊断文本通常1Hz才变化；重复set会让Tk每帧重排/重绘整块文字。
+        # 仍每次检查PPS有效期，但内容不变时不触发布局。
+        if text != self.__dict__.get("_f407_system_rendered_text"):
+            self.f407_system_text.set(text)
+            self._f407_system_rendered_text = text
 
     def handle_f407_system_response(self, seq, p, context, rx_pc_us=None):
         if len(p) < 2:
@@ -3029,7 +3062,7 @@ class App(tk.Tk):
             )
             self.update_f407_pose_view(
                 p[16:248], default_mode, cache_fresh, age_us,
-                sync_rtt_us, chain_sync_valid, f407_sample_time_us
+                sync_rtt_us, chain_sync_valid, f407_sample_time_us, dispatch_us
             )
             return
         if sub in (F407_SUB_SET_MODE, F407_SUB_CONTROL):
@@ -3822,7 +3855,7 @@ class App(tk.Tk):
     # 接收处理
     # ========================================================
     def drain_serial_frames(self):
-        # poll(20ms)与整车tick(50ms)共用入口；先分派已收帧，再清理事务期限。
+        # poll(5ms)与整车tick(50ms)共用入口；先分派已收帧，再清理事务期限。
         # 快照最多512项，与接收队列容量一致；旧连接帧也占预算，不会无限循环。
         frames = self.serial_rx_frames
         budget = min(frames.qsize(), 512)
@@ -3908,7 +3941,7 @@ class App(tk.Tk):
         except Exception as e:
             self.log(f"SERIAL ERROR: {e}")
             self.close_serial()
-        self.after(20, self.poll)
+        self.after(SERIAL_UI_POLL_MS, self.poll)
 
     @staticmethod
     def _response_matches_context(cmd, p, context):

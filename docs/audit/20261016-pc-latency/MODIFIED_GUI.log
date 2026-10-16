@@ -1,0 +1,91 @@
+{
+  "duration_s": 35.23399999993853,
+  "pose_frames": 1300,
+  "rx_queue_us": {
+    "n": 1708,
+    "min": 380,
+    "median": 13459.5,
+    "p95": 23968,
+    "max": 71572
+  },
+  "pose_display_age_us": {
+    "n": 1300,
+    "min": 12019.5,
+    "median": 34876.5,
+    "p95": 50715.5,
+    "max": 100021.5
+  },
+  "raw_age_plus_queue_us": {
+    "n": 1300,
+    "min": 9414,
+    "median": 31086.0,
+    "p95": 46473,
+    "max": 94488
+  },
+  "pose_gap_us": {
+    "n": 1299,
+    "min": 5786,
+    "median": 27137,
+    "p95": 43405,
+    "max": 143388
+  },
+  "heartbeat_gap_us": {
+    "n": 1311,
+    "min": 20027,
+    "median": 24006,
+    "p95": 38215,
+    "max": 551327
+  },
+  "callbacks": {
+    "App.poll": {
+      "n": 2325,
+      "min": 40.3,
+      "median": 1846.7,
+      "p95": 6768.5,
+      "max": 14082.9
+    },
+    "VehicleUI.tick": {
+      "n": 578,
+      "min": 32.9,
+      "median": 67.7,
+      "p95": 6277.9,
+      "max": 8762.5
+    },
+    "App.f407_tick": {
+      "n": 1307,
+      "min": 33.7,
+      "median": 134.4,
+      "p95": 268.0,
+      "max": 617.6
+    },
+    "PoseCanvas.redraw": {
+      "n": 1304,
+      "min": 1218.4,
+      "median": 1362.85,
+      "p95": 2646.7,
+      "max": 6704.8
+    },
+    "App.refresh_f407_system_text": {
+      "n": 1411,
+      "min": 6.6,
+      "median": 12.7,
+      "p95": 2274.5,
+      "max": 7726.0
+    }
+  },
+  "final": {
+    "link_text": "缓存：新鲜　config.h默认：6轴　当前：6轴　F407缓存年龄：18.30 ms　PC排队：18.07 ms　PC采样总年龄：41.17 ms\n103↔407 RTT：2037 us　407↔PC RTT：1888 us　全链同步：有效　PC同步样本=13/16　候选=0/3　拒绝RTT/偏移=0/0",
+    "connected": true,
+    "f407_running": true,
+    "pc_sync_valid": true,
+    "pc_sync_rtt_us": 1888.0,
+    "pc_sync_rejects": 0,
+    "status": "F407缓存新鲜 · F103地址0x50 · 运行 · 有效 · 最近采样2073664 ms",
+    "pps": "PPS：PPS硬件同步已锁定　收/发序号=2073/2076　有效样本年龄=424.1ms\n频率校正=-46.425ppm　预测残差=+0us（非绝对精度）　接受/拒绝=2072/0　输出/捕获异常=0/0",
+    "pending": 1,
+    "pending_since": 1,
+    "tk_errors": [],
+    "lease_until": 0
+  },
+  "result": "PASS"
+}

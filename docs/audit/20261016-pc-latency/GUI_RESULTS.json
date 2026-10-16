@@ -1,0 +1,199 @@
+{
+  "base_commit": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+  "branch": "codex/pc-latency-20261016",
+  "hardware": "real COM8 USB CDC -> F407 ->103-1 UART/PPS; no firmware write/reset/motor command",
+  "baseline": {
+    "duration_s": 35.21900000004098,
+    "pose_frames": 214,
+    "rx_queue_us": {
+      "n": 637,
+      "min": 176,
+      "median": 26251,
+      "p95": 42275,
+      "max": 76139
+    },
+    "pose_display_age_us": {
+      "n": 213,
+      "min": 43893.0,
+      "median": 65676.5,
+      "p95": 76529.5,
+      "max": 107310.5
+    },
+    "raw_age_plus_queue_us": {
+      "n": 214,
+      "min": 31477,
+      "median": 53438.0,
+      "p95": 65806,
+      "max": 95536
+    },
+    "pose_gap_us": {
+      "n": 213,
+      "min": 29475,
+      "median": 48755,
+      "p95": 56686,
+      "max": 86383
+    },
+    "heartbeat_gap_us": {
+      "n": 979,
+      "min": 20079,
+      "median": 31252,
+      "p95": 51514,
+      "max": 503826
+    },
+    "callbacks": {
+      "App.poll": {
+        "n": 979,
+        "min": 41.5,
+        "median": 92.1,
+        "p95": 7341.8,
+        "max": 18901.3
+      },
+      "VehicleUI.tick": {
+        "n": 535,
+        "min": 33.1,
+        "median": 125.3,
+        "p95": 5654.4,
+        "max": 8904.8
+      },
+      "App.f407_tick": {
+        "n": 975,
+        "min": 18.5,
+        "median": 27.3,
+        "p95": 2860.6,
+        "max": 4745.2
+      },
+      "App.refresh_f407_system_text": {
+        "n": 248,
+        "min": 664.7,
+        "median": 2440.8500000000004,
+        "p95": 3101.0,
+        "max": 4595.3
+      },
+      "PoseCanvas.redraw": {
+        "n": 218,
+        "min": 1301.3,
+        "median": 1461.75,
+        "p95": 2695.8,
+        "max": 6035.7
+      }
+    },
+    "final": {
+      "connected": true,
+      "f407_running": true,
+      "pc_sync_valid": false,
+      "pc_sync_rtt_us": 8843.0,
+      "pc_sync_rejects": 155,
+      "status": "F407缓存新鲜 · F103地址0x50 · 运行 · 有效 · 最近采样1273504 ms",
+      "pps": "PPS：诊断已过期，当前硬件锁定状态未知",
+      "pending": 0,
+      "pending_since": 0,
+      "tk_errors": [],
+      "lease_until": 0
+    }
+  },
+  "modified": {
+    "duration_s": 35.23399999993853,
+    "pose_frames": 1300,
+    "rx_queue_us": {
+      "n": 1708,
+      "min": 380,
+      "median": 13459.5,
+      "p95": 23968,
+      "max": 71572
+    },
+    "pose_display_age_us": {
+      "n": 1300,
+      "min": 12019.5,
+      "median": 34876.5,
+      "p95": 50715.5,
+      "max": 100021.5
+    },
+    "raw_age_plus_queue_us": {
+      "n": 1300,
+      "min": 9414,
+      "median": 31086.0,
+      "p95": 46473,
+      "max": 94488
+    },
+    "pose_gap_us": {
+      "n": 1299,
+      "min": 5786,
+      "median": 27137,
+      "p95": 43405,
+      "max": 143388
+    },
+    "heartbeat_gap_us": {
+      "n": 1311,
+      "min": 20027,
+      "median": 24006,
+      "p95": 38215,
+      "max": 551327
+    },
+    "callbacks": {
+      "App.poll": {
+        "n": 2325,
+        "min": 40.3,
+        "median": 1846.7,
+        "p95": 6768.5,
+        "max": 14082.9
+      },
+      "VehicleUI.tick": {
+        "n": 578,
+        "min": 32.9,
+        "median": 67.7,
+        "p95": 6277.9,
+        "max": 8762.5
+      },
+      "App.f407_tick": {
+        "n": 1307,
+        "min": 33.7,
+        "median": 134.4,
+        "p95": 268.0,
+        "max": 617.6
+      },
+      "PoseCanvas.redraw": {
+        "n": 1304,
+        "min": 1218.4,
+        "median": 1362.85,
+        "p95": 2646.7,
+        "max": 6704.8
+      },
+      "App.refresh_f407_system_text": {
+        "n": 1411,
+        "min": 6.6,
+        "median": 12.7,
+        "p95": 2274.5,
+        "max": 7726.0
+      }
+    },
+    "final": {
+      "link_text": "缓存：新鲜　config.h默认：6轴　当前：6轴　F407缓存年龄：18.30 ms　PC排队：18.07 ms　PC采样总年龄：41.17 ms\n103↔407 RTT：2037 us　407↔PC RTT：1888 us　全链同步：有效　PC同步样本=13/16　候选=0/3　拒绝RTT/偏移=0/0",
+      "connected": true,
+      "f407_running": true,
+      "pc_sync_valid": true,
+      "pc_sync_rtt_us": 1888.0,
+      "pc_sync_rejects": 0,
+      "status": "F407缓存新鲜 · F103地址0x50 · 运行 · 有效 · 最近采样2073664 ms",
+      "pps": "PPS：PPS硬件同步已锁定　收/发序号=2073/2076　有效样本年龄=424.1ms\n频率校正=-46.425ppm　预测残差=+0us（非绝对精度）　接受/拒绝=2072/0　输出/捕获异常=0/0",
+      "pending": 1,
+      "pending_since": 1,
+      "tk_errors": [],
+      "lease_until": 0
+    },
+    "result": "PASS"
+  },
+  "baseline_tail_without_pose_s": 20.240304,
+  "baseline_first_pose_after_first_request_s": 3.164689,
+  "modified_first_pose_after_first_request_s": 0.401374,
+  "limits": [
+    "Host/Windows scheduling and native paint remain variable; not a hard realtime latency bound.",
+    "Receipt/dispatch/pose-method completion measured, not photons or sensor internal acquisition.",
+    "Previous raw90s probe did not run the full Tk UI.",
+    "No full OTA, cold power cycle, physical disconnect or motor acceptance in this batch."
+  ],
+  "source_sha256": {
+    "PC/pc_vqf_module.py": "634cd26d198ffb5b97a5916424af752c16baeb0ef274d09b94b18c6a30751b28",
+    "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
+    "docs/audit/20261016-pc-latency/read_only_gui_probe.py": "f6c1529b73f48a2795e0a1606fd1565fcf5e7dab39a8c3f1a05b0d120a67f315"
+  }
+}

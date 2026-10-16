@@ -1,0 +1,240 @@
+{
+  "duration_s": 90.01600000006147,
+  "pose_frames": 3087,
+  "request_timeouts": 0,
+  "errors": [],
+  "pps_all_locked": true,
+  "pps_rx": [
+    301,
+    390
+  ],
+  "pps_tx": [
+    304,
+    393
+  ],
+  "pps_accepted": [
+    300,
+    389
+  ],
+  "pps_rejected": [
+    0,
+    0
+  ],
+  "pps_capture_errors": [
+    0,
+    0
+  ],
+  "pps_output_errors": [
+    0,
+    0
+  ],
+  "pps_residual_max_abs_us": 1,
+  "pps_rate_ppm_range": [
+    -46.349,
+    -46.099
+  ],
+  "sample_counts": [
+    30091,
+    39056
+  ],
+  "imu_read_fail_counts": [
+    0,
+    0
+  ],
+  "imu_overruns": [
+    0,
+    0
+  ],
+  "pose_uart_counters": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "all_pose_fresh_synced": true,
+  "pose_age_us_range": [
+    8723,
+    38596
+  ],
+  "nonmonotonic_sample_indexes": [],
+  "boot_pairs": [
+    [
+      352257532397355009,
+      73154
+    ]
+  ],
+  "pc_sync_all_valid": true,
+  "pc_sync_rejected_rtt": 0,
+  "pc_sync_rejected_offset": 0,
+  "pc_raw_path_delay_us_range": [
+    243,
+    1721
+  ],
+  "pc_selected_path_delay_us_range": [
+    243.0,
+    1220.0
+  ],
+  "pc_received_age_us_range": [
+    9390.0,
+    39717.5
+  ],
+  "gateway_diag_initial": {
+    "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      14992,
+      14981,
+      222,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      10906,
+      285,
+      151000
+    ],
+    "sync": 1,
+    "info": 1,
+    "online": 1,
+    "pose": 1,
+    "response_age_us": 909,
+    "pose_age_us": 26079
+  },
+  "gateway_diag_final": {
+    "counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      0,
+      19476,
+      19465,
+      222,
+      0,
+      0,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      10906,
+      453,
+      151000
+    ],
+    "sync": 1,
+    "info": 1,
+    "online": 1,
+    "pose": 1,
+    "response_age_us": 6767,
+    "pose_age_us": 17236
+  },
+  "gateway_diag_delta": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4484,
+    4484,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    168,
+    0
+  ],
+  "f407_final_status": {
+    "build": 20261009,
+    "time_us": 393974107,
+    "epoch": 2,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 0,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      486,
+      902,
+      1662,
+      952,
+      1309,
+      491
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 255
+  },
+  "checks": {
+    "no_timeout": true,
+    "no_error": true,
+    "pps_locked": true,
+    "pps_progress": true,
+    "pps_no_new_error": true,
+    "pose_good": true,
+    "no_timestamp_reverse": true,
+    "boot_stable": true,
+    "imu_progress": true,
+    "no_new_imu_error": true,
+    "pc_sync_valid": true,
+    "no_gateway_fault": true,
+    "no_motion_lease": true
+  },
+  "result": "PASS"
+}
