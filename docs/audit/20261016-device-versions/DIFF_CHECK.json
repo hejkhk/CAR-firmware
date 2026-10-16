@@ -1,0 +1,16 @@
+{
+  "command": [
+    "git",
+    "-c",
+    "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "range": "e2f070e614a2f3a15aca13847a0519d96631942a -> staged index",
+  "git_version": "git version 2.54.0.windows.1",
+  "stdout": "",
+  "stderr": "",
+  "exit": 0
+}

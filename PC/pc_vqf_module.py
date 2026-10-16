@@ -1914,7 +1914,7 @@ class App(tk.Tk):
             self.pending[seq] = context
             self._pending_since[seq] = time.monotonic()
         if not context or context[0] not in (
-                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system",
+                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system", "device_versions",
                 "motor_cmd", "motor_status", "motor_rx", "vehicle"):
             self.log(f"TX CMD=0x{cmd:02X} SEQ={seq} LEN={len(payload)}\n   {hx(frame)}")
         return seq
@@ -3972,6 +3972,10 @@ class App(tk.Tk):
             pc_t0_us, f407_t1_us, f407_t2_us = struct.unpack_from("<QQQ", p, 2)
             return pc_t0_us == context[1] and f407_t2_us >= f407_t1_us
 
+        if name == "device_versions":
+            from device_versions import DeviceVersions
+            return DeviceVersions.matches(cmd, p)
+
         if name == "f407_system":
             if cmd == RSP_ERROR:
                 return len(p) == 2 and p[0] == CMD_SYSTEM_INFO
@@ -4069,6 +4073,12 @@ class App(tk.Tk):
                 )
                 return
             self.pending.pop(seq, None)
+        if context and context[0] == "device_versions":
+            if vehicle:
+                stamp = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
+                received_at = stamp / 1e6
+                vehicle.versions.receive(cmd, seq, p, context, received_at)
+            return
         if context and context[0] == "vehicle":
             if vehicle:
                 vehicle.response_rx_us = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
@@ -4080,7 +4090,7 @@ class App(tk.Tk):
         if cmd == 0xC0:
             return  # Late/unsolicited vehicle ACK cannot complete a new transaction.
         if not context or context[0] not in (
-                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system",
+                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system", "device_versions",
                 "motor_cmd", "motor_status", "motor_rx", "vehicle"):
             self.log(f"RX CMD=0x{cmd:02X} SEQ={seq} LEN={len(p)}\n   {hx(p)}")
 

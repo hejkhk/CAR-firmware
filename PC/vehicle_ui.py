@@ -12,6 +12,7 @@ from tkinter.scrolledtext import ScrolledText
 import vehicle_protocol as vp
 from arm_info import decode_diagnostics, READ_FUNCTIONS, diagnostic_deadline
 from vehicle_session import VehicleSession
+from device_versions import DeviceVersions
 
 class TelemetryInbox:
     """Latest-value rendering, independent bounded, off-Tk loss-accounted recording."""
@@ -81,6 +82,8 @@ class VehicleUI:
     def __init__(self, app, notebook):
         self.app = app
         self.session = VehicleSession(app.send_frame, lambda seq: app.pending.pop(seq,None), self.event)
+        self.versions = DeviceVersions(app.send_frame, lambda seq: app.pending.pop(seq, None))
+        self.version_text = tk.StringVar(value=self.versions.text())
         self.inbox = TelemetryInbox()
         self.online = False
         self.poll_at = self.sync_at = self.render_at = 0
@@ -353,6 +356,8 @@ class VehicleUI:
         if path:self.inbox.start_record(path)
 
     def connected(self):
+        self.versions.reset(connected=True)
+        self.version_text.set(self.versions.text())
         self.session.disconnect()
         self.online=True
         self.arm_diag_until=0;self.arm_diag.set('等待新的103-2诊断')
@@ -364,6 +369,8 @@ class VehicleUI:
         self.session.request(b'\1')
 
     def disconnected(self):
+        self.versions.reset()
+        self.version_text.set(self.versions.text())
         self.online=False
         self.arm_diag_until=0;self.arm_diag.set('连接已断开；同步状态未知')
         self.put(self.arm_data,'连接已断开；电机数据已失效')
@@ -422,12 +429,14 @@ class VehicleUI:
                 self.put(self.diagnostics,json.dumps(s,ensure_ascii=False,indent=2)+'\nstack_words 单位为32位字，不是字节')
             elif sub==0x24:
                 self.arm=vp.decode_arm(p);self.arm_at=self.session.response_received_at
+                self.versions.arm_status(self.arm, self.response_rx_us / 1e6)
                 if self.session.lease_source=='arm' and (not self.arm['online'] or not self.arm['synced'] or self.arm['fault']):
                     self.session.halt('机械臂离线/同步丢失/故障',send_stop=True)
                 self.arm_text.set(json.dumps({k:v for k,v in self.arm.items() if k not in ('q','dq')},ensure_ascii=False))
                 for i in range(6):self.actual[i].set('未标定 / 无效' if self.arm['fault'] & 0x40 else f"{self.arm['q'][i]:+.5f} / {self.arm['dq'][i]:+.5f}")
             elif sub==0x27:
                 diag=decode_diagnostics(p);current=time.perf_counter_ns()//1000
+                self.versions.arm_diagnostic(diag, self.response_rx_us / 1e6)
                 self.arm_diag_until=diagnostic_deadline(getattr(self,'response_rx_us',current),current)
                 self.arm_diag.set('最近诊断快照：'+json.dumps(diag,ensure_ascii=False) if self.arm_diag_until else '诊断回复已过期；同步状态未知')
             elif sub==0x26:
@@ -491,6 +500,15 @@ class VehicleUI:
             now=time.monotonic()
             self.app.f407_check_sync_freshness(now)
             self.session.tick()
+            gateway_fresh = (self.online and self.session.status is not None and
+                             0 <= now-self.session.status_at <= 1.5)
+            # 上传/安装期间不插入额外版本查询；状态过期或断开即撤下旧版本。
+            wizard = self.__dict__.get("upgrade_wizard")
+            paused = self.session.stage is not None or self.session.transition or bool(
+                wizard is not None and wizard.winfo_exists() and wizard.flow.busy)
+            self.versions.tick(gateway_fresh, paused=paused)
+            text = self.versions.text(gateway_fresh)
+            if self.version_text.get() != text: self.version_text.set(text)
             if self.arm_diag_until and time.perf_counter_ns()//1000>=self.arm_diag_until:
                 self.arm_diag_until=0;self.arm_diag.set('103-2诊断已过期；同步状态未知')
             if self.session.lease_until:

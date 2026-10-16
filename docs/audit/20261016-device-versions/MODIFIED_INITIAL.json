@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_*.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "all PC tests; physical COM forbidden by GUI fixtures",
+  "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+  "stderr": ".............................................invalid command name \"2449495038592poll\"\n    while executing\n\"2449495038592poll\"\n    (\"after\" script)\ninvalid command name \"2449495894272tick\"\n    while executing\n\"2449495894272tick\"\n    (\"after\" script)\ninvalid command name \"2449495893824refresh\"\n    while executing\n\"2449495893824refresh\"\n    (\"after\" script)\n............................................................F.......E.......E.........................................................................................\n======================================================================\nERROR: test_arm_status_ui_uses_validated_receive_stamp (test_review_boundaries.AdditionalBoundaryChecks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_review_boundaries.py\", line 94, in test_arm_status_ui_uses_validated_receive_stamp\n    ui.VehicleUI.event(panel,'response',(0x24,b'',None))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\vehicle_ui.py\", line 432, in event\n    self.versions.arm_status(self.arm, self.response_rx_us / 1e6)\nAttributeError: 'types.SimpleNamespace' object has no attribute 'versions'\n\n======================================================================\nERROR: test_reconnect_resets_boot_generation_guard (test_review_boundaries.AdditionalBoundaryChecks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_review_boundaries.py\", line 126, in test_reconnect_resets_boot_generation_guard\n    ui.VehicleUI.connected(panel)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\vehicle_ui.py\", line 359, in connected\n    self.versions.reset(connected=True)\nAttributeError: 'types.SimpleNamespace' object has no attribute 'versions'\n\n======================================================================\nFAIL: test_vehicle_tick_drains_queued_reply_before_expiry (test_pr2_deadlines.ReceiptDeadlineTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_pr2_deadlines.py\", line 111, in test_vehicle_tick_drains_queued_reply_before_expiry\n    self.assertTrue(s.lease_until)\nAssertionError: 0 is not true\n\n----------------------------------------------------------------------\nRan 211 tests in 7.993s\n\nFAILED (failures=1, errors=2)\n",
+  "exit": 1
+}

@@ -159,7 +159,7 @@ class FirmwareUpdateDialog(tk.Toplevel):
     def __init__(self, vehicle):
         super().__init__(vehicle.app)
         self.vehicle = vehicle
-        self.title('固件升级'); self.geometry('700x460'); self.minsize(620, 420)
+        self.title('固件升级'); self.geometry('700x550'); self.minsize(620, 520)
         self.target = tk.StringVar(value=TARGETS[1])
         self.package = None
         self.info = tk.StringVar(value='')
@@ -174,6 +174,7 @@ class FirmwareUpdateDialog(tk.Toplevel):
         self.default_button.pack(side='left', padx=8)
         self.browse_button = ttk.Button(row, text='选择其他固件', command=self.choose)
         self.browse_button.pack(side='left')
+        ttk.Label(self, textvariable=vehicle.version_text, wraplength=650, justify='left').pack(fill='x', padx=20, pady=(10, 0))
         ttk.Label(self, textvariable=self.info, wraplength=650, justify='left').pack(fill='x', padx=20, pady=14)
         self.upload_button = ttk.Button(self, text='① 上传并校验', command=self.upload)
         self.upload_button.pack(anchor='w', padx=20, pady=6)
@@ -202,7 +203,7 @@ class FirmwareUpdateDialog(tk.Toplevel):
         try:
             package = read_image(path, expected, bundled)
             self.package = package; self.target.set(TARGETS[package['target']])
-            self.info.set(f"固件：{Path(package['path']).name}\n设备：{TARGETS[package['target']]}　版本：{package['version']}　大小：{len(package['image'])} 字节")
+            self.info.set(f"固件：{Path(package['path']).name}\n设备：{TARGETS[package['target']]}　待安装包版本：{package['version']}　大小：{len(package['image'])} 字节")
             self.progress.set('已识别固件；无需手填版本。点击“上传并校验”。')
         except (ValueError, OSError, KeyError) as exc:
             self.info.set('尚无可用固件'); self.progress.set(str(exc))
