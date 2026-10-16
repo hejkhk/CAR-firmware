@@ -384,10 +384,38 @@ class VehicleUI:
         self.snapshots.clear();self.arm=None;self.sync_good_at=0
         self.unlocked.set(False);self.state.set('连接已断开；数据已失效')
 
+    def legacy_motion_guard(self, repeating=False):
+        """四电机共用运动门禁；重复帧只校验原租约，不续期或自动新建租约。"""
+        try:
+            if repeating: self.session.tick()
+            if self.session._check_lease(self.session.clock()):
+                raise ValueError('运行上限/界面停顿/状态过期；请重新确认后启动')
+            status = self.session.ready(1)
+            if status['fatal'] or status['motion_flags'] & 2:
+                raise ValueError('设备故障或运动锁定，禁止电机动作')
+            if not self.app.motor_armed.get() or not self.unlocked.get():
+                raise ValueError('四电机运动需要同时勾选两个解锁')
+            firmware = self.__dict__.get('firmware')
+            if firmware is not None and firmware.flow.busy:
+                raise ValueError('固件操作未结束，禁止电机动作')
+            if repeating:
+                if self.session.lease_source != 'legacy' or not self.session.lease_until:
+                    raise ValueError('本次电机运行租约已失效，不自动恢复')
+            elif self.session.lease_source != 'legacy':
+                seconds = float(self.duration.get())
+                if not 1 <= seconds <= 120:
+                    raise ValueError('本次电机运行上限须为1~120秒')
+                self.movement(1, seconds=seconds, source='legacy')
+            elif not self.session.lease_until:
+                raise ValueError('本次电机运行租约已失效，请先停止')
+        except (ValueError, RuntimeError):
+            self.session.halt('四电机运动门禁撤销，不自动续跑', send_stop=True)
+            raise
+
     def legacy_guard(self, cmd, payload):
-        """Do not change old/direct-F103 compatibility; gate a verified RTOS peer."""
-        if self.session.status is None: return
+        """IMU直连和电机只读保留；电机写入/运动不得因状态缺失绕过门禁。"""
         if cmd==0x10:
+            if self.session.status is None: return
             self.session.ready(1)
             if payload and payload[0] in (1,3,4,7,8,11,12):
                 self.session.halt('IMU 配置/校准已释放运动控制',send_stop=True)
@@ -403,13 +431,13 @@ class VehicleUI:
         if stop:
             self.session.halt('旧电机页停止',send_stop=True);return
         if read:return
-        self.session.ready(1)
         # Config writes still require DEBUG; commands that can move need both unlocks.
         moving=(sub==2 or (sub==3 and payload[1]==0) or
                 fn is not None and (0xE0<=fn<=0xF7 or fn in (0x01,0x92,0xFA)))
         if moving:
-            if not self.app.motor_armed.get(): raise ValueError('请先勾选四电机页的运动解锁')
-            if self.session.lease_source!='legacy': self.movement(1,source='legacy')
+            self.legacy_motion_guard()
+        else:
+            self.session.ready(1)
 
     def event(self, kind, value):
         firmware = self.__dict__.get('firmware')

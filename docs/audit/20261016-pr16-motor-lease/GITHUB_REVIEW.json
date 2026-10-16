@@ -1,0 +1,109 @@
+{
+  "info": {
+    "number": 16,
+    "head_sha": "13927ed7b117a92f1250c80932e3c5f0afb10f76",
+    "base_sha": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+    "state": "open",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/16"
+  },
+  "threads": [
+    {
+      "id": "PRRT_kwDOU_sx5c6tNW4J",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "line": 28,
+      "diff_side": "RIGHT",
+      "start_line": 28,
+      "start_diff_side": null,
+      "original_line": 28,
+      "original_start_line": null,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c7__ZIa",
+          "database_id": 4294808090,
+          "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Reject reparse points in optional workspace roots**\n\nWhen `archive` or `validation_runs` is a symlink or Windows junction, this name-only allowlist still emits `LAYOUT PASS` without `--manifest`, even though archived material or validation evidence can reside outside the designated repository. Apply `reject_reparse()` to these optional root entries when present, just as for the required project roots.\n\nAGENTS.md reference: [AGENTS.md:L24-L24](https://github.com/hejkhk/CAR-firmware/blob/13927ed7b117a92f1250c80932e3c5f0afb10f76/AGENTS.md#L24-L24)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-16T12:47:59Z",
+          "updated_at": "2026-10-16T12:47:59Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOU_sx5c6tNW4O",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "PC/motor_official_ui.py",
+      "line": 193,
+      "diff_side": "RIGHT",
+      "start_line": 192,
+      "start_diff_side": "RIGHT",
+      "original_line": 193,
+      "original_start_line": 192,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c7__ZIi",
+          "database_id": 4294808098,
+          "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Require the second unlock before repeating motor speed**\n\nWhen the user clicks this immediately after the DEBUG-mode ACK but before the follow-up status arrives, `change_mode()` has set `session.status` to `None`, so `legacy_guard()` returns without checking `session.ready(1)`, `vehicle.unlocked`, or starting the bounded PC lease. This handler checks only `armed_var`, and `repeat=True` then refreshes the gateway's 350 ms lease every 100 ms without honoring the displayed 1–120 s duration, allowing the motor to run indefinitely with only one of the advertised two unlocks. Require a fresh DEBUG status and both unlocks before scheduling the repeated command.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-16T12:47:59Z",
+          "updated_at": "2026-10-16T12:47:59Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "PRR_kwDOU_sx5c8AAAABSq8_2w",
+      "state": "COMMENTED",
+      "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `13927ed7b1`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+      "submitted_at": "2026-10-16T12:47:59Z",
+      "author": {
+        "login": "chatgpt-codex-connector",
+        "name": "chatgpt-codex-connector",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": null
+      }
+    }
+  ],
+  "summary": [
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#issuecomment-6212373349",
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"13927ed7b117a92f1250c80932e3c5f0afb10f76\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n## Codex Review Summary\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-10-16T12:48:02.340177Z\">2026-10-16T12:48:02.340177Z</relative-time> | `13927ed` | New commits |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "name": "chatgpt-codex-connector[bot]",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": 199175422
+      },
+      "id": 6212373349,
+      "pull_request_review_id": null,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:23:56Z",
+      "updated_at": "2026-10-16T12:48:03Z",
+      "review": null,
+      "side": null,
+      "line": null,
+      "start_line": null,
+      "path": null
+    }
+  ]
+}

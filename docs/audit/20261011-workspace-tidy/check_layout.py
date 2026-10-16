@@ -8,7 +8,8 @@ import stat
 
 CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools'}
 CORE_FILES = {'.gitattributes', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', '交接文档.md', '修改.md'}
-ALLOWED = CORE_DIRS | CORE_FILES | {'.git', 'archive', 'validation_runs'}
+OPTIONAL_DIRS = {'archive', 'validation_runs'}
+ALLOWED = CORE_DIRS | CORE_FILES | OPTIONAL_DIRS | {'.git'}
 
 
 def require(ok, message):
@@ -25,6 +26,12 @@ def check_root(root):
         entry = root / name
         if entry.exists() or entry.is_symlink(): reject_reparse(entry)
         require(entry.is_file(), 'missing root entry: ' + name)
+    for name in OPTIONAL_DIRS:
+        entry = root / name
+        try: entry.lstat()
+        except FileNotFoundError: continue
+        reject_reparse(entry)  # 不带--manifest也不能让资料或证据入口指向仓库外。
+        require(entry.is_dir(), 'optional root is not a directory: ' + name)
     extras = sorted(p.name for p in root.iterdir() if p.name not in ALLOWED)
     require(not extras, 'unorganized root objects: ' + ', '.join(extras))
     return len(list(root.iterdir()))

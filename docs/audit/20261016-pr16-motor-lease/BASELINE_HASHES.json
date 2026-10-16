@@ -1,0 +1,8 @@
+{
+  "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
+  "PC/vehicle_ui.py": "44a76ce32c3476c54d4ca8570771e08c1e2b0aa5d058a9f70ca6239582267a77",
+  "PC/pc_vqf_module.py": "fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14",
+  "PC/test_simple_ui.py": "9d4c647d25d319de2d90427f0a7bd6d6d7184d8663a7c1936e1dd29a4f99f8d8",
+  "docs/audit/20261011-workspace-tidy/check_layout.py": "59e332d6b606c0b156403239694b211c93799b6946b436620a57e51aba30d718",
+  "docs/audit/20261011-workspace-tidy/test_layout.py": "7d8579dc0b57593143f8459a46557945c0768521b5dcb1c6542d70e082b0ad09"
+}

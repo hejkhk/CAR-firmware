@@ -417,6 +417,8 @@ class MotorOfficialUI:
         can_id=self.slot_can_id(); address=self.address()
         raw=self.app.motor_build_command(address,code,params)
         if motion and not self.armed_var.get(): raise ValueError("请先勾选运动控制解锁")
+        if motion or repeat:
+            self.app.vehicle.legacy_motion_guard()
         self.app.motor_send_raw(raw,repeat_continuous=repeat,can_id=can_id)
         self.append(f"TX {self.slot_var.get()} CAN=0x{can_id:X}(固定命令ID) addr={address} cmd=0x{code:02X} {FUNCTION_NAMES.get(code,'')} [{raw.hex(' ').upper()}]")
 

@@ -144,5 +144,33 @@ class ActiveEntryReparseTests(unittest.TestCase):
                          {self.root/name for name in CORE_DIRS|CORE_FILES})
 
 
+class OptionalRootTests(unittest.TestCase):
+    setUp = LayoutTests.setUp
+
+    def test_optional_real_windows_junctions_rejected_without_manifest(self):
+        import os,subprocess
+        if os.name!='nt':self.skipTest('Windows integration')
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            for name in ('archive','validation_runs'):
+                link=self.root/name
+                cp=subprocess.run(['cmd','/c','mklink','/J',str(link),tmp],capture_output=True)
+                self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
+                try:
+                    with self.assertRaisesRegex(ValueError,'reparse point'):check_root(self.root)
+                    self.assertEqual(main(['--root',str(self.root)]),1)
+                finally:os.rmdir(link)
+
+    def test_optional_absent_or_ordinary_directories_allowed(self):
+        check_root(self.root)
+        for name in ('archive','validation_runs'):(self.root/name).mkdir()
+        check_root(self.root)
+
+    def test_optional_name_cannot_hide_a_file(self):
+        for name in ('archive','validation_runs'):
+            p=self.root/name;p.write_text('not a directory','utf8')
+            with self.assertRaisesRegex(ValueError,'not a directory'):check_root(self.root)
+            p.unlink()
+
+
 if __name__ == '__main__':
     unittest.main()

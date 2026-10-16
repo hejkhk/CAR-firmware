@@ -3663,7 +3663,9 @@ class App(tk.Tk):
                 raise ValueError("电机CAN ID必须在0x1000~0x100F")
             sub = MOTOR_SUB_RAW_CAN_ID
             payload = bytes([sub, len(raw)]) + struct.pack("<I", int(can_id)) + raw
-        self.motor_send_payload(payload, sub, raw[2])
+        if self.motor_send_payload(payload, sub, raw[2]) is None:
+            self.vehicle.session.halt('电机命令未进入发送队列，不自动重发', send_stop=True)
+            return
         self.motor_append_log(
             f"TX CAN={f'0x{can_id:X}' if can_id is not None else '0x1000'} "
             f"motor={raw[1]} fn=0x{raw[2]:02X} "
@@ -3744,17 +3746,20 @@ class App(tk.Tk):
     def motor_tick(self, generation):
         if not self.motor_running or generation != self.motor_tick_generation:
             return
-        if not self.ser or not self.ser.is_open or not self.motor_armed.get():
+        if not self.ser or not self.ser.is_open:
             self.motor_running = False
             self.motor_run_kind = None
             return
         try:
+            self.vehicle.legacy_motion_guard(repeating=True)
             if self.motor_run_kind == "chassis":
                 left = float(self.motor_left_rpm.get())
                 right = float(self.motor_right_rpm.get())
                 accel = int(self.motor_accel.get(), 0)
                 payload = bytes([MOTOR_SUB_CHASSIS_SPEED, accel]) + struct.pack("<ff", left, right)
-                self.motor_send_payload(payload, MOTOR_SUB_CHASSIS_SPEED, accel)
+                if self.motor_send_payload(payload, MOTOR_SUB_CHASSIS_SPEED, accel) is None:
+                    self.vehicle.session.halt('重复运动帧未入队，停止而非重试', send_stop=True)
+                    return
             elif self.motor_run_kind == "raw" and self.motor_run_raw:
                 raw = self.motor_run_raw
                 if self.motor_run_can_id is None:
@@ -3764,7 +3769,9 @@ class App(tk.Tk):
                     sub = MOTOR_SUB_RAW_CAN_ID
                     payload = (bytes([sub, len(raw)]) +
                                struct.pack("<I", int(self.motor_run_can_id)) + raw)
-                self.motor_send_payload(payload, sub, raw[2])
+                if self.motor_send_payload(payload, sub, raw[2]) is None:
+                    self.vehicle.session.halt('重复运动帧未入队，停止而非重试', send_stop=True)
+                    return
             else:
                 self.motor_running = False
                 return

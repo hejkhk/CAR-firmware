@@ -1,12 +1,12 @@
 {
-  "baseline_commit": "142cef514191a8cde04cf53d337a12af223b13cf",
+  "baseline_commit": "13927ed7b117a92f1250c80932e3c5f0afb10f76",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "3d45b7c67e6520d36c57dabba08248937eac3c03b2f8f2f031125950ebecee26",
     "PC/firmware_update.py": "289ce24fe8349929374d8a73857b05ea89041203820c3d44446aba1b586d14d9",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
-    "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
-    "PC/pc_vqf_module.py": "fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14",
+    "PC/motor_official_ui.py": "1accaca02dee8ccd463afc68ceecb9f06387e35ec0bef5684c1b9a0c35a919dc",
+    "PC/pc_vqf_module.py": "472c93859fcccf987ceb4ac4e20892994a3df0b5d2a8c76ef6aab5b670d88f15",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/simple_ui.py": "33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575",
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
@@ -20,12 +20,12 @@
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
-    "PC/test_simple_ui.py": "9d4c647d25d319de2d90427f0a7bd6d6d7184d8663a7c1936e1dd29a4f99f8d8",
+    "PC/test_simple_ui.py": "470a73d79b8d18dd07e3c3c9ece00777f83eeb00b84ae4148fe77a3de186bcf8",
     "PC/test_sync_lifetime.py": "c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4",
     "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
     "PC/vehicle_protocol.py": "0e25ea8dcfc49bb36d879131795a9c44c55788396b2e9bd9ee8eab4b7140a853",
     "PC/vehicle_session.py": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
-    "PC/vehicle_ui.py": "44a76ce32c3476c54d4ca8570771e08c1e2b0aa5d058a9f70ca6239582267a77"
+    "PC/vehicle_ui.py": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08"
   },
   "motor_functions": {
     "01": {
@@ -843,7 +843,7 @@
       "仅JY901L：震动唤醒阈值0~255"
     ]
   ],
-  "inventory_kind": "2026-10-16 PR16 fresh pre-stage identity follow-up; recursive current PC source",
+  "inventory_kind": "2026-10-16 PR16 motor double-unlock bounded repeat follow-up; recursive current PC source",
   "excluded_directory_names": [
     ".git",
     ".venv",
