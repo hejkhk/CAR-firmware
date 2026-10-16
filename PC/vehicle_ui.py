@@ -127,7 +127,7 @@ class VehicleUI:
 
     def action(self, fn):
         try:
-            if self.firmware.flow.busy and fn != self.stop:
+            if self.firmware.flow.busy and fn not in (self.stop, self.firmware.read_boot_state, self.firmware.resolve_wait):
                 raise ValueError('烧录进行中，请等待结果；顶部停止按钮仍可使用。')
             fn()
         except (ValueError, RuntimeError, OSError, struct.error) as exc:
@@ -204,6 +204,8 @@ class VehicleUI:
         details = self.maintenance_details
         row=self.row(details)
         self.button(row,'读取升级存储状态',lambda:self.session.request(b'\x30'))
+        self.button(row,'读取 F407 启动状态',self.firmware.read_boot_state)
+        self.button(row,'人工解除烧录等待',self.firmware.resolve_wait)
         self.button(row,'读取持久配置',lambda:self.session.request(b'\x32'))
         self.button(row,'保存勾选配置',self.save_config)
         self.button(row,'复位 IMU 103-1',lambda:self.reset_node(1))
@@ -508,7 +510,7 @@ class VehicleUI:
             # 上传/安装期间不插入额外版本查询；状态过期或断开即撤下旧版本。
             firmware = self.__dict__.get('firmware')
             paused = self.session.stage is not None or self.session.transition or bool(
-                firmware is not None and firmware.flow.busy)
+                firmware is not None and firmware.flow.transferring)
             self.versions.tick(gateway_fresh, paused=paused)
             text = self.versions.text(gateway_fresh)
             if self.version_text.get() != text: self.version_text.set(text)

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\clean\\F407Project\\Bootloader\\build_release.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\clean",
+  "input": "clean tracked project; Keil full rebuild; no board I/O",
+  "stdout": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\n",
+  "stderr": "",
+  "exit_status": 0
+}

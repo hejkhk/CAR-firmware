@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import sys
+import stat
 
 CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools'}
 CORE_FILES = {'.gitattributes', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', '交接文档.md', '修改.md'}
@@ -25,23 +26,38 @@ def check_root(root):
     return len(list(root.iterdir()))
 
 
+def reject_reparse(path):
+    # Python 3.10没有Path.is_junction；lstat保留Windows junction/reparse属性。
+    attrs = getattr(path.lstat(), 'st_file_attributes', 0)
+    require(not path.is_symlink() and not attrs & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400),
+            'reparse point: ' + str(path))
+
+
 def tree_record(path):
     entries, dirs = {}, []
     directory = path.is_dir()
-    for p in [path] + (list(path.rglob('*')) if directory else []):
-        require(not p.is_symlink() and not (hasattr(p, 'is_junction') and p.is_junction()), 'reparse point: ' + str(p))
+    pending = [path]
+    while pending:
+        p = pending.pop()
+        reject_reparse(p)
         if p.is_file():
             name = p.relative_to(path).as_posix() if directory else '.'
             entries[name] = {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
         elif p.is_dir():
             dirs.append(p.relative_to(path).as_posix())
+            pending.extend(p.iterdir())
     record = {'files': entries, 'dirs': sorted(dirs)}
     canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
     return record, hashlib.sha256(canonical).hexdigest()
 
 
-def check_archives(root, manifest):
+def check_archives(root, manifest, expected=None):
     require(manifest.get('schema') == 1 and isinstance(manifest.get('moves'), list) and bool(manifest['moves']), 'invalid archive manifest')
+    expected = json.loads(Path(__file__).with_name('MOVES.json').read_text(encoding='utf8')) if expected is None else expected
+    sources = [row['source'] for row in manifest['moves']]
+    require(len(sources) == len(set(sources)), 'duplicate original root object')
+    require({r['source']: r for r in manifest['moves']} == {r['source']: r for r in expected['moves']},
+            'archive manifest differs from committed move set')
     seen, total = set(), 0
     for row in manifest['moves']:
         source, destination = row['source'], row['destination']
@@ -49,7 +65,12 @@ def check_archives(root, manifest):
         require(source not in seen, 'duplicate original root object: ' + source)
         seen.add(source)
         require(destination.startswith('archive/') and Path(destination).name == source, 'invalid archive destination: ' + destination)
-        p = (root / destination).resolve()
+        require('..' not in Path(destination).parts, 'archive destination escapes workspace')
+        p = root
+        for part in Path(destination).parts:
+            p = p / part
+            if p.exists() or p.is_symlink(): reject_reparse(p)
+        p = p.resolve()
         require(p.is_relative_to((root / 'archive').resolve()) and p.is_relative_to(root.resolve()), 'archive destination escapes workspace')
         require(p.exists() and not (root / source).exists(), 'archive missing or original path still present: ' + source)
         require(p.is_dir() == (row['kind'] == 'directory'), 'archive object type changed: ' + source)

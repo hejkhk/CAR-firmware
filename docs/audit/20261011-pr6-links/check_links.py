@@ -11,6 +11,7 @@ RELATED_DOCUMENTS = (
     'F407Project/IMU联动与同步验收-20261003.md',
     'F407Project/PPS同步联动与验收-20261004.md',
     '103arm/103-2联动与验收-20261004.md',
+    'docs/103-1新版PCB硬件检查清单-20261007.md',
     '103wit/README_模块使用.md',
 )
 
@@ -24,6 +25,9 @@ def local_references(text):
     for value in links + inline:
         value = value.strip().strip('<>').replace('\\', '/')
         parsed = urlsplit(value)
+        if re.match(r"^[A-Za-z]:/", value):
+            yield value
+            continue
         if parsed.scheme or parsed.netloc or not parsed.path:
             continue
         yield unquote(parsed.path)
@@ -39,6 +43,9 @@ def check_document(root, document):
         errors.append(f'{document.relative_to(root)}: obsolete PC entry: 103wit/PC')
     for reference in local_references(text):
         count += 1
+        if re.match(r'^[A-Za-z]:[/\\]', reference):
+            errors.append(f'{document.relative_to(root)}: absolute local link: {reference}')
+            continue
         target = (document.parent / reference).resolve()
         # 仓库外同名文件即使存在，也不是可随克隆交付的目标。
         if not target.is_relative_to(root.resolve()):

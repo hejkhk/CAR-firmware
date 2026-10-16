@@ -29,7 +29,9 @@ class LayoutTests(unittest.TestCase):
             p.write_bytes(b'original')
         record, digest = tree_record(p)
         row = dict(source='old', destination='archive/backups/old', kind='directory' if directory else 'file', files=len(record['files']), bytes=sum(x['bytes'] for x in record['files'].values()), tree_sha256=digest)
-        return p, {'schema': 1, 'moves': [row]}
+        manifest = {'schema': 1, 'moves': [row]}
+        self.expected = json.loads(json.dumps(manifest))
+        return p, manifest
 
     def test_clean_clone_without_local_archive(self):
         self.assertEqual(main(['--root', str(self.root)]), 0)
@@ -49,32 +51,32 @@ class LayoutTests(unittest.TestCase):
 
     def test_file_archive_matches_original(self):
         _, manifest = self.fixture()
-        self.assertEqual(check_archives(self.root, manifest), (1, 1))
+        self.assertEqual(check_archives(self.root, manifest, self.expected), (1, 1))
 
     def test_directory_empty_subdirectory_preserved(self):
         p, manifest = self.fixture(True)
-        self.assertEqual(check_archives(self.root, manifest), (1, 1))
+        self.assertEqual(check_archives(self.root, manifest, self.expected), (1, 1))
         (p / 'empty').rmdir()
         with self.assertRaisesRegex(ValueError, 'hash mismatch'):
-            check_archives(self.root, manifest)
+            check_archives(self.root, manifest, self.expected)
 
     def test_changed_archive_bytes_rejected(self):
         p, manifest = self.fixture()
         p.write_bytes(b'modified')
         with self.assertRaisesRegex(ValueError, 'hash mismatch'):
-            check_archives(self.root, manifest)
+            check_archives(self.root, manifest, self.expected)
 
     def test_original_path_duplicate_rejected(self):
         _, manifest = self.fixture()
         (self.root / 'old').write_bytes(b'original')
         with self.assertRaisesRegex(ValueError, 'original path still present'):
-            check_archives(self.root, manifest)
+            check_archives(self.root, manifest, self.expected)
 
     def test_destination_escape_rejected(self):
         _, manifest = self.fixture()
         manifest['moves'][0]['destination'] = 'archive/../../old'
-        with self.assertRaisesRegex(ValueError, 'escapes workspace'):
-            check_archives(self.root, manifest)
+        with self.assertRaisesRegex(ValueError, 'committed move set|escapes workspace'):
+            check_archives(self.root, manifest, self.expected)
 
     def test_invalid_or_duplicate_manifest_rejected(self):
         with self.assertRaisesRegex(ValueError, 'invalid archive manifest'):
@@ -82,7 +84,36 @@ class LayoutTests(unittest.TestCase):
         _, manifest = self.fixture()
         manifest['moves'].append(manifest['moves'][0].copy())
         with self.assertRaisesRegex(ValueError, 'duplicate'):
-            check_archives(self.root, manifest)
+            check_archives(self.root, manifest, self.expected)
+
+
+class ConsolidatedLayoutTests(unittest.TestCase):
+    setUp = LayoutTests.setUp
+    fixture = LayoutTests.fixture
+
+    def test_omitted_row_and_recomputed_hash_rejected(self):
+        p, manifest=self.fixture()
+        extra=dict(manifest['moves'][0],source='other',destination='archive/backups/other')
+        self.expected['moves'].append(extra)
+        with self.assertRaisesRegex(ValueError,'committed move set'):
+            check_archives(self.root,manifest,self.expected)
+        self.expected['moves'].pop()
+        p.write_bytes(b'forged')
+        record,digest=tree_record(p);manifest['moves'][0].update(tree_sha256=digest,bytes=6)
+        with self.assertRaisesRegex(ValueError,'committed move set'):
+            check_archives(self.root,manifest,self.expected)
+
+    def test_root_windows_junction_rejected_before_resolve(self):
+        import os, subprocess
+        if os.name!='nt':self.skipTest('Windows junction integration')
+        p,manifest=self.fixture(True)
+        target=p.parent/'target';p.rename(target)
+        cp=subprocess.run(['cmd','/c','mklink','/J',str(p),str(target)],capture_output=True)
+        self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
+        try:
+            with self.assertRaisesRegex(ValueError,'reparse point'):
+                check_archives(self.root,manifest,self.expected)
+        finally:os.rmdir(p)  # 仅移除junction本身，不递归删除目标。
 
 
 if __name__ == '__main__':

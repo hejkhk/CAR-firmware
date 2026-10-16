@@ -285,6 +285,7 @@ class PanelTests(unittest.TestCase):
         self.c=self.a.vehicle.firmware
         self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
         self.c.info.set('');self.c.read_generation=None
+        self.c.boot_status=None;self.c.next_boot_query=0
         self.c.render('idle','')
 
     def tearDown(self):
@@ -405,6 +406,111 @@ class PanelTests(unittest.TestCase):
         fn.assert_not_called()
         with patch.object(self.a.vehicle.session,'stop') as stop:self.a.vehicle.action(self.a.vehicle.stop)
         stop.assert_called_once()
+
+
+class ConsolidatedFlowTests(unittest.TestCase):
+    setUp = OneClickTests.setUp
+    send = FlowTests.send
+    event = FlowTests.event
+    reply = FlowTests.reply
+    prepared = OneClickTests.prepared
+    verified = OneClickTests.verified
+    flash = OneClickTests.flash
+
+    def test_candidate_replaced_before_status_cannot_inherit_authorization(self):
+        self.verified()
+        self.s.verified_image = dict(self.s.verified_image, version=8, image=ota_image(1,8))
+        self.reply(status(mode=2, epoch=2))
+        self.assertEqual(self.flow.phase, 'error')
+        self.assertFalse(any(p[1][0] in (0x30,0x43) for p in self.sent))
+
+    def test_submitted_blocks_next_burn_and_survives_disconnect_and_stop(self):
+        self.verified();self.reply(status(mode=2,epoch=2));self.reply(self.flash());self.reply()
+        self.assertTrue(self.flow.busy);self.assertFalse(self.flow.transferring)
+        with self.assertRaises(ValueError):self.flow.begin_confirmed(self.package)
+        self.flow.cancel(release=False);self.assertTrue(self.flow.awaiting_install)
+        self.flow.event('halt','连接已断开');self.assertEqual(self.flow.phase,'unknown')
+        with self.assertRaises(ValueError):self.flow.begin_confirmed(self.package)
+
+
+class ConsolidatedPanelTests(unittest.TestCase):
+    setUpClass = classmethod(PanelTests.setUpClass.__func__)
+    tearDownClass = classmethod(PanelTests.tearDownClass.__func__)
+    setUp = PanelTests.setUp
+    tearDown = PanelTests.tearDown
+    walk = PanelTests.walk
+
+    def wait_fixture(self, target=1):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True)
+        self.c.flow.package=dict(target=target,version=7,image=ota_image(target,7))
+        self.c.flow.install_baseline=dict(boot=11,imu_boot=21)
+        self.c.flow.wait_started=100
+        self.c.flow.phase='submitted'
+        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7)
+
+    def test_wait_keeps_read_available_but_burn_and_mode_disabled(self):
+        self.wait_fixture();self.c.render('submitted','wait')
+        for p in (self.a.firmware_panel,self.a.vehicle.flash_panel):
+            self.assertEqual(str(p.read_button['state']),'normal')
+            self.assertEqual(str(p.burn_button['state']),'disabled')
+        with patch.object(self.a.vehicle.session,'request') as request:self.c.read()
+        self.assertEqual(request.call_count,3)
+        with patch('firmware_update.filedialog.askopenfilename') as picker:self.c.burn()
+        picker.assert_not_called()
+
+    def test_new_imu_boot_and_build_complete_without_restoring_motion(self):
+        self.wait_fixture()
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+        self.assertEqual(self.c.flow.phase,'complete')
+        self.assertFalse(self.a.vehicle.unlocked.get());self.assertFalse(self.a.motor_armed.get())
+        self.assertFalse(self.a.vehicle.session.jobs)
+
+    def test_old_or_wrong_or_stale_or_missing_baseline_cannot_unlock(self):
+        for change in ({'imu_boot':21},{'imu_build':8},{'imu_valid':False},{'at':99},{'at':0}):
+            self.wait_fixture();self.a.vehicle.versions.info.update(change)
+            with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+            self.assertTrue(self.c.flow.awaiting_install,change)
+        self.wait_fixture();self.c.flow.install_baseline={}
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+        self.assertTrue(self.c.flow.awaiting_install)
+
+    def test_arm_unbound_version_never_auto_confirms(self):
+        self.wait_fixture(2)
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+        self.assertTrue(self.c.flow.awaiting_install)
+
+    def test_f407_requires_confirmed_boot_metadata(self):
+        self.wait_fixture(0)
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+        self.assertTrue(self.c.flow.awaiting_install)
+        for bad in ({'state':5},{'pending':8},{'current':8},{'at':99}):
+            self.c.boot_status=dict(at=101,state=0,current=7,pending=0,**{})
+            self.c.boot_status.update(bad)
+            with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+            self.assertTrue(self.c.flow.awaiting_install)
+        self.c.boot_status=dict(at=101,state=0,current=7,pending=0)
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+        self.assertEqual(self.c.flow.phase,'complete')
+
+    def test_explicit_manual_resolution_is_local_and_cancel_does_nothing(self):
+        self.wait_fixture(2)
+        with patch('firmware_update.messagebox.askyesno',return_value=False):self.c.resolve_wait()
+        self.assertTrue(self.c.flow.awaiting_install)
+        with patch('firmware_update.messagebox.askyesno',return_value=True):self.c.resolve_wait()
+        self.assertEqual(self.c.flow.phase,'idle');self.assertFalse(self.a.vehicle.session.jobs)
+        self.assertIn('人工',self.c.progress.get())
+
+    def test_boot_query_is_reachable_readonly_during_wait(self):
+        self.wait_fixture(0)
+        labels=[w['text'] for w in self.walk(self.a.vehicle.maintenance_details) if w.winfo_class()=='TButton']
+        self.assertIn('读取 F407 启动状态',labels)
+        with patch.object(self.a.vehicle.session,'request') as req:
+            self.a.vehicle.action(self.c.read_boot_state)
+        self.assertEqual(req.call_args.args[0],b'\x45')
+        payload=b'\0\x45'+struct.pack('<7I',0,7,0,0,6,512,123)
+        with patch('firmware_update.time.perf_counter',return_value=101):req.call_args.args[1](payload,None)
+        self.assertEqual(self.c.boot_status['current'],7)
 
 
 if __name__ == '__main__': unittest.main()

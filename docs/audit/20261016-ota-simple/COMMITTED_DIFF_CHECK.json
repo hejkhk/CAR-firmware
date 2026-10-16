@@ -1,0 +1,21 @@
+{
+  "pr": 13,
+  "git_version": "git version 2.54.0.windows.1",
+  "base": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+  "head": "e2f070e614a2f3a15aca13847a0519d96631942a",
+  "argv": [
+    "git",
+    "-c",
+    "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+    "diff",
+    "--check",
+    "c14604b541f9ff706a1585c05b446ea57e7938a2",
+    "e2f070e614a2f3a15aca13847a0519d96631942a"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+  "stdout": "",
+  "stderr": "",
+  "exit_status": 0,
+  "head_preserved_in_merge_91c69fa_exit": 0
+}

@@ -1,0 +1,129 @@
+Changed branch: codex/consolidated-review-20261016
+Changed fields: OneClickUpgrade.busy/awaiting_install; candidate generation/target/version/image; archive trusted moves/reparse; recursive PC inventory; replay SKIPPED/timeout evidence
+Restored behavior: independent rollback returns submitted lock=false and candidate replacement reaches activation query; original 240 tests pass. Active PC retains fixed lock=true and candidate replacement=false.
+BASELINE source: MERGED_BASELINE.zip export of 91c69fadd5d5d79b732574288339c120a42ae4b7
+Original hashes: {"PC/firmware_update.py": "d41f5429bbdfa57ddddf99255ff782d9d2167bb9fd5dc5572ac36dec3b2c8769", "PC/test_firmware_update.py": "c075745f9a5bc0a59e13c47bbc3c1b631e9b42ff12427a8bd24d4bca3685ddaa", "PC/vehicle_ui.py": "35ab54d7a0460c93cd12e460234327b741deb4f7a9f9499cbb8f004263b55a51"}
+Local Keil unchanged: cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\MODIFIED_FILE.py
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\ROLLBACK.sh
+
+BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\probe_upgrade.py C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: preserved baseline or current offline fixtures; no device I/O
+STDOUT (literal):
+{"candidate_replacement_reaches_activation_query": true, "disconnect_preserves_lock": false, "submitted_install_locked": false}
+BASELINE_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\baseline
+INPUT: preserved baseline or current offline fixtures; no device I/O
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 240 tests in 8.237s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\probe_upgrade.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: preserved baseline or current offline fixtures; no device I/O
+STDOUT (literal):
+{"candidate_replacement_reaches_activation_query": false, "disconnect_preserves_lock": true, "submitted_install_locked": true}
+MODIFIED_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: preserved baseline or current offline fixtures; no device I/O
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 249 tests in 9.518s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: preserved baseline or current offline fixtures; no device I/O
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 249 tests in 9.600s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: independent fixture only; physical serial prohibited
+STDOUT (literal):
+ROLLBACK_RESTORED 3 PC FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr-consolidation\probe_upgrade.py C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: independent fixture only; physical serial prohibited
+STDOUT (literal):
+{"candidate_replacement_reaches_activation_query": true, "disconnect_preserves_lock": false, "submitted_install_locked": false}
+BASELINE_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s C:\Users\Administrator\Desktop\407\validation_runs\pr_consolidation_20261016\rollback_copy\PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: independent fixture only; physical serial prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 240 tests in 8.517s
+
+OK
+
+EXIT_STATUS: 0

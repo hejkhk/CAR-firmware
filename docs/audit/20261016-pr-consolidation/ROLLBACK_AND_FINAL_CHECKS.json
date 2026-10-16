@@ -1,0 +1,101 @@
+[
+  {
+    "label": "ROLLBACK_COMMAND",
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr-consolidation\\ROLLBACK.sh",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\rollback_copy",
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "ROLLBACK_RESTORED 3 PC FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_BEHAVIOR",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr-consolidation\\probe_upgrade.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\rollback_copy",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "{\"candidate_replacement_reaches_activation_query\": true, \"disconnect_preserves_lock\": false, \"submitted_install_locked\": false}\nBASELINE_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_TESTS",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\rollback_copy\\PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 240 tests in 8.517s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "FINAL_20261011-workspace-tidy/check_layout.py",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-workspace-tidy\\check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "FINAL_20261011-pr6-links/check_links.py",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-pr6-links\\check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "LOCAL LINK PASS: 7 PC/installation Markdown documents; 27 local references; repository targets exist; no obsolete PC entries\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "FINAL_20261011-web-handoff/check_handoff.py",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent fixture only; physical serial prohibited",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 25, \"local_links\": 18, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+]

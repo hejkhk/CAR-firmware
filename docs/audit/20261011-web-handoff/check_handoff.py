@@ -31,13 +31,18 @@ def literal(root, file, name):
     raise CheckError("missing production constant: " + name)
 
 
+SOURCE_EXCLUDES = {'__pycache__', '.venv', 'venv', 'env', 'node_modules', '.git', 'build', 'dist'}
+
+def source_fingerprints(root):
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted((root / 'PC').rglob('*.py'))
+            if not any(part in SOURCE_EXCLUDES for part in p.relative_to(root / 'PC').parts)}
+
 def check(root):
     audit = root / "docs/audit/20261011-web-handoff"
-    inventory = json.loads((audit / "SOURCE_INVENTORY.json").read_text(encoding="utf-8"))
-    source = {
-        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in sorted((root / "PC").glob("*.py"))
-    }
+    current = audit / 'SOURCE_INVENTORY_CURRENT.json'
+    inventory = json.loads((current if current.exists() else audit / 'SOURCE_INVENTORY.json').read_text(encoding='utf-8'))
+    source = source_fingerprints(root)
     require(source == inventory["source_sha256"], "PC source set/hash drift")
     text = (root / "docs/网页上位机制作交接.md").read_text(encoding="utf-8")
     headings = re.findall(r"^## (\d+)\.", text, re.M)

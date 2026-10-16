@@ -5,5 +5,28 @@
   "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check d31073d5bb5279dfb18c1733a3573f370c70d7fc",
   "stdout": "",
   "stderr": "",
-  "exit_status": 0
+  "exit_status": 0,
+  "committed_head_checks": [
+    {
+      "pr": 11,
+      "git_version": "git version 2.54.0.windows.1",
+      "base": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "head": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check",
+        "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+        "b0dd015156281d3f4abf4dc933d5699e42f22219"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0,
+      "head_preserved_in_merge_91c69fa_exit": 0
+    }
+  ]
 }

@@ -41,6 +41,32 @@ def unpack(date, target):
     return target
 
 
+def persist(out, logs):
+    (out / 'RESULTS.json').write_text(json.dumps(logs, ensure_ascii=False, indent=2), 'utf8')
+
+
+def run_command(label, argv, out, env, logs, timeout=180):
+    # 超时也先落盘命令、部分输出及退出约定，不能让失败证据随异常丢失。
+    row = dict(label=label, argv=list(argv), cwd=str(ROOT),
+               input='pinned snapshot; fake serial; no device I/O', timeout_seconds=timeout)
+    try:
+        result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True,
+                                encoding='utf8', errors='replace', timeout=timeout)
+        row.update(stdout=result.stdout, stderr=result.stderr, exit_status=result.returncode,
+                   timed_out=False, status='PASS' if result.returncode == 0 else 'FAIL')
+    except subprocess.TimeoutExpired as exc:
+        def decoded(value):
+            return value.decode('utf8', errors='replace') if isinstance(value, bytes) else (value or '')
+        row.update(stdout=decoded(exc.stdout), stderr=decoded(exc.stderr), exit_status=124,
+                   timed_out=True, status='TIMEOUT')
+    except OSError as exc:
+        row.update(stdout='', stderr=str(exc), exit_status=127, timed_out=False, status='ERROR')
+    logs.append(row)
+    persist(out, logs)
+    print(label, 'exit', row['exit_status'], flush=True)
+    return row
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--round', choices=['20261011', '20261013'], required=True)
@@ -62,17 +88,18 @@ def main():
     logs, failed = [], False
     def command(label, argv):
         nonlocal failed
-        result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=180)
-        logs.append(dict(label=label, argv=argv, cwd=str(ROOT), input='pinned snapshot; fake serial; no device I/O', stdout=result.stdout, stderr=result.stderr, exit_status=result.returncode))
-        print(label, 'exit', result.returncode, flush=True)
-        failed |= result.returncode != 0
-        (out / 'RESULTS.json').write_text(json.dumps(logs, ensure_ascii=False, indent=2), 'utf8')
+        row = run_command(label, argv, out, env, logs)
+        failed |= row['exit_status'] != 0
     command('supplied', [sys.executable, '-B', '-X', 'utf8', '-m', 'unittest', 'discover', '-s', str(source / 'tests'), '-p', 'test_*.py', '-v'])
     for flags, label in [([], 'backend'), (['-OO'], 'backend_optimized')]:
         argv = [sys.executable, '-B', *flags, '-X', 'utf8', str(public / 'check_backend.py'), '--source', str(source), '--out', str(out / (label + '.json'))]
         if a.round == '20261011':
             argv += ['--pc', str(ROOT / 'PC')]
         command(label, argv)
+    if a.skip_browser:
+        logs.append(dict(label='browser', status='SKIPPED', argv=None, exit_status=None,
+                         reason='explicit --skip-browser; no browser assertions executed'))
+        persist(out, logs)
     service = None
     service_log = None
     try:
@@ -90,14 +117,21 @@ def main():
                 env['AUDIT_BROWSER'] = str(Path(a.browser).resolve())
             (out / 'SERVER.json').write_text(json.dumps(info), 'utf8')
             command('browser', [a.node, str(public / 'check_browser.cjs'), str(out / 'browser')])
+    except (ValueError, OSError, queue.Empty, KeyError) as exc:
+        failed = True
+        logs.append(dict(label='browser_startup', status='ERROR', exit_status=1, error=repr(exc)))
+        persist(out, logs)
     finally:
         if service is not None:
             service.terminate()
-            service.wait(timeout=10)
+            try: service.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                service.kill()
+                service.wait()
             service.stdout.close()
         if service_log is not None:
             service_log.close()
-    print('REPLAY', a.round, 'FAIL' if failed else 'PASS', 'PINNED_SOURCE NO_DEVICE_IO')
+    print('REPLAY', a.round, 'FAIL' if failed else 'PASS', 'PYTHON_ONLY_BROWSER_SKIPPED' if a.skip_browser else 'FULL_BROWSER', 'PINNED_SOURCE NO_DEVICE_IO')
     return int(failed)
 
 

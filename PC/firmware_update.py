@@ -164,6 +164,21 @@ class OneClickUpgrade(UpgradeFlow):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.install_authorization = None
+        self.install_baseline = None
+        self.wait_started = None
+
+    @property
+    def awaiting_install(self):
+        return self.phase in ('submitted', 'unknown')
+
+    @property
+    def transferring(self):
+        return self.phase in ('prepare', 'upload', 'activate')
+
+    @property
+    def busy(self):
+        # 接受0x43只是开始安装；结果未知也必须保留本进程的单事务锁。
+        return self.transferring or self.awaiting_install
 
     def begin(self, package):
         raise ValueError('本流程需要先确认文件、目标及安装重启，再开始烧录。')
@@ -171,6 +186,7 @@ class OneClickUpgrade(UpgradeFlow):
     def begin_confirmed(self, package):
         if self.busy or self.session.stage is not None or self.session.transition:
             raise ValueError('已有烧录或模式切换正在进行，请等待结果。')
+        self.wait_started = None
         package = dict(package, image=bytes(package['image']))
         validate_image(package['image'], package['target'], package['version'])
         self.install_authorization = (self.generation+1, package['target'], package['version'], package['image'])
@@ -185,6 +201,9 @@ class OneClickUpgrade(UpgradeFlow):
 
     def cancel(self, release=True):
         self.install_authorization = None
+        if self.awaiting_install:
+            self.show(self.phase, '安装结果尚未核验；停止或断开不会解除烧录等待，请读取设备状态。')
+            return
         super().cancel(release)
 
     def start_stage(self, package):
@@ -218,11 +237,15 @@ class OneClickUpgrade(UpgradeFlow):
 
     def show(self, phase, message):
         if phase == 'ready': message = '上传校验通过，正在准备安装…'
+        if phase in ('submitted', 'unknown') and self.wait_started is None:
+            self.wait_started = time.perf_counter()
         super().show(phase, message)
 
     def event(self, kind, value):
         if kind == 'halt' and '连接已断开' in str(value):
-            if self.phase == 'activate':
+            if self.awaiting_install:
+                self.show('unknown', '连接断开；安装结果仍待核验，重连只读查询，不重复烧录。')
+            elif self.phase == 'activate':
                 self.generation += 1
                 self.install_authorization = None
                 self.show('unknown', '连接已断开，安装结果待核验；重连后点击“读取已烧录固件”，不自动重试。')
@@ -258,6 +281,12 @@ class OneClickUpgrade(UpgradeFlow):
                 status = self.session.ready(2)
                 if status['fatal'] or status['lease']:
                     raise ValueError('设备未停止或存在故障，未提交安装。')
+                candidate = self.session.verified_image
+                if (candidate is None or candidate['generation'] != self.stage_generation or
+                        candidate['target'] != package['target'] or candidate['version'] != package['version'] or
+                        candidate['image'] != package['image']):
+                    raise ValueError('候选已更换或取消，本次安装确认不再适用。')
+                # 再比较授权对应候选，避免等待新状态时共享verified_image被另一包替换。
                 # 原activate仍检查本次候选、目标后端、大小与能力，不跳过0x30复核。
                 self.session.activate()
             except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
@@ -275,6 +304,8 @@ class FirmwareController:
         self.progress = tk.StringVar(value='连接后自动读取版本；也可以点击“读取已烧录固件”刷新。')
         self.read_generation = None
         self.read_deadline = 0
+        self.boot_status = None
+        self.next_boot_query = 0
         self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion)
 
     def clear_motion(self):
@@ -291,7 +322,7 @@ class FirmwareController:
         return bool(self.vehicle.app.ser and self.vehicle.app.ser.is_open)
 
     def read(self):
-        if self.flow.busy: return
+        if self.flow.transferring: return
         if not self.connected():
             self.progress.set('请先选择串口并连接设备，再读取已烧录固件的版本。'); return
         self.vehicle.versions.reset(connected=True)
@@ -326,6 +357,9 @@ class FirmwareController:
                 parent=self.vehicle.app):
             self.progress.set('已取消，未提交烧录命令。'); return
         self.read_generation = None
+        prior = self.vehicle.versions.info
+        self.flow.install_baseline = dict(prior) if prior is not None and 0 <= time.perf_counter()-prior['at'] <= 6 else {}
+        self.boot_status = None
         try: self.flow.begin_confirmed(package)
         except (ValueError, RuntimeError, OSError) as exc: self.progress.set(str(exc))
 
@@ -333,9 +367,54 @@ class FirmwareController:
         self.flow.event(kind, value)
         if kind == 'halt' and '连接已断开' in str(value): self.read_generation = None
 
+    def read_boot_state(self):
+        if self.flow.transferring: return
+        if not self.connected():
+            self.progress.set('请先连接设备再读取F407启动状态。'); return
+        if self.vehicle.session.has(0x45): return
+        def received(payload, error):
+            if error:
+                self.vehicle.flash_text.set('启动状态读取失败：'+str(error)); return
+            values = struct.unpack_from('<7I', payload, 2)
+            self.boot_status = dict(at=time.perf_counter(), state=values[0], current=values[1], pending=values[2])
+        self.vehicle.session.request(b'\x45', received)
+
+    def resolve_wait(self):
+        if not self.flow.awaiting_install: return
+        if messagebox.askyesno('人工解除烧录等待',
+                '仅在已经人工核验设备安装结果后继续。此操作只解除本地等待，既不证明安装成功，也不重发升级或恢复运动。确认？',
+                parent=self.vehicle.app):
+            self.flow.generation += 1
+            self.flow.show('idle', '已人工解除本次等待；安装结果由操作者核验，未自动判定成功。')
+
+    def verify_install(self):
+        flow = self.flow
+        if not flow.awaiting_install or not flow.package or flow.wait_started is None: return
+        info = self.vehicle.versions.info
+        baseline = flow.install_baseline or {}
+        now = time.perf_counter()
+        if (not self.connected() or info is None or not flow.wait_started <= info['at'] <= now or
+                now-info['at'] > 6): return
+        target, version = flow.package['target'], flow.package['version']
+        if target == 1:
+            valid = (info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
+                     info['imu_boot'] != baseline['imu_boot'] and info['imu_build'] == version)
+        elif target == 0:
+            boot = self.boot_status
+            valid = (baseline.get('boot', 0) and info['boot'] != baseline['boot'] and info['build'] == version and
+                     boot is not None and flow.wait_started <= boot['at'] <= now and now-boot['at'] <= 3 and
+                     boot['state'] == 0 and boot['current'] == version and boot['pending'] == 0)
+        else:
+            # 103-2旧诊断版本不绑定boot_id；不能拿网关旧缓存自动确认安装。
+            valid = False
+        if valid:
+            flow.show('complete', '已核验设备的新启动身份和目标构建号；F407另核对启动元数据。不是Flash全字节读回验收，未恢复运动。')
+
     def interrupt(self):
         """顶部STOP也撤销尚未提交的安装；已发0x43时只标结果未知，绝不假称回退。"""
-        if self.flow.phase == 'activate':
+        if self.flow.awaiting_install:
+            self.flow.cancel(release=False)
+        elif self.flow.phase == 'activate':
             self.flow.generation += 1
             self.flow.install_authorization = None
             self.vehicle.session.cancel_stage()
@@ -344,10 +423,18 @@ class FirmwareController:
             self.flow.cancel(release=False)
 
     def tick(self):
+        self.verify_install()
+        if (self.flow.awaiting_install and self.flow.package and self.flow.package['target'] == 0 and
+                self.connected() and time.perf_counter() >= self.next_boot_query):
+            self.next_boot_query = time.perf_counter()+2
+            try: self.read_boot_state()
+            except (ValueError, RuntimeError, OSError) as exc:
+                self.vehicle.flash_text.set('启动状态等待重试：'+str(exc))
         if (self.read_generation is not None and self.read_generation == self.vehicle.versions.generation and
-                self.vehicle.versions.info is not None and not self.flow.busy):
+                self.vehicle.versions.info is not None):
             self.read_generation = None
-            self.progress.set('已读取设备报告；离线或待核验项以各设备行的说明为准。')
+            self.progress.set('已读取版本；安装核验尚未通过，保持烧录等待，请查看各设备行。' if self.flow.awaiting_install else
+                              '已读取设备报告；离线或待核验项以各设备行的说明为准。')
         elif self.read_generation is not None and time.perf_counter() >= self.read_deadline:
             self.read_generation = None
             self.progress.set('本次尚未读到有效版本，请检查连接与设备状态；后台仍会低速重新读取。')
@@ -375,5 +462,5 @@ class FirmwarePanel(ttk.Frame):
         self.set_busy(self.controller.flow.busy)
 
     def set_busy(self, busy):
-        for button in (self.read_button, self.burn_button):
-            button.configure(state='disabled' if busy else 'normal')
+        self.read_button.configure(state='disabled' if self.controller.flow.transferring else 'normal')
+        self.burn_button.configure(state='disabled' if busy else 'normal')

@@ -20,7 +20,7 @@ class HandoffTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         files = [Path("README.md"), Path("交接文档.md"), Path("修改.md"),
                  Path("docs/网页上位机制作交接.md")]
-        files += list(p.relative_to(ROOT) for p in (ROOT / "PC").glob("*.py"))
+        files += list(p.relative_to(ROOT) for p in (ROOT / "PC").rglob("*.py"))
         files += list(p.relative_to(ROOT) for p in (ROOT / AUDIT).glob("*.*"))
         doc = (ROOT / "docs/网页上位机制作交接.md").read_text(encoding="utf-8")
         for link in re.findall(r"\]\(([^)]+)\)", re.sub(r"```[\s\S]*?```", "", doc)):
@@ -85,6 +85,24 @@ class HandoffTests(unittest.TestCase):
         p = self.root / "交接文档.md"
         p.write_bytes(p.read_bytes() + b"\nmodified history\n")
         self.run_check(1)
+
+
+class RecursiveHandoffTests(unittest.TestCase):
+    setUp = HandoffTests.setUp
+    tearDown = HandoffTests.tearDown
+    run_check = HandoffTests.run_check
+
+    def test_nested_source_detected(self):
+        for directory in ('bridge','core'):
+            p=self.root/'PC'/directory/'new_source.py';p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_text('# new module',encoding='utf8')
+            self.run_check(1);p.unlink()
+
+    def test_generated_directories_excluded(self):
+        for directory in ('__pycache__','.venv','node_modules','dist','build'):
+            p=self.root/'PC'/directory/'generated.py';p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_text('# excluded generated file',encoding='utf8')
+        self.run_check(0)
 
 
 if __name__ == "__main__":
