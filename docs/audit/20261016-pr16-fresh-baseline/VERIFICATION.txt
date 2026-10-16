@@ -1,0 +1,326 @@
+Changed branch: codex/consolidated-review-20261016
+Changed fields: OneClickUpgrade.baseline_refresher/install_baseline; FirmwareController.baseline_request; check_root required entry reparse checks
+Original SHA256: {"PC/firmware_update.py": "2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec", "PC/test_firmware_update.py": "c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c", "docs/audit/20261011-workspace-tidy/check_layout.py": "23f6216f3cb27d75df7e4c83fb247acbd2c8863e3464c5a14914dead2eb79a41", "docs/audit/20261011-workspace-tidy/test_layout.py": "11f039be6289bbca2d3205639b7ae7fc078f4603a58a7aac9e2cc746d6612da7"}
+Rollback restores: four original PC/audit files, cached A falsely accepts pre-install B, root junctions accepted, original 252 PC/12 layout tests. Active files retain fixes.
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\MODIFIED_FILE.py
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\ROLLBACK.sh
+
+BASELINE_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\probe_boundaries.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"active_root_junctions_accepted": [true, true], "actual_new_boot_C_completes": true, "baseline_imu_boot": 13, "motion_unlocked": false, "preexisting_boot_B_completes": true, "preinstall_fresh_queries": 0}
+BASELINE_FRESH_BASELINE_AND_ROOT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\baseline
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+............................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 252 tests in 11.962s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\probe_boundaries.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"active_root_junctions_accepted": [false, false], "actual_new_boot_C_completes": true, "baseline_imu_boot": 14, "motion_unlocked": false, "preexisting_boot_B_completes": false, "preinstall_fresh_queries": 1}
+MODIFIED_FRESH_BASELINE_AND_ROOT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 265 tests in 13.337s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_q84t4ywq\tools
+LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+
+STDERR (literal):
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.242s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PROBE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\probe_boundaries.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"active_root_junctions_accepted": [false, false], "actual_new_boot_C_completes": true, "baseline_imu_boot": 14, "motion_unlocked": false, "preexisting_boot_B_completes": false, "preinstall_fresh_queries": 1}
+MODIFIED_FRESH_BASELINE_AND_ROOT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 265 tests in 13.218s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gsydyg2h\103arm
+LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+
+STDERR (literal):
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.391s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK_COMMAND
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+ROLLBACK_RESTORED 4 PC/AUDIT FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-fresh-baseline\probe_boundaries.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"active_root_junctions_accepted": [true, true], "actual_new_boot_C_completes": true, "baseline_imu_boot": 13, "motion_unlocked": false, "preexisting_boot_B_completes": true, "preinstall_fresh_queries": 0}
+BASELINE_FRESH_BASELINE_AND_ROOT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\rollback_copy
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+............................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 252 tests in 11.917s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK_LAYOUT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\rollback_copy
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+
+STDERR (literal):
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.108s
+
+OK
+
+EXIT_STATUS: 0
+
+CLEAN_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\clean
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\clean --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\full_regressions
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\clean
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 16 FAILURES 0
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_fresh_baseline_20261016\clean
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 18, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_NEGATIVES[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.541s
+
+OK
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 18, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_NEGATIVES['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.517s
+
+OK
+
+EXIT_STATUS: 0
+
+ACTIVE_LAYOUT_AND_ARCHIVES
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --manifest archive/INDEX.json
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline same-build reinstall; cached A, pre-install B, actual new C; real disposable Windows junctions; physical COM prohibited
+STDOUT (literal):
+LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical
+
+STDERR (literal):
+
+EXIT_STATUS: 0

@@ -134,7 +134,8 @@ class OneClickTests(unittest.TestCase):
 
     def setUp(self):
         FlowTests.setUp(self)
-        self.flow = OneClickUpgrade(self.s, lambda *v: self.messages.append(v), self.clear)
+        self.flow = OneClickUpgrade(self.s, lambda *v: self.messages.append(v), self.clear,
+                                    baseline_refresher=lambda done: done(dict(boot=11, imu_boot=21, imu_valid=True), None))
 
     def prepared(self, confirmed=True):
         if confirmed: self.flow.begin_confirmed(self.package)
@@ -511,6 +512,135 @@ class ConsolidatedPanelTests(unittest.TestCase):
         payload=b'\0\x45'+struct.pack('<7I',0,7,0,0,6,512,123)
         with patch('firmware_update.time.perf_counter',return_value=101):req.call_args.args[1](payload,None)
         self.assertEqual(self.c.boot_status['current'],7)
+
+
+class FreshBaselineFlowTests(unittest.TestCase):
+    setUp = OneClickTests.setUp
+    send = FlowTests.send
+    event = FlowTests.event
+    reply = FlowTests.reply
+    prepared = OneClickTests.prepared
+
+    def waiting(self):
+        self.callbacks = []
+        self.flow.baseline_refresher = self.callbacks.append
+        self.prepared()
+        self.assertEqual(self.flow.phase, 'prepare')
+        self.assertTrue(self.s.transition)
+        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_fresh_query_is_mandatory_no_cached_fallback(self):
+        self.flow.baseline_refresher = None
+        self.flow.install_baseline = dict(boot=1, imu_boot=13, imu_valid=True)
+        self.prepared()
+        self.assertEqual(self.flow.phase, 'error'); self.assertFalse(self.s.transition)
+        self.assertIsNone(self.flow.install_baseline)
+        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_fresh_identity_copied_before_first_staging_request(self):
+        self.waiting();info = dict(boot=12, imu_boot=14, imu_valid=True)
+        self.callbacks[0](info, None);info['imu_boot'] = 99
+        self.assertEqual(self.flow.install_baseline['imu_boot'], 14)
+        self.assertEqual(self.flow.phase, 'upload');self.assertFalse(self.s.transition)
+        self.assertEqual(self.sent[-1][1][0], 0x40)
+
+    def test_failed_query_cannot_begin_staging(self):
+        self.waiting();self.callbacks[0](None, 'query timeout')
+        self.assertEqual(self.flow.phase, 'error');self.assertFalse(self.s.transition)
+        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_cancel_during_query_drops_late_callback(self):
+        self.waiting();self.flow.cancel(release=False);count=len(self.sent)
+        self.callbacks[0](dict(boot=12, imu_boot=14, imu_valid=True), None)
+        self.assertEqual(self.flow.phase, 'idle');self.assertEqual(len(self.sent),count)
+        self.assertIsNone(self.flow.install_baseline)
+
+    def test_invalid_or_incompatible_fresh_identity_rejected(self):
+        for info in (None, dict(boot=0,imu_valid=True), dict(boot=12,imu_valid=False)):
+            self.setUp();self.waiting();self.callbacks[0](info,None)
+            self.assertEqual(self.flow.phase,'error');self.assertFalse(self.s.transition)
+            self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_status_expiry_mode_fault_lease_rechecked_after_query(self):
+        for change in ('expiry','mode','fatal','lease'):
+            self.setUp();self.waiting()
+            if change=='expiry':self.clock.t+=2
+            else:self.s.status[change]=0 if change=='mode' else 1
+            self.callbacks[0](dict(boot=12,imu_boot=14,imu_valid=True),None)
+            self.assertEqual(self.flow.phase,'error',change);self.assertFalse(self.s.transition)
+            self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
+
+    def test_f407_refresh_does_not_require_an_online_imu(self):
+        self.package.update(target=0,image=ota_image(0,7))
+        self.waiting();self.callbacks[0](dict(boot=12,imu_valid=False),None)
+        self.assertEqual(self.flow.phase,'upload')
+
+
+class FreshBaselineControllerTests(unittest.TestCase):
+    setUpClass = classmethod(PanelTests.setUpClass.__func__)
+    tearDownClass = classmethod(PanelTests.tearDownClass.__func__)
+
+    def setUp(self):
+        from types import SimpleNamespace
+        self.a.ser=SimpleNamespace(is_open=True);self.c=self.a.vehicle.firmware
+        self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion,
+                                   baseline_refresher=self.c.refresh_install_baseline)
+        self.c.flow.phase='prepare';self.c.baseline_request=None
+        self.v=self.a.vehicle.versions;self.old_clock=self.v.clock;self.now=100.
+        self.v.clock=lambda:self.now;self.v.reset(True)
+        self.time_patch=patch('firmware_update.time.perf_counter',side_effect=lambda:self.now)
+        self.time_patch.start();self.done=Mock()
+
+    def tearDown(self):
+        self.time_patch.stop();self.v.clock=self.old_clock;self.v.reset(False)
+        self.c.baseline_request=None;self.c.flow.phase='idle';self.a.ser=None
+
+    def query(self, seq=200):
+        with patch.object(self.v,'send',return_value=seq):self.c.refresh_install_baseline(self.done)
+
+    def report(self, compatible=1, generation=None, seq=200, at=None):
+        from test_device_versions import protocol
+        return self.v.receive(0xA1,seq,protocol(imu_boot=14,compatible=compatible),
+                    ('device_versions',self.v.generation if generation is None else generation),
+                    self.now if at is None else at)
+
+    def test_dedicated_query_retires_cached_report_and_previous_generation(self):
+        old_generation=self.v.generation
+        self.v.info=dict(boot=12,imu_boot=13,at=99.)
+        self.query();self.assertIsNone(self.v.info)
+        self.assertFalse(self.report(generation=old_generation))
+        self.c.service_baseline();self.done.assert_not_called()
+        self.assertTrue(self.report());self.c.service_baseline()
+        self.done.assert_called_once();self.assertEqual(self.done.call_args.args[0]['imu_boot'],14)
+        self.assertIsNone(self.done.call_args.args[1])
+
+    def test_timeout_and_queue_full_have_one_failure_callback(self):
+        for seq in (200,None):
+            self.done.reset_mock();self.query(seq)
+            self.now+=1.26;self.v.tick(True,paused=True);self.c.service_baseline();self.c.service_baseline()
+            self.done.assert_called_once();self.assertIsNone(self.done.call_args.args[0])
+            self.assertIsNotNone(self.done.call_args.args[1])
+
+    def test_late_or_future_receipt_cannot_capture_baseline(self):
+        for now,received in ((100.3,100.),(100.,100.01)):
+            self.now=100.;self.done.reset_mock();self.query();self.now=now
+            self.assertFalse(self.report(at=received));self.c.service_baseline()
+            self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
+
+    def test_connection_generation_change_fails_query(self):
+        self.query();self.v.reset(True);self.c.service_baseline()
+        self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
+
+    def test_old_flow_or_cancelled_generation_does_not_receive_callback(self):
+        self.query();self.c.flow.generation+=1;self.c.service_baseline();self.done.assert_not_called()
+        self.query();self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
+        self.c.flow.phase='prepare';self.c.service_baseline();self.done.assert_not_called()
+
+    def test_unsupported_protocol_info_fails_query(self):
+        self.query();self.assertFalse(self.v.receive(0xFF,200,b'\x21\1',
+                     ('device_versions',self.v.generation),self.now));self.c.service_baseline()
+        self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
+
 
 
 if __name__ == '__main__': unittest.main()

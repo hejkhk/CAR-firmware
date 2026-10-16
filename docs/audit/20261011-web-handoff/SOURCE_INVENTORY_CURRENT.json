@@ -1,9 +1,9 @@
 {
-  "baseline_commit": "171cb85b63f9ba176eec1ac0f464e0713a807c67",
+  "baseline_commit": "142cef514191a8cde04cf53d337a12af223b13cf",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "3d45b7c67e6520d36c57dabba08248937eac3c03b2f8f2f031125950ebecee26",
-    "PC/firmware_update.py": "2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec",
+    "PC/firmware_update.py": "289ce24fe8349929374d8a73857b05ea89041203820c3d44446aba1b586d14d9",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
     "PC/pc_vqf_module.py": "fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14",
@@ -13,7 +13,7 @@
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
     "PC/test_device_versions.py": "0f63a55880b3e269511c8b00d1f8bb8e0589a3c3b5c620b37a6068ab4b3b4eac",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
-    "PC/test_firmware_update.py": "c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c",
+    "PC/test_firmware_update.py": "c1c82fbfe0627b2da08d7904fad6aec2e288aafded5bdacb68fb48a76b33ce33",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
@@ -843,7 +843,7 @@
       "仅JY901L：震动唤醒阈值0~255"
     ]
   ],
-  "inventory_kind": "2026-10-16 PR16 compatibility follow-up; current recursive PC source",
+  "inventory_kind": "2026-10-16 PR16 fresh pre-stage identity follow-up; recursive current PC source",
   "excluded_directory_names": [
     ".git",
     ".venv",

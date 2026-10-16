@@ -18,9 +18,13 @@ def require(ok, message):
 
 def check_root(root):
     for name in CORE_DIRS:
-        require((root / name).is_dir(), 'missing active directory: ' + name)
+        entry = root / name
+        if entry.exists() or entry.is_symlink(): reject_reparse(entry)
+        require(entry.is_dir(), 'missing active directory: ' + name)
     for name in CORE_FILES:
-        require((root / name).is_file(), 'missing root entry: ' + name)
+        entry = root / name
+        if entry.exists() or entry.is_symlink(): reject_reparse(entry)
+        require(entry.is_file(), 'missing root entry: ' + name)
     extras = sorted(p.name for p in root.iterdir() if p.name not in ALLOWED)
     require(not extras, 'unorganized root objects: ' + ', '.join(extras))
     return len(list(root.iterdir()))

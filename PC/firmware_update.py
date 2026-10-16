@@ -161,8 +161,9 @@ class UpgradeFlow:
 
 class OneClickUpgrade(UpgradeFlow):
     """一次明确确认涵盖上传、CRC和安装；不是看到任意校验结果就自动激活。"""
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, baseline_refresher=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.baseline_refresher = baseline_refresher
         self.install_authorization = None
         self.install_baseline = None
         self.wait_started = None
@@ -187,6 +188,7 @@ class OneClickUpgrade(UpgradeFlow):
         if self.busy or self.session.stage is not None or self.session.transition:
             raise ValueError('已有烧录或模式切换正在进行，请等待结果。')
         self.wait_started = None
+        self.install_baseline = None
         package = dict(package, image=bytes(package['image']))
         validate_image(package['image'], package['target'], package['version'])
         self.install_authorization = (self.generation+1, package['target'], package['version'], package['image'])
@@ -216,14 +218,34 @@ class OneClickUpgrade(UpgradeFlow):
         def current():
             return self.generation == generation and self.phase == 'prepare' and self.install_authorization is not None
 
+        def baselined(info, error):
+            if not current(): return
+            if error: self.fail(error); return
+            try:
+                status = self.own_ready()
+                if status['mode'] != 2 or status['fatal'] or status['lease']:
+                    raise ValueError('读取启动身份后设备状态已变化。')
+                if not info or not info.get('boot'):
+                    raise ValueError('未读到有效的主控启动身份。')
+                if package['target'] == 1 and not info.get('imu_valid'):
+                    raise ValueError('103-1信息无效或协议不兼容，未开始暂存。')
+                # 在进入节点Bootloader前绑定本次独立查询，绝不沿用选文件时的6秒缓存。
+                self.install_baseline = dict(info)
+                self.release_transition()
+                super(OneClickUpgrade, self).start_stage(package)
+            except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
+
         def refreshed(_, error):
             if not current(): return
             if error: self.fail(error); return
-            self.release_transition()
             try:
-                status = self.session.ready(2)
-                if status['fatal'] or status['lease']: raise ValueError('设备未停止或存在故障。')
-                super(OneClickUpgrade, self).start_stage(package)
+                status = self.own_ready()
+                if status['mode'] != 2 or status['fatal'] or status['lease']:
+                    raise ValueError('设备未停止或存在故障。')
+                if self.baseline_refresher is None:
+                    raise ValueError('尚未配置安装前启动身份查询，未开始暂存。')
+                self.show('prepare', '正在独立读取安装前启动身份，不使用旧版本缓存…')
+                self.baseline_refresher(baselined)
             except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
 
         def released(_, error):
@@ -306,7 +328,9 @@ class FirmwareController:
         self.read_deadline = 0
         self.boot_status = None
         self.next_boot_query = 0
-        self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion)
+        self.baseline_request = None
+        self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion,
+                                    baseline_refresher=self.refresh_install_baseline)
 
     def clear_motion(self):
         self.vehicle.clear_legacy_motion()
@@ -357,8 +381,6 @@ class FirmwareController:
                 parent=self.vehicle.app):
             self.progress.set('已取消，未提交烧录命令。'); return
         self.read_generation = None
-        prior = self.vehicle.versions.info
-        self.flow.install_baseline = dict(prior) if prior is not None and 0 <= time.perf_counter()-prior['at'] <= 6 else {}
         self.boot_status = None
         try: self.flow.begin_confirmed(package)
         except (ValueError, RuntimeError, OSError) as exc: self.progress.set(str(exc))
@@ -366,6 +388,37 @@ class FirmwareController:
     def event(self, kind, value):
         self.flow.event(kind, value)
         if kind == 'halt' and '连接已断开' in str(value): self.read_generation = None
+
+    def refresh_install_baseline(self, callback):
+        if not self.connected():
+            callback(None, '连接已断开，未查询安装前身份。'); return
+        versions = self.vehicle.versions
+        # 切换查询代次并忘记旧pending；后台已发送或缓存的回复不能满足本次准备流程。
+        versions.reset(connected=True)
+        started = time.perf_counter()
+        self.baseline_request = (self.flow, self.flow.generation, versions.generation,
+                                 started, started+1.25, callback)
+        versions.tick(True, paused=False)  # 只读CMD21/01，准备期间明确执行一次。
+        self.vehicle.version_text.set(versions.text())
+
+    def service_baseline(self):
+        request = self.baseline_request
+        if request is None: return
+        flow, generation, query_generation, started, deadline, callback = request
+        if self.flow is not flow or flow.generation != generation or flow.phase != 'prepare':
+            self.baseline_request = None; return
+        versions = self.vehicle.versions
+        now = time.perf_counter()
+        if versions.generation != query_generation:
+            self.baseline_request = None
+            callback(None, '启动身份查询已被新连接或刷新替代。'); return
+        info = versions.info
+        if (info is not None and started <= info['at'] <= now and now-info['at'] <= .25):
+            self.baseline_request = None
+            callback(dict(info), None)
+        elif now > deadline or versions.pending is None:
+            self.baseline_request = None
+            callback(None, '安装前启动身份查询超时或回复无效，未开始暂存。')
 
     def read_boot_state(self):
         if self.flow.transferring: return
@@ -423,6 +476,7 @@ class FirmwareController:
             self.flow.cancel(release=False)
 
     def tick(self):
+        self.service_baseline()
         self.verify_install()
         if (self.flow.awaiting_install and self.flow.package and self.flow.package['target'] == 0 and
                 self.connected() and time.perf_counter() >= self.next_boot_query):

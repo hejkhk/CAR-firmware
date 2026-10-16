@@ -1,0 +1,270 @@
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index 3842363..4d85274 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -164 +164 @@ class OneClickUpgrade(UpgradeFlow):
+-    def __init__(self, *args, **kwargs):
++    def __init__(self, *args, baseline_refresher=None, **kwargs):
+@@ -165,0 +166 @@ class OneClickUpgrade(UpgradeFlow):
++        self.baseline_refresher = baseline_refresher
+@@ -189,0 +191 @@ class OneClickUpgrade(UpgradeFlow):
++        self.install_baseline = None
+@@ -219 +221 @@ class OneClickUpgrade(UpgradeFlow):
+-        def refreshed(_, error):
++        def baselined(info, error):
+@@ -222 +223,0 @@ class OneClickUpgrade(UpgradeFlow):
+-            self.release_transition()
+@@ -224,2 +225,10 @@ class OneClickUpgrade(UpgradeFlow):
+-                status = self.session.ready(2)
+-                if status['fatal'] or status['lease']: raise ValueError('设备未停止或存在故障。')
++                status = self.own_ready()
++                if status['mode'] != 2 or status['fatal'] or status['lease']:
++                    raise ValueError('读取启动身份后设备状态已变化。')
++                if not info or not info.get('boot'):
++                    raise ValueError('未读到有效的主控启动身份。')
++                if package['target'] == 1 and not info.get('imu_valid'):
++                    raise ValueError('103-1信息无效或协议不兼容，未开始暂存。')
++                # 在进入节点Bootloader前绑定本次独立查询，绝不沿用选文件时的6秒缓存。
++                self.install_baseline = dict(info)
++                self.release_transition()
+@@ -228,0 +238,13 @@ class OneClickUpgrade(UpgradeFlow):
++        def refreshed(_, error):
++            if not current(): return
++            if error: self.fail(error); return
++            try:
++                status = self.own_ready()
++                if status['mode'] != 2 or status['fatal'] or status['lease']:
++                    raise ValueError('设备未停止或存在故障。')
++                if self.baseline_refresher is None:
++                    raise ValueError('尚未配置安装前启动身份查询，未开始暂存。')
++                self.show('prepare', '正在独立读取安装前启动身份，不使用旧版本缓存…')
++                self.baseline_refresher(baselined)
++            except (ValueError, RuntimeError, OSError) as exc: self.fail(str(exc))
++
+@@ -309 +331,3 @@ class FirmwareController:
+-        self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion)
++        self.baseline_request = None
++        self.flow = OneClickUpgrade(vehicle.session, self.render, self.clear_motion,
++                                    baseline_refresher=self.refresh_install_baseline)
+@@ -360,2 +383,0 @@ class FirmwareController:
+-        prior = self.vehicle.versions.info
+-        self.flow.install_baseline = dict(prior) if prior is not None and 0 <= time.perf_counter()-prior['at'] <= 6 else {}
+@@ -369,0 +392,31 @@ class FirmwareController:
++    def refresh_install_baseline(self, callback):
++        if not self.connected():
++            callback(None, '连接已断开，未查询安装前身份。'); return
++        versions = self.vehicle.versions
++        # 切换查询代次并忘记旧pending；后台已发送或缓存的回复不能满足本次准备流程。
++        versions.reset(connected=True)
++        started = time.perf_counter()
++        self.baseline_request = (self.flow, self.flow.generation, versions.generation,
++                                 started, started+1.25, callback)
++        versions.tick(True, paused=False)  # 只读CMD21/01，准备期间明确执行一次。
++        self.vehicle.version_text.set(versions.text())
++
++    def service_baseline(self):
++        request = self.baseline_request
++        if request is None: return
++        flow, generation, query_generation, started, deadline, callback = request
++        if self.flow is not flow or flow.generation != generation or flow.phase != 'prepare':
++            self.baseline_request = None; return
++        versions = self.vehicle.versions
++        now = time.perf_counter()
++        if versions.generation != query_generation:
++            self.baseline_request = None
++            callback(None, '启动身份查询已被新连接或刷新替代。'); return
++        info = versions.info
++        if (info is not None and started <= info['at'] <= now and now-info['at'] <= .25):
++            self.baseline_request = None
++            callback(dict(info), None)
++        elif now > deadline or versions.pending is None:
++            self.baseline_request = None
++            callback(None, '安装前启动身份查询超时或回复无效，未开始暂存。')
++
+@@ -425,0 +479 @@ class FirmwareController:
++        self.service_baseline()
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index a82b331..afa3161 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -137 +137,2 @@ class OneClickTests(unittest.TestCase):
+-        self.flow = OneClickUpgrade(self.s, lambda *v: self.messages.append(v), self.clear)
++        self.flow = OneClickUpgrade(self.s, lambda *v: self.messages.append(v), self.clear,
++                                    baseline_refresher=lambda done: done(dict(boot=11, imu_boot=21, imu_valid=True), None))
+@@ -515,0 +517,129 @@ class ConsolidatedPanelTests(unittest.TestCase):
++class FreshBaselineFlowTests(unittest.TestCase):
++    setUp = OneClickTests.setUp
++    send = FlowTests.send
++    event = FlowTests.event
++    reply = FlowTests.reply
++    prepared = OneClickTests.prepared
++
++    def waiting(self):
++        self.callbacks = []
++        self.flow.baseline_refresher = self.callbacks.append
++        self.prepared()
++        self.assertEqual(self.flow.phase, 'prepare')
++        self.assertTrue(self.s.transition)
++        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
++
++    def test_fresh_query_is_mandatory_no_cached_fallback(self):
++        self.flow.baseline_refresher = None
++        self.flow.install_baseline = dict(boot=1, imu_boot=13, imu_valid=True)
++        self.prepared()
++        self.assertEqual(self.flow.phase, 'error'); self.assertFalse(self.s.transition)
++        self.assertIsNone(self.flow.install_baseline)
++        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
++
++    def test_fresh_identity_copied_before_first_staging_request(self):
++        self.waiting();info = dict(boot=12, imu_boot=14, imu_valid=True)
++        self.callbacks[0](info, None);info['imu_boot'] = 99
++        self.assertEqual(self.flow.install_baseline['imu_boot'], 14)
++        self.assertEqual(self.flow.phase, 'upload');self.assertFalse(self.s.transition)
++        self.assertEqual(self.sent[-1][1][0], 0x40)
++
++    def test_failed_query_cannot_begin_staging(self):
++        self.waiting();self.callbacks[0](None, 'query timeout')
++        self.assertEqual(self.flow.phase, 'error');self.assertFalse(self.s.transition)
++        self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
++
++    def test_cancel_during_query_drops_late_callback(self):
++        self.waiting();self.flow.cancel(release=False);count=len(self.sent)
++        self.callbacks[0](dict(boot=12, imu_boot=14, imu_valid=True), None)
++        self.assertEqual(self.flow.phase, 'idle');self.assertEqual(len(self.sent),count)
++        self.assertIsNone(self.flow.install_baseline)
++
++    def test_invalid_or_incompatible_fresh_identity_rejected(self):
++        for info in (None, dict(boot=0,imu_valid=True), dict(boot=12,imu_valid=False)):
++            self.setUp();self.waiting();self.callbacks[0](info,None)
++            self.assertEqual(self.flow.phase,'error');self.assertFalse(self.s.transition)
++            self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
++
++    def test_status_expiry_mode_fault_lease_rechecked_after_query(self):
++        for change in ('expiry','mode','fatal','lease'):
++            self.setUp();self.waiting()
++            if change=='expiry':self.clock.t+=2
++            else:self.s.status[change]=0 if change=='mode' else 1
++            self.callbacks[0](dict(boot=12,imu_boot=14,imu_valid=True),None)
++            self.assertEqual(self.flow.phase,'error',change);self.assertFalse(self.s.transition)
++            self.assertFalse(any(p[1][0] == 0x40 for p in self.sent))
++
++    def test_f407_refresh_does_not_require_an_online_imu(self):
++        self.package.update(target=0,image=ota_image(0,7))
++        self.waiting();self.callbacks[0](dict(boot=12,imu_valid=False),None)
++        self.assertEqual(self.flow.phase,'upload')
++
++
++class FreshBaselineControllerTests(unittest.TestCase):
++    setUpClass = classmethod(PanelTests.setUpClass.__func__)
++    tearDownClass = classmethod(PanelTests.tearDownClass.__func__)
++
++    def setUp(self):
++        from types import SimpleNamespace
++        self.a.ser=SimpleNamespace(is_open=True);self.c=self.a.vehicle.firmware
++        self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion,
++                                   baseline_refresher=self.c.refresh_install_baseline)
++        self.c.flow.phase='prepare';self.c.baseline_request=None
++        self.v=self.a.vehicle.versions;self.old_clock=self.v.clock;self.now=100.
++        self.v.clock=lambda:self.now;self.v.reset(True)
++        self.time_patch=patch('firmware_update.time.perf_counter',side_effect=lambda:self.now)
++        self.time_patch.start();self.done=Mock()
++
++    def tearDown(self):
++        self.time_patch.stop();self.v.clock=self.old_clock;self.v.reset(False)
++        self.c.baseline_request=None;self.c.flow.phase='idle';self.a.ser=None
++
++    def query(self, seq=200):
++        with patch.object(self.v,'send',return_value=seq):self.c.refresh_install_baseline(self.done)
++
++    def report(self, compatible=1, generation=None, seq=200, at=None):
++        from test_device_versions import protocol
++        return self.v.receive(0xA1,seq,protocol(imu_boot=14,compatible=compatible),
++                    ('device_versions',self.v.generation if generation is None else generation),
++                    self.now if at is None else at)
++
++    def test_dedicated_query_retires_cached_report_and_previous_generation(self):
++        old_generation=self.v.generation
++        self.v.info=dict(boot=12,imu_boot=13,at=99.)
++        self.query();self.assertIsNone(self.v.info)
++        self.assertFalse(self.report(generation=old_generation))
++        self.c.service_baseline();self.done.assert_not_called()
++        self.assertTrue(self.report());self.c.service_baseline()
++        self.done.assert_called_once();self.assertEqual(self.done.call_args.args[0]['imu_boot'],14)
++        self.assertIsNone(self.done.call_args.args[1])
++
++    def test_timeout_and_queue_full_have_one_failure_callback(self):
++        for seq in (200,None):
++            self.done.reset_mock();self.query(seq)
++            self.now+=1.26;self.v.tick(True,paused=True);self.c.service_baseline();self.c.service_baseline()
++            self.done.assert_called_once();self.assertIsNone(self.done.call_args.args[0])
++            self.assertIsNotNone(self.done.call_args.args[1])
++
++    def test_late_or_future_receipt_cannot_capture_baseline(self):
++        for now,received in ((100.3,100.),(100.,100.01)):
++            self.now=100.;self.done.reset_mock();self.query();self.now=now
++            self.assertFalse(self.report(at=received));self.c.service_baseline()
++            self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
++
++    def test_connection_generation_change_fails_query(self):
++        self.query();self.v.reset(True);self.c.service_baseline()
++        self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
++
++    def test_old_flow_or_cancelled_generation_does_not_receive_callback(self):
++        self.query();self.c.flow.generation+=1;self.c.service_baseline();self.done.assert_not_called()
++        self.query();self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
++        self.c.flow.phase='prepare';self.c.service_baseline();self.done.assert_not_called()
++
++    def test_unsupported_protocol_info_fails_query(self):
++        self.query();self.assertFalse(self.v.receive(0xFF,200,b'\x21\1',
++                     ('device_versions',self.v.generation),self.now));self.c.service_baseline()
++        self.done.assert_called_once();self.assertIsNotNone(self.done.call_args.args[1])
++
++
++
+diff --git a/docs/audit/20261011-workspace-tidy/check_layout.py b/docs/audit/20261011-workspace-tidy/check_layout.py
+index ec530c9..4800abc 100644
+--- a/docs/audit/20261011-workspace-tidy/check_layout.py
++++ b/docs/audit/20261011-workspace-tidy/check_layout.py
+@@ -21 +21,3 @@ def check_root(root):
+-        require((root / name).is_dir(), 'missing active directory: ' + name)
++        entry = root / name
++        if entry.exists() or entry.is_symlink(): reject_reparse(entry)
++        require(entry.is_dir(), 'missing active directory: ' + name)
+@@ -23 +25,3 @@ def check_root(root):
+-        require((root / name).is_file(), 'missing root entry: ' + name)
++        entry = root / name
++        if entry.exists() or entry.is_symlink(): reject_reparse(entry)
++        require(entry.is_file(), 'missing root entry: ' + name)
+diff --git a/docs/audit/20261011-workspace-tidy/test_layout.py b/docs/audit/20261011-workspace-tidy/test_layout.py
+index b3cf5c9..295c1cb 100644
+--- a/docs/audit/20261011-workspace-tidy/test_layout.py
++++ b/docs/audit/20261011-workspace-tidy/test_layout.py
+@@ -118,0 +119,28 @@ class ConsolidatedLayoutTests(unittest.TestCase):
++class ActiveEntryReparseTests(unittest.TestCase):
++    setUp = LayoutTests.setUp
++
++    def test_required_directories_reject_real_windows_junctions(self):
++        import os,subprocess
++        if os.name!='nt':self.skipTest('Windows integration')
++        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
++            target=Path(tmp)
++            for name in CORE_DIRS:
++                link=self.root/name
++                self.assertTrue(link.resolve().is_relative_to(self.root.resolve()))
++                link.rmdir()
++                cp=subprocess.run(['cmd','/c','mklink','/J',str(link),str(target)],capture_output=True)
++                self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
++                try:
++                    with self.assertRaisesRegex(ValueError,'reparse point'):check_root(self.root)
++                    self.assertEqual(main(['--root',str(self.root)]),1)
++                finally:os.rmdir(link);link.mkdir()
++
++    def test_each_required_file_is_checked_for_reparse_before_type(self):
++        from unittest.mock import patch
++        from check_layout import reject_reparse
++        with patch('check_layout.reject_reparse',wraps=reject_reparse) as checked:
++            check_root(self.root)
++        self.assertEqual({c.args[0] for c in checked.call_args_list},
++                         {self.root/name for name in CORE_DIRS|CORE_FILES})
++
++

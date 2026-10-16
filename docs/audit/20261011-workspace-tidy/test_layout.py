@@ -116,5 +116,33 @@ class ConsolidatedLayoutTests(unittest.TestCase):
         finally:os.rmdir(p)  # 仅移除junction本身，不递归删除目标。
 
 
+class ActiveEntryReparseTests(unittest.TestCase):
+    setUp = LayoutTests.setUp
+
+    def test_required_directories_reject_real_windows_junctions(self):
+        import os,subprocess
+        if os.name!='nt':self.skipTest('Windows integration')
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as tmp:
+            target=Path(tmp)
+            for name in CORE_DIRS:
+                link=self.root/name
+                self.assertTrue(link.resolve().is_relative_to(self.root.resolve()))
+                link.rmdir()
+                cp=subprocess.run(['cmd','/c','mklink','/J',str(link),str(target)],capture_output=True)
+                self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
+                try:
+                    with self.assertRaisesRegex(ValueError,'reparse point'):check_root(self.root)
+                    self.assertEqual(main(['--root',str(self.root)]),1)
+                finally:os.rmdir(link);link.mkdir()
+
+    def test_each_required_file_is_checked_for_reparse_before_type(self):
+        from unittest.mock import patch
+        from check_layout import reject_reparse
+        with patch('check_layout.reject_reparse',wraps=reject_reparse) as checked:
+            check_root(self.root)
+        self.assertEqual({c.args[0] for c in checked.call_args_list},
+                         {self.root/name for name in CORE_DIRS|CORE_FILES})
+
+
 if __name__ == '__main__':
     unittest.main()
