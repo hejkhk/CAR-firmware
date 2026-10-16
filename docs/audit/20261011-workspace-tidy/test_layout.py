@@ -141,7 +141,7 @@ class ActiveEntryReparseTests(unittest.TestCase):
         with patch('check_layout.reject_reparse',wraps=reject_reparse) as checked:
             check_root(self.root)
         self.assertEqual({c.args[0] for c in checked.call_args_list},
-                         {self.root/name for name in CORE_DIRS|CORE_FILES})
+                         {self.root/name for name in CORE_DIRS|CORE_FILES} | {self.root, *self.root.parents})
 
 
 class OptionalRootTests(unittest.TestCase):
@@ -170,6 +170,86 @@ class OptionalRootTests(unittest.TestCase):
             p=self.root/name;p.write_text('not a directory','utf8')
             with self.assertRaisesRegex(ValueError,'not a directory'):check_root(self.root)
             p.unlink()
+
+
+class RepositoryRootPathTests(unittest.TestCase):
+    setUp = LayoutTests.setUp
+
+    def junction(self, target):
+        import contextlib, os, subprocess
+        @contextlib.contextmanager
+        def fixture():
+            if os.name != 'nt': self.skipTest('Windows integration')
+            link = self.root.parent / (self.root.name + '_alias')
+            cp = subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(target)], capture_output=True)
+            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+            try: yield link
+            finally: os.rmdir(link)  # 已知junction自身，不递归删除目标。
+        return fixture()
+
+    def copied_checker(self):
+        import shutil
+        p = self.root / 'docs/audit/20261011-workspace-tidy/check_layout.py'
+        p.parent.mkdir(parents=True)
+        shutil.copyfile(Path(__file__).with_name('check_layout.py'), p)
+        return p
+
+    def cli(self, checker, args=(), cwd=None):
+        import subprocess, sys
+        cp = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(checker), *map(str, args)],
+                            cwd=cwd, capture_output=True, text=True)
+        self.assertNotIn('Traceback', cp.stderr)
+        return cp
+
+    def test_explicit_root_junction_rejected_by_api_and_cli(self):
+        with self.junction(self.root) as link:
+            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(link)
+            cp = self.cli(Path(__file__).with_name('check_layout.py'), ['--root', link])
+            self.assertEqual(cp.returncode, 1)
+            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
+            self.assertIn(str(link), cp.stdout)
+
+    def test_ancestor_junction_rejected_before_resolve(self):
+        with self.junction(self.root.parent) as link:
+            root = link / self.root.name
+            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(root)
+            self.assertEqual(main(['--root', str(root)]), 1)
+
+    def test_default_root_from_file_preserves_junction(self):
+        checker = self.copied_checker()
+        with self.junction(self.root) as link:
+            cp = self.cli(link / checker.relative_to(self.root))
+            self.assertEqual(cp.returncode, 1)
+            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
+
+    def test_relative_root_preserves_junction(self):
+        with self.junction(self.root) as link:
+            cp = self.cli(Path(__file__).with_name('check_layout.py').absolute(),
+                          ['--root', link.name], self.root.parent)
+            self.assertEqual(cp.returncode, 1)
+            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
+
+    def test_dot_dot_cannot_erase_junction_component(self):
+        with self.junction(self.root) as link:
+            root = link / '..' / self.root.name
+            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(root)
+            self.assertEqual(main(['--root', str(root)]), 1)
+
+    def test_missing_root_reports_failure_not_traceback(self):
+        cp = self.cli(Path(__file__).with_name('check_layout.py'), ['--root', self.root / 'missing'])
+        self.assertEqual(cp.returncode, 1)
+        self.assertIn('LAYOUT FAIL:', cp.stdout)
+
+    def test_ordinary_relative_root_still_allowed(self):
+        cp = self.cli(Path(__file__).with_name('check_layout.py').absolute(),
+                      ['--root', self.root.name], self.root.parent)
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertIn('LAYOUT PASS:', cp.stdout)
+
+    def test_ordinary_default_root_still_allowed(self):
+        cp = self.cli(self.copied_checker())
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertIn('LAYOUT PASS:', cp.stdout)
 
 
 if __name__ == '__main__':

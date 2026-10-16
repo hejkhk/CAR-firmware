@@ -17,7 +17,19 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def checked_root_path(root):
+    # 必须保留原始路径的每一级；resolve/abspath先消除junction或“..”会漏检。
+    path = Path(root)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    for entry in reversed((path, *path.parents)):
+        reject_reparse(entry)
+    require(path.is_dir(), 'root is not a directory: ' + str(path))
+    return path.resolve()
+
+
 def check_root(root):
+    root = checked_root_path(root)
     for name in CORE_DIRS:
         entry = root / name
         if entry.exists() or entry.is_symlink(): reject_reparse(entry)
@@ -94,11 +106,11 @@ def check_archives(root, manifest, expected=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument('--root', type=Path, default=Path(__file__).parents[3])
     parser.add_argument('--manifest', type=Path, help='可选本机archive/INDEX.json；新克隆不要求存在本机资料')
     args = parser.parse_args(argv)
-    root = args.root.resolve()
     try:
+        root = checked_root_path(args.root)
         count = check_root(root)
         message = f'LAYOUT PASS: {count} root entries; active projects and root documents present; no scattered legacy objects'
         if args.manifest:

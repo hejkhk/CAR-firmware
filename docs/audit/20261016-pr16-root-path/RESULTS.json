@@ -1,0 +1,317 @@
+[
+  {
+    "label": "BASELINE_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-root-path\\probe_root_path.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"default_from_file\": 0, \"direct_check_root\": 0, \"explicit_root\": 0, \"relative_root\": 0}\nBASELINE_ROOT_PATH_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "BASELINE_LAYOUT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_8ynlzjag\\PC\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_bcpkl971\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\baseline\\validation_runs\\tidy_case_bcpkl971\\validation_runs\n",
+    "stderr": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.314s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-root-path\\probe_root_path.py",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"default_from_file\": 1, \"direct_check_root\": 1, \"explicit_root\": 1, \"relative_root\": 1}\nMODIFIED_ROOT_PATH_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_LAYOUT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw5i4xbx\\PC\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw1zmf_1\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_qw1zmf_1\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_19vpuwhl_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_eujqj471_alias\n",
+    "stderr": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 1.131s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PROBE_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-root-path\\probe_root_path.py",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"default_from_file\": 1, \"direct_check_root\": 1, \"explicit_root\": 1, \"relative_root\": 1}\nMODIFIED_ROOT_PATH_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_LAYOUT_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_f3l3om0d\\103wit\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_zj4uwnij\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_zj4uwnij\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_2r9c2664_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_y8qprhjn_alias\n",
+    "stderr": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 1.043s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_COMMAND",
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-root-path\\ROLLBACK.sh",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy",
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "ROLLBACK_RESTORED 2 AUDIT FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-root-path\\probe_root_path.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"default_from_file\": 0, \"direct_check_root\": 0, \"explicit_root\": 0, \"relative_root\": 0}\nBASELINE_ROOT_PATH_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_LAYOUT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_tglzs55y\\tools\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_vzr8xaw3\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\rollback_copy\\validation_runs\\tidy_case_vzr8xaw3\\validation_runs\n",
+    "stderr": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.355s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "CLEAN_FULL_REGRESSIONS",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/run_regressions.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\clean",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\full_regressions"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\clean",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nboot EXIT 0\nstorage EXIT 0\nREGRESSION_SUITE 16 FAILURES 0\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "CLEAN_RELEASE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_root_path_20261016\\clean",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "PC_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "..........................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 282 tests in 14.959s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_CHECK[]",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 25, \"local_links\": 20, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_TESTS[]",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-web-handoff",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "",
+    "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.073s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_CHECK['-OO']",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 25, \"local_links\": 20, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_TESTS['-OO']",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-web-handoff",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "",
+    "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.727s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "ACTIVE_LAYOUT_ARCHIVE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit fixtures: explicit/default/relative root Windows junction; ordinary roots; no physical COM/SWD",
+    "stdout": "LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+]
