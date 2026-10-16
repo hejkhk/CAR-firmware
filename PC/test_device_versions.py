@@ -8,10 +8,10 @@ from device_versions import DeviceVersions
 from pc_vqf_module import App
 
 
-def protocol(boot=12, imu_boot=13, valid=1):
+def protocol(boot=12, imu_boot=13, valid=1, compatible=1):
     p = bytearray(64); p[:8] = bytes([0, 1, 1, 4, 0, 10, 5, 2])
     struct.pack_into('<IQQ', p, 12, 20261009, boot, imu_boot)
-    p[34:37] = bytes([1, 1, 8]); p[38] = valid
+    p[34:37] = bytes([1, 1, 8]); p[38] = valid; p[61] = compatible
     struct.pack_into('<I', p, 52, 20261009)
     return bytes(p)
 
@@ -73,6 +73,20 @@ class InventoryTests(unittest.TestCase):
         self.assertIn('F407：0.10.5 · 构建 20261009', text)
         self.assertIn('103-1：1.1.8 · 构建 20261009', text)
         self.assertNotIn('103-2：1.0.2', text)
+
+    def test_incompatible_imu_report_is_not_displayed_as_valid_version(self):
+        for compatible in (0, 2, 255):
+            with self.subTest(compatible=compatible):
+                self.assertTrue(self.info(compatible=compatible))
+                self.assertFalse(self.v.info['imu_valid'])
+                self.assertNotIn('103-1：1.1.8', self.v.text(True))
+                self.assertIn('F407：0.10.5', self.v.text(True))
+
+    def test_compatibility_alone_cannot_replace_report_validity_or_boot(self):
+        for kwargs in (dict(valid=0), dict(valid=2), dict(imu_boot=0)):
+            self.assertTrue(self.info(compatible=1, **kwargs))
+            self.assertFalse(self.v.info['imu_valid'])
+            self.assertNotIn('103-1：1.1.8', self.v.text(True))
 
     def test_bad_cmd_sub_length_status_keeps_transaction(self):
         seq, ctx = self.query()
@@ -237,6 +251,42 @@ class IntegrationTests(unittest.TestCase):
                 self.assertLessEqual(button.winfo_rooty()+button.winfo_height(), a.winfo_rooty()+a.winfo_height())
             self.assertFalse(a.vehicle.firmware.flow.busy)
         finally: a.withdraw()
+
+
+class InstallCompatibilityTests(unittest.TestCase):
+    setUpClass = classmethod(IntegrationTests.setUpClass.__func__)
+    tearDownClass = classmethod(IntegrationTests.tearDownClass.__func__)
+
+    def test_real_report_parser_keeps_burn_lock_until_compatible_report(self):
+        # 不手填imu_valid：通过生产64字节解析器，再进入真实安装核验入口。
+        from firmware_update import OneClickUpgrade
+        a = self.a; c = a.vehicle.firmware; v = a.vehicle.versions
+        a.ser = SimpleNamespace(is_open=True)
+        old_clock = v.clock
+        try:
+            v.clock = lambda: 101.
+            for compatible in (0, 2, 255, 1):
+                c.flow = OneClickUpgrade(a.vehicle.session, c.render, c.clear_motion)
+                c.flow.phase = 'submitted'; c.flow.package = dict(target=1, version=20261009)
+                c.flow.install_baseline = dict(imu_boot=13); c.flow.wait_started = 100.
+                with patch.object(v, 'send', return_value=199):
+                    v.reset(True); v.tick(True)
+                self.assertTrue(v.receive(0xA1, 199, protocol(imu_boot=14, compatible=compatible),
+                                         ('device_versions', v.generation), 101.))
+                with patch('firmware_update.time.perf_counter', return_value=101.):
+                    c.verify_install()
+                c.render(c.flow.phase, 'test')
+                expected = compatible == 1
+                self.assertEqual(c.flow.phase == 'complete', expected)
+                self.assertEqual(c.flow.busy, not expected)
+                for panel in (a.firmware_panel, a.vehicle.flash_panel):
+                    self.assertEqual(str(panel.burn_button['state']), 'normal' if expected else 'disabled')
+                    self.assertEqual(str(panel.read_button['state']), 'normal')
+                self.assertEqual('103-1：1.1.8' in v.text(True), expected)
+                self.assertFalse(a.vehicle.unlocked.get()); self.assertFalse(a.motor_armed.get())
+        finally:
+            a.ser = None; v.clock = old_clock; v.reset(False)
+            c.flow = OneClickUpgrade(a.vehicle.session, c.render, c.clear_motion)
 
 
 if __name__ == '__main__': unittest.main()

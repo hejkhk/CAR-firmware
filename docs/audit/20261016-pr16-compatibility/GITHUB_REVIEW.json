@@ -1,0 +1,211 @@
+{
+  "info": {
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/16",
+    "number": 16,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": false,
+    "body": "## 目的与分支关系\n按用户要求整合原 9 个开放 PR #7～#15：直接读取 GitHub 原始评论/线程，逐项核验 23 条行内意见，集中修复和复验后只保留此 PR 面向 main。旧 PR #7～#15 已标注 superseded 并关闭（merged=false），23 条原审核线程均已回复并处理，**不是合并，不删除旧分支；本 PR 不自动合并**。\n\n- main: `443f78a87e8e26f76a48c3d365879240ba644bd4`\n- 最新 PR head: `171cb85b63f9ba176eec1ac0f464e0713a807c67`（第二提交仅补关闭回执和提交证据，构建源未再改变）\n- 代码/测试修复提交: `e6e47c49d2576d78a216022f73ae30d13da38f8f`\n- 原 PR15 链与独立 PR7 已在整合分支汇合，9 个 head 都保留为祖先；没有丢弃目录整理。\n- [23条原评论、适用性、文件和验证逐条表](https://github.com/hejkhk/CAR-firmware/blob/codex/consolidated-review-20261016/docs/audit/20261016-pr-consolidation/审核逐项处理.md)\n\n## 本轮真实修复\n1. **PC安装授权竞态（#13）**：旧Dialog虽已撤下，新OneClick在等待状态时仍可能对替换后的共享候选激活。安装前比对generation/target/version/image，继续保留0x30之后的身份与门禁复核。\n2. **安装锁提前解除（#15）**：submitted/unknown保持本进程烧录锁；断开/STOP/取消不解锁、不重试。只读版本继续；新boot+目标build及F407启动元数据才自动结束等待，ARM旧缓存不作验收。高级维护可显式人工解除本地等待，不冒充成功、不恢复运动。\n3. **F407启动状态入口（#15）**：折叠高级维护恢复只读0x45，F407待核验时低速查询；普通固件页仍只有读取/烧录两个按钮。\n4. **归档检查漏检（#7）**：完整MOVES集合及摘要对比；resolve前逐级lstat/reparse/junction检查；PCB活动链接改相对路径。\n5. **网页交接指纹（#8）**：递归全部PC Python，显式生成目录排除；当前清单与历史基线分开。\n6. **重放证据（#9）**：skip-browser明确SKIPPED/PYTHON_ONLY；超时先持久化argv/部分输出/timeout/124，再报整体失败。\n7. **提交/日志证据（#9/#10/#11/#13）**：补真实不可变base→最终head检查；补PR10可证Git时间和原样验证命令。不编造历史操作分钟。\n8. PR9此前回复的8条历史意见重新核验，其中最终提交证据本轮补齐；固定快照、真实浏览器及反向变异已重跑，不冒充本轮新修网页产品。\n\n## 验证\n- 基线PC240；修复249，普通/-OO均通过；独立回退副本240及原hash/行为恢复，活动PC保留修复。\n- 归档12、链接19、递归指纹10、执行器3，各普通/-OO通过；真实Windows junction/真实子进程超时。\n- 两轮固定网页快照supplied/backend/optimized/真实Edge browser均exit0；6/6变异检出；另一次skip-browser明确跳过。\n- 三应用Keil全量重建各0错误0警告，三个Bootloader重建；16组全量回归通过，严格9件验包通过。\n- 9件镜像与原SHA完全一致，版本20261009不变，仅更新当前源快照BUILD_MANIFEST。\n- 9个旧PR完整不可变diff均exit0；main→e6e47c49完整diff在Git2.54.0.windows.1显式CRLF配置下stdout/stderr空、exit0。\n- [完整命令、输出、首轮失败、回退与说明](https://github.com/hejkhk/CAR-firmware/tree/codex/consolidated-review-20261016/docs/audit/20261016-pr-consolidation)\n\n## 文档与未验收项\n唯一完整交接文档、修改.md、README、网页迁移规格已同步。用户F407本地Keil文件cff137b3…原样保留且未提交；严格全源验包通过对象为工作目录内清洁副本，活动脏树仅此差异。\n\n本轮未连接物理COM/SWD、未复位/烧录/运动。既有NRST/IO_ERROR、完整OTA/冷断电/回退、103-2真机仍待实测；机械参数未定继续锁运动。安装等待锁不跨PC进程持久化。PR #12/#14的Copilot配额提示不是审批通过。请对本PR**最新head**重新审核，待用户批准后再合main。\n\n## 最终提交与关闭核验\n- 新PR #16 保持Open，原 #7～#15 全部 Closed / merged=false，原分支未删。\n- 3166份已提交构建输入与BUILD_MANIFEST路径集和SHA256完全一致；用户未提交Keil设置留在本机，不在PR。\n- 最终head `171cb85b63f9ba176eec1ac0f464e0713a807c67` 的完整main差异检查另附本PR会话；不是只对暂存区检查。之后若有新修改，继续在此PR提交，不另开叠加PR。",
+    "title": "整合9个PR：修复升级授权与安装锁、审计漏检并补齐23条审核证据",
+    "base": "main",
+    "base_sha": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+    "head": "codex/consolidated-review-20261016",
+    "head_sha": "171cb85b63f9ba176eec1ac0f464e0713a807c67",
+    "head_repo_id": 1408971237,
+    "head_repo_full_name": "hejkhk/CAR-firmware",
+    "merge_commit_sha": "a464fd83571a32901b09674bf9455d954b0f7444",
+    "user": {
+      "login": "hejkhk",
+      "name": "hejkhk",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+      "id": 155339618
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-10-16T09:23:45Z",
+    "updated_at": "2026-10-16T09:42:49Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 14,
+    "changed_files": 194,
+    "additions": 25403,
+    "deletions": 1047,
+    "display_url": "https://github.com/hejkhk/CAR-firmware/pull/16",
+    "display_title": "整合9个PR：修复升级授权与安装锁、审计漏检并补齐23条审核证据"
+  },
+  "threads": {
+    "review_threads": [
+      {
+        "id": "PRRT_kwDOU_sx5c6tJLsx",
+        "is_resolved": false,
+        "is_outdated": false,
+        "path": "PC/device_versions.py",
+        "line": 68,
+        "diff_side": "RIGHT",
+        "start_line": 66,
+        "start_diff_side": "RIGHT",
+        "original_line": 68,
+        "original_start_line": 66,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOU_sx5c7_4rtx",
+            "database_id": 4293049201,
+            "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Require protocol compatibility before accepting IMU firmware**\n\nThe protocol-info payload distinguishes `g_f103_info_valid` at byte 38 from `g_f103_compatible` at byte 61, but this marks the IMU valid using only byte 38. After installing an image that reports the requested build and a new boot ID but has an incompatible schema, payload length, or capability set, `FirmwareController.verify_install()` consequently treats the update as complete and releases the burn lock even though the gateway has rejected that node as incompatible. Include the compatibility field in `imu_valid` before displaying or using this report as installation evidence.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+            "created_at": "2026-10-16T09:31:32Z",
+            "updated_at": "2026-10-16T09:31:33Z",
+            "author": {
+              "login": "chatgpt-codex-connector",
+              "name": "chatgpt-codex-connector",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+              "id": null
+            },
+            "viewer_did_author": false
+          }
+        ]
+      }
+    ]
+  },
+  "reviews": {
+    "reviews": [
+      {
+        "id": "PRR_kwDOU_sx5c8AAAABSoxQmg",
+        "state": "COMMENTED",
+        "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+        "submitted_at": "2026-10-16T09:23:53Z",
+        "author": {
+          "login": "copilot-pull-request-reviewer",
+          "name": "copilot-pull-request-reviewer",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+          "id": null
+        }
+      },
+      {
+        "id": "PRR_kwDOU_sx5c8AAAABSo2cLw",
+        "state": "COMMENTED",
+        "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `e6e47c49d2`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+        "submitted_at": "2026-10-16T09:31:32Z",
+        "author": {
+          "login": "chatgpt-codex-connector",
+          "name": "chatgpt-codex-connector",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": null
+        }
+      }
+    ]
+  },
+  "comments": [
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#pullrequestreview-5545676954",
+      "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+      "user": {
+        "login": "copilot-pull-request-reviewer[bot]",
+        "name": "copilot-pull-request-reviewer[bot]",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+        "id": 175728472
+      },
+      "id": 5545676954,
+      "pull_request_review_id": null,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:23:53Z",
+      "updated_at": null,
+      "review": "COMMENTED",
+      "side": null,
+      "line": null,
+      "start_line": null,
+      "path": null
+    },
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#issuecomment-6212373349",
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"171cb85b63f9ba176eec1ac0f464e0713a807c67\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n## Codex Review Summary\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-10-16T09:42:48.141113Z\">2026-10-16T09:42:48.141113Z</relative-time> | `171cb85` | New commits |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "name": "chatgpt-codex-connector[bot]",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": 199175422
+      },
+      "id": 6212373349,
+      "pull_request_review_id": null,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:23:56Z",
+      "updated_at": "2026-10-16T09:42:49Z",
+      "review": null,
+      "side": null,
+      "line": null,
+      "start_line": null,
+      "path": null
+    },
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#discussion_r4293049201",
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Require protocol compatibility before accepting IMU firmware**\n\nThe protocol-info payload distinguishes `g_f103_info_valid` at byte 38 from `g_f103_compatible` at byte 61, but this marks the IMU valid using only byte 38. After installing an image that reports the requested build and a new boot ID but has an incompatible schema, payload length, or capability set, `FirmwareController.verify_install()` consequently treats the update as complete and releases the burn lock even though the gateway has rejected that node as incompatible. Include the compatibility field in `imu_valid` before displaying or using this report as installation evidence.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "name": "chatgpt-codex-connector[bot]",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": 199175422
+      },
+      "id": 4293049201,
+      "pull_request_review_id": 5545761839,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:31:32Z",
+      "updated_at": "2026-10-16T09:31:33Z",
+      "review": null,
+      "side": "RIGHT",
+      "line": 68,
+      "start_line": 66,
+      "path": "PC/device_versions.py"
+    },
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#pullrequestreview-5545761839",
+      "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `e6e47c49d2`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "name": "chatgpt-codex-connector[bot]",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+        "id": 199175422
+      },
+      "id": 5545761839,
+      "pull_request_review_id": null,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:31:32Z",
+      "updated_at": null,
+      "review": "COMMENTED",
+      "side": null,
+      "line": null,
+      "start_line": null,
+      "path": null
+    },
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/16#issuecomment-6212703700",
+      "body": "最终提交证据（旧PR关闭后）：\n\n- 最新head：171cb85b63f9ba176eec1ac0f464e0713a807c67；源/测试修复提交e6e47c49d2576d78a216022f73ae30d13da38f8f，后一提交只补文档、不可变提交和GitHub回执。\n- Git version 2.54.0.windows.1，cwd C:\\Users\\Administrator\\Desktop\\407。\n```text\ngit -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 443f78a87e8e26f76a48c3d365879240ba644bd4 171cb85b63f9ba176eec1ac0f464e0713a807c67\nstdout: \"\"\nstderr: \"\"\nexit_status: 0\n```\n- 9个旧head都保留在整合分支；#7～#15已closed且merged=false，23条原线程已逐一回复处理，回执PR_LIFECYCLE.json。main远端仍443f78a。\n- 3166份已提交构建输入与发布源清单精确相符；用户本地Keil hash cff137b3…保持未提交。9件镜像SHA不变。PC249普通/-OO、16组清洁回归、三应用三Boot全重建、9件验包、两轮真实浏览器和6/6变异通过。初轮失败及独立回退240项证据均保留。\n- 目前只保留此PR继续审核；未合并main、未实机烧录，请针对最新head审核。",
+      "user": {
+        "login": "hejkhk",
+        "name": "hejkhk",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+        "id": 155339618
+      },
+      "id": 6212703700,
+      "pull_request_review_id": null,
+      "in_reply_to_id": null,
+      "created_at": "2026-10-16T09:42:31Z",
+      "updated_at": "2026-10-16T09:42:31Z",
+      "review": null,
+      "side": null,
+      "line": null,
+      "start_line": null,
+      "path": null
+    }
+  ]
+}

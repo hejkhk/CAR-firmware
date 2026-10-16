@@ -60,3 +60,7 @@ python -B -X utf8 tools/check_release.py
 本轮无物理COM/USB/SWD/复位/烧录/电机动作；PC0→103-1 NRST与实际IO_ERROR未因界面补丁自动解决。完整三目标OTA、冷断电/回退、103-2硬件仍待实测；机械参数未定，运动/回零/轨迹继续锁定。新PR需对最新head重新Review并由用户明确批准才合main。
 
 记录时间：2026-10-16T17:09:31+08:00 (Asia/Shanghai)
+
+## 后续PR16兼容性审核补修
+
+原整合结果在此作为历史保留。新P1意见4293049201已单独核验修复，当前PC252项，见[后续证据](../20261016-pr16-compatibility/README.md)；不把本报告的249项当作最新总数。

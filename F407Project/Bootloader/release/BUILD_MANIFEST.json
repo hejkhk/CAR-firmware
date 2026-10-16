@@ -1,6 +1,6 @@
 {
   "package_version": 20261009,
-  "git_base_commit": "91c69fadd5d5d79b732574288339c120a42ae4b7",
+  "git_base_commit": "171cb85b63f9ba176eec1ac0f464e0713a807c67",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -3137,7 +3137,7 @@
     "103arm/Tests/node_test.c": "d1d97a3259e70aa63a16ec2f6b3d62884c336c03fe1230e0134877fa39e4bb74",
     "103arm/Tests/run_node_tests.py": "c765b75dc925dfeb06bd83606a46a0de09cfa0601cda2d5bc4916ea594962c5c",
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
-    "PC/device_versions.py": "9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e",
+    "PC/device_versions.py": "3d45b7c67e6520d36c57dabba08248937eac3c03b2f8f2f031125950ebecee26",
     "PC/firmware_update.py": "2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
@@ -3146,7 +3146,7 @@
     "PC/simple_ui.py": "33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575",
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
-    "PC/test_device_versions.py": "dcd5281e8f8eab9725b8ed2fd93495315084a35ddcab51496df820b9f857dfc2",
+    "PC/test_device_versions.py": "0f63a55880b3e269511c8b00d1f8bb8e0589a3c3b5c620b37a6068ab4b3b4eac",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
     "PC/test_firmware_update.py": "c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
@@ -3171,9 +3171,9 @@
     "tools/test_release.py": "435bfa28cf14fcaedf739ca023ad6136f73aa29a39568138b8776a91a7a4acc0"
   },
   "application_axf_sha256": {
-    "F407Project": "05de3b5edbda55110d73ced412232d4a67aafd4e853ec1f0cb590d3c91dcc7af",
-    "103wit": "f0f2b86eb46ea7f2d06efbba816d8bb21505b248db479982f1591ccfc01d8621",
-    "103arm": "9885b94b8fd308e927d398ffed2e7428d4c2748eafb2aa87fe0325132998097e"
+    "F407Project": "ee986da65fdbca2c132f713b2a24d10c972a8c67834fe402a60e172022197212",
+    "103wit": "b43e724b0202203d9efed14ff875bc7d0d82fe64a0fdc92f433429ce243ea286",
+    "103arm": "0ef91307c9217b8715e911a16decca8abf1b97074921061db92d0669a95d96a2"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {

@@ -63,7 +63,8 @@ class DeviceVersions:
             self.arm = self.diag = None
         self.info = dict(at=received_at, boot=boot, imu_boot=imu_boot,
                          version='.'.join(map(str, p[4:7])), build=struct.unpack_from('<I', p, 12)[0],
-                         imu_valid=p[38] == 1 and bool(imu_boot),
+                         # 信息已收到不等于协议兼容；网关拒绝的节点不得作为版本/安装验收证据。
+                         imu_valid=p[38] == 1 and p[61] == 1 and bool(imu_boot),
                          imu_version='.'.join(map(str, p[34:37])),
                          imu_build=struct.unpack_from('<I', p, 52)[0])
         return True
