@@ -1,0 +1,61 @@
+[
+  {
+    "phase": "BASELINE",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\workspace_tidy_20261011\\verify.py",
+      "BASELINE"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "reopen real pre-move baseline command results",
+    "output": "BASELINE PASS: 40 scattered root objects detected (layout exit1); PC122 and layout7 pass; original files/hashes preserved\n",
+    "exit": 0
+  },
+  {
+    "phase": "MODIFIED",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\workspace_tidy_20261011\\verify.py",
+      "MODIFIED"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "all actual inner commands/output in MODIFIED.json; full40-object copy for rollback; no hardware",
+    "output": "MODIFIED PASS: root16; archive40/22869 byte-identical; tidy10 normal/-OO, PC122, layout7, links18, audit22 pass\n",
+    "exit": 0,
+    "receipt": "observed wrapper summary from completed execution; not rerun"
+  },
+  {
+    "phase": "ROLLBACK",
+    "command": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\workspace_tidy_20261011\\ROLLBACK.sh"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "all actual inner commands/output in ROLLBACK.json; full40-object copy for rollback; no hardware",
+    "output": "ROLLBACK PASS: full copy restores40 original paths / 22869 file hashes and empty directories; four original docs restored; old clutter detected (exit1); active archive remains organized\n",
+    "exit": 0,
+    "receipt": "observed wrapper summary from completed execution; not rerun"
+  },
+  {
+    "phase": "INTEGRITY",
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\workspace_tidy_20261011\\verify.py",
+      "INTEGRITY"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "all actual inner commands/output in INTEGRITY.json; full40-object copy for rollback; no hardware",
+    "output": "INTEGRITY PASS: only four allowed tracked documents/rules changed; archive bytes, production sources, release, history and original Keil edit preserved\n",
+    "exit": 0,
+    "receipt": "observed wrapper summary from completed execution; not rerun"
+  }
+]

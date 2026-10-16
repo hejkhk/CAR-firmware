@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "moves": [
+    {
+      "source": "103-1-PCB固件引脚核验-20261007.json",
+      "destination": "archive/historical-docs/103-1-PCB固件引脚核验-20261007.json",
+      "kind": "file",
+      "files": 1,
+      "bytes": 7450,
+      "tree_sha256": "b10d8bc713c5741d9065967160c505ef5be530f382d87f4a94b8e232b631d8a8"
+    },
+    {
+      "source": "103-1新版PCB硬件检查清单-20261007.md",
+      "destination": "archive/historical-docs/103-1新版PCB硬件检查清单-20261007.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 16099,
+      "tree_sha256": "e8a3681228d86016d9ac27fba5b194bc7c7d099fa7cb165f66a720dac3bb126f"
+    },
+    {
+      "source": "103-2现有代码专项复核-20261007.md",
+      "destination": "archive/historical-docs/103-2现有代码专项复核-20261007.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 6919,
+      "tree_sha256": "7f14242095dff3e06de31c3439f752c2577bd75b1df7744aa2dce379c808c34c"
+    },
+    {
+      "source": "103wit.zip",
+      "destination": "archive/backups/103wit.zip",
+      "kind": "file",
+      "files": 1,
+      "bytes": 25902680,
+      "tree_sha256": "5c366f9d19e634921cd79d52d9adbd19244a84d64b64a01e91616b7e2785ba95"
+    },
+    {
+      "source": "f.pdf",
+      "destination": "archive/hardware/f.pdf",
+      "kind": "file",
+      "files": 1,
+      "bytes": 11785480,
+      "tree_sha256": "9064bf1cedebc9d82be9cf8ed1920f410ee366fb8684ad52ada33ca7dd9dd83c"
+    },
+    {
+      "source": "F103-F407-JY901B-VQF通信协议.md",
+      "destination": "archive/historical-docs/F103-F407-JY901B-VQF通信协议.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 39526,
+      "tree_sha256": "c3f01dc8341534544423ab8d554e871628ee963ae81a7be87efeb9ffa03a6c1e"
+    },
+    {
+      "source": "F407Project.zip",
+      "destination": "archive/backups/F407Project.zip",
+      "kind": "file",
+      "files": 1,
+      "bytes": 51917579,
+      "tree_sha256": "d387d4f8961a1312abe5ba1405d358167a3b5ecc6bf0e2f5f65bea9cbb7e6279"
+    },
+    {
+      "source": "F407四电机CAN完整调试协议与UI说明-20260919.md",
+      "destination": "archive/historical-docs/F407四电机CAN完整调试协议与UI说明-20260919.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 6072,
+      "tree_sha256": "fa640e8aabe43a80406023f66fb652a353827b32511c29615f56a31f1cf47b5c"
+    },
+    {
+      "source": "F407四电机CAN网关协议.md",
+      "destination": "archive/historical-docs/F407四电机CAN网关协议.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 4230,
+      "tree_sha256": "12c9f994873bee9f36f026c5de56cdb3a42643a5afe621ee1a6f02f2cac2a2dd"
+    },
+    {
+      "source": "motor_checksum_audit_20261009",
+      "destination": "archive/local-audits/motor_checksum_audit_20261009",
+      "kind": "directory",
+      "files": 1,
+      "bytes": 2771,
+      "tree_sha256": "046b27950f6fa927a94e6cb0a77d232e036ebdfe9b189fcbabb64b3e3373a479"
+    },
+    {
+      "source": "motor_gateway_artifacts_20260919",
+      "destination": "archive/local-audits/motor_gateway_artifacts_20260919",
+      "kind": "directory",
+      "files": 24,
+      "bytes": 690734,
+      "tree_sha256": "3eb7a153d6b931ae9354f0f389d8032eeac13e146dbc0dc0319b8fca6f1b0d5e"
+    },
+    {
+      "source": "motor_official_ui_artifacts_20260919",
+      "destination": "archive/local-audits/motor_official_ui_artifacts_20260919",
+      "kind": "directory",
+      "files": 3286,
+      "bytes": 250852232,
+      "tree_sha256": "1840653a5f6b39160b4e884cecd4848e26ad3f62d97c6e4cb2358bfbb4aa21bf"
+    },
+    {
+      "source": "motor_ping_fix_artifacts_20260921",
+      "destination": "archive/local-audits/motor_ping_fix_artifacts_20260921",
+      "kind": "directory",
+      "files": 3287,
+      "bytes": 250680430,
+      "tree_sha256": "aab971fc9870f9350d8977ed7fe58fa4fb47444a29899272ddcb1f2644fb986f"
+    },
+    {
+      "source": "PD42S1_manual_extracted.txt",
+      "destination": "archive/hardware/PD42S1_manual_extracted.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 30154,
+      "tree_sha256": "e8ba048bb9428cbed85eb54e6ebed594a36b71a656bd23a3be0a1eb20123a59b"
+    },
+    {
+      "source": "PD42S1_manual_extracted_utf8.txt",
+      "destination": "archive/hardware/PD42S1_manual_extracted_utf8.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 227052,
+      "tree_sha256": "f3ab8ef4812103ceb854c943f9f3775c7400e17f1ec1408d88f6ea291ae93ba0"
+    },
+    {
+      "source": "pose_motor_smooth_fix_artifacts_20260922",
+      "destination": "archive/local-audits/pose_motor_smooth_fix_artifacts_20260922",
+      "kind": "directory",
+      "files": 37,
+      "bytes": 1039109,
+      "tree_sha256": "5358777d2f21ff441e7c77137913de79a996c6ab94c92ae3b23d6de349df9c62"
+    },
+    {
+      "source": "pr5_audit_guards_20261010",
+      "destination": "archive/local-audits/pr5_audit_guards_20261010",
+      "kind": "directory",
+      "files": 103,
+      "bytes": 2965832,
+      "tree_sha256": "1a1e36a6fe46c87e74ce13cfbe24668aee34d89b83df287a4e1adf0bc120d4e6"
+    },
+    {
+      "source": "pr5_full_docs_review_20261009",
+      "destination": "archive/local-audits/pr5_full_docs_review_20261009",
+      "kind": "directory",
+      "files": 3694,
+      "bytes": 221639543,
+      "tree_sha256": "5b0707f07c96e2bee45b7ae4a1279cc4aa872791e8b42df8d10aa0f074a6ba48"
+    },
+    {
+      "source": "pr5_readme_review_20261009",
+      "destination": "archive/local-audits/pr5_readme_review_20261009",
+      "kind": "directory",
+      "files": 18,
+      "bytes": 1461155,
+      "tree_sha256": "3b49d870ec88ffdc64f22bcbd2929c4b1c0cc285e8c6264f5c79bf24334fd05b"
+    },
+    {
+      "source": "pr5_review_fix_20261009",
+      "destination": "archive/local-audits/pr5_review_fix_20261009",
+      "kind": "directory",
+      "files": 3605,
+      "bytes": 247396855,
+      "tree_sha256": "fd5e935551b222bfff7b870d3cddc5715419a1791b21aae27e6b243734d92bcb"
+    },
+    {
+      "source": "STM32F407数据手册.pdf",
+      "destination": "archive/hardware/STM32F407数据手册.pdf",
+      "kind": "file",
+      "files": 1,
+      "bytes": 6224240,
+      "tree_sha256": "6202ae56e2972f789183390d847e53836fb4dd2dd5141a623f02de4b5a22f76b"
+    },
+    {
+      "source": "STM32F4xx参考手册.pdf",
+      "destination": "archive/hardware/STM32F4xx参考手册.pdf",
+      "kind": "file",
+      "files": 1,
+      "bytes": 22534143,
+      "tree_sha256": "eccb181a05c0f2fd534ee18bbab737ee6eac1b7b489316d09cadcaed8b37719a"
+    },
+    {
+      "source": "test",
+      "destination": "archive/legacy-projects/test",
+      "kind": "directory",
+      "files": 1520,
+      "bytes": 85066952,
+      "tree_sha256": "617e9bac69aeead7e8f336c3fecbe6e38deb4657bc81d7455e835ada1103abeb"
+    },
+    {
+      "source": "usb_diagnosis_20261009",
+      "destination": "archive/local-audits/usb_diagnosis_20261009",
+      "kind": "directory",
+      "files": 3,
+      "bytes": 535110,
+      "tree_sha256": "dbb6ddb6506af52e13463390cc933d14a376a53eefd3d7aa9ee40755b68a6feb"
+    },
+    {
+      "source": "usb_flash_20261009",
+      "destination": "archive/local-audits/usb_flash_20261009",
+      "kind": "directory",
+      "files": 18,
+      "bytes": 2454972,
+      "tree_sha256": "8224459abc826048f54175abb3323f0ccf728093f7f5728ba4005d9e5b64a7bd"
+    },
+    {
+      "source": "wit",
+      "destination": "archive/legacy-projects/wit",
+      "kind": "directory",
+      "files": 1603,
+      "bytes": 117526623,
+      "tree_sha256": "c868b2e240850f7a977c5ecf4bb6a1392110c354eab0661b88503f481f10c564"
+    },
+    {
+      "source": "workspace_sync_20261009",
+      "destination": "archive/local-audits/workspace_sync_20261009",
+      "kind": "directory",
+      "files": 5628,
+      "bytes": 538737687,
+      "tree_sha256": "720f057596b48b23b60040bc50f5f6d87cf9d13d66d3586595cc9b752bca17a5"
+    },
+    {
+      "source": "三下位机与上位机完整开发交接文档-20261004.docx",
+      "destination": "archive/historical-docs/三下位机与上位机完整开发交接文档-20261004.docx",
+      "kind": "file",
+      "files": 1,
+      "bytes": 85507,
+      "tree_sha256": "264c0df0a741455ce73502a7d601fc8c3cf5cb11d3c20c61afa844f0fa4aa805"
+    },
+    {
+      "source": "三下位机与上位机完整开发交接文档-20261004.md",
+      "destination": "archive/historical-docs/三下位机与上位机完整开发交接文档-20261004.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 187324,
+      "tree_sha256": "b14a81f701f4fdc78e6306e2b1c44edfd021769fb40b7612862ec529f8a4ef70"
+    },
+    {
+      "source": "三下位机与上位机完整开发交接文档-20261007.md",
+      "destination": "archive/historical-docs/三下位机与上位机完整开发交接文档-20261007.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 187324,
+      "tree_sha256": "b14a81f701f4fdc78e6306e2b1c44edfd021769fb40b7612862ec529f8a4ef70"
+    },
+    {
+      "source": "上位机开发交接文档-F103-F407-VQF.md",
+      "destination": "archive/historical-docs/上位机开发交接文档-F103-F407-VQF.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 43430,
+      "tree_sha256": "486ad9aa7e0abc060acd7cfe6dda8b43084135608f4f15156c8b2df02d186d2f"
+    },
+    {
+      "source": "交接核验记录-20261002.txt",
+      "destination": "archive/historical-docs/交接核验记录-20261002.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 1725,
+      "tree_sha256": "ce16cb7484bc0b326ac39ebddc5243de993b1c6521e44c538b175d876bb44ed6"
+    },
+    {
+      "source": "全链路再次审核报告-20261007.md",
+      "destination": "archive/historical-docs/全链路再次审核报告-20261007.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 15026,
+      "tree_sha256": "31153601b2594912dda90fcf2860f8953b40daf78e80e53666a842b6d1b039c9"
+    },
+    {
+      "source": "全链路审核报告-F103-F407-PC-20260906.md",
+      "destination": "archive/historical-docs/全链路审核报告-F103-F407-PC-20260906.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 19712,
+      "tree_sha256": "e5171d77fd2e4eb81c04b92322fc6ee781da9bedf9a0a3f57ed800027da0509d"
+    },
+    {
+      "source": "天空星-STM32-引脚分配图.pdf",
+      "destination": "archive/hardware/天空星-STM32-引脚分配图.pdf",
+      "kind": "file",
+      "files": 1,
+      "bytes": 1538704,
+      "tree_sha256": "9155851fe08739d3f31f1b225844d428196ec129a2ec971cd97ff80bb31f5adc"
+    },
+    {
+      "source": "天空星_STM32F407VET6_青春版_初学者完整使用手册.md",
+      "destination": "archive/hardware/天空星_STM32F407VET6_青春版_初学者完整使用手册.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 45173,
+      "tree_sha256": "1215978f4016382c4a634437d8a3214592741cfd0864bbc1d5de2c45f26c2599"
+    },
+    {
+      "source": "天空星STM32F407背面图片.png",
+      "destination": "archive/hardware/天空星STM32F407背面图片.png",
+      "kind": "file",
+      "files": 1,
+      "bytes": 1177469,
+      "tree_sha256": "8f3c130e3b39929ae022c7e0a241e9bc6a45230bef2544e2a8473b86ca33c4c6"
+    },
+    {
+      "source": "支架",
+      "destination": "archive/hardware/支架",
+      "kind": "directory",
+      "files": 17,
+      "bytes": 2202165,
+      "tree_sha256": "7fe21abca44c46758585ee1a670a45e9b0fdc74a1579c2cbf7293974afed3f5d"
+    },
+    {
+      "source": "整车开发完整交接文档-20261002.md",
+      "destination": "archive/historical-docs/整车开发完整交接文档-20261002.md",
+      "kind": "file",
+      "files": 1,
+      "bytes": 37106,
+      "tree_sha256": "f18229404d83490fcfa70448963e091efe6286fe510e91bb7236ac788ea388d1"
+    },
+    {
+      "source": "立创梁山派·天空星开发板原理图_2024-01-17.pdf",
+      "destination": "archive/hardware/立创梁山派·天空星开发板原理图_2024-01-17.pdf",
+      "kind": "file",
+      "files": 1,
+      "bytes": 1367561,
+      "tree_sha256": "c3cc30e8c75c0f684c51256ae4c96dd964551ef72d8fb68ca881f5c5a19ab2b6"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "base": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+  "branch": "codex/workspace-tidy-20261011",
+  "type": "local untracked file organization plus docs/rules/audit only",
+  "root_before": 55,
+  "root_after": 16,
+  "moved_objects": 40,
+  "preserved_files": 22869,
+  "preserved_bytes": 1846659855,
+  "records": {
+    "BASELINE.json": {
+      "bytes": 3708,
+      "sha256": "9603fd855b4e9d503ae642a86f9f48f292357348e7cdd450ccdd2173279ed742"
+    },
+    "check_layout.py": {
+      "bytes": 4260,
+      "sha256": "b7097463547024ec64761804c44671ffabfa741811ade155ce1628444263783f"
+    },
+    "GIT.json": {
+      "bytes": 1140,
+      "sha256": "decd0b85fe5ab93fba06ca45a63a39c6a944c4132293a39cf79adc592411652c"
+    },
+    "INTEGRITY.json": {
+      "bytes": 1366,
+      "sha256": "ed6972dd22b15256fdb65fdc3f8ebe2be6086d7252b096baffa2fb9e2040ffec"
+    },
+    "MODIFIED.json": {
+      "bytes": 6870,
+      "sha256": "d25cc26e72f141d51ec3bb0165afaf055e179333fdecd3db321794428e76d30b"
+    },
+    "MOVES.json": {
+      "bytes": 12301,
+      "sha256": "58f337658f4aa850f1b881c2769bdbe285866f9063a31f04884f8a3b5e29c5ba"
+    },
+    "PHASES.json": {
+      "bytes": 2696,
+      "sha256": "4482b4fb73c981dff567f4d6ba4cb6d65103d4a02c40f10724df8905e5126533"
+    },
+    "README.md": {
+      "bytes": 3176,
+      "sha256": "f4fe7259941fdd686303d0dc6074c9475bcf5c463707c2ffdc60d87d17bc500d"
+    },
+    "ROLLBACK.json": {
+      "bytes": 3995,
+      "sha256": "ea756278b51f2d7a2e37360131c48575e5e2d89561f1de88c91f14c5540dcc03"
+    },
+    "test_layout.py": {
+      "bytes": 3692,
+      "sha256": "c0283673b5b6c27827a4d6ac85e972af49aea4070b4e86db86ffeb52f6e60c0c"
+    }
+  },
+  "full_archive_copy_rollback_tested": true,
+  "production_source_and_nine_release_files_unchanged": true,
+  "original_user_keil_edit_preserved_and_unstaged": true,
+  "historic_handoff_suffix_preserved": true,
+  "no_deletion_or_hardware_operation": true,
+  "merge_requires_latest_review_and_user_approval": true
+}

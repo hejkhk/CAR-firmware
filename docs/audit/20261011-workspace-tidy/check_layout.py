@@ -1,0 +1,85 @@
+"""只读检查桌面407整理布局；可选逐文件核验本机归档，不启动设备。"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import sys
+
+CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools'}
+CORE_FILES = {'.gitattributes', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', '交接文档.md', '修改.md'}
+ALLOWED = CORE_DIRS | CORE_FILES | {'.git', 'archive', 'validation_runs'}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def check_root(root):
+    for name in CORE_DIRS:
+        require((root / name).is_dir(), 'missing active directory: ' + name)
+    for name in CORE_FILES:
+        require((root / name).is_file(), 'missing root entry: ' + name)
+    extras = sorted(p.name for p in root.iterdir() if p.name not in ALLOWED)
+    require(not extras, 'unorganized root objects: ' + ', '.join(extras))
+    return len(list(root.iterdir()))
+
+
+def tree_record(path):
+    entries, dirs = {}, []
+    directory = path.is_dir()
+    for p in [path] + (list(path.rglob('*')) if directory else []):
+        require(not p.is_symlink() and not (hasattr(p, 'is_junction') and p.is_junction()), 'reparse point: ' + str(p))
+        if p.is_file():
+            name = p.relative_to(path).as_posix() if directory else '.'
+            entries[name] = {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}
+        elif p.is_dir():
+            dirs.append(p.relative_to(path).as_posix())
+    record = {'files': entries, 'dirs': sorted(dirs)}
+    canonical = json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return record, hashlib.sha256(canonical).hexdigest()
+
+
+def check_archives(root, manifest):
+    require(manifest.get('schema') == 1 and isinstance(manifest.get('moves'), list) and bool(manifest['moves']), 'invalid archive manifest')
+    seen, total = set(), 0
+    for row in manifest['moves']:
+        source, destination = row['source'], row['destination']
+        require(Path(source).name == source and source not in ALLOWED, 'invalid original root object: ' + source)
+        require(source not in seen, 'duplicate original root object: ' + source)
+        seen.add(source)
+        require(destination.startswith('archive/') and Path(destination).name == source, 'invalid archive destination: ' + destination)
+        p = (root / destination).resolve()
+        require(p.is_relative_to((root / 'archive').resolve()) and p.is_relative_to(root.resolve()), 'archive destination escapes workspace')
+        require(p.exists() and not (root / source).exists(), 'archive missing or original path still present: ' + source)
+        require(p.is_dir() == (row['kind'] == 'directory'), 'archive object type changed: ' + source)
+        record, digest = tree_record(p)
+        require(digest == row['tree_sha256'], 'archive hash mismatch: ' + source)
+        require(len(record['files']) == row['files'] and sum(x['bytes'] for x in record['files'].values()) == row['bytes'], 'archive count/size mismatch: ' + source)
+        total += row['files']
+    return len(seen), total
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument('--manifest', type=Path, help='可选本机archive/INDEX.json；新克隆不要求存在本机资料')
+    args = parser.parse_args(argv)
+    root = args.root.resolve()
+    try:
+        count = check_root(root)
+        message = f'LAYOUT PASS: {count} root entries; active projects and root documents present; no scattered legacy objects'
+        if args.manifest:
+            path = args.manifest if args.manifest.is_absolute() else root / args.manifest
+            require(path.resolve().is_relative_to(root), 'manifest outside workspace')
+            objects, files = check_archives(root, json.loads(path.read_text(encoding='utf-8')))
+            message += f'; archive {objects} objects / {files} files byte-identical'
+        print(message)
+        return 0
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print('LAYOUT FAIL: ' + str(exc))
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
