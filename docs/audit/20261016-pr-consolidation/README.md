@@ -4,7 +4,7 @@
 
 - GitHub仓库hejkhk/CAR-firmware，本轮直接读取PR #7～#15原始review/comments/threads；共23条行内意见，逐条见[审核逐项处理](审核逐项处理.md)与REVIEW_MATRIX.json。未把Copilot配额不足当作审批通过。
 - main固定443f78a87e8e26f76a48c3d365879240ba644bd4；起始PR15 head5b9d96df3e3ae12348bfb39035876e23ed50c567；独立PR7 head07c3c8b471a7cabcb03e8a44babee9599c113bbb已合进本次特性分支，整合基线91c69fadd5d5d79b732574288339c120a42ae4b7。9个head均是该基线祖先，检查退出均0。
-- 新分支codex/consolidated-review-20261016直接面向main，不再叠9个未合并PR。旧PR关闭为superseded，不执行merge，不删除旧分支/评论。实际新PR链接及关闭回执在提交后PR_LIFECYCLE.json和GitHub会话，不用预期代替事实。
+- 新分支codex/consolidated-review-20261016直接面向main，不再叠9个未合并PR。旧PR关闭为superseded，不执行merge，不删除旧分支/评论。实际新PR为[#16](https://github.com/hejkhk/CAR-firmware/pull/16)；#7～#15全部closed、merged=false，23条原线程逐一回复并resolve。回执见PR_LIFECYCLE.json。
 - [COMMITTED_DIFF_CHECKS.json](COMMITTED_DIFF_CHECKS.json)收录9个原PR不可变base/head完整差异检查；PR9/10/11/13原证据目录另补最终提交范围。最终整合head在提交后另记GitHub评论，避免文档猜自己的SHA。
 
 ## 修复的实际行为
@@ -14,7 +14,7 @@
 3. 日常界面仍恰好“读取已烧录固件 / 烧录固件”两个按钮。默认折叠的高级维护恢复“读取 F407 启动状态”；F407安装待核验时每2秒至多一个0x45查询。缺基线/结果未知/ARM等情形可在高级维护明确确认“人工解除烧录等待”，只解本地锁，不能宣称安装成功。关闭整个PC进程不会留下持久化升级锁，新启动应先读版本和启动状态；本轮不声称具备跨进程恢复安装事务。
 4. 归档检查：比较完整可信MOVES，拒绝删行/重算hash；在resolve前检查未解析路径每级的Windows reparse/junction。40本机对象22869文件全量hash仍一致，不重新搬资料。
 5. 网页迁移指纹：递归PC所有Python，明确排除生成目录；当前清单与历史清单分开。活动PCB文档全部改仓库相对链接，不依赖停用Documents副本或已归档根文件。
-6. 审计执行器：skip-browser明确记录SKIPPED和PYTHON_ONLY_BROWSER_SKIPPED；超时保留命令/部分输出/timeout/124后落盘并令整体验证失败。此前8条已修PR9意见重新跑真实浏览器和变异，不谎报为本轮新修网页产品。
+6. 审计执行器：skip-browser明确记录SKIPPED和PYTHON_ONLY_BROWSER_SKIPPED；超时保留命令/部分输出/timeout/124后落盘并令整体验证失败。此前已回复的8条PR9意见（其中最终提交证据本轮继续补齐）重新跑真实浏览器和变异，不谎报为本轮新修网页产品。
 7. 修改日志补PR10真实Git提交时间和原样验证命令，不编造历史操作分钟；现有历史交接附录原字节不改。
 
 ## 精确验证及结果
