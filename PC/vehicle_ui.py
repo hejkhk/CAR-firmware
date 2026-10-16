@@ -318,22 +318,30 @@ class VehicleUI:
         self.session.ready(2)
         if messagebox.askyesno('节点复位',f'确认复位 103-{node}？BOOT0 保持低电平。',parent=self.app): self.session.request(bytes([0x50,node]))
 
+    def open_upgrade(self):
+        from firmware_update import FirmwareUpdateDialog
+        wizard = self.__dict__.get('upgrade_wizard')
+        if wizard is not None and wizard.winfo_exists():
+            wizard.deiconify(); wizard.lift(); return
+        self.upgrade_wizard = FirmwareUpdateDialog(self)
+
     def pick_image(self):
-        path=filedialog.askopenfilename(filetypes=[('Binary firmware','*.bin')],parent=self.app)
+        from firmware_update import read_image, RELEASE
+        path=filedialog.askopenfilename(filetypes=[('OTA firmware','*.bin')],initialdir=RELEASE,parent=self.app)
         if path:
-            self.image_path.set(path)
-            raw=Path(path).read_bytes()
-            if len(raw)>=24:
-                tag,node,address,version=struct.unpack_from('<4I',raw,len(raw)-16)
-                if tag==0x3241544F and node in (0,1,2):
-                    self.image_target.set(('0:F407','1:IMU F103','2:ARM F103')[node]);self.image_version.set(str(version))
+            package=read_image(path)
+            self.image_path.set(package['path'])
+            self.image_target.set(('0:F407','1:IMU F103','2:ARM F103')[package['target']])
+            self.image_version.set(str(package['version']))
 
     def stage_image(self):
+        from firmware_update import read_image
+        # 本地文件/目标先验证，空路径不得当成当前目录读取；版本只来自已验证尾标。
+        package=read_image(self.image_path.get(),int(self.image_target.get()[0]))
+        self.image_version.set(str(package['version']))
         self.session.ready(2)
-        path=Path(self.image_path.get());target=int(self.image_target.get()[0]);version=int(self.image_version.get(),0)
-        limit=0x20000 if target==0 else 0xDC00
-        if not 8 <= path.stat().st_size <= limit: raise ValueError('BIN 长度不匹配目标分区')
-        if messagebox.askyesno('候选镜像暂存','确认覆盖现有候选镜像？此操作不激活固件。',parent=self.app): self.session.begin_stage(path.read_bytes(),target,version)
+        if messagebox.askyesno('候选镜像暂存','确认覆盖现有候选镜像？此操作不激活固件。',parent=self.app):
+            self.session.begin_stage(package['image'],package['target'],package['version'])
 
     def activate_image(self):
         self.session.ready(2)
@@ -391,6 +399,9 @@ class VehicleUI:
             if self.session.lease_source!='legacy': self.movement(1,source='legacy')
 
     def event(self, kind, value):
+        wizard = self.__dict__.get('upgrade_wizard')
+        if wizard is not None and wizard.winfo_exists():
+            wizard.event(kind, value)
         if kind=='halt':
             self.clear_legacy_motion()
             self.result.set(str(value))
