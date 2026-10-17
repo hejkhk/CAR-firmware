@@ -1,0 +1,30 @@
+{
+  "result": "PC_REAL_OTA_COMPLETE",
+  "duration_s": 13.48773799999617,
+  "before": {
+    "at": 839374.759823,
+    "boot": 352257532397355009,
+    "imu_boot": 138690,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": true,
+    "imu_version": "1.1.8",
+    "imu_build": 20261009
+  },
+  "after": {
+    "at": 839386.530537,
+    "boot": 352257532397355009,
+    "imu_boot": 204225,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": true,
+    "imu_version": "1.1.8",
+    "imu_build": 20261017
+  },
+  "boot_status": null,
+  "dialogs": [],
+  "callback_errors": [],
+  "hardware": "F407 USB COM8 -> USART3 -> F103-1 USART1; PC0 wired to F103 RESET by user; F103 ST-Link attached but no SWD programming; real production PC serial threads, Tk dispatch hidden, file choice/one authorized confirmation supplied by fixture"
+}

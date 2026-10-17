@@ -1,0 +1,171 @@
+2026-10-17 Asia/Shanghai — 103-1 reset wiring and PC OTA evidence
+BRANCH=codex/ota-usb-diagnosis-20261017
+BASELINE_HEAD=71b247cb7fae61372f98fccd7e6c8045854438e2
+CHANGED_FIELDS=physical PC0->RESET missing->connected; installed IMU build 20261009->20261017; docs current hardware state; no production source/image changes
+CWD=C:\Users\Administrator\Desktop\407
+MODIFIED_FILE.md=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\MODIFIED_FILE.md
+DIFF_FILE.patch=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\DIFF_FILE.patch
+VERIFICATION.txt=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\VERIFICATION.txt
+ROLLBACK.sh=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\ROLLBACK.sh
+
+BASELINE_LIVE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\remote_reset.py
+INPUT=CMD40 payload5001; COM8 F407 and attached F103 SWD; wire absent
+LITERAL_FINAL_OUTPUT={"operations": "status, stop, maintenance mode, single remote reset; no firmware writes", "imu_boot_changed": false, "tick_reset_observed": false, "state_final": "State.RUNNING"}
+EXIT=0 (diagnostic collection succeeded; false baseline means requested reset did not occur)
+RAW_FULL_ROWS=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\REMOTE_RESET_CURRENT.json
+
+MODIFIED_WIRING_LIVE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\remote_reset_after_wire.py
+INPUT=CMD40 payload5001; COM8 F407 and attached F103 SWD; user connected PC0->RESET and GND
+LITERAL_FINAL_OUTPUT={"operations": "status, stop, maintenance mode, single remote reset; no firmware writes", "imu_boot_changed": true, "tick_reset_observed": true, "state_final": "State.RUNNING"}
+EXIT=0 (diagnostic collection succeeded; false baseline means requested reset did not occur)
+RAW_FULL_ROWS=C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\REMOTE_RESET_AFTER_WIRE.json
+
+MODIFIED_OTA_LIVE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\pc_live_imu_ota.py
+INPUT=C:\Users\Administrator\Desktop\407\固件\OTA\F103_IMU_OTA.bin target1 version20261017 user-approved one confirmation, no SWD programming
+LITERAL_OUTPUT_BEGIN
+{
+  "result": "PC_REAL_OTA_COMPLETE",
+  "duration_s": 13.48773799999617,
+  "before": {
+    "at": 839374.759823,
+    "boot": 352257532397355009,
+    "imu_boot": 138690,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": true,
+    "imu_version": "1.1.8",
+    "imu_build": 20261009
+  },
+  "after": {
+    "at": 839386.530537,
+    "boot": 352257532397355009,
+    "imu_boot": 204225,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": true,
+    "imu_version": "1.1.8",
+    "imu_build": 20261017
+  },
+  "boot_status": null,
+  "dialogs": [],
+  "callback_errors": [],
+  "hardware": "F407 USB COM8 -> USART3 -> F103-1 USART1; PC0 wired to F103 RESET by user; F103 ST-Link attached but no SWD programming; real production PC serial threads, Tk dispatch hidden, file choice/one authorized confirmation supplied by fixture"
+}
+LITERAL_OUTPUT_END
+EXIT=0
+
+BASELINE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\verify_records.py --expect baseline --root C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\baseline_copy
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+BASELINE_PASS docs=3 unwired_reset=false installed_build=20261009
+LITERAL_OUTPUT_END
+EXIT=0
+
+MODIFIED
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\verify_records.py --expect modified --root C:\Users\Administrator\Desktop\407
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3
+LITERAL_OUTPUT_END
+EXIT=0
+
+MODIFIED_OO
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\verify_records.py --expect modified --root C:\Users\Administrator\Desktop\407
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3
+LITERAL_OUTPUT_END
+EXIT=0
+
+ROLLBACK
+COMMAND="C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+ROLLBACK_COPY_PASS docs=3 device_bytes=65536 build=20261009 physical_device_untouched
+LITERAL_OUTPUT_END
+EXIT=0
+
+ROLLBACK_BASELINE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\verify_records.py --expect baseline --root C:\Users\Administrator\Desktop\407\validation_runs\imu_ota_20261017\rollback_copy
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+BASELINE_PASS docs=3 unwired_reset=false installed_build=20261009
+LITERAL_OUTPUT_END
+EXIT=0
+
+ACTIVE_STILL_MODIFIED
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-imu-ota\verify_records.py --expect modified --root C:\Users\Administrator\Desktop\407
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3
+LITERAL_OUTPUT_END
+EXIT=0
+
+RELEASE_CHECK
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD=C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\committed
+INPUT=stored evidence and source/document files; no live hardware
+LITERAL_OUTPUT_BEGIN
+F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+LITERAL_OUTPUT_END
+EXIT=0
+
+PC_REGRESSION
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=current production PC tests; no COM/SWD
+LITERAL_OUTPUT_BEGIN
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+........................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 312 tests in 14.735s
+
+OK
+LITERAL_OUTPUT_END
+EXIT=0
+
+PC_REGRESSION_OO
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD=C:\Users\Administrator\Desktop\407
+INPUT=current production PC tests; no COM/SWD
+LITERAL_OUTPUT_BEGIN
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+........................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 312 tests in 14.437s
+
+OK
+LITERAL_OUTPUT_END
+EXIT=0
+
+RESTORED_BEHAVIOR=separate file copy: three original document SHA256 restored, raw64KiB restored to pre-OTA application build20261009. No real device rollback. Active files and physical IMU retain20261017.
+POST_RESET=3-second protocol read was stale invalid; final independent read boot269760, build20261017;100/100 fresh/synced in10.01s;hardware PPS locked, no absolute precision claim.
+PROTECTION=Boot8KiB/calibration1KiB/upper64KiB/options unchanged; physical CPU running,CFSR/HFSR/FLASH_SR0,ready=1,confirmed=1; all device evidence preserved in9-file hash-verified ZIP.
+NOT_TESTED=full4MiB NOR/backup image readback, cold power cut/failed upgrade rollback, long-duration delay/synchronization, motors,103-2.
+SOURCE=only docs/evidence changed this batch; user Keil cff137b3… unchanged and excluded; full firmware rebuild not repeated.
+
+PRESENTATION_REPAIR=first staged whitespace check exited2: generated log display copies had CRCRLF and some new copies had extra blank EOF. Only new audit display line endings / terminal blank lines were repaired; RESULTS.json retains captured output escapes; historical docs and hardware evidence were not rewritten. Final staged check follows.
+
+FINAL_WHITESPACE_COMMAND=git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check
+INPUT=staged docs/audit and three root documents; Git2.54.0.windows.1
+LITERAL_OUTPUT=(empty)
+EXIT=0

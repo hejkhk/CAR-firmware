@@ -1,0 +1,32 @@
+{
+  "image_size": 50364,
+  "image_sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
+  "image_crc32": 1054564260,
+  "app_equal_delivered_bin": true,
+  "boot_8k_unchanged": true,
+  "calibration_1k_unchanged": true,
+  "upper64k_unchanged": true,
+  "options_unchanged": true,
+  "ready": true,
+  "confirmed": true,
+  "metadata": {
+    "magic": 843142223,
+    "seq": 8,
+    "state": 0,
+    "current_size": 50364,
+    "current_crc": 1054564260,
+    "current_version": 20261017,
+    "new_size": 50364,
+    "new_crc": 1054564260,
+    "new_version": 20261017,
+    "backup_size": 50364,
+    "backup_crc": 221408802,
+    "backup_version": 20261009,
+    "attempts": 0,
+    "config_generation": 0,
+    "config_length": 0,
+    "reserved": 0
+  },
+  "record_crc_valid": true,
+  "commit_valid": true
+}

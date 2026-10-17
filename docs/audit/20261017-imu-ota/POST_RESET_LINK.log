@@ -1,0 +1,152 @@
+{"duration_s": 10.010831299936399, "pose_responses": 100, "fresh_count": 100, "synced_count": 100, "age_ms_min": 9.152, "age_ms_max": 39.258}
+[
+  {
+    "cmd": 33,
+    "seq": 31,
+    "request": "01",
+    "response": "00010104000a0502ff03000099283501010000005c78e304c01d0400000000000103010108020101ff020000e80000010300000e99283501030000040201e800",
+    "response_cmd": 161,
+    "rtt_ms": 1.3101000804454088,
+    "protocol": {
+      "f407_boot": 352257532397355009,
+      "imu_boot": 269760,
+      "imu_build": 20261017,
+      "imu_valid": 1,
+      "imu_compatible": 1
+    }
+  },
+  {
+    "cmd": 64,
+    "seq": 32,
+    "request": "01",
+    "response": "0001010299283501724cf24000000000050000000000000000000000000000000000000000000000e6010000860300003c060000b80300007a040000e3010000000000000000010000000000ff000000",
+    "response_cmd": 192,
+    "rtt_ms": 0.972400070168078,
+    "status": {
+      "build": 20261017,
+      "time_us": 1089621106,
+      "epoch": 5,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 0,
+      "free_heap": 0,
+      "mode": 2,
+      "stack_words": [
+        486,
+        902,
+        1596,
+        952,
+        1146,
+        483
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 255
+    }
+  },
+  {
+    "cmd": 64,
+    "seq": 33,
+    "request": "30",
+    "response": "003001000001000000000000080000000000000000000000000014f30000",
+    "response_cmd": 192,
+    "rtt_ms": 0.7607999723404646,
+    "flash": {
+      "ready": 1,
+      "busy": 0,
+      "verified": 0,
+      "backend": 1,
+      "backend_name": "F407 �ڲ� Flash",
+      "jedec": 0,
+      "capacity": 524288,
+      "errors": 0,
+      "generation": 0,
+      "staged": 0,
+      "image_size": 62228
+    }
+  },
+  {
+    "cmd": 33,
+    "seq": 134,
+    "request": "01",
+    "response": "00010104000a0502ff03000099283501010000005c78e304c01d0400000000000103010108020101ff020000e80000010300000e99283501030000040201e800",
+    "response_cmd": 161,
+    "rtt_ms": 0.7995999185368419,
+    "protocol": {
+      "f407_boot": 352257532397355009,
+      "imu_boot": 269760,
+      "imu_build": 20261017,
+      "imu_valid": 1,
+      "imu_compatible": 1
+    }
+  },
+  {
+    "cmd": 33,
+    "seq": 135,
+    "request": "04",
+    "response": "000401024b0400009d00000099000000000000005147ffff00000000cb460900c0688141000000005e3a5b09000000000000000000000000c01d040000000000",
+    "response_cmd": 161,
+    "rtt_ms": 0.9877999546006322,
+    "pps": {
+      "source": 2,
+      "tx": 1099,
+      "rx": 157,
+      "accepted": 153,
+      "rejected": 0,
+      "rate_ppb": -47279,
+      "residual_us": 0,
+      "age_us": 607947,
+      "master_us": 1099000000,
+      "local_us": 156973662,
+      "tx_faults": 0,
+      "rx_faults": 0,
+      "boot_id": 269760
+    }
+  },
+  {
+    "cmd": 64,
+    "seq": 136,
+    "request": "01",
+    "response": "0001010299283501ea0d8b4100000000050000000000000000000000000000000000000000000000e6010000860300003c060000b80300007a040000e3010000000000000000010000000000ff000000",
+    "response_cmd": 192,
+    "rtt_ms": 1.000800053589046,
+    "status": {
+      "build": 20261017,
+      "time_us": 1099632106,
+      "epoch": 5,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 0,
+      "free_heap": 0,
+      "mode": 2,
+      "stack_words": [
+        486,
+        902,
+        1596,
+        952,
+        1146,
+        483
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 255
+    }
+  }
+]
+POST_RESET_LINK_PASS 100/100 fresh, build=20261017, fatal=0, lease=0
