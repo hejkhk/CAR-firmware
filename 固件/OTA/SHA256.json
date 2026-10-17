@@ -4,11 +4,11 @@
     "size": 19348
   },
   "F103_IMU_OTA.bin": {
-    "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
-    "size": 50364
+    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db",
+    "size": 50444
   },
   "F407_OTA.bin": {
-    "sha256": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96",
-    "size": 62228
+    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654",
+    "size": 62240
   }
 }

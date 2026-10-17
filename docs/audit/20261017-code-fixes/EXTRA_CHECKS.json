@@ -1,0 +1,147 @@
+[
+  {
+    "test": "production_assert_guard",
+    "exit": 0,
+    "output": "PRODUCTION_ASSERTS_REMOVED files=2 remaining_asserts=0"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.154s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.984s\n\nOK\n"
+  }
+]

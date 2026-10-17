@@ -6,13 +6,17 @@ import time
 from vehicle_protocol import CMD, STATUS, decode_status, response_matches, validate_image, decode_flash
 
 class VehicleSession:
-    def __init__(self, send, forget, event, clock=time.monotonic):
-        self.send, self.forget, self.event, self.clock = send, forget, event, clock
+    def __init__(self, send, forget, event, clock=None):
+        self.send, self.forget, self.event = send, forget, event
+        self.clock = time.monotonic if clock is None else clock
+        # Windows Python3.10的monotonic可能只有15.625ms分辨率；
+        # 与串口read的QPC时戳精确比较时，必须保留独立的QPC请求窗口。
+        self.receipt_clock = time.perf_counter if clock is None else clock
         self.jobs = {}
         self.status = None
         self.status_at = 0
         self.response_received_at = 0
-        self.last_tick = clock()
+        self.last_tick = self.clock()
         self.lease_until = 0
         self.heartbeat_at = 0
         self.lease_source = None
@@ -26,24 +30,37 @@ class VehicleSession:
         payload = bytes(payload)
         if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
         if len(self.jobs) >= 12: raise RuntimeError('整车事务队列忙')
+        started_at = self.clock()
+        receipt_start = self.receipt_clock()
         seq = self.send(CMD, payload, ('vehicle', payload))
         if seq is None: raise RuntimeError('命令未进入发送队列')
         # 事务截止时间属于 PC 单调时钟域，不可与下位机启动时间直接相减。
-        self.jobs[seq] = (payload, self.clock()+timeout, callback)
+        self.jobs[seq] = (payload, started_at+timeout, callback, started_at,
+                          receipt_start, receipt_start+timeout)
         return seq
 
     def has(self, sub):
         return any(j[0][0] == sub for j in self.jobs.values())
 
-    def receive(self, cmd, seq, p, received_at=None):
+    def receive(self, cmd, seq, p, received_at=None, received_pc_us=None):
         job = self.jobs.get(seq)
         if job is None or not response_matches(cmd, p, job[0]): return False
         now = self.clock()
         received_at = now if received_at is None else received_at
         # received_at 属于 PC 单调时钟；它是串口 read 批次完成时刻，不是 UI 处理时刻。
-        # 超时/排队超过250ms/未来时戳均失败闭合，不续状态或继续升级回调。
+        # 请求前已接收的旧队列回复不能因8位SEQ复用完成新事务。
+        # 截止用read时刻，另查250ms队列龄；不把及时回复因UI排队误判超时。
+        if received_pc_us is None:
+            invalid_window = received_at > job[1] or received_at < job[3]
+        else:
+            # App传来的原始read时刻与请求QPC边界同域，不用粗时钟锚点倒推下界。
+            receipt = received_pc_us / 1e6
+            receipt_now = self.receipt_clock()
+            invalid_window = (not math.isfinite(receipt) or receipt > receipt_now or
+                              receipt_now-receipt > .25 or
+                              receipt < job[4] or receipt > job[5])
         if (not math.isfinite(received_at) or received_at > now or
-                now-received_at > .25 or received_at > job[1]):
+                now-received_at > .25 or invalid_window):
             del self.jobs[seq]
             self.forget(seq)
             error = '响应超时/接收队列过期；执行状态未知，不自动重发'
@@ -153,7 +170,7 @@ class VehicleSession:
         self.last_tick = now
         for seq, job in list(self.jobs.items()):
             if seq not in self.jobs: continue
-            if now > job[1]:
+            if self.receipt_clock() > job[5]:
                 del self.jobs[seq]
                 self.forget(seq)
                 if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):

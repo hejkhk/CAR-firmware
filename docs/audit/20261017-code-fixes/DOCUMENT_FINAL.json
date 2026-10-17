@@ -1,0 +1,44 @@
+[
+  {
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.604s\n\nOK\n"
+  },
+  {
+    "test": "docs/audit/20261011-workspace-tidy/check_layout.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-workspace-tidy\\check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.692s\n\nOK\n"
+  },
+  {
+    "test": "docs/audit/20261011-workspace-tidy/check_layout.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-workspace-tidy\\check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  }
+]

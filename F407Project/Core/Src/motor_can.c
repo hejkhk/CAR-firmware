@@ -355,55 +355,47 @@ static void MotorCAN_TryTransmit(void)
     uint32_t mailbox;
     uint32_t primask;
 
+    /* 提交、忙标记和队列进度属于一个短临界区；完成IRQ只能看见完整状态。
+     * HAL仅检查状态并写邮箱，不在这里等待总线。保留调用者原PRIMASK。 */
+    primask = MotorCAN_Lock();
     if ((g_can == NULL) || (g_tx_count == 0u) ||
         (g_tx_frame_in_flight != 0u) ||
-        ((g_can->Instance->ESR & CAN_ESR_BOFF) != 0u))
+        ((g_can->Instance->ESR & CAN_ESR_BOFF) != 0u) ||
+        (HAL_CAN_GetTxMailboxesFreeLevel(g_can) == 0u))
     {
+        MotorCAN_Unlock(primask);
         return;
     }
-
-    primask = MotorCAN_Lock();
     command = g_tx_queue[g_tx_tail];
-    MotorCAN_Unlock(primask);
-
     remaining = (uint8_t)(command.length - command.offset);
-    if (HAL_CAN_GetTxMailboxesFreeLevel(g_can) == 0u)
-    {
-        return;
-    }
-
     header.ExtId = command.ext_id;
     header.IDE = CAN_ID_EXT;
     header.RTR = CAN_RTR_DATA;
     header.TransmitGlobalTime = DISABLE;
-
     if (remaining > 0u)
     {
         chunk = (remaining > 8u) ? 8u : remaining;
-        memset(payload, 0, sizeof(payload));
         memcpy(payload, &command.data[command.offset], chunk);
         header.DLC = chunk;
+        g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
         {
+            g_tx_frame_in_flight = 0u;
             ++g_diag.tx_hal_errors;
             g_diag.last_hal_error = HAL_CAN_GetError(g_can);
+            MotorCAN_Unlock(primask);
             return;
         }
-
         ++g_diag.tx_frames_submitted;
-        g_tx_frame_in_flight = 1u;
         command.offset = (uint8_t)(command.offset + chunk);
-        remaining = (uint8_t)(command.length - command.offset);
-
-        primask = MotorCAN_Lock();
         g_tx_queue[g_tx_tail].offset = command.offset;
         if (command.offset >= command.length)
         {
             g_tx_tail = (uint16_t)((g_tx_tail + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
             --g_tx_count;
         }
-        MotorCAN_Unlock(primask);
     }
+    MotorCAN_Unlock(primask);
 }
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)

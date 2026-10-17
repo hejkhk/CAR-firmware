@@ -1,0 +1,42 @@
+[
+  {
+    "path": "PC/test_simple_ui.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "PC/pc_vqf_module.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "PC/vehicle_session.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "tools/run_regressions.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "tools/test_release.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "tools/check_release.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "F407Project/Bootloader/build_release.py",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "103wit/Core/Src/module_config.c",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "F407Project/Core/Src/motor_can.c",
+    "normalized_source_equal_to_tested_bytes": true
+  },
+  {
+    "path": "F407Project/Core/Src/f103_link.c",
+    "normalized_source_equal_to_tested_bytes": true
+  }
+]

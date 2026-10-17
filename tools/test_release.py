@@ -1,5 +1,6 @@
 """Rehashed malformed release fixtures must fail semantic checks; never touch real packages."""
 from pathlib import Path
+import os
 import hashlib
 import json
 import shutil
@@ -89,13 +90,30 @@ class ReleaseSemanticTests(unittest.TestCase):
         build = json.loads((d / 'BUILD_MANIFEST.json').read_text(encoding='utf-8'))
         build['artifacts'] = manifest
         (d / 'BUILD_MANIFEST.json').write_text(json.dumps(build), encoding='utf-8')
-        p = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(self.fixture / 'tools/check_release.py')],
-                           cwd=self.fixture, capture_output=True, text=True, encoding='utf-8')
-        if good:
-            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            self.assertIn('RELEASE CHECK PASS', p.stdout)
-        else:
-            self.assertNotEqual(p.returncode, 0, 'Malformed rehashed fixture accepted: ' + p.stdout)
+        # 必须显式启动真实优化子进程；父进程-OO不会自动传递给子解释器。
+        modes = [('normal', [], None), ('-O', ['-O'], None),
+                 ('-OO', ['-OO'], None), ('PYTHONOPTIMIZE=2', [], '2')]
+        for label, flags, optimize in modes:
+            with self.subTest(interpreter=label):
+                env = os.environ.copy();env.pop('PYTHONOPTIMIZE', None)
+                if optimize:env['PYTHONOPTIMIZE'] = optimize
+                p = subprocess.run([sys.executable, '-B', *flags, '-X', 'utf8',
+                                    str(self.fixture / 'tools/check_release.py')],
+                                   cwd=self.fixture, env=env, capture_output=True,
+                                   text=True, encoding='utf-8')
+                if good:
+                    self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                    self.assertIn('RELEASE CHECK PASS', p.stdout)
+                else:
+                    self.assertNotEqual(p.returncode, 0, 'Malformed rehashed fixture accepted: ' + p.stdout)
+                if self._testMethodName == 'test_new_source_not_in_manifest':
+                    # 同样测试真实发布入口，防止只修检查器但发布器绕过门禁。
+                    p = subprocess.run([sys.executable, '-B', *flags, '-X', 'utf8',
+                                        str(self.fixture / 'tools/publish_firmware.py'),
+                                        '--root', str(self.fixture)], cwd=self.fixture,
+                                       env=env, capture_output=True, text=True, encoding='utf-8')
+                    self.assertNotEqual(p.returncode, 0, 'Publisher accepted stale source: ' + p.stdout)
+                    self.assertFalse((self.fixture / '固件').exists())
 
     def mutate_hex(self, name, mutate):
         p = self.fixture / REL / name
@@ -190,6 +208,36 @@ class ReleaseSemanticTests(unittest.TestCase):
                 self.check()
                 p.write_bytes(old)
                 self.mutate_hex(name + '_FIRST_INSTALL.hex', lambda b: b.update(enumerate(old, base)))
+
+    def test_hex_duplicate_address(self):
+        p = self.fixture / REL / 'F407_BOOT.hex'
+        lines = p.read_text().splitlines();lines.insert(2, lines[1])
+        p.write_text('\n'.join(lines)+'\n');self.check()
+
+    def test_hex_bad_checksum(self):
+        p = self.fixture / REL / 'F407_BOOT.hex'
+        lines = p.read_text().splitlines();lines[1] = lines[1][:-2] + '00'
+        p.write_text('\n'.join(lines)+'\n');self.check()
+
+    def test_hex_missing_eof(self):
+        p = self.fixture / REL / 'F407_BOOT.hex'
+        p.write_text('\n'.join(p.read_text().splitlines()[:-1])+'\n');self.check()
+
+    def test_hex_record_after_eof(self):
+        p = self.fixture / REL / 'F407_BOOT.hex'
+        p.write_text(p.read_text()+':00000001FF\n');self.check()
+
+    def test_hex_empty(self):
+        (self.fixture / REL / 'F407_BOOT.hex').write_text(':00000001FF\n');self.check()
+
+    def test_hex_truncated_record(self):
+        (self.fixture / REL / 'F407_BOOT.hex').write_text(':01\n');self.check()
+
+    def test_app_vector_invalid_even_when_rehashed(self):
+        p = self.fixture / REL / 'F103_IMU_OTA.bin'
+        changed = bytes(4) + p.read_bytes()[4:];p.write_bytes(changed)
+        self.mutate_hex('F103_IMU_FIRST_INSTALL.hex', lambda b:b.update(enumerate(changed,0x08002000)))
+        self.check()
 
 
 if __name__ == '__main__':

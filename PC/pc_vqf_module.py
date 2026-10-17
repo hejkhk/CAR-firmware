@@ -442,12 +442,15 @@ class FrameParser:
             if len(self.buf) < total:
                 break
             frame = bytes(self.buf[:total])
-            del self.buf[:total]
             payload = frame[6:6 + ln]
             recv = struct.unpack_from("<H", frame, 6 + ln)[0]
             calc = crc16_ccitt(frame[2:6 + ln])
             if recv == calc:
+                del self.buf[:total]
                 out.append((cmd, seq, payload))
+            else:
+                # 坏长度/CRC可能包住后面的好帧；失败只滑动一字节重新找帧头。
+                del self.buf[0]
         return out
 
 
@@ -4115,7 +4118,8 @@ class App(tk.Tk):
                 # perf_counter 与 session 单调时钟用当前锚点换算，不混用下位机时钟域。
                 queue_age = (time.perf_counter_ns()//1000-vehicle.response_rx_us)/1e6
                 received_at = vehicle.session.clock()-queue_age
-                vehicle.session.receive(cmd, seq, p, received_at=received_at)
+                vehicle.session.receive(cmd, seq, p, received_at=received_at,
+                                        received_pc_us=vehicle.response_rx_us)
             return
         if cmd == 0xC0:
             return  # Late/unsolicited vehicle ACK cannot complete a new transaction.
@@ -4257,7 +4261,7 @@ class App(tk.Tk):
                 if reset_after:
                     self.pose_control(2)
             else:
-                self.pose_cal_text.set("比例参数被STM32拒绝，未应用。")
+                self.pose_cal_text.set("参数设置或保存失败；请重新读取比例确认当前值（旧固件可能已应用）。")
                 self.pose_status.set(f"VQF比例设置失败：{STATUS.get(st, st)}")
             return
 

@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "MODIFIED",
+    "test": "pc_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 16.456s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "LAYOUT FAIL: unorganized root objects: arm_bridge_test.o, baseline_node_test.o, boot_engine.o, boot_test.o, current_node_repro.o, node_test.o, scanner_test.o, storage_bridge_test.o, vehicle_wire.o\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace_tests",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/test_layout.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\103arm\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_4n1694vr\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_4n1694vr\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_0a8cb_os_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_i2crxex__alias\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.058s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace_tests_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO docs/audit/20261011-workspace-tidy/test_layout.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\F407Project\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_g4owwlbi\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_g4owwlbi\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_5rqaacsu_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_ave76hpk_alias\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.272s\n\nOK\n"
+  }
+]

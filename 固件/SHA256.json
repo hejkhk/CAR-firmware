@@ -1,22 +1,22 @@
 {
   "BUILD_MANIFEST.json": {
-    "sha256": "eac71e61b9c02e905b846dd0d75d41a06d2555fac9cc4d3fc6abf3004133b9d5",
-    "size": 472695
+    "sha256": "44b6a0ed6628bf9db83d6e1fbd12a3ba021aa9f56dd194db5dc09743073278f9",
+    "size": 473243
   },
   "OTA/F103_ARM_OTA.bin": {
     "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
     "size": 19348
   },
   "OTA/F103_IMU_OTA.bin": {
-    "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
-    "size": 50364
+    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db",
+    "size": 50444
   },
   "OTA/F407_OTA.bin": {
-    "sha256": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96",
-    "size": 62228
+    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654",
+    "size": 62240
   },
   "OTA/SHA256.json": {
-    "sha256": "36d407b5547efff4396fb91a7f65bb72f6e84ffd80216f581c31f8a533d9f828",
+    "sha256": "a792dd40ba73acba9f1b89f014ae89fa755a6a437b9fcf6c6b5c71f9b52c2f8d",
     "size": 386
   },
   "README.md": {
@@ -32,23 +32,23 @@
     "size": 69290
   },
   "STLink/F103_IMU_BOOT.hex": {
-    "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
+    "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064",
     "size": 14864
   },
   "STLink/F103_IMU_FIRST_INSTALL.hex": {
-    "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
-    "size": 156516
+    "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23",
+    "size": 156741
   },
   "STLink/F407_BOOT.hex": {
-    "sha256": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95",
+    "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1",
     "size": 9652
   },
   "STLink/F407_FIRST_INSTALL.hex": {
-    "sha256": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3",
-    "size": 276855
+    "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa",
+    "size": 276879
   },
   "STLink/SHA256.json": {
-    "sha256": "2ac5c469b32f9e3510525d6260d227c96c24b2550610cd8239607d69822dbdfd",
+    "sha256": "d40e402a3ed46d1920e6734aab9a0f88cbd45909aadf34f7445929c104a7cc09",
     "size": 803
   }
 }

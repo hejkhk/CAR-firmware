@@ -19,6 +19,8 @@ tests=[
  ('node_boundaries',['tools/run_review_node.py',str(root),str(out/'node_boundaries')]),
  ('scanner',['tools/run_review_scanner.py',str(root),str(out/'scanner')]),
  ('release_semantics',['tools/test_release.py']),
+ ('publisher',['tools/test_publish_firmware.py']),
+ ('optimization_fixes',['tools/run_optimization_tests.py',str(root),str(out/'optimization_fixes')]),
  ('link_boundaries',['tools/run_review_boundaries.py',str(root),str(out/'link_boundaries')]),
  ('stability',['F407Project/Tests/run_stability_review.py',str(root),'20261008']),
  ('flash_wait',['F407Project/Bootloader/tests/run_flash_wait_test.py','--out',str(out/'flash_wait')]),

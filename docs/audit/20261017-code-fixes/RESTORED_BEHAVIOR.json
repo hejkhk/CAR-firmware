@@ -1,0 +1,7 @@
+{
+  "stage": "ROLLBACK_OLD_BEHAVIOR",
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -c \"import sys;sys.path.insert(0,sys.argv[1]);from pc_vqf_module import FrameParser,build_frame;from vehicle_session import VehicleSession;from test_vehicle import status;s=VehicleSession(lambda *a:7,lambda *a:None,lambda *a:None,lambda:100.0);seq=s.request(b'\\1');lost=not FrameParser().feed(bytes.fromhex('aa5599010600')+build_frame(0xc0,23,b'\\0\\3'));accepted=s.receive(0xc0,seq,status(),received_at=99.9);print('RESTORED_BEHAVIOR old_parser_loses_good='+str(lost)+' old_session_accepts_pre_request='+str(accepted));sys.exit(not(lost and accepted))\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy\\PC",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy\\PC",
+  "exit": 0,
+  "output": "RESTORED_BEHAVIOR old_parser_loses_good=True old_session_accepts_pre_request=True\n"
+}

@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "command": "git --version",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "git version 2.54.0.windows.1\n"
+    },
+    {
+      "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check 3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git ls-files --stage -- docs/audit/20261017-code-fixes/ROLLBACK.sh",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "100755 c0792efdbc201c4472c7fc11e8469d0477ff367a 0\tdocs/audit/20261017-code-fixes/ROLLBACK.sh\n"
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-fixes\\check_repair.py",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "REOPENED MODIFIED_FILE.json BYTES 13951 SHA256 6f2d33c3824a7b074fa0f3f130cecc9f07563faa0c8a3a148eea18ed0fb32e87\nREOPENED DIFF_FILE.patch BYTES 999943 SHA256 c8394489583c6726c20e7c3fecb40056927972672aac6bd85f83bac76756d62a\nREOPENED VERIFICATION.txt BYTES 129314 SHA256 c50c33964ec6d56f5d703189487f991f8bb92bf073e195661be4f4e3655c56b9\nREOPENED ROLLBACK.sh BYTES 229 SHA256 1a5320a3eb3c2551f3b52a9f3a1e00a58f6f3dfafa8377527e59d0629f3ecf38\nREPAIR_CHECK_PASS findings=5 files=38 regressions=19/19 ARM_checks=357 user_keil_preserved=1 active_source_exception=known_Keil_only hardware_IO=0\n"
+    }
+  ],
+  "history_original_bytes_preserved": true,
+  "known_unstaged_only": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "main_before": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5"
+}

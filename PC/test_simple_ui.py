@@ -187,7 +187,7 @@ class MotorLeaseBoundaryTests(unittest.TestCase):
         self.now=100.;self.v=self.a.vehicle;self.s=self.v.session
         self.a.ser=SimpleNamespace(is_open=True);self.a.serial_tx_queue=queue.Queue()
         self.a.pending.clear();self.a._pending_since.clear();self.s.jobs.clear()
-        self.s.clock=lambda:self.now;self.s.last_tick=self.now;self.s.lease_until=0;self.s.lease_source=None
+        self.s.clock=lambda:self.now;self.s.receipt_clock=lambda:self.now;self.s.last_tick=self.now;self.s.lease_until=0;self.s.lease_source=None
         self.s.transition=False;self.s.status=None;self.s.status_at=self.now
         self.v.duration.set('1');self.v.unlocked.set(False);self.a.motor_armed.set(False)
         self.v.clear_legacy_motion();self.v.firmware.flow.phase='idle'

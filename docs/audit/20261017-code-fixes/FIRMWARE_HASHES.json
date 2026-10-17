@@ -1,0 +1,56 @@
+[
+  {
+    "name": "F103_ARM_BOOT.hex",
+    "size": 14864,
+    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
+    "changed": false
+  },
+  {
+    "name": "F103_ARM_FIRST_INSTALL.hex",
+    "size": 69290,
+    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
+    "changed": false
+  },
+  {
+    "name": "F103_ARM_OTA.bin",
+    "size": 19348,
+    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
+    "changed": false
+  },
+  {
+    "name": "F103_IMU_BOOT.hex",
+    "size": 14864,
+    "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064",
+    "changed": true
+  },
+  {
+    "name": "F103_IMU_FIRST_INSTALL.hex",
+    "size": 156741,
+    "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23",
+    "changed": true
+  },
+  {
+    "name": "F103_IMU_OTA.bin",
+    "size": 50444,
+    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db",
+    "changed": true
+  },
+  {
+    "name": "F407_BOOT.hex",
+    "size": 9652,
+    "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1",
+    "changed": true
+  },
+  {
+    "name": "F407_FIRST_INSTALL.hex",
+    "size": 276879,
+    "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa",
+    "changed": true
+  },
+  {
+    "name": "F407_OTA.bin",
+    "size": 62240,
+    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654",
+    "changed": true
+  }
+]
