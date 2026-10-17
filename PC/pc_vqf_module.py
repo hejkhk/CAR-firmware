@@ -1713,6 +1713,7 @@ class App(tk.Tk):
         self.vehicle.connected()
 
     def _serial_tx_worker(self, token, serial_port, tx_queue):
+        flash_deadline = 0.0
         while True:
             try:
                 frame = tx_queue.get(timeout=0.1)
@@ -1723,6 +1724,12 @@ class App(tk.Tk):
             if frame is None or token != self.serial_open_token:
                 return
             try:
+                now = time.monotonic()
+                # F407单Bank擦除会暂停USB服务；只给合法本机BEGIN后的5s窗口扩展写等待。
+                # 即使用户取消，已提交的擦除也不会消失；STOP仍可排队，不承诺硬件即时执行。
+                if len(frame) == 22 and frame[2] == 0x40 and frame[4:8] == b"\x0e\x00\x40\x00":
+                    flash_deadline = now + 5.0
+                serial_port.write_timeout = max(0.5, flash_deadline - now)
                 serial_port.write(frame)
             except Exception as exc:
                 self.serial_tx_results.put((token, exc))
@@ -3876,6 +3883,29 @@ class App(tk.Tk):
                 self.handle(cmd, seq, payload, rx_pc_us)
         return frames.empty()
 
+    def _handle_serial_failure(self, title, error):
+        token = self.serial_open_token
+        if self.__dict__.get('_serial_error_token') == token:
+            return  # 同一连接TX/RX同时失败时只报告一次。
+        self._serial_error_token = token
+        vehicle = self.__dict__.get('vehicle')
+        controller = getattr(vehicle, 'firmware', None)
+        flow = getattr(controller, 'flow', None)
+        started = getattr(flow, 'wait_started', None)
+        package = getattr(flow, 'package', None)
+        # 只有收到真实激活ACK后的F407短重启窗口才免弹错误框；结果仍为未知，绝不自动重发。
+        expected_reset = (getattr(flow, 'activation_acknowledged', False) and
+                          getattr(flow, 'awaiting_install', False) and package and package['target'] == 0 and
+                          started is not None and 0 <= time.perf_counter()-started <= 15)
+        self.log(f"SERIAL ERROR: {error}")
+        if expected_reset:
+            self.close_serial(_final=True)
+            controller.progress.set('F407已接受安装并重启USB；请重新连接，等待读取新启动身份及镜像CRC，尚未判定成功。')
+            return
+        self.close_serial()
+        messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
+                             'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
+
     def poll(self):
         try:
             while True:
@@ -3891,13 +3921,7 @@ class App(tk.Tk):
                 except queue.Empty:
                     break
                 if token == self.serial_open_token:
-                    self.log(f"SERIAL TX ERROR: {tx_error}")
-                    self.close_serial()
-                    messagebox.showerror(
-                        "串口发送失败",
-                        f"设备没有及时接收数据，连接已安全关闭。\n\n{tx_error}\n\n"
-                        "请确认选择的是F103所连接的USB-TTL串口，并重新插拔后再试。",
-                    )
+                    self._handle_serial_failure("串口发送失败", tx_error)
 
             while True:
                 try:
@@ -3905,9 +3929,7 @@ class App(tk.Tk):
                 except queue.Empty:
                     break
                 if token == self.serial_open_token:
-                    self.log(f"SERIAL RX ERROR: {rx_error}")
-                    self.close_serial()
-                    messagebox.showerror("串口接收失败", str(rx_error))
+                    self._handle_serial_failure("串口接收失败", rx_error)
 
             self.drain_serial_frames()
 

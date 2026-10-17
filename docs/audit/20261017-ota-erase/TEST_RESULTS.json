@@ -1,0 +1,149 @@
+[
+  {
+    "label": "BASELINE_PC_292",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "....................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 292 tests in 16.918s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "FULL_BUILD",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "F407Project/Bootloader/build_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3420 APP_BYTES 62228 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "STRICT_RELEASE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "FULL_REGRESSIONS_17",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/run_regressions.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\full_regressions"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nREGRESSION_SUITE 17 FAILURES 0\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "PC_312_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "........................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 312 tests in 16.698s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "FLASH_WAIT_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "F407Project/Bootloader/tests/run_flash_wait_test.py",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\mmio_oo"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_ARM",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "F407Project/Bootloader/tests/run_handoff_test.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean",
+    "stdout": "{\"results\": [{\"node\": 0, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": []}, {\"node\": 1, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}], \"errors\": []}\nHANDOFF ARM 13/13 PASS\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "DELIVERY_CHECK",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/publish_firmware.py",
+      "--check"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "WEB_HANDOFF",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 26, \"local_links\": 20, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+]

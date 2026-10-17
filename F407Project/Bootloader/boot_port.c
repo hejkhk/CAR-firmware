@@ -17,8 +17,18 @@ static void begin_timing(uint32_t hz) {
 }
 #if defined(BOOT_F407) || !defined(BOOT_APPLICATION)
 static int flash_wait(void) {
+#if defined(BOOT_F407)
+ /* IRQ屏蔽期间SysTick不可靠；用已启用的DWT按真实CPU周期计时。
+  * x32擦128KiB的数据手册上限为2s，留4s预算；旧固定循环在实机约0.5s即误报。
+  * 16/168MHz均小于一次32位CYCCNT回绕周期，减法也覆盖起点跨回绕。 */
+ uint32_t start=DWT->CYCCNT,limit=cycles_per_ms*4000u;
+ while(FLASH->SR&FLASH_SR_BSY) {
+  if((uint32_t)(DWT->CYCCNT-start)>=limit) return 0;
+ }
+#else
  uint32_t attempts=10000000;
  while(FLASH->SR&FLASH_SR_BSY) { if(!--attempts) return 0; }
+#endif
 #if defined(BOOT_F407)
  return !(FLASH->SR&0xF2u);
 #else
@@ -71,18 +81,24 @@ int B_Erase(uint32_t a,uint32_t n) {
  else return 0;
  key=__get_PRIMASK();__disable_irq();B_FeedWatchdog();flash_unlock();ok=flash_wait();
  if(ok) { FLASH->CR=(2u<<8)|FLASH_CR_SER|(sector<<3);FLASH->CR|=FLASH_CR_STRT;ok=flash_wait(); }
- FLASH->CR=FLASH_CR_LOCK;cache_flush();if(!key) __enable_irq();return ok;
+ /* 超时且仍忙时不改控制寄存器、不复位缓存；保留失败返回及原IRQ状态。
+  * 不把“等待超时”当成已经取消了芯片内部擦写。 */
+ if(!(FLASH->SR&FLASH_SR_BSY)) { FLASH->CR=FLASH_CR_LOCK;cache_flush(); }
+ if(!key) __enable_irq();return ok;
 }
 int B_Write(uint32_t a,const void *data,uint32_t n) {
  const uint8_t *p=data;uint32_t word,key;int ok=1;
  if(!writable(a,n)) return 0;
- key=__get_PRIMASK();__disable_irq();flash_unlock();
+ key=__get_PRIMASK();__disable_irq();flash_unlock();ok=flash_wait();
  while(n&&ok) {
   if(!(a&3)&&n>=4) { memcpy(&word,p,4);FLASH->CR=(2u<<8)|FLASH_CR_PG;*(volatile uint32_t *)a=word;a+=4;p+=4;n-=4; }
   else { FLASH->CR=FLASH_CR_PG;*(volatile uint8_t *)a=*p++;a++;n--; }
   ok=flash_wait();B_FeedWatchdog();
  }
- FLASH->CR=FLASH_CR_LOCK;cache_flush();if(!key) __enable_irq();return ok;
+ /* 超时且仍忙时不改控制寄存器、不复位缓存；保留失败返回及原IRQ状态。
+  * 不把“等待超时”当成已经取消了芯片内部擦写。 */
+ if(!(FLASH->SR&FLASH_SR_BSY)) { FLASH->CR=FLASH_CR_LOCK;cache_flush(); }
+ if(!key) __enable_irq();return ok;
 }
 int B_UartRead(uint8_t *b,uint32_t ms) { (void)b;(void)ms;return 0; }
 int B_UartWrite(const uint8_t *b,uint32_t n) { (void)b;(void)n;return 0; }

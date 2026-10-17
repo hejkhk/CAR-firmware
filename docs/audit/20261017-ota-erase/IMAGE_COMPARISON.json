@@ -1,0 +1,105 @@
+{
+  "final_native_payloads_equal_installed_tested_build": true,
+  "package_version": 20261017,
+  "old_vs_new": {
+    "F103_ARM_BOOT.hex": {
+      "changed": false,
+      "before": {
+        "size": 14864,
+        "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
+      },
+      "after": {
+        "size": 14864,
+        "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
+      }
+    },
+    "F103_ARM_FIRST_INSTALL.hex": {
+      "changed": false,
+      "before": {
+        "size": 69290,
+        "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
+      },
+      "after": {
+        "size": 69290,
+        "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
+      }
+    },
+    "F103_ARM_OTA.bin": {
+      "changed": false,
+      "before": {
+        "size": 19348,
+        "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
+      },
+      "after": {
+        "size": 19348,
+        "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
+      }
+    },
+    "F103_IMU_BOOT.hex": {
+      "changed": false,
+      "before": {
+        "size": 14864,
+        "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed"
+      },
+      "after": {
+        "size": 14864,
+        "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed"
+      }
+    },
+    "F103_IMU_FIRST_INSTALL.hex": {
+      "changed": false,
+      "before": {
+        "size": 156516,
+        "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3"
+      },
+      "after": {
+        "size": 156516,
+        "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3"
+      }
+    },
+    "F103_IMU_OTA.bin": {
+      "changed": false,
+      "before": {
+        "size": 50364,
+        "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f"
+      },
+      "after": {
+        "size": 50364,
+        "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f"
+      }
+    },
+    "F407_BOOT.hex": {
+      "changed": true,
+      "before": {
+        "size": 9517,
+        "sha256": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73"
+      },
+      "after": {
+        "size": 9652,
+        "sha256": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95"
+      }
+    },
+    "F407_FIRST_INSTALL.hex": {
+      "changed": true,
+      "before": {
+        "size": 276585,
+        "sha256": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472"
+      },
+      "after": {
+        "size": 276855,
+        "sha256": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3"
+      }
+    },
+    "F407_OTA.bin": {
+      "changed": true,
+      "before": {
+        "size": 62180,
+        "sha256": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be"
+      },
+      "after": {
+        "size": 62228,
+        "sha256": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "activation_sent": false,
+  "breakpoint": "0x08021462",
+  "trace": [
+    {
+      "seq": 81,
+      "request": "03",
+      "response": "0003",
+      "elapsed_ms": 1.2999000027775764
+    },
+    {
+      "seq": 82,
+      "request": "0202",
+      "response": "0002",
+      "elapsed_ms": 0.8700999896973372
+    },
+    {
+      "seq": 83,
+      "request": "4000e4f200002c8d2e7c99283501",
+      "response": "0640",
+      "elapsed_ms": 1110.636799945496
+    }
+  ],
+  "FP_CTRL": "0x261",
+  "FP_COMP0": "0x88021461",
+  "halt_snapshot": {
+    "pc": "0x8021462",
+    "r0_return_from_flash_wait": 0,
+    "r4_sector": 6,
+    "FLASH_SR": "0x10000",
+    "FLASH_CR": "0x10232",
+    "since_start_ms": 605.5027999682352
+  },
+  "state_after": "State.RUNNING"
+}

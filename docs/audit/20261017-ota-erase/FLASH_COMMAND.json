@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\f407_connected\\flash_fixed.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "explicit user approval; current sole F407 ST-Link; freshly rebuilt checked FIRST_INSTALL HEX; 103-1 unpowered",
+  "stdout": "F407_PROGRAM_START sector erase, keep unwritten, no option writes\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\nF407_PROGRAM_PASS all 524288 bytes verified; options unchanged; reset started\n",
+  "stderr": "",
+  "exit_status": 0
+}

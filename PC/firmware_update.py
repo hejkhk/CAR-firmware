@@ -1,5 +1,6 @@
 """简洁升级入口；复用原会话，不另开串口，不绕过目标/版本/确认门禁。"""
 import hashlib
+import binascii
 import json
 import struct
 import time
@@ -167,6 +168,7 @@ class OneClickUpgrade(UpgradeFlow):
         self.install_authorization = None
         self.install_baseline = None
         self.wait_started = None
+        self.activation_acknowledged = False
 
     @property
     def awaiting_install(self):
@@ -188,6 +190,7 @@ class OneClickUpgrade(UpgradeFlow):
         if self.busy or self.session.stage is not None or self.session.transition:
             raise ValueError('已有烧录或模式切换正在进行，请等待结果。')
         self.wait_started = None
+        self.activation_acknowledged = False
         self.install_baseline = None
         package = dict(package, image=bytes(package['image']))
         validate_image(package['image'], package['target'], package['version'])
@@ -279,6 +282,7 @@ class OneClickUpgrade(UpgradeFlow):
         if self.phase == 'activate':
             self.install_authorization = None
             if str(value).startswith('已接受激活'):
+                self.activation_acknowledged = True
                 self.stage_generation = None
                 self.show('submitted', '安装请求已接受，等待设备重启并自动刷新版本供核验；F407可能需要重连USB。此回执不是烧录验收。')
             else:
@@ -429,7 +433,8 @@ class FirmwareController:
             if error:
                 self.vehicle.flash_text.set('启动状态读取失败：'+str(error)); return
             values = struct.unpack_from('<7I', payload, 2)
-            self.boot_status = dict(at=time.perf_counter(), state=values[0], current=values[1], pending=values[2])
+            self.boot_status = dict(at=time.perf_counter(), state=values[0], current=values[1], pending=values[2],
+                                    size=values[5], crc=values[6])
         self.vehicle.session.request(b'\x45', received)
 
     def resolve_wait(self):
@@ -458,7 +463,11 @@ class FirmwareController:
             valid = (info.get('f407_compatible') is True and baseline.get('boot', 0) and
                      info['boot'] != baseline['boot'] and info['build'] == version and
                      boot is not None and flow.wait_started <= boot['at'] <= now and now-boot['at'] <= 3 and
-                     boot['state'] == 0 and boot['current'] == version and boot['pending'] == 0)
+                     # B_Confirm保留new_version作历史信息；STABLE时它不等于未完成安装。
+                     # 同版本重装也必须核对实际current_size/current_crc，不能只凭日期判断成功。
+                     boot['state'] == 0 and boot['current'] == version and boot['pending'] in (0, version) and
+                     boot.get('size') == len(flow.package['image']) and
+                     boot.get('crc') == binascii.crc32(flow.package['image']))
         else:
             # 103-2旧诊断版本不绑定boot_id；不能拿网关旧缓存自动确认安装。
             valid = False
