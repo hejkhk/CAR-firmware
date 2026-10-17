@@ -1,5 +1,6 @@
 """版本盘点回归；所有离线测试均禁止打开物理串口。"""
 import struct
+import binascii
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -301,9 +302,10 @@ class GatewayInstallCompatibilityTests(unittest.TestCase):
         self.old_clock=self.v.clock;self.v.clock=lambda:101.
         self.a.ser=SimpleNamespace(is_open=True)
         self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
-        self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009)
+        from test_vehicle import ota_image
+        self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009,image=ota_image(0,20261009))
         self.c.flow.install_baseline=dict(boot=12,imu_boot=13);self.c.flow.wait_started=100.
-        self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0)
+        self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
 
     def tearDown(self):
         self.a.ser=None;self.v.clock=self.old_clock;self.v.reset(False)

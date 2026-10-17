@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_firmware_update.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline",
+  "stdout": "",
+  "stderr": "...EFFFF...........................................................................\n======================================================================\nERROR: test_boot_query_is_reachable_readonly_during_wait (test_firmware_update.ConsolidatedPanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_firmware_update.py\", line 548, in test_boot_query_is_reachable_readonly_during_wait\n    self.assertEqual((self.c.boot_status['size'],self.c.boot_status['crc']),(512,123))\nKeyError: 'size'\n\n======================================================================\nFAIL: test_confirmed_boot_missing_image_evidence_does_not_complete (test_firmware_update.ConsolidatedPanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_firmware_update.py\", line 528, in test_confirmed_boot_missing_image_evidence_does_not_complete\n    self.assertTrue(self.c.flow.awaiting_install)\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_confirmed_boot_wrong_image_crc_does_not_complete (test_firmware_update.ConsolidatedPanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_firmware_update.py\", line 520, in test_confirmed_boot_wrong_image_crc_does_not_complete\n    self.assertTrue(self.c.flow.awaiting_install)\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_confirmed_boot_wrong_image_size_does_not_complete (test_firmware_update.ConsolidatedPanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_firmware_update.py\", line 524, in test_confirmed_boot_wrong_image_size_does_not_complete\n    self.assertTrue(self.c.flow.awaiting_install)\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_confirmed_legacy_metadata_can_retain_current_candidate_version (test_firmware_update.ConsolidatedPanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_firmware_update.py\", line 516, in test_confirmed_legacy_metadata_can_retain_current_candidate_version\n    self.assertEqual(self.c.flow.phase,'complete')\nAssertionError: 'submitted' != 'complete'\n- submitted\n+ complete\n\n\n----------------------------------------------------------------------\nRan 83 tests in 4.350s\n\nFAILED (failures=4, errors=1)\n",
+  "exit_status": 1
+}

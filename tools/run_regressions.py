@@ -21,6 +21,7 @@ tests=[
  ('release_semantics',['tools/test_release.py']),
  ('link_boundaries',['tools/run_review_boundaries.py',str(root),str(out/'link_boundaries')]),
  ('stability',['F407Project/Tests/run_stability_review.py',str(root),'20261008']),
+ ('flash_wait',['F407Project/Bootloader/tests/run_flash_wait_test.py','--out',str(out/'flash_wait')]),
  ('boot',['F407Project/Bootloader/tests/run.py','boot']),
  ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
 ]

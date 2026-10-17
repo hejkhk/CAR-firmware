@@ -1,0 +1,21 @@
+{
+  "probes": [
+    "360051000C0000513751594E"
+  ],
+  "state": "State.RUNNING",
+  "idcode": "0x20030410",
+  "VTOR": "0x8002000",
+  "CFSR": "0x0",
+  "HFSR": "0x0",
+  "GPIOA_IDR": "0xd610",
+  "GPIOA_ODR": "0xa010",
+  "RCC_CFGR": "0x1d040a",
+  "RCC_CSR": "0x3",
+  "FLASH_SR": "0x0",
+  "USART1_SR": "0xc0",
+  "USART1_BRR": "0x9c",
+  "USART1_CR1": "0x201c",
+  "TIM1_CNT": "0x110b",
+  "flash_sha256": "e1324818ff67c7bb57449544730614081805e2c9f26c9c5c5c12878b9482eb94",
+  "options": "a55affffffffffffffffffffffffffff"
+}

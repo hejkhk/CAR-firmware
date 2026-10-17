@@ -1,0 +1,433 @@
+Changed branch: codex/ota-usb-diagnosis-20261017
+Baseline: main02fc5076956cf7c782cb130f3f10cea4899f639d
+Changed fields: F407 flash_wait=count loop -> DWT4s; B_Write initial wait; busy cleanup guard; PC F407 BEGIN USB write window5s/normal0.5s; confirmed current_size/current_crc; acknowledged-reset window15s and error dedup
+Original SHA256: {
+  "F407Project/Bootloader/boot_port.c": "460356dfd550513ac3240db969b0ed5b4d6b80601d5cc872dd67ccb3ba77dee8",
+  "PC/pc_vqf_module.py": "402f3f870fed2eb31d925d39992b6fd7e760190170375f63e62a7c2966a85741",
+  "README.md": "d1ed92d67553040a7562e4f1ae1ec57c0128a7bf67458e0f4465b9b910cbfe83",
+  "交接文档.md": "1f1a390569c522d5b4d6d9c705f04b07d390d1750c54c0b2d5bd566d51c6ceaa",
+  "修改.md": "7c9b1bda89d49a6bd9d3a958a8dbf18be70cfe60000797e4b591893c53e9a942",
+  "docs/网页上位机制作交接.md": "773878c3acf70f6c23027cbea5c7c3532e190addcc8bac105b5abdec71f7d187",
+  "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "f35e105d289c25e1067491a1cea33e3036503ea3ca65f63fe52ffb2a8d57020a",
+  "F407Project/Bootloader/release/BUILD_MANIFEST.json": "3dfbce9c604ebd0619d7bfbeac833a99b1ab758e58f33d327ccb73c4a6ded8a4",
+  "F407Project/Bootloader/release/F103_ARM_BOOT.hex": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
+  "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
+  "F407Project/Bootloader/release/F103_ARM_OTA.bin": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
+  "F407Project/Bootloader/release/F103_IMU_BOOT.hex": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
+  "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
+  "F407Project/Bootloader/release/F103_IMU_OTA.bin": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
+  "F407Project/Bootloader/release/F407_BOOT.hex": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73",
+  "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472",
+  "F407Project/Bootloader/release/F407_OTA.bin": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be",
+  "F407Project/Bootloader/release/SHA256.json": "212fa586d8a1353a4335081a1ed37c6d49de22700d5be2e43a9f40ae7f850d97",
+  "固件/BUILD_MANIFEST.json": "3dfbce9c604ebd0619d7bfbeac833a99b1ab758e58f33d327ccb73c4a6ded8a4",
+  "固件/README.md": "3c6d9cb8adc99fb5b666a9520f615304b1fa1a8ffc87ba312c81b18168267bdf",
+  "固件/SHA256.json": "2ebb5e621171cc209429444f900baf0985f1ef833b336df38bf6b0c68635f18f",
+  "固件/OTA/F103_ARM_OTA.bin": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
+  "固件/OTA/F103_IMU_OTA.bin": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
+  "固件/OTA/F407_OTA.bin": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be",
+  "固件/OTA/SHA256.json": "4893c375590d4432992545fdd4caeb1391f8f3199d15ededbbbabf84e53b970e",
+  "固件/STLink/F103_ARM_BOOT.hex": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
+  "固件/STLink/F103_ARM_FIRST_INSTALL.hex": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
+  "固件/STLink/F103_IMU_BOOT.hex": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
+  "固件/STLink/F103_IMU_FIRST_INSTALL.hex": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
+  "固件/STLink/F407_BOOT.hex": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73",
+  "固件/STLink/F407_FIRST_INSTALL.hex": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472",
+  "固件/STLink/SHA256.json": "94451ff279922c8dce43750ab86652171d42ae9c97ea95d5be43260fc9e5d115",
+  "tools/run_regressions.py": "fe0b39996335204107505c9976fcf8b4b447dc1841e59e338fd4f196f465a0ae",
+  "PC/firmware_update.py": "0dd0e56ee8ddc90256c21fe566bd3a8e5c85f21a8dfcfe44df06671632f30266",
+  "PC/test_firmware_update.py": "1e83c18c74499fbbdb3cb2d97688cdfca56f9204d554f662aa1949d478f814b3",
+  "PC/test_device_versions.py": "5cd7bbd9031bbd292507b6a41efccd28c10bfeb847953490ad921ebde402309b"
+}
+Physical F407 repaired after explicit user authorization; 103-1 unpowered. No movement enabled. Rollback only on isolated software/Flash files; active source and physical board retain repaired version.
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-ota-erase\MODIFIED_FILE.c
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-ota-erase\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-ota-erase\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-ota-erase\ROLLBACK.sh
+
+BASELINE_REAL_BOARD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\f407_connected\raw_stage.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: old board build20261009; checked package20261017; only candidate preparation, no activation
+LITERAL OUTPUT/RESULT:
+RESULT_LITERAL: FAILED_RuntimeError('DEVICE_RESULT_6')
+LAST_RESPONSE_LITERAL: 0640
+ELAPSED_MS: 1110.6877999845892
+LITERAL STDERR:
+RuntimeError: DEVICE_RESULT_6
+EXIT_STATUS: 1
+
+BASELINE_PC_292
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\baseline
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+LITERAL STDERR:
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 16.918s
+
+OK
+
+EXIT_STATUS: 0
+
+FULL_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3420 APP_BYTES 62228 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+STRICT_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+FULL_REGRESSIONS_17
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean --out C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\full_regressions
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 17 FAILURES 0
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+PC_312_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+LITERAL STDERR:
+........................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 312 tests in 16.698s
+
+OK
+
+EXIT_STATUS: 0
+
+FLASH_WAIT_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\mmio_oo
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+HANDOFF_ARM
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/tests/run_handoff_test.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\clean
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+{"results": [{"node": 0, "source": "hsi_pll", "result": "entry_contract_pass", "trace": []}, {"node": 1, "source": "hsi_pll", "result": "entry_contract_pass", "trace": ["REQUEST_HSI", "PLL_OFF", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 1, "source": "hse_pll", "result": "entry_contract_pass", "trace": ["REQUEST_HSI", "PLL_OFF", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 1, "source": "hsi", "result": "entry_contract_pass", "trace": ["DIVIDERS_RESET", "REQUEST_HSI", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 1, "stall": "hsi", "result": "blocked_before_jump"}, {"node": 1, "stall": "switch", "result": "blocked_before_jump"}, {"node": 1, "stall": "pll", "result": "blocked_before_jump"}, {"node": 2, "source": "hsi_pll", "result": "entry_contract_pass", "trace": ["REQUEST_HSI", "PLL_OFF", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 2, "source": "hse_pll", "result": "entry_contract_pass", "trace": ["REQUEST_HSI", "PLL_OFF", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 2, "source": "hsi", "result": "entry_contract_pass", "trace": ["DIVIDERS_RESET", "REQUEST_HSI", "DIVIDERS_RESET", "REQUEST_HSI"]}, {"node": 2, "stall": "hsi", "result": "blocked_before_jump"}, {"node": 2, "stall": "switch", "result": "blocked_before_jump"}, {"node": 2, "stall": "pll", "result": "blocked_before_jump"}], "errors": []}
+HANDOFF ARM 13/13 PASS
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+DELIVERY_CHECK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/publish_firmware.py --check
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+WEB_HANDOFF
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 26, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+PUBLISHER
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s tools -p test_publish_firmware.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+LITERAL STDERR:
+............
+----------------------------------------------------------------------
+Ran 12 tests in 2.501s
+
+OK
+
+EXIT_STATUS: 0
+
+PUBLISHER_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -OO -m unittest discover -s tools -p test_publish_firmware.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+LITERAL STDERR:
+............
+----------------------------------------------------------------------
+Ran 12 tests in 1.211s
+
+OK
+
+EXIT_STATUS: 0
+
+LAYOUT_UNIT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\固件
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_l7khnwok\103wit
+LAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_48yt_fuh\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_48yt_fuh\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_zpass57k_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_dnc92iwn_alias
+
+LITERAL STDERR:
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 2.069s
+
+OK
+
+EXIT_STATUS: 0
+
+LAYOUT_UNIT_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -OO -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\固件
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_xglwkifd\docs
+LAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_5f1nk3en\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_5f1nk3en\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_apekzwmu_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_jwij35tq_alias
+
+LITERAL STDERR:
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 5.393s
+
+OK
+
+EXIT_STATUS: 0
+
+LAYOUT_ARCHIVE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --manifest archive/INDEX.json
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+LAYOUT PASS: 17 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+HANDOFF_DOCS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 26, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+ROLLBACK_COMMAND
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261017-ota-erase\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\rollback_copy
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+ROLLBACK_COPY_PASS originals=36 added_removed=3 hardware_copy_restored=524288 active_source_and_device_unchanged
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+ROLLBACK_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\rollback_copy
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+F407 VERSION 20261017 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\rollback_copy
+INPUT: offline source/fixture, or exact real IO input described by command JSON
+LITERAL OUTPUT/RESULT:
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+LITERAL STDERR:
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 17.755s
+
+OK
+
+EXIT_STATUS: 0
+
+APPROVED_STLINK_INSTALL
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\f407_connected\flash_fixed.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: explicit user approval; current sole F407 ST-Link; freshly rebuilt checked FIRST_INSTALL HEX; 103-1 unpowered
+LITERAL OUTPUT/RESULT:
+F407_PROGRAM_START sector erase, keep unwritten, no option writes
+[---|---|---|---|---|---|---|---|---|----]
+[========================================]
+[---|---|---|---|---|---|---|---|---|----]
+[========================================]
+F407_PROGRAM_PASS all 524288 bytes verified; options unchanged; reset started
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+MODIFIED_REAL_PC_OTA
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_failure_20261017\f407_connected\pc_live_ota_clean_ui.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: second approved real F407 OTA; final reset error handler; expected normal reboot must produce zero error dialogs; 103-1 unpowered
+LITERAL OUTPUT/RESULT:
+{
+  "result": "PC_REAL_OTA_COMPLETE",
+  "duration_s": 18.708584900014102,
+  "before": {
+    "at": 834355.880318,
+    "boot": 352257532397355011,
+    "imu_boot": 0,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": false,
+    "imu_version": "0.0.0",
+    "imu_build": 0
+  },
+  "after": {
+    "at": 834371.141524,
+    "boot": 352257532397355012,
+    "imu_boot": 0,
+    "f407_compatible": true,
+    "version": "0.10.5",
+    "build": 20261017,
+    "imu_valid": false,
+    "imu_version": "0.0.0",
+    "imu_build": 0
+  },
+  "boot_status": {
+    "at": 834373.1447272,
+    "state": 0,
+    "current": 20261017,
+    "pending": 20261017,
+    "size": 62228,
+    "crc": 1840952894
+  },
+  "dialogs": [],
+  "callback_errors": [],
+  "hardware": "F407 only; 103-1 unpowered; real USB COM8; real Tk event dispatch hidden; user-approved installation; file chooser/confirmation supplied by test fixture"
+}
+
+LITERAL STDERR:
+
+EXIT_STATUS: 0
+
+STAGED_DIFF_FIRST_CHECK: exit2; audit patch context blank prefixes and 3 audit script EOF blank lines only. Regenerated patch with --unified=0 and removed audit-only extra EOF blanks. No production source change. Final explicit diff --check rerun required before commit.

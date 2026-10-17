@@ -16,11 +16,11 @@
     "size": 156516
   },
   "F407_BOOT.hex": {
-    "sha256": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73",
-    "size": 9517
+    "sha256": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95",
+    "size": 9652
   },
   "F407_FIRST_INSTALL.hex": {
-    "sha256": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472",
-    "size": 276585
+    "sha256": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3",
+    "size": 276855
   }
 }

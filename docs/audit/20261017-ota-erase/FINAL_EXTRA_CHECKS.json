@@ -1,0 +1,114 @@
+[
+  {
+    "label": "PUBLISHER",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_publish_firmware.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "stderr": "............\n----------------------------------------------------------------------\nRan 12 tests in 2.501s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "PUBLISHER_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools",
+      "-p",
+      "test_publish_firmware.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "stderr": "............\n----------------------------------------------------------------------\nRan 12 tests in 1.211s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "LAYOUT_UNIT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_l7khnwok\\103wit\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_48yt_fuh\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_48yt_fuh\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_zpass57k_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_dnc92iwn_alias\n",
+    "stderr": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 2.069s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "LAYOUT_UNIT_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_xglwkifd\\docs\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_5f1nk3en\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_5f1nk3en\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_apekzwmu_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_jwij35tq_alias\n",
+    "stderr": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 5.393s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "LAYOUT_ARCHIVE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "LAYOUT PASS: 17 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_DOCS",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 26, \"local_links\": 20, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+]

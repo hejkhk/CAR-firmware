@@ -1,0 +1,99 @@
+[
+  {
+    "cmd": 1,
+    "seq": 201,
+    "request": "6f74612d726561646f6e6c79",
+    "operation": "query_only",
+    "written": 20,
+    "write_ms": 0.20060001406818628,
+    "response_cmd": 129,
+    "response": "6f74612d726561646f6e6c79",
+    "elapsed_ms": 1.0746000334620476
+  },
+  {
+    "cmd": 64,
+    "seq": 202,
+    "request": "01",
+    "operation": "query_only",
+    "written": 9,
+    "write_ms": 0.09480002336204052,
+    "response_cmd": 192,
+    "response": "0001010099283501b9416d2900000000020000000000000000000000000000000000000000000000e7010000860300004a060000be03000089040000eb010000000000000000010000000000ff000000",
+    "elapsed_ms": 1.2208999833092093,
+    "status": {
+      "build": 20261017,
+      "time_us": 695026105,
+      "epoch": 2,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 0,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        902,
+        1610,
+        958,
+        1161,
+        491
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 255
+    }
+  },
+  {
+    "cmd": 64,
+    "seq": 203,
+    "request": "30",
+    "operation": "query_only",
+    "written": 9,
+    "write_ms": 0.12930005323141813,
+    "response_cmd": 192,
+    "response": "0030010000010000000000000800000000000000000014f3000014f30000",
+    "elapsed_ms": 0.5366000114008784,
+    "flash": {
+      "ready": 1,
+      "busy": 0,
+      "verified": 0,
+      "backend": 1,
+      "backend_name": "F407 内部 Flash",
+      "jedec": 0,
+      "capacity": 524288,
+      "errors": 0,
+      "generation": 0,
+      "staged": 62228,
+      "image_size": 62228
+    }
+  },
+  {
+    "cmd": 64,
+    "seq": 204,
+    "request": "45",
+    "operation": "query_only",
+    "written": 9,
+    "write_ms": 0.09439990390092134,
+    "response_cmd": 192,
+    "response": "0045000000009928350199283501000000009928350114f300003eb6ba6d",
+    "elapsed_ms": 1.9628999289125204
+  },
+  {
+    "cmd": 33,
+    "seq": 205,
+    "request": "01",
+    "operation": "query_only",
+    "written": 9,
+    "write_ms": 0.10359997395426035,
+    "response_cmd": 161,
+    "response": "00010104000a0502ff03000099283501040000005c78e3040000000000000000000000000000000000000000e800000103000014000000000000000002000000",
+    "elapsed_ms": 1.1358000338077545
+  }
+]

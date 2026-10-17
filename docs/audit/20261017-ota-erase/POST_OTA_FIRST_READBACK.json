@@ -1,0 +1,26 @@
+{
+  "state": "State.RUNNING",
+  "VTOR": "0x8020000",
+  "CFSR": "0x0",
+  "HFSR": "0x0",
+  "FLASH_SR": "0x0",
+  "app_equals_delivered_ota": true,
+  "candidate_equals_delivered_ota": true,
+  "backup_equals_previous_image": true,
+  "boot_region_unchanged": true,
+  "option_bytes_unchanged": true,
+  "image_size": 62228,
+  "image_crc": 1840952894,
+  "image_sha256": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96",
+  "latest_metadata": {
+    "address": "0x8008700",
+    "seq": 8,
+    "state": 0,
+    "current_size": 62228,
+    "current_crc": 1840952894,
+    "current_version": 20261017,
+    "new_version": 20261017,
+    "attempts": 0
+  },
+  "record_count": 8
+}

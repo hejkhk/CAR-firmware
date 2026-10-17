@@ -1,0 +1,5 @@
+[
+  "F407Project/Bootloader/tests/flash_wait_test.c",
+  "F407Project/Bootloader/tests/run_flash_wait_test.py",
+  "PC/test_ota_transport.py"
+]

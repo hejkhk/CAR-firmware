@@ -1,0 +1,150 @@
+{
+  "command": [
+    "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+    "--cpu=Cortex-M4",
+    "--fpu=SoftVFP",
+    "--c99",
+    "-O2",
+    "--split_sections",
+    "-DSTM32F407xx",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean\\F407Project\\Drivers\\CMSIS\\Include",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\clean\\F407Project\\Bootloader\\tests\\flash_wait_test.c",
+    "-o",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\mmio_oo\\flash_wait_test.axf"
+  ],
+  "compile_stdout": "",
+  "compile_stderr": "",
+  "cases": [
+    {
+      "name": "wait_1100ms_168",
+      "result": 1,
+      "ms": 1100,
+      "until": 1100,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1100
+    },
+    {
+      "name": "wait_1100ms_16",
+      "result": 1,
+      "ms": 1100,
+      "until": 1100,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1100
+    },
+    {
+      "name": "wait_1999ms",
+      "result": 1,
+      "ms": 1999,
+      "until": 1999,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1999
+    },
+    {
+      "name": "wait_wrap",
+      "result": 1,
+      "ms": 1100,
+      "until": 1100,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1100
+    },
+    {
+      "name": "wait_timeout",
+      "result": 0,
+      "ms": 4001,
+      "until": 5000,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 4001
+    },
+    {
+      "name": "wait_error",
+      "result": 0,
+      "ms": 50,
+      "until": 50,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 50
+    },
+    {
+      "name": "idle_ok",
+      "result": 1,
+      "ms": 1,
+      "until": 0,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1
+    },
+    {
+      "name": "erase_1100",
+      "result": 1,
+      "ms": 1101,
+      "until": 1101,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1101
+    },
+    {
+      "name": "erase_irq_already_masked",
+      "result": 1,
+      "ms": 1101,
+      "until": 1101,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 1101
+    },
+    {
+      "name": "erase_error",
+      "result": 0,
+      "ms": 51,
+      "until": 51,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 51
+    },
+    {
+      "name": "erase_timeout_no_cr_cleanup_while_busy",
+      "result": 0,
+      "ms": 4002,
+      "until": 5001,
+      "cr": 66098,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 4002
+    },
+    {
+      "name": "program_20ms",
+      "result": 1,
+      "ms": 21,
+      "until": 21,
+      "cr": 2147483648,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 21
+    },
+    {
+      "name": "program_timeout_no_cr_cleanup_while_busy",
+      "result": 0,
+      "ms": 4002,
+      "until": 5001,
+      "cr": 513,
+      "started": true,
+      "busy_control_writes": [],
+      "dwt_reads": 4002
+    }
+  ]
+}

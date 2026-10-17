@@ -1,5 +1,6 @@
 """简洁升级流程离线回归；不打开COM、不擦写实物。"""
 import hashlib
+import binascii
 import json
 import struct
 import tempfile
@@ -495,13 +496,36 @@ class ConsolidatedPanelTests(unittest.TestCase):
         with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
         self.assertTrue(self.c.flow.awaiting_install)
         for bad in ({'state':5},{'pending':8},{'current':8},{'at':99}):
-            self.c.boot_status=dict(at=101,state=0,current=7,pending=0,**{})
+            self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
             self.c.boot_status.update(bad)
             with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
             self.assertTrue(self.c.flow.awaiting_install)
-        self.c.boot_status=dict(at=101,state=0,current=7,pending=0)
+        self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
         with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
         self.assertEqual(self.c.flow.phase,'complete')
+
+    def confirmed_boot(self, **changes):
+        self.wait_fixture(0)
+        image=self.c.flow.package['image']
+        self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(image),crc=binascii.crc32(image))
+        self.c.boot_status.update(changes)
+        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
+
+    def test_confirmed_legacy_metadata_can_retain_current_candidate_version(self):
+        self.confirmed_boot(pending=7)
+        self.assertEqual(self.c.flow.phase,'complete')
+
+    def test_confirmed_boot_wrong_image_crc_does_not_complete(self):
+        self.confirmed_boot(crc=123)
+        self.assertTrue(self.c.flow.awaiting_install)
+
+    def test_confirmed_boot_wrong_image_size_does_not_complete(self):
+        self.confirmed_boot(size=1)
+        self.assertTrue(self.c.flow.awaiting_install)
+
+    def test_confirmed_boot_missing_image_evidence_does_not_complete(self):
+        self.confirmed_boot(size=None,crc=None)
+        self.assertTrue(self.c.flow.awaiting_install)
 
     def test_explicit_manual_resolution_is_local_and_cancel_does_nothing(self):
         self.wait_fixture(2)
@@ -521,6 +545,7 @@ class ConsolidatedPanelTests(unittest.TestCase):
         payload=b'\0\x45'+struct.pack('<7I',0,7,0,0,6,512,123)
         with patch('firmware_update.time.perf_counter',return_value=101):req.call_args.args[1](payload,None)
         self.assertEqual(self.c.boot_status['current'],7)
+        self.assertEqual((self.c.boot_status['size'],self.c.boot_status['crc']),(512,123))
 
 
 class FreshBaselineFlowTests(unittest.TestCase):

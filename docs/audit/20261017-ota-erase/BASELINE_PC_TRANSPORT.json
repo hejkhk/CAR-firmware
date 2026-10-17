@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_ota_transport.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline",
+  "input": "original production TX worker; new transport regression cases; no physical serial",
+  "stdout": "",
+  "stderr": "F...FFF..\n======================================================================\nFAIL: test_background_query_survives_1100ms_blackout (test_ota_transport.TransportTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_ota_transport.py\", line 31, in test_background_query_survives_1100ms_blackout\n    self.assertTrue(a.serial_tx_results.empty(),'background request must not disconnect during erase')\nAssertionError: False is not true : background request must not disconnect during erase\n\n======================================================================\nFAIL: test_only_f407_begin_opens_five_second_window (test_ota_transport.TransportTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_ota_transport.py\", line 28, in test_only_f407_begin_opens_five_second_window\n    a,p=self.run_tx([begin()],[100]);self.assertEqual(p.seen[0][1],5);self.assertTrue(a.serial_tx_results.empty())\nAssertionError: 0.5 != 5\n\n======================================================================\nFAIL: test_stop_has_remaining_window_even_if_stage_was_cancelled (test_ota_transport.TransportTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_ota_transport.py\", line 35, in test_stop_has_remaining_window_even_if_stage_was_cancelled\n    self.assertTrue(a.serial_tx_results.empty());self.assertEqual(p.seen[1][1],4)\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_window_expires_without_extending_on_queries (test_ota_transport.TransportTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\baseline\\PC\\test_ota_transport.py\", line 38, in test_window_expires_without_extending_on_queries\n    self.assertEqual([v for _,v in p.seen],[5,1,.5])\nAssertionError: Lists differ: [0.5, 0.5, 0.5] != [5, 1, 0.5]\n\nFirst differing element 0:\n0.5\n5\n\n- [0.5, 0.5, 0.5]\n?  --   ^^^\n\n+ [5, 1, 0.5]\n?     ^\n\n\n----------------------------------------------------------------------\nRan 9 tests in 0.006s\n\nFAILED (failures=4)\n",
+  "exit_status": 1
+}

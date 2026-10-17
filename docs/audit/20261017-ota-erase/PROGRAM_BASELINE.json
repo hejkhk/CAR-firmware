@@ -1,0 +1,22 @@
+{
+  "uid": "580033000851343039363234",
+  "original_sha256": "0d23fda75700b46ef3d311c9d05e294f8e58468fd1506ac247e1db279b0d2497",
+  "expected_sha256": "a7a8e89b542803830e5f0057e15954b72baaeea7f835d6ea1261bad2a0094edb",
+  "image_sha256": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3",
+  "hex_segments": [
+    [
+      134217728,
+      134221148
+    ],
+    [
+      134250496,
+      134283264
+    ],
+    [
+      134348800,
+      134411028
+    ]
+  ],
+  "user_approved": true,
+  "scope": "F407 Bootloader+application; keep_unwritten sector erase; no option byte writes"
+}

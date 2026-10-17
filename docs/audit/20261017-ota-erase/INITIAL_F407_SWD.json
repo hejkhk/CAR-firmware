@@ -1,0 +1,115 @@
+{
+  "probe": "510057000F0000513751594E",
+  "state": "State.RUNNING",
+  "idcode": "0x101f6413",
+  "uid": "580033000851343039363234",
+  "flash_kib": 512,
+  "VTOR": "0x8020000",
+  "CFSR": "0x0",
+  "HFSR": "0x0",
+  "FLASH_SR": "0x0",
+  "FLASH_CR": "0x80000000",
+  "FLASH_OPTCR": "0xfffaaed",
+  "GPIOC_MODER": "0x55",
+  "GPIOC_ODR": "0x3",
+  "RCC_CSR": "0x3",
+  "RTC_BKP1R": "0x0",
+  "USB_DCTL": "0x0",
+  "USB_DSTS": "0x1b706",
+  "flash_sha256": "6a1d1e3124bd5bcd91b17a1d88e0749166fdffc057e5dc722d3882b5e7016b82",
+  "two_readbacks_equal": true,
+  "options": "ffaa0055ffaa0055ffff0000ffff0000",
+  "candidate_first64": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "candidate_all_ff": true,
+  "valid_metadata_records": [
+    {
+      "address": "0x8008000",
+      "magic": 843142223,
+      "seq": 1,
+      "state": 0,
+      "current_size": 62180,
+      "current_crc": 1038122042,
+      "current_version": 20261009,
+      "new_size": 0,
+      "new_crc": 0,
+      "new_version": 0,
+      "backup_size": 0,
+      "backup_crc": 0,
+      "backup_version": 0,
+      "attempts": 0,
+      "config_generation": 0,
+      "config_length": 0,
+      "reserved": 0
+    },
+    {
+      "address": "0x8008100",
+      "magic": 843142223,
+      "seq": 2,
+      "state": 1,
+      "current_size": 62180,
+      "current_crc": 1038122042,
+      "current_version": 20261009,
+      "new_size": 62180,
+      "new_crc": 2083425580,
+      "new_version": 20261017,
+      "backup_size": 0,
+      "backup_crc": 0,
+      "backup_version": 0,
+      "attempts": 0,
+      "config_generation": 0,
+      "config_length": 0,
+      "reserved": 0
+    },
+    {
+      "address": "0x8008200",
+      "magic": 843142223,
+      "seq": 3,
+      "state": 1,
+      "current_size": 62180,
+      "current_crc": 1038122042,
+      "current_version": 20261009,
+      "new_size": 62180,
+      "new_crc": 2083425580,
+      "new_version": 20261017,
+      "backup_size": 0,
+      "backup_crc": 0,
+      "backup_version": 0,
+      "attempts": 0,
+      "config_generation": 0,
+      "config_length": 0,
+      "reserved": 0
+    }
+  ],
+  "boot_vs_20261017": {
+    "bytes_compared": 3372,
+    "different_bytes": 5,
+    "first16": [
+      [
+        "0x8000b74",
+        153,
+        145
+      ],
+      [
+        "0x8000b78",
+        44,
+        58
+      ],
+      [
+        "0x8000b79",
+        141,
+        124
+      ],
+      [
+        "0x8000b7a",
+        46,
+        224
+      ],
+      [
+        "0x8000b7b",
+        124,
+        61
+      ]
+    ]
+  },
+  "state_after_read": "State.RUNNING"
+}

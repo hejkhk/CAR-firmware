@@ -1,0 +1,9 @@
+{
+  "branch": "codex/ota-usb-diagnosis-20261017",
+  "baseline_head": "71b247cb7fae61372f98fccd7e6c8045854438e2",
+  "user_keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "source_and_image_worktree_diff": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "history_preserved": true
+}

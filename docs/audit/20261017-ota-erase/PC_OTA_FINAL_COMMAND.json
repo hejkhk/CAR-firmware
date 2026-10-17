@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\f407_connected\\pc_live_ota_clean_ui.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "second approved real F407 OTA; final reset error handler; expected normal reboot must produce zero error dialogs; 103-1 unpowered",
+  "stdout": "{\n  \"result\": \"PC_REAL_OTA_COMPLETE\",\n  \"duration_s\": 18.708584900014102,\n  \"before\": {\n    \"at\": 834355.880318,\n    \"boot\": 352257532397355011,\n    \"imu_boot\": 0,\n    \"f407_compatible\": true,\n    \"version\": \"0.10.5\",\n    \"build\": 20261017,\n    \"imu_valid\": false,\n    \"imu_version\": \"0.0.0\",\n    \"imu_build\": 0\n  },\n  \"after\": {\n    \"at\": 834371.141524,\n    \"boot\": 352257532397355012,\n    \"imu_boot\": 0,\n    \"f407_compatible\": true,\n    \"version\": \"0.10.5\",\n    \"build\": 20261017,\n    \"imu_valid\": false,\n    \"imu_version\": \"0.0.0\",\n    \"imu_build\": 0\n  },\n  \"boot_status\": {\n    \"at\": 834373.1447272,\n    \"state\": 0,\n    \"current\": 20261017,\n    \"pending\": 20261017,\n    \"size\": 62228,\n    \"crc\": 1840952894\n  },\n  \"dialogs\": [],\n  \"callback_errors\": [],\n  \"hardware\": \"F407 only; 103-1 unpowered; real USB COM8; real Tk event dispatch hidden; user-approved installation; file chooser/confirmation supplied by test fixture\"\n}\n",
+  "stderr": "",
+  "exit_status": 0
+}

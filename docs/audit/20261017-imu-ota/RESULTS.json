@@ -1,0 +1,163 @@
+[
+  {
+    "name": "BASELINE",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\verify_records.py",
+      "--expect",
+      "baseline",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\imu_ota_20261017\\baseline_copy"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "BASELINE_PASS docs=3 unwired_reset=false installed_build=20261009\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "MODIFIED",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\verify_records.py",
+      "--expect",
+      "modified",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "MODIFIED_OO",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\verify_records.py",
+      "--expect",
+      "modified",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "ROLLBACK",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\ROLLBACK.sh",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\imu_ota_20261017\\rollback_copy",
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "ROLLBACK_COPY_PASS docs=3 device_bytes=65536 build=20261009 physical_device_untouched\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "ROLLBACK_BASELINE",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\verify_records.py",
+      "--expect",
+      "baseline",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\imu_ota_20261017\\rollback_copy"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "BASELINE_PASS docs=3 unwired_reset=false installed_build=20261009\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "ACTIVE_STILL_MODIFIED",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-imu-ota\\verify_records.py",
+      "--expect",
+      "modified",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "MODIFIED_PASS reset=true ota=complete build=20261017 stable=0 poses=100/100 docs=3\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "RELEASE_CHECK",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_failure_20261017\\committed",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "input": "stored evidence and source/document files; no live hardware",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\r\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\r\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\r\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\r\n",
+    "exit_status": 0
+  },
+  {
+    "name": "PC_REGRESSION",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "input": "current production PC tests; no COM/SWD",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 312 tests in 14.735s\n\nOK\n",
+    "exit_status": 0,
+    "provenance": "already executed and exit 0 observed in this turn"
+  },
+  {
+    "name": "PC_REGRESSION_OO",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "input": "current production PC tests; no COM/SWD",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 312 tests in 14.437s\n\nOK\n",
+    "exit_status": 0,
+    "provenance": "already executed and exit 0 observed in this turn"
+  }
+]
