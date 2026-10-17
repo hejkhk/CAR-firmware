@@ -1,0 +1,70 @@
+{
+  "git_version": "git version 2.54.0.windows.1",
+  "target": "staged codex/pc-latency-20261016; exact final committed comparison also recorded in local VERIFICATION and PR",
+  "checks": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check",
+        "b0dd015156281d3f4abf4dc933d5699e42f22219"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--quiet",
+        "HEAD",
+        "--",
+        "F407Project",
+        "103wit",
+        "103arm",
+        ":!F407Project/MDK-ARM/F407Project.uvprojx"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261011-pr6-links/check_links.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 12 local references; repository targets exist; no obsolete PC entries\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-OO",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "merged_output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...........................................................................................................................................................\n----------------------------------------------------------------------\nRan 155 tests in 5.390s\n\nOK\n",
+      "exit_status": 0
+    }
+  ]
+}

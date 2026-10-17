@@ -1,0 +1,249 @@
+Changed branch: codex/consolidated-review-20261016
+Changed field: DeviceVersions.receive imu_valid = (p[38] == 1 and p[61] == 1 and bool(imu_boot))
+Original SHA256: {"PC/device_versions.py": "9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e", "PC/test_device_versions.py": "dcd5281e8f8eab9725b8ed2fd93495315084a35ddcab51496df820b9f857dfc2"}
+Restored status: independent rollback regains original compatibility bypass and 249 tests; active PC keeps compatibility gate.
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\MODIFIED_FILE.py
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\ROLLBACK.sh
+
+BASELINE_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\probe_compatibility.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+[{"compatibility_byte": 0, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 1, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 2, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 255, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}]
+BASELINE_COMPATIBILITY_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_TESTS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\baseline
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 249 tests in 9.490s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\probe_compatibility.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+[{"compatibility_byte": 0, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}, {"compatibility_byte": 1, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 2, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}, {"compatibility_byte": 255, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}]
+MODIFIED_COMPATIBILITY_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_TESTS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+............................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 252 tests in 10.730s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PROBE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\probe_compatibility.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+[{"compatibility_byte": 0, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}, {"compatibility_byte": 1, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 2, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}, {"compatibility_byte": 255, "imu_valid": false, "imu_version_displayed": false, "install_complete": false, "protocol_received": true}]
+MODIFIED_COMPATIBILITY_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_TESTS_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+............................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 252 tests in 12.646s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK_COMMAND
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+ROLLBACK_RESTORED 2 PC FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261016-pr16-compatibility\probe_compatibility.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+[{"compatibility_byte": 0, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 1, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 2, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}, {"compatibility_byte": 255, "imu_valid": true, "imu_version_displayed": true, "install_complete": true, "protocol_received": true}]
+BASELINE_COMPATIBILITY_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_TESTS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\rollback_copy
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+.........................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 249 tests in 11.279s
+
+OK
+
+EXIT_STATUS: 0
+
+CLEAN_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\clean
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\clean --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\full_regressions
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\clean
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 16 FAILURES 0
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_compatibility_20261016\clean
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 18, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_NEGATIVES[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 5.674s
+
+OK
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 18, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_NEGATIVES['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline protocol byte38=valid, byte61=compatible, fresh boot/build; physical COM prohibited
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 5.738s
+
+OK
+
+EXIT_STATUS: 0

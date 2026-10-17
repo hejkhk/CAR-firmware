@@ -1,0 +1,32 @@
+[
+  {
+    "case": "valid",
+    "accepted": true,
+    "error": null
+  },
+  {
+    "case": "archive_changed",
+    "accepted": false,
+    "error": "snapshot archive SHA256 mismatch"
+  },
+  {
+    "case": "missing_entry",
+    "accepted": false,
+    "error": "snapshot entries mismatch"
+  },
+  {
+    "case": "bad_file_hash",
+    "accepted": false,
+    "error": "snapshot file hash mismatch: README.md"
+  },
+  {
+    "case": "duplicate_entry",
+    "accepted": false,
+    "error": "snapshot entries mismatch"
+  },
+  {
+    "case": "path_escape",
+    "accepted": false,
+    "error": "snapshot path escapes fixture"
+  }
+]

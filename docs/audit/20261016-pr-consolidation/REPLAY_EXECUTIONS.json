@@ -1,0 +1,95 @@
+[
+  {
+    "label": "full_browser_20261011",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/replay/run_audit.py",
+      "--round",
+      "20261011",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\replay_20261011",
+      "--node",
+      "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "--playwright",
+      "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright",
+      "--browser",
+      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline; no physical COM/ST-Link",
+    "stdout": "supplied exit 0\nbackend exit 0\nbackend_optimized exit 0\nbrowser exit 0\nREPLAY 20261011 PASS FULL_BROWSER PINNED_SOURCE NO_DEVICE_IO\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "full_browser_20261013",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/replay/run_audit.py",
+      "--round",
+      "20261013",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\replay_20261013",
+      "--node",
+      "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "--playwright",
+      "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright",
+      "--browser",
+      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline; no physical COM/ST-Link",
+    "stdout": "supplied exit 0\nbackend exit 0\nbackend_optimized exit 0\nbrowser exit 0\nREPLAY 20261013 PASS FULL_BROWSER PINNED_SOURCE NO_DEVICE_IO\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "skip_browser_explicit",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/replay/run_audit.py",
+      "--round",
+      "20261013",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\replay_skip",
+      "--skip-browser"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline; no physical COM/ST-Link",
+    "stdout": "supplied exit 0\nbackend exit 0\nbackend_optimized exit 0\nREPLAY 20261013 PASS PYTHON_ONLY_BROWSER_SKIPPED PINNED_SOURCE NO_DEVICE_IO\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "six_probe_mutations",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/replay/check_probe_mutations.py",
+      "--script",
+      "docs/audit/20261013-web-recheck/check_backend.py",
+      "--source",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\replay_20261013\\sample",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\mutations\\RESULTS.json",
+      "--expect",
+      "caught"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline; no physical COM/ST-Link",
+    "stdout": "foreign_origin DETECTED\ntransaction_registered DETECTED\nrecord_stop_secured DETECTED\npending_deleted DETECTED\ntransport_stop_called DETECTED\nreceive_anchor_dropped DETECTED\nMUTATIONS 6 DETECTED 6\n",
+    "stderr": "2026-10-16 16:20:46,210 [INFO] tornado.access: 101 GET /api/v1/ws (127.0.0.1) 0.00ms\n2026-10-16 16:20:46,210 [WARNING] bridge_server: Rejecting unauthenticated WebSocket connection in LAN mode\n2026-10-16 16:20:46,212 [INFO] bridge_server: WebSocket client disconnected (127.0.0.1)\n2026-10-16 16:20:46,216 [INFO] controller_guard: Controller lease granted to A (local), epoch=1, lease=lease-1-1792138846\n2026-10-16 16:20:46,220 [INFO] controller_guard: Motion lease activated for 10.0 s (until +10.0s)\n2026-10-16 16:20:46,220 [INFO] tornado.access: 200 POST /api/v1/operation (127.0.0.1) 1.00ms\n2026-10-16 16:20:46,227 [INFO] telemetry_recorder: Started telemetry recording to C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr_consolidation_20261016\\mutations\\temp\\tmp36y4zmw1\\telemetry_20261016_162046.jsonl\n2026-10-16 16:20:46,227 [INFO] tornado.access: 200 POST /api/v1/record/start (127.0.0.1) 0.52ms\n2026-10-16 16:20:46,232 [WARNING] tornado.access: 401 POST /api/v1/record/stop (127.0.0.1) 1.00ms\n2026-10-16 16:20:46,339 [INFO] telemetry_recorder: Telemetry recording stopped. Frames written: 0, drops: 0, error: \n2026-10-16 16:20:46,343 [INFO] controller_guard: Controller lease granted to A (local), epoch=1, lease=lease-1-1792138846\n2026-10-16 16:20:46,344 [INFO] controller_guard: Motion lease activated for 10.0 s (until +10.0s)\n2026-10-16 16:20:46,347 [INFO] serial_transport: Serial transport closed and isolated\n2026-10-16 16:20:46,348 [INFO] tornado.access: 200 POST /api/v1/connect (127.0.0.1) 1.00ms\n",
+    "exit_status": 0
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "PC/device_versions.py": "3d45b7c67e6520d36c57dabba08248937eac3c03b2f8f2f031125950ebecee26",
+  "PC/firmware_update.py": "289ce24fe8349929374d8a73857b05ea89041203820c3d44446aba1b586d14d9",
+  "PC/pc_vqf_module.py": "472c93859fcccf987ceb4ac4e20892994a3df0b5d2a8c76ef6aab5b670d88f15",
+  "PC/test_device_versions.py": "0f63a55880b3e269511c8b00d1f8bb8e0589a3c3b5c620b37a6068ab4b3b4eac",
+  "PC/test_firmware_update.py": "c1c82fbfe0627b2da08d7904fad6aec2e288aafded5bdacb68fb48a76b33ce33",
+  "docs/audit/replay/run_audit.py": "66c1d19fb9e7802d533fa1fd373d223adb0f83201976bb360e6670b20b4a5d79",
+  "docs/audit/replay/test_run_audit.py": "a3e4f57db8cb7837e7c32f164e56a2b1780d143c388dcd5e0b0ea446125ff94a"
+}

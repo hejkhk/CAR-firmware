@@ -197,6 +197,14 @@ void B_Jump(void) {
  for(i=0;i<8;i++) {NVIC->ICER[i]=0xFFFFFFFF;NVIC->ICPR[i]=0xFFFFFFFF;}
 #if !defined(BOOT_F407)
  USART1->CR1=0;SPI1->CR1=0;
+ /* F103应用的SystemInit不复位RCC。先切回HSI，再关闭旧PLL，最后清分频/PLL配置；
+  * 否则HAL_RCC_OscConfig会拒绝把正在供SYSCLK的64MHz PLL改为应用的72MHz PLL。
+  * 不关闭LSI/IWDG；若时钟就绪异常则不跳应用，已启动的独立看门狗负责复位。 */
+ RCC->CR|=RCC_CR_HSION;while(!(RCC->CR&RCC_CR_HSIRDY)) {}
+ RCC->CFGR&=~RCC_CFGR_SW;while((RCC->CFGR&RCC_CFGR_SWS)!=RCC_CFGR_SWS_HSI) {}
+ RCC->CR&=~RCC_CR_PLLON;while(RCC->CR&RCC_CR_PLLRDY) {}
+ RCC->CFGR=0;SystemCoreClock=8000000u;
+ __DSB();__ISB();
 #endif
  SCB->VTOR=B_APP_ADDRESS;__DSB();__ISB();B_JumpAddress(B_APP_ADDRESS);
 }

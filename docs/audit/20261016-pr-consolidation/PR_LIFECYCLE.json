@@ -1,0 +1,239 @@
+{
+  "replacement_pr": {
+    "number": 16,
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/16",
+    "base": "main",
+    "head_branch": "codex/consolidated-review-20261016",
+    "source_fix_commit": "e6e47c49d2576d78a216022f73ae30d13da38f8f"
+  },
+  "old_prs": [
+    {
+      "number": 7,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "07c3c8b471a7cabcb03e8a44babee9599c113bbb",
+      "closed_at": "2026-10-16T09:33:56Z"
+    },
+    {
+      "number": 8,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+      "closed_at": "2026-10-16T09:33:58Z"
+    },
+    {
+      "number": 9,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+      "closed_at": "2026-10-16T09:33:59Z"
+    },
+    {
+      "number": 10,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "closed_at": "2026-10-16T09:34:05Z"
+    },
+    {
+      "number": 11,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+      "closed_at": "2026-10-16T09:34:07Z"
+    },
+    {
+      "number": 12,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+      "closed_at": "2026-10-16T09:34:08Z"
+    },
+    {
+      "number": 13,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "e2f070e614a2f3a15aca13847a0519d96631942a",
+      "closed_at": "2026-10-16T09:34:15Z"
+    },
+    {
+      "number": 14,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+      "closed_at": "2026-10-16T09:34:17Z"
+    },
+    {
+      "number": 15,
+      "state": "closed",
+      "merged": false,
+      "head_sha": "5b9d96df3e3ae12348bfb39035876e23ed50c567",
+      "closed_at": "2026-10-16T09:34:18Z"
+    }
+  ],
+  "review_threads": [
+    {
+      "pr": 7,
+      "comment_id": 4240287622,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYyt",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 7,
+      "comment_id": 4240287626,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYyx",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 7,
+      "comment_id": 4240287630,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYy0",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 8,
+      "comment_id": 4240431838,
+      "thread_id": "PRRT_kwDOU_sx5c6rKvPf",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088349,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxma",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088352,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxmd",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088355,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxmf",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043038,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fIm",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043046,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fIs",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043059,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fI0",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043067,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fI8",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043075,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fJE",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242346,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyzn",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242357,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyzv",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242367,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyz3",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989118,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEX",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989122,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEa",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989125,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEc",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 11,
+      "comment_id": 4291704559,
+      "thread_id": "PRRT_kwDOU_sx5c6tF-bb",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 13,
+      "comment_id": 4290054109,
+      "thread_id": "PRRT_kwDOU_sx5c6tCCWJ",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 13,
+      "comment_id": 4290054115,
+      "thread_id": "PRRT_kwDOU_sx5c6tCCWN",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 15,
+      "comment_id": 4291669254,
+      "thread_id": "PRRT_kwDOU_sx5c6tF4_x",
+      "replied": true,
+      "is_resolved": true
+    },
+    {
+      "pr": 15,
+      "comment_id": 4291669266,
+      "thread_id": "PRRT_kwDOU_sx5c6tF4_8",
+      "replied": true,
+      "is_resolved": true
+    }
+  ],
+  "main_merged": false,
+  "old_branches_deleted": false
+}

@@ -1,0 +1,19 @@
+{
+  "git_version": "git version 2.54.0.windows.1",
+  "base": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+  "head": "e6e47c49d2576d78a216022f73ae30d13da38f8f",
+  "argv": [
+    "git",
+    "-c",
+    "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+    "diff",
+    "--check",
+    "443f78a87e8e26f76a48c3d365879240ba644bd4",
+    "e6e47c49d2576d78a216022f73ae30d13da38f8f"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "complete immutable consolidation source head; final metadata commit checked again in GitHub comment",
+  "stdout": "",
+  "stderr": "",
+  "exit_status": 0
+}

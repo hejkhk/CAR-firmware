@@ -3,7 +3,7 @@ import queue
 import struct
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from vehicle_session import VehicleSession
 from pc_vqf_module import App
 from vehicle_ui import VehicleUI
@@ -100,6 +100,7 @@ class ReceiptDeadlineTests(unittest.TestCase):
         app.f407_check_sync_freshness = lambda now: None
         app.after = lambda *args: None
         panel = SimpleNamespace(app=app, session=s, arm_diag_until=0,
+                                versions=Mock(),version_text=Mock(),
                                 unlocked=SimpleNamespace(get=lambda: True),
                                 online=False, render_at=100,
                                 result=SimpleNamespace(set=lambda x: None))

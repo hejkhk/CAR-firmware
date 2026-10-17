@@ -1,23 +1,23 @@
 {
   "F103_ARM_BOOT.hex": {
-    "size": 14647,
-    "sha256": "fa25880c258cd4035a75a15d055a44bfde376c1de2bb64af35b60d028d63f41b"
+    "size": 14864,
+    "sha256": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69"
   },
   "F103_ARM_FIRST_INSTALL.hex": {
-    "size": 69073,
-    "sha256": "330dacd59b1ba534f3ad103d15ad8b6da5e8239ad5813af306710a176fdde7c3"
+    "size": 69290,
+    "sha256": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27"
   },
   "F103_ARM_OTA.bin": {
     "size": 19348,
     "sha256": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860"
   },
   "F103_IMU_BOOT.hex": {
-    "size": 14647,
-    "sha256": "9b9eff5f110173546120bc00661ac43043ad19c147208cc1f632484fa02710e7"
+    "size": 14864,
+    "sha256": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225"
   },
   "F103_IMU_FIRST_INSTALL.hex": {
-    "size": 156299,
-    "sha256": "e48d37d6cf9fd4f3139b224fd627176ff85d0d9a7e2f0a7191050eb7483b86db"
+    "size": 156516,
+    "sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6"
   },
   "F103_IMU_OTA.bin": {
     "size": 50364,

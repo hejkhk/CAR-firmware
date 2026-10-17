@@ -1,0 +1,56 @@
+[
+  {
+    "mutation": "foreign_origin",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 268, in _callTestMethod\n    result = method()\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 604, in post_coroutine\n    return self.io_loop.run_sync(\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\ioloop.py\", line 547, in run_sync\n    return future_cell[\"future\"].result()\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 161, in test_ws_auth_and_origin_fixed_but_lease_broadcast\n    self.fail('foreign-origin WebSocket unexpectedly connected')\nAssertionError: foreign-origin WebSocket unexpectedly connected\n"
+    ],
+    "errors": []
+  },
+  {
+    "mutation": "transaction_registered",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 268, in _callTestMethod\n    result = method()\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 136, in test_bad_epoch_token_and_no_ack\n    pending_before_reply=list(self.state.transport.pending);self.assertEqual(requests,[]);self.assertEqual(pending_before_reply,[])\nAssertionError: Lists differ: [(64, '1100000000000000000000000000000000')] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n(64, '1100000000000000000000000000000000')\n\n- [(64, '1100000000000000000000000000000000')]\n+ []\n"
+    ],
+    "errors": []
+  },
+  {
+    "mutation": "record_stop_secured",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 268, in _callTestMethod\n    result = method()\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 152, in test_record_auth_missing\n    stopped,_=self.post('/api/v1/record/stop',{},False);self.assertEqual(stopped.code,200)\nAssertionError: 401 != 200\n"
+    ],
+    "errors": []
+  },
+  {
+    "mutation": "pending_deleted",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 37, in test_short_sub_and_wrong_error_fixed\n    self.assertIn(7,t.pending)  # 无效帧不得吞掉事务，后续正确帧必须仍能完成。\nAssertionError: 7 not found in {}\n"
+    ],
+    "errors": []
+  },
+  {
+    "mutation": "transport_stop_called",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 268, in _callTestMethod\n    result = method()\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 146, in test_demo_switch_retains_holder_and_motion\n    self.assertEqual(r.code,200);self.assertTrue(self.state.guard.motion_active);self.assertEqual(app_stop.call_count,0);self.assertEqual(self.transport_stop_calls,[])\nAssertionError: Lists differ: ['STOP'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'STOP'\n\n- ['STOP']\n+ []\n"
+    ],
+    "errors": []
+  },
+  {
+    "mutation": "receive_anchor_dropped",
+    "tests": 1,
+    "detected": true,
+    "failures": [
+      "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\tornado\\testing.py\", line 268, in _callTestMethod\n    result = method()\n  File \"docs/audit/20261013-web-recheck/check_backend.py\", line 113, in test_receipt_anchor_fixed\n    out=events[0][1]['rx_us'];self.assertEqual(out,str(actual_input));note('read_anchor','FIXED',queued_rx_us=actual_input,rx_us=out,path='actual _rx_loop→drain_frames→extracted main.serial_tick→on_device_frame')\nAssertionError: '5500000' != '5000000'\n- 5500000\n? -\n+ 5000000\n?       +\n\n"
+    ],
+    "errors": []
+  }
+]

@@ -128,5 +128,14 @@ class MovedLinkTests(unittest.TestCase):
         self.assertEqual(main(['--root', str(self.root)]), 0)
 
 
+class PortableLinkTests(unittest.TestCase):
+    setUp = MovedLinkTests.setUp
+    write = MovedLinkTests.write
+
+    def test_windows_absolute_pcb_link_rejected_even_if_local_file_exists(self):
+        _,errors=self.write('[pcb](C:/Users/Administrator/Desktop/407/103-1-PCB.json)')
+        self.assertTrue(any('absolute local link' in e for e in errors),errors)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,374 @@
+[
+  {
+    "label": "BASELINE_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-motor-lease\\probe_motor_lease.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\baseline",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"motion_frame_count\": 22, \"optional_root_junctions_accepted\": [true, true], \"pc_lease_created\": false, \"second_unlock\": false, \"start_rejected\": false, \"still_repeating_past_1s\": true}\nBASELINE_MOTOR_LEASE_AND_OPTIONAL_ROOT_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "BASELINE_PC",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\baseline",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".........................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 265 tests in 13.431s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-motor-lease\\probe_motor_lease.py",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"motion_frame_count\": 0, \"optional_root_junctions_accepted\": [false, false], \"pc_lease_created\": false, \"second_unlock\": false, \"start_rejected\": true, \"still_repeating_past_1s\": false}\nMODIFIED_MOTOR_LEASE_AND_OPTIONAL_ROOT_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PC",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "..........................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 282 tests in 21.086s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_LAYOUT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case__hqndybr\\tools\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_zh3b4xyc\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_zh3b4xyc\\validation_runs\n",
+    "stderr": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.318s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PROBE_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-motor-lease\\probe_motor_lease.py",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"motion_frame_count\": 0, \"optional_root_junctions_accepted\": [false, false], \"pc_lease_created\": false, \"second_unlock\": false, \"start_rejected\": true, \"still_repeating_past_1s\": false}\nMODIFIED_MOTOR_LEASE_AND_OPTIONAL_ROOT_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_PC_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": "..........................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 282 tests in 16.137s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "MODIFIED_LAYOUT_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_elt23qo8\\tools\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_4x7mg0zk\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\tidy_case_4x7mg0zk\\validation_runs\n",
+    "stderr": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.492s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_COMMAND",
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-motor-lease\\ROLLBACK.sh",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy",
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "ROLLBACK_RESTORED 6 PC/AUDIT FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_PROBE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261016-pr16-motor-lease\\probe_motor_lease.py",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"motion_frame_count\": 22, \"optional_root_junctions_accepted\": [true, true], \"pc_lease_created\": false, \"second_unlock\": false, \"start_rejected\": false, \"still_repeating_past_1s\": true}\nBASELINE_MOTOR_LEASE_AND_OPTIONAL_ROOT_BEHAVIOR_CONFIRMED\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_PC",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".........................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 265 tests in 15.348s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "ROLLBACK_LAYOUT",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-workspace-tidy",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\rollback_copy\\validation_runs\\tidy_case_3ex7vew8\\F407Project\nLAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\n",
+    "stderr": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.259s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "CLEAN_BUILD",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "F407Project/Bootloader/build_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\clean",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "CLEAN_FULL_REGRESSIONS",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/run_regressions.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\clean",
+      "--out",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\full_regressions"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\clean",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nboot EXIT 0\nstorage EXIT 0\nREGRESSION_SUITE 16 FAILURES 0\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "CLEAN_RELEASE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/check_release.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_motor_lease_20261016\\clean",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_CHECK[]",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 25, \"local_links\": 19, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_NEGATIVES[]",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-web-handoff",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "",
+    "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.985s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_CHECK['-OO']",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-web-handoff/check_handoff.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 25, \"local_links\": 19, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+    "stderr": "",
+    "exit_status": 0
+  },
+  {
+    "label": "HANDOFF_NEGATIVES['-OO']",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-web-handoff",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "",
+    "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.051s\n\nOK\n",
+    "exit_status": 0
+  },
+  {
+    "label": "ACTIVE_LAYOUT_AND_ARCHIVES",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline DEBUG ACK status gap; one unlock; repeat speed; 1-second UI duration; actual TX queue; optional root junctions; physical COM prohibited",
+    "stdout": "LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "stderr": "",
+    "exit_status": 0
+  }
+]

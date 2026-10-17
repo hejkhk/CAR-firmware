@@ -1,0 +1,133 @@
+Branch: codex/device-versions-20261016
+Base: e2f070e614a2f3a15aca13847a0519d96631942a
+Fields/behavior changed: automatic runtime application versions/builds; distinct package version; readonly connected/tick queries, freshness/boot/connection gates; ARM cache explicitly unverified.
+Workspace/cwd: C:\Users\Administrator\Desktop\407
+No MCU/shared source, release, user Keil, motion, reset or Flash write changes.
+Original SHA256 preserved in ORIGINAL_SHA256.json and public INTEGRITY.json.
+Four artifacts:
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\ROLLBACK.sh
+
+BASELINE
+Exact normalized process command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs\device_versions_20261016\transaction.py BASELINE
+Input: baseline saved PC183; modified active PC213 and existing LIVE.json; rollback isolated copies only
+Literal stdout/result: BASELINE PASS: PC183; original UI has no automatic device-version inventory
+Exit status: 0
+Nested commands and literal outputs:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\baseline_PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent/original PC or active PC, GUI tests mock COM",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".......................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 183 tests in 6.765s\n\nOK\n",
+    "exit": 0
+  }
+]
+
+MODIFIED
+Exact normalized process command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs\device_versions_20261016\transaction.py MODIFIED
+Input: baseline saved PC183; modified active PC213 and existing LIVE.json; rollback isolated copies only
+Literal stdout/result: MODIFIED PASS: PC213 normal/-OO; automatic COM8 F4070.10.5/IMU1.1.8/ARM offline; read-only
+Exit status: 0
+Nested commands and literal outputs:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent/original PC or active PC, GUI tests mock COM",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 8.610s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent/original PC or active PC, GUI tests mock COM",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 8.360s\n\nOK\n",
+    "exit": 0
+  }
+]
+
+ROLLBACK
+Exact normalized process command: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 validation_runs/device_versions_20261016/transaction.py ROLLBACK
+Input: baseline saved PC183; modified active PC213 and existing LIVE.json; rollback isolated copies only
+Literal stdout/result: ROLLBACK PASS: isolated original PC183 and document hashes restored; active inventory retained; hardware unchanged
+Exit status: 0
+Nested commands and literal outputs:
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\rollback_PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "independent/original PC or active PC, GUI tests mock COM",
+    "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+    "stderr": ".......................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 183 tests in 7.092s\n\nOK\n",
+    "exit": 0
+  }
+]
+
+ROLLBACK outer executable command (actually tested): & "C:\Program Files\Git\bin\bash.exe" validation_runs/device_versions_20261016/ROLLBACK.sh
+Restored behavior/status: independent copy initialized from modified PC, newly added two modules removed, originals restored byte-for-byte; original PC183 passes; original UI has no inventory. Active PC remains changed. Hardware unchanged.
+LIVE command: & "C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe" -B -X utf8 validation_runs\device_versions_20261016\live_inventory.py
+LIVE input: physical COM8 after user closed old GUI, automatically connect existing App; no manual version query, readonly command whitelist, no pose stream.
+Literal LIVE stdout/result: LIVE PASS: COM8 automatic F407 0.10.5 / IMU 1.1.8 / ARM offline; read-only; no pose stream or OTA
+LIVE exit status: 0
+Initial fixture failures and limitations are disclosed in README; not counted as passes.
+Artifact re-open verification:
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\MODIFIED_FILE.zip: 282168 bytes, SHA256 9fce842996a22c4b99199273b9b13a0d100bea4c7ca6349501d26a0f73ad12bc
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\DIFF_FILE.patch: 149200 bytes, SHA256 bc10b95729062072f30dc1ad5c9aa77782c12254e72fac8634935f5a3df0433e
+C:\Users\Administrator\Desktop\407\validation_runs\device_versions_20261016\ROLLBACK.sh: 213 bytes, SHA256 79562ed59db7d09f10f0d31fef8c2e50c2bd6cb4c092555cedf075cc9c2e1b0c
+MODIFIED_FILE.zip: reopened all 12 members and compared exact active file bytes: PASS
+DIFF_FILE.patch: reopened, valid UTF8 diff header; ROLLBACK.sh: reopened, executable bash tested exit0; VERIFICATION.txt: reopened after writing.

@@ -1,0 +1,29 @@
+{
+  "crc_test": {
+    "input_ascii": "123456789",
+    "result_hex": "29B1"
+  },
+  "vectors": [
+    {
+      "name": "ECHO-handshake",
+      "cmd": 1,
+      "seq": 254,
+      "payload_hex": "53544d33322d47573f",
+      "frame_hex": "AA 55 01 FE 09 00 53 54 4D 33 32 2D 47 57 3F C3 94"
+    },
+    {
+      "name": "RTOS-status",
+      "cmd": 64,
+      "seq": 1,
+      "payload_hex": "01",
+      "frame_hex": "AA 55 40 01 01 00 01 C1 51"
+    },
+    {
+      "name": "RTOS-STOP",
+      "cmd": 64,
+      "seq": 2,
+      "payload_hex": "03",
+      "frame_hex": "AA 55 40 02 01 00 03 5F EA"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "baseline": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+  "branch": "codex/web-handoff-20261011",
+  "state": "offline documentation/PC checks and copy rollback passed; no hardware operation",
+  "records": [
+    {
+      "phase": "BASELINE",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "input": "current main 443f78a PC test_*.py; no hardware",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.142s\n\nOK\n",
+      "exit": 0,
+      "history_sha256": "26cffcb1af6162243ad7ab6038a5868701afb3b0dd65279fd0293e1e3ff0cffd",
+      "local_uv_sha256": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01"
+    },
+    {
+      "phase": "MODIFIED-doc",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py"
+      ],
+      "input": "main443f78a PC unchanged; web migration specification and disposable negative fixtures",
+      "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 18, \"local_links\": 17, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "phase": "MODIFIED-doc-OO",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-OO",
+        "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py"
+      ],
+      "input": "main443f78a PC unchanged; web migration specification and disposable negative fixtures",
+      "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 18, \"local_links\": 17, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "phase": "MODIFIED-PC",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "input": "main443f78a PC unchanged; web migration specification and disposable negative fixtures",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.166s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "phase": "MODIFIED-doc-tests",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs\\audit\\20261011-web-handoff",
+        "-p",
+        "test_*.py"
+      ],
+      "input": "main443f78a PC unchanged; web migration specification and disposable negative fixtures",
+      "stdout": "",
+      "stderr": "........\n----------------------------------------------------------------------\nRan 8 tests in 3.719s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "phase": "INTEGRITY",
+      "input": "all baseline tracked files including user local uvprojx; history suffix",
+      "result": "3639 original tracked files compared; only README.md/交接文档.md/修改.md changed; PC/firmware/release bytes and local uvprojx unchanged; historical suffix identical",
+      "exit": 0
+    },
+    {
+      "phase": "ROLLBACK",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\web_handoff_20261011\\rollback.ps1",
+        "-Root",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\web_handoff_20261011\\rollback_copy"
+      ],
+      "input": "independent modified document copy only; original PC/firmware never modified",
+      "stdout": "ROLLBACK PASS: 3 original documents restored; 7 added files removed; source/firmware untouched; root=C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\web_handoff_20261011\\rollback_copy\n",
+      "stderr": "",
+      "exit": 0,
+      "restored_behavior": "Original three documentation files byte-identical; seven added specification/audit files absent from independent copy; live modified handoff remains; original PC/firmware untouched."
+    },
+    {
+      "phase": "FINAL-document",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py"
+      ],
+      "input": "staged web specification, PC baseline unchanged",
+      "stdout": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 18, \"local_links\": 17, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n",
+      "stderr": "",
+      "exit": 0
+    },
+    {
+      "phase": "FINAL-tests-OO",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-OO",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs\\audit\\20261011-web-handoff",
+        "-p",
+        "test_*.py"
+      ],
+      "input": "staged web specification, PC baseline unchanged",
+      "stdout": "",
+      "stderr": "........\n----------------------------------------------------------------------\nRan 8 tests in 3.955s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "phase": "FINAL-diff",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "input": "staged web specification, PC baseline unchanged",
+      "stdout": "",
+      "stderr": "",
+      "exit": 0
+    }
+  ]
+}

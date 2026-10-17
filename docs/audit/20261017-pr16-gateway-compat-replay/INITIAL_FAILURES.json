@@ -1,0 +1,54 @@
+{
+  "reason": "Baseline git archive omits ignored validation_runs; original replay tests require it before tempfile creation. Test fixture setup repaired; production code unchanged for this repair.",
+  "executions": [
+    {
+      "label": "BASELINE_REPLAY",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/audit/replay",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline",
+      "input": "offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD",
+      "stdout": "",
+      "stderr": "EEE\n======================================================================\nERROR: test_real_timeout_has_persisted_partial_output (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 28, in test_real_timeout_has_persisted_partial_output\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmpwnolohw2'\n\n======================================================================\nERROR: test_spawn_failure_is_not_pass (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 35, in test_spawn_failure_is_not_pass\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmp_3_9ce8v'\n\n======================================================================\nERROR: test_timeout_retains_argv_partial_bytes_and_exit (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 17, in test_timeout_retains_argv_partial_bytes_and_exit\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmp1zowamru'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (errors=3)\n",
+      "exit_status": 1
+    },
+    {
+      "label": "ROLLBACK_PC",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy",
+      "input": "offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...............................................................E....................................................F.....................................................................................................................................................................\n======================================================================\nERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\test_firmware_update.py\", line 46, in test_real_bundled_files_are_valid_not_just_named_bin\n    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\firmware_update.py\", line 23, in read_image\n    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')\nValueError: 请选择存在的 OTA.bin 文件，不是文件夹。\n\n======================================================================\nFAIL: test_confirm_once_auto_detects_target_and_version (test_firmware_update.PanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\test_firmware_update.py\", line 360, in test_confirm_once_auto_detects_target_and_version\n    ask.assert_called_once();begin.assert_called_once()\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\unittest\\mock.py\", line 908, in assert_called_once\n    raise AssertionError(msg)\nAssertionError: Expected 'askyesno' to have been called once. Called 0 times.\n\n----------------------------------------------------------------------\nRan 282 tests in 14.458s\n\nFAILED (failures=1, errors=1)\n",
+      "exit_status": 1
+    }
+  ],
+  "rollback_repair": "Partial rollback fixture omitted committed release packages required by two existing PC tests. Extract original committed release subtree; no code assertions changed.",
+  "precommit_check": {
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check",
+    "exit_status": 2,
+    "literal_output": "docs/audit/20261017-pr16-gateway-compat-replay/VERIFICATION.txt:539: new blank line at EOF.",
+    "repair": "Removed redundant final blank line from evidence serialization only; production code/tests unchanged. Final full committed checks rerun after commit."
+  }
+}

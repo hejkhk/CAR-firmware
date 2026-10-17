@@ -1,0 +1,191 @@
+[
+  {
+    "pr": 7,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+    "head": "07c3c8b471a7cabcb03e8a44babee9599c113bbb",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "443f78a87e8e26f76a48c3d365879240ba644bd4",
+      "07c3c8b471a7cabcb03e8a44babee9599c113bbb"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 8,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+    "head": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "443f78a87e8e26f76a48c3d365879240ba644bd4",
+      "1ecb98ab5f9875443df00ba46d691a76331f055f"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 9,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+    "head": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "1ecb98ab5f9875443df00ba46d691a76331f055f",
+      "ac733c470f613855845ac04cbf1dfc5c8a73bc5f"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 10,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+    "head": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+      "d31073d5bb5279dfb18c1733a3573f370c70d7fc"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 11,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+    "head": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "b0dd015156281d3f4abf4dc933d5699e42f22219"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 12,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+    "head": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "b0dd015156281d3f4abf4dc933d5699e42f22219",
+      "c14604b541f9ff706a1585c05b446ea57e7938a2"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 13,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+    "head": "e2f070e614a2f3a15aca13847a0519d96631942a",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "c14604b541f9ff706a1585c05b446ea57e7938a2",
+      "e2f070e614a2f3a15aca13847a0519d96631942a"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 14,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "e2f070e614a2f3a15aca13847a0519d96631942a",
+    "head": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "e2f070e614a2f3a15aca13847a0519d96631942a",
+      "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  },
+  {
+    "pr": 15,
+    "git_version": "git version 2.54.0.windows.1",
+    "base": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+    "head": "5b9d96df3e3ae12348bfb39035876e23ed50c567",
+    "argv": [
+      "git",
+      "-c",
+      "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+      "diff",
+      "--check",
+      "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+      "5b9d96df3e3ae12348bfb39035876e23ed50c567"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+    "stdout": "",
+    "stderr": "",
+    "exit_status": 0,
+    "head_preserved_in_merge_91c69fa_exit": 0
+  }
+]

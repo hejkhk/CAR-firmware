@@ -1,7 +1,7 @@
 import sys,unittest,struct,time
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import pc_vqf_module as m
 import vehicle_ui as ui
@@ -89,10 +89,11 @@ class AdditionalBoundaryChecks(unittest.TestCase):
 
  def test_arm_status_ui_uses_validated_receive_stamp(self):
   panel=SimpleNamespace(session=SimpleNamespace(response_received_at=10.01,lease_source=None),
-    result=Sink(),arm_text=Sink(),actual=[Sink() for _ in range(6)])
+    versions=Mock(),response_rx_us=10_010_000,result=Sink(),arm_text=Sink(),actual=[Sink() for _ in range(6)])
   with patch.object(ui.vp,'decode_arm',return_value={'q':[0]*6,'dq':[0]*6,'fault':0x40}):
    ui.VehicleUI.event(panel,'response',(0x24,b'',None))
   self.assertEqual(panel.arm_at,10.01)
+  panel.versions.arm_status.assert_called_once_with(panel.arm,10.01)
 
  def record(self,node,boot):
   p=bytearray(sample(node,0x20));struct.pack_into('<Q',p,12,boot);return p
@@ -122,9 +123,10 @@ class AdditionalBoundaryChecks(unittest.TestCase):
  def test_reconnect_resets_boot_generation_guard(self):
   panel=self.panel();ui.VehicleUI.telemetry(panel,100,self.record(1,43))
   panel.session=SimpleNamespace(disconnect=lambda:None,request=lambda p:None)
-  panel.arm_diag=Sink();panel.inbox=ui.TelemetryInbox()
+  panel.arm_diag=Sink();panel.inbox=ui.TelemetryInbox();panel.versions=Mock();panel.version_text=Sink()
   ui.VehicleUI.connected(panel)
   self.assertIsNone(panel.arm_record_boot);self.assertFalse(panel.snapshots)
+  panel.versions.reset.assert_called_once_with(connected=True)
   ui.VehicleUI.telemetry(panel,200,self.record(1,42))
   self.assertEqual(panel.arm_record_boot,42)
 

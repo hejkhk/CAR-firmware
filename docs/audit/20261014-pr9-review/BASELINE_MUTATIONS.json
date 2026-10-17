@@ -1,0 +1,37 @@
+[
+  {
+    "mutation": "foreign_origin",
+    "tests": 1,
+    "detected": false,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "mutation": "transaction_registered",
+    "tests": 1,
+    "detected": false,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "mutation": "record_stop_secured",
+    "tests": 1,
+    "detected": false,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "mutation": "pending_deleted",
+    "tests": 1,
+    "detected": false,
+    "failures": [],
+    "errors": []
+  },
+  {
+    "mutation": "transport_stop_called",
+    "tests": 1,
+    "detected": false,
+    "failures": [],
+    "errors": []
+  }
+]

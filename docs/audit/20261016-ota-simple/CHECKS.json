@@ -1,0 +1,47 @@
+{
+  "base": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+  "branch": "codex/ota-simple-20261016",
+  "checks": [
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--quiet",
+        "HEAD",
+        "--",
+        "F407Project",
+        "103wit",
+        "103arm",
+        ":!F407Project/MDK-ARM/F407Project.uvprojx"
+      ],
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "docs/audit/20261011-pr6-links/check_links.py"
+      ],
+      "stdout": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 13 local references; repository targets exist; no obsolete PC entries\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "python -B -X utf8 -OO -m unittest discover -s PC -p test_*.py",
+      "merged_output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.......................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 183 tests in 9.827s\n\nOK\n",
+      "exit_status": 0
+    }
+  ],
+  "source_sha256": {
+    "PC/firmware_update.py": "73548e0b08056d39b5ee96bbf6b2d99fe00b6d74475c70e5662d06c88c4c9091",
+    "PC/vehicle_ui.py": "2f443bf0186dd8edd59ef79075c33d7859acbba3549e3ab59bebe3bc9d390d5c",
+    "PC/simple_ui.py": "87d1e1437cb34126830f5d5110694729a3527b754a75b10e1a7ca4db758389f3",
+    "PC/test_firmware_update.py": "c6c670d27150c1092f17ebdf592de88974ada17164be32971ea14c9f72ffa7e9"
+  },
+  "user_keil_hash": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "real_OTA_validated": false
+}

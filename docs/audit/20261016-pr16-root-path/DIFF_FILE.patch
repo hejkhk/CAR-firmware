@@ -1,0 +1,113 @@
+diff --git a/docs/audit/20261011-workspace-tidy/check_layout.py b/docs/audit/20261011-workspace-tidy/check_layout.py
+index bdcc6b8..8ee134e 100644
+--- a/docs/audit/20261011-workspace-tidy/check_layout.py
++++ b/docs/audit/20261011-workspace-tidy/check_layout.py
+@@ -19,0 +20,11 @@ def require(ok, message):
++def checked_root_path(root):
++    # 必须保留原始路径的每一级；resolve/abspath先消除junction或“..”会漏检。
++    path = Path(root)
++    if not path.is_absolute():
++        path = Path.cwd() / path
++    for entry in reversed((path, *path.parents)):
++        reject_reparse(entry)
++    require(path.is_dir(), 'root is not a directory: ' + str(path))
++    return path.resolve()
++
++
+@@ -20,0 +32 @@ def check_root(root):
++    root = checked_root_path(root)
+@@ -97 +109 @@ def main(argv=None):
+-    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[3])
++    parser.add_argument('--root', type=Path, default=Path(__file__).parents[3])
+@@ -100 +111,0 @@ def main(argv=None):
+-    root = args.root.resolve()
+@@ -101,0 +113 @@ def main(argv=None):
++        root = checked_root_path(args.root)
+diff --git a/docs/audit/20261011-workspace-tidy/test_layout.py b/docs/audit/20261011-workspace-tidy/test_layout.py
+index d8ce24a..dfe4eb9 100644
+--- a/docs/audit/20261011-workspace-tidy/test_layout.py
++++ b/docs/audit/20261011-workspace-tidy/test_layout.py
+@@ -144 +144 @@ class ActiveEntryReparseTests(unittest.TestCase):
+-                         {self.root/name for name in CORE_DIRS|CORE_FILES})
++                         {self.root/name for name in CORE_DIRS|CORE_FILES} | {self.root, *self.root.parents})
+@@ -174,0 +175,80 @@ class OptionalRootTests(unittest.TestCase):
++class RepositoryRootPathTests(unittest.TestCase):
++    setUp = LayoutTests.setUp
++
++    def junction(self, target):
++        import contextlib, os, subprocess
++        @contextlib.contextmanager
++        def fixture():
++            if os.name != 'nt': self.skipTest('Windows integration')
++            link = self.root.parent / (self.root.name + '_alias')
++            cp = subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(target)], capture_output=True)
++            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
++            try: yield link
++            finally: os.rmdir(link)  # 已知junction自身，不递归删除目标。
++        return fixture()
++
++    def copied_checker(self):
++        import shutil
++        p = self.root / 'docs/audit/20261011-workspace-tidy/check_layout.py'
++        p.parent.mkdir(parents=True)
++        shutil.copyfile(Path(__file__).with_name('check_layout.py'), p)
++        return p
++
++    def cli(self, checker, args=(), cwd=None):
++        import subprocess, sys
++        cp = subprocess.run([sys.executable, '-B', '-X', 'utf8', str(checker), *map(str, args)],
++                            cwd=cwd, capture_output=True, text=True)
++        self.assertNotIn('Traceback', cp.stderr)
++        return cp
++
++    def test_explicit_root_junction_rejected_by_api_and_cli(self):
++        with self.junction(self.root) as link:
++            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(link)
++            cp = self.cli(Path(__file__).with_name('check_layout.py'), ['--root', link])
++            self.assertEqual(cp.returncode, 1)
++            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
++            self.assertIn(str(link), cp.stdout)
++
++    def test_ancestor_junction_rejected_before_resolve(self):
++        with self.junction(self.root.parent) as link:
++            root = link / self.root.name
++            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(root)
++            self.assertEqual(main(['--root', str(root)]), 1)
++
++    def test_default_root_from_file_preserves_junction(self):
++        checker = self.copied_checker()
++        with self.junction(self.root) as link:
++            cp = self.cli(link / checker.relative_to(self.root))
++            self.assertEqual(cp.returncode, 1)
++            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
++
++    def test_relative_root_preserves_junction(self):
++        with self.junction(self.root) as link:
++            cp = self.cli(Path(__file__).with_name('check_layout.py').absolute(),
++                          ['--root', link.name], self.root.parent)
++            self.assertEqual(cp.returncode, 1)
++            self.assertIn('LAYOUT FAIL: reparse point:', cp.stdout)
++
++    def test_dot_dot_cannot_erase_junction_component(self):
++        with self.junction(self.root) as link:
++            root = link / '..' / self.root.name
++            with self.assertRaisesRegex(ValueError, 'reparse point'): check_root(root)
++            self.assertEqual(main(['--root', str(root)]), 1)
++
++    def test_missing_root_reports_failure_not_traceback(self):
++        cp = self.cli(Path(__file__).with_name('check_layout.py'), ['--root', self.root / 'missing'])
++        self.assertEqual(cp.returncode, 1)
++        self.assertIn('LAYOUT FAIL:', cp.stdout)
++
++    def test_ordinary_relative_root_still_allowed(self):
++        cp = self.cli(Path(__file__).with_name('check_layout.py').absolute(),
++                      ['--root', self.root.name], self.root.parent)
++        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
++        self.assertIn('LAYOUT PASS:', cp.stdout)
++
++    def test_ordinary_default_root_still_allowed(self):
++        cp = self.cli(self.copied_checker())
++        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
++        self.assertIn('LAYOUT PASS:', cp.stdout)
++
++

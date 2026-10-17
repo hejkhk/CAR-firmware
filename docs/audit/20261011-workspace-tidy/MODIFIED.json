@@ -1,0 +1,169 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "--manifest",
+      "archive/INDEX.json"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-workspace-tidy",
+      "-p",
+      "test_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\n..........\n----------------------------------------------------------------------\nRan 10 tests in 0.061s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-workspace-tidy",
+      "-p",
+      "test_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\n..........\n----------------------------------------------------------------------\nRan 10 tests in 0.063s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "PC",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................\n----------------------------------------------------------------------\nRan 122 tests in 1.360s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "tools/test_pc_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.817s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261011-pr6-links",
+      "-p",
+      "test_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LOCAL LINK FAIL: no moved PC Markdown documents found\nLOCAL LINK FAIL: missing required installation document: F407Project/IMU联动与同步验收-20261003.md\nLOCAL LINK FAIL: 103wit\\README_模块使用.md: not root PC entry: PC/run_pc.bat\n103wit\\README_模块使用.md: not root PC entry: PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 2 local references; repository targets exist; no obsolete PC entries\nLOCAL LINK FAIL: F407Project\\IMU联动与同步验收-20261003.md: obsolete PC entry: 103wit/PC\nLOCAL LINK PASS: 6 PC/installation Markdown documents; 1 local references; repository targets exist; no obsolete PC entries\n..................\n----------------------------------------------------------------------\nRan 18 tests in 0.074s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "docs/audit/20261011-pr6-links/check_links.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "LOCAL LINK PASS: 6 PC/installation Markdown documents; 9 local references; repository targets exist; no obsolete PC entries\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "docs/audit/20261009-workspace",
+      "-p",
+      "test_*.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "......................\n----------------------------------------------------------------------\nRan 22 tests in 6.763s\n\nOK\n",
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "-OO",
+      "docs/audit/20261009-workspace/check_records.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "RECORD CHECK PASS: 11 immutable historical records; migration 96/122 tests; F407 readback and 11 samples; current docs consistent; no hardware operation\n",
+    "exit": 0
+  }
+]

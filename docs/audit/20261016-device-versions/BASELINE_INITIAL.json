@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\baseline_PC",
+    "-p",
+    "test_*.py"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "independent baseline PC; serial mocked by GUI tests",
+  "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+  "stderr": ".................E.........E...........................................................................................................................................................\n======================================================================\nERROR: test_default_imu_and_no_io_on_open (test_firmware_update.DialogTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\baseline_PC\\test_firmware_update.py\", line 146, in test_default_imu_and_no_io_on_open\n    self.assertEqual(self.d.package['target'], 1)\nTypeError: 'NoneType' object is not subscriptable\n\n======================================================================\nERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\baseline_PC\\test_firmware_update.py\", line 45, in test_real_bundled_files_are_valid_not_just_named_bin\n    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\device_versions_20261016\\baseline_PC\\firmware_update.py\", line 22, in read_image\n    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')\nValueError: 请选择存在的 OTA.bin 文件，不是文件夹。\n\n----------------------------------------------------------------------\nRan 183 tests in 7.153s\n\nFAILED (errors=2)\n",
+  "exit": 1
+}

@@ -1,0 +1,270 @@
+{
+  "baseline": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+  "branch": "codex/f103-boot-clock-20261016",
+  "handoff": [
+    {
+      "label": "BASELINE",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Bootloader/tests/run_handoff_test.py --build-dir C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\baseline_build",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\baseline_build",
+      "stdout": "{\"results\": [{\"node\": 0, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": []}], \"errors\": [{\"node\": 1, \"source\": \"hsi_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 1, \"source\": \"hse_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 1, \"source\": \"hsi\", \"stall\": null, \"error\": \"software core clock not reset\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"hsi\", \"error\": \"clock not ready but application entered\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"switch\", \"error\": \"clock not ready but application entered\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"pll\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 2, \"source\": \"hse_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 2, \"source\": \"hsi\", \"stall\": null, \"error\": \"software core clock not reset\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"hsi\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"switch\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"pll\", \"error\": \"clock not ready but application entered\"}]}\nHANDOFF ARM 1/13 PASS\n",
+      "stderr": "",
+      "exit_status": 1
+    },
+    {
+      "label": "BASELINE_OO",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO F407Project/Bootloader/tests/run_handoff_test.py --build-dir C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\baseline_build",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\baseline_build",
+      "stdout": "{\"results\": [{\"node\": 0, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": []}], \"errors\": [{\"node\": 1, \"source\": \"hsi_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 1, \"source\": \"hse_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 1, \"source\": \"hsi\", \"stall\": null, \"error\": \"software core clock not reset\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"hsi\", \"error\": \"clock not ready but application entered\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"switch\", \"error\": \"clock not ready but application entered\"}, {\"node\": 1, \"source\": \"hsi_pll\", \"stall\": \"pll\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 2, \"source\": \"hse_pll\", \"stall\": null, \"error\": \"old PLL remains SYSCLK at application entry\"}, {\"node\": 2, \"source\": \"hsi\", \"stall\": null, \"error\": \"software core clock not reset\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"hsi\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"switch\", \"error\": \"clock not ready but application entered\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"stall\": \"pll\", \"error\": \"clock not ready but application entered\"}]}\nHANDOFF ARM 1/13 PASS\n",
+      "stderr": "",
+      "exit_status": 1
+    },
+    {
+      "label": "MODIFIED",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Bootloader/tests/run_handoff_test.py --build-dir C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace\\F407Project\\Bootloader\\build",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace\\F407Project\\Bootloader\\build",
+      "stdout": "{\"results\": [{\"node\": 0, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": []}, {\"node\": 1, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}], \"errors\": []}\nHANDOFF ARM 13/13 PASS\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "label": "MODIFIED_OO",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO F407Project/Bootloader/tests/run_handoff_test.py --build-dir C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace\\F407Project\\Bootloader\\build",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace\\F407Project\\Bootloader\\build",
+      "stdout": "{\"results\": [{\"node\": 0, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": []}, {\"node\": 1, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 1, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 1, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"source\": \"hsi_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hse_pll\", \"result\": \"entry_contract_pass\", \"trace\": [\"REQUEST_HSI\", \"PLL_OFF\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"source\": \"hsi\", \"result\": \"entry_contract_pass\", \"trace\": [\"DIVIDERS_RESET\", \"REQUEST_HSI\", \"DIVIDERS_RESET\", \"REQUEST_HSI\"]}, {\"node\": 2, \"stall\": \"hsi\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"switch\", \"result\": \"blocked_before_jump\"}, {\"node\": 2, \"stall\": \"pll\", \"result\": \"blocked_before_jump\"}], \"errors\": []}\nHANDOFF ARM 13/13 PASS\n",
+      "stderr": "",
+      "exit_status": 0
+    }
+  ],
+  "regressions": [
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Bootloader/tests/run.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "\nARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Tests/run_pps_tests.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Tests/run_sync_test.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Tests/run_bridge_tests.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 103arm/Tests/run_node_tests.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "\nARM_NODE production ARM_ASSERTIONS 356 RESULT 0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 F407Project/Tests/run_stability_review.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.017s\n\nOK\n\nREVIEW stability DETECTED_FAILURES 0\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...........................................................................................................................................\n----------------------------------------------------------------------\nRan 139 tests in 11.051s\n\nOK\n",
+      "exit_status": 0
+    }
+  ],
+  "package_comparison": {
+    "changed_artifacts": [
+      "F103_ARM_BOOT.hex",
+      "F103_ARM_FIRST_INSTALL.hex",
+      "F103_IMU_BOOT.hex",
+      "F103_IMU_FIRST_INSTALL.hex"
+    ],
+    "all_three_ota_bins_identical": true,
+    "F407_boot_first_install_identical": true,
+    "application_version_unchanged": 20261009,
+    "reason": "Only F103 boot handoff code changes; preserve installed app CRC/NOR journal association"
+  },
+  "build_input": {
+    "workspace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\build_workspace",
+    "user_keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+    "build_keil_sha256": "5a9aaf56deca8e54ab8b46314181d28f21185aa20a32dbaa9ec94a9a95d1c6d2",
+    "group_order_only": true,
+    "user_file_changed": false,
+    "copied_files": 3483
+  },
+  "initial_errors": [
+    "unicorn absent from default Python; reused existing workspace test_deps via PYTHONPATH",
+    "initial MMIO read hook signature mismatch corrected before baseline results",
+    "standalone boot compile HSI_VALUE undefined; use explicit F103 internal HSI 8000000u; full rebuild repeated, final 3 apps/3 boot zero errors/warnings"
+  ],
+  "hardware_summary": {
+    "normal_resets": 3,
+    "soak_seconds": 60.42200000002049,
+    "tick_start": 3368,
+    "tick_end": 63765,
+    "core_clock_hz": 72000000,
+    "boot_id_unchanged": true,
+    "faults_zero": true,
+    "w25_storage_ready_confirmed": true,
+    "imu_samples_start": 335,
+    "imu_samples_end": 6376,
+    "imu_valid_all": true,
+    "i2c_read_failures": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "uart_errors": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pps_sequences": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pps_errors": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pps_input_observed": false,
+    "scope": "SWD normal reset/startup + >60s live IMU/W25 readiness; no power cut, no full OTA upload/activate/rollback, no F407-PC-PPS alignment acceptance"
+  },
+  "fresh_index": [
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 tools/check_release.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\fresh_index",
+      "stdout": "F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+      "stderr": "",
+      "exit_status": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\f103_boot_clock_20261016\\fresh_index",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...........................................................................................................................................\n----------------------------------------------------------------------\nRan 139 tests in 4.145s\n\nOK\n",
+      "exit_status": 0
+    }
+  ],
+  "source_guard": {
+    "strict_source_diff": [
+      "F407Project/MDK-ARM/F407Project.uvprojx"
+    ],
+    "user_keil_preserved": true,
+    "all_other_source_inputs_match_manifest": true,
+    "source_count": 3161
+  },
+  "flash_installation": {
+    "BASELINE": {
+      "identity": {
+        "probe": "360051000C0000513751594E",
+        "idcode": "0x20030410",
+        "cpuid": "0x412fc230",
+        "uid": "000000000000000000000000",
+        "flash_kib": 128,
+        "options": "a55affffffffffffffffffffffffffff"
+      },
+      "original_sha256": "42ee1828e3799c1c44d84249c6c4932c6be40bac7226db3148d7464f6ec22b59",
+      "expected_sha256": "c50edaf59a2180df9089d01eef14dfb74659cebc1574903089dc1221afa68705",
+      "package_sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6",
+      "segments": [
+        [
+          134217728,
+          134223000
+        ],
+        [
+          134225920,
+          134276284
+        ]
+      ],
+      "changed_bytes": 3348,
+      "output": "BASELINE PASS: two 131072-byte reads match; original Flash/options backed up; IMU complete package verified",
+      "exit_status": 0
+    },
+    "MODIFIED": {
+      "output": "MODIFIED PASS: 103-1 complete image programmed/readback verified; application RUNNING_CONFIRMED",
+      "exit_status": 0,
+      "application_started": true,
+      "application_confirmed": true
+    },
+    "ROLLBACK": {
+      "output": "ROLLBACK PASS: isolated copy restored to original Flash SHA256; physical 103-1 retains complete installed image",
+      "exit_status": 0,
+      "device_rollback_tested": false
+    },
+    "FINAL_STATE": {
+      "readback_sha256": "c50edaf59a2180df9089d01eef14dfb74659cebc1574903089dc1221afa68705",
+      "matches_programmed_expected": true,
+      "options_unchanged": true,
+      "VTOR": "0x8002000",
+      "SystemCoreClock": 72000000,
+      "uwTick": 389326,
+      "confirmed": 1,
+      "CFSR": 0,
+      "HFSR": 0
+    }
+  }
+}

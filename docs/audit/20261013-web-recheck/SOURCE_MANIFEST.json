@@ -1,0 +1,126 @@
+{
+  "bridge/__init__.py": {
+    "bytes": 48,
+    "sha256": "79f8ca2e468d5f485df3e94bee6b88c271713c89ad214a1cb4eada1a61613146"
+  },
+  "bridge/controller_guard.py": {
+    "bytes": 8322,
+    "sha256": "a25ac5d67872e6c25dca521cd34f0763c3d8fc79fdc3c62bee75d54b2a26bd09"
+  },
+  "bridge/mock_device.py": {
+    "bytes": 18735,
+    "sha256": "0f7b087ad7859ba32b67cdb2bd1afc5907a32acfe96b241863c004cb1b728fff"
+  },
+  "bridge/serial_transport.py": {
+    "bytes": 18318,
+    "sha256": "af2c45b28171310487b43022c4ddf7a97e18655ee80e18bf38f45823acb12d43"
+  },
+  "bridge/server.py": {
+    "bytes": 22752,
+    "sha256": "6a3fbce3a0815ac37a62228d71eb797b3858af387e2611f42bfbd3546e771d2e"
+  },
+  "bridge/telemetry_recorder.py": {
+    "bytes": 5538,
+    "sha256": "51484f25198c18daccf235c05834309bce744d5f2690d3f859d6053e908848a0"
+  },
+  "README.md": {
+    "bytes": 4607,
+    "sha256": "ea9ed76daeaaae4fce0ec4a3fdfaa1607b19e341bd7afb90ddbf825d4035adf5"
+  },
+  "run_web.bat": {
+    "bytes": 720,
+    "sha256": "584cdcb9104b33d9d5ffc6f95016464d76ef3d9a8fe6cfc80d6f6aa6925d7944"
+  },
+  "tests/test_audit_defects.py": {
+    "bytes": 16335,
+    "sha256": "15714f1b06eaf58a161c0730b7754d19890de7ad72ce648717d78d4c1b519b5c"
+  },
+  "tests/test_bridge_codec.py": {
+    "bytes": 2844,
+    "sha256": "5123b84b8891d3fe60b397c9bf0c981a0aa647bb68bd59dddc7f01b3b13870c5"
+  },
+  "tests/test_controller_guard.py": {
+    "bytes": 2582,
+    "sha256": "46f6ea96d6e83ffd0a96787ef4ee35dfd7b3f104fb4aecab116bd81a30e79775"
+  },
+  "tests/test_timestamp_drain.py": {
+    "bytes": 1890,
+    "sha256": "3a19f6c615b126218f34dbf838d9f4fe887f8ac7f70da6c0001597f682167b6a"
+  },
+  "web/css/components.css": {
+    "bytes": 5533,
+    "sha256": "0d482ff8ffd64baa8e45c95f04ac299fcfae76098e1be871f28e07de56978f96"
+  },
+  "web/css/horizon.css": {
+    "bytes": 2050,
+    "sha256": "6254503978fd6980782f13754f5c3a12dfea03da69f271c810f89722293057c1"
+  },
+  "web/css/layout.css": {
+    "bytes": 7058,
+    "sha256": "33e8a5b2b5641aafd2b5c4b83b1c2fbe8b2460c51b8e26b317c9f59de4ef3261"
+  },
+  "web/css/variables.css": {
+    "bytes": 1509,
+    "sha256": "2ab2bbae0d146c07c4f34fb08840aeed03a2998d5627f4ff909f21fbd73e905e"
+  },
+  "web/index.html": {
+    "bytes": 4151,
+    "sha256": "2ec6f04460ae23a215f1f4f05253b2762e2eba6e0902292cd05c4213f16ef075"
+  },
+  "web/js/app.js": {
+    "bytes": 3985,
+    "sha256": "df8dbc351cbf51c2cfd4a8c4884b9cddc17713ec811d612cd66a921fd517d4f5"
+  },
+  "web/js/core/controller.js": {
+    "bytes": 3927,
+    "sha256": "ae5d46b8664dc0c6174d2d99034a74f2515d89b1ca746cf035efc70db3e2a11a"
+  },
+  "web/js/core/store.js": {
+    "bytes": 17443,
+    "sha256": "a800983cf1889e4bfb0fd4a83062582a407b6f48a06e41ce88f631bcfc992859"
+  },
+  "web/js/core/ws_client.js": {
+    "bytes": 3772,
+    "sha256": "a62c0da4bda0bdc12f584d68488a1e494d6b9dc22ee9c57e9dfd24cdecaaab8d"
+  },
+  "web/js/views/view_conn.js": {
+    "bytes": 9858,
+    "sha256": "046a92792d41bf33939993dc4e04f800fbd1f218208f6c80e392c122f2184733"
+  },
+  "web/js/views/view_f407.js": {
+    "bytes": 8762,
+    "sha256": "4477ba166742f95bb099a58b52f8f118d7a5ceb000b21acd9ce921c819b2882c"
+  },
+  "web/js/views/view_jy.js": {
+    "bytes": 11992,
+    "sha256": "5c783c76776e67f07042791c3d04bfe6e51384f7216a7864c97dffbcb1e7388a"
+  },
+  "web/js/views/view_motor.js": {
+    "bytes": 12146,
+    "sha256": "24cd5a8ba6dae614631040b2903bb2280ea45c7ca23604020a8b6963999d658c"
+  },
+  "web/js/views/view_rtos.js": {
+    "bytes": 11092,
+    "sha256": "55e48c5cfceb4ad2662836d57f681c3e9b0efb02a54cb78ecce0f6607a3ee396"
+  },
+  "web/js/views/view_vqf.js": {
+    "bytes": 8474,
+    "sha256": "1705926477f954386768b940bbe9e26d243a5a64845ff6db6c02ad5623c70d27"
+  },
+  "web/js/visual/artificial_horizon.js": {
+    "bytes": 3475,
+    "sha256": "477698b5179353b19c564c3a7c0bce6293855bf34e4fe01d380f7d1412ffaa93"
+  },
+  "web/js/visual/attitude_webgl.js": {
+    "bytes": 8293,
+    "sha256": "eee3017a4576c98e1c051eeb619465edd37666f84127e55e81b41b580872207e"
+  },
+  "web/js/visual/sparkline.js": {
+    "bytes": 1190,
+    "sha256": "95f0c01a2a7cbec187c1f49ab002e5928d7e36810488c8665309d1a1e39c8dda"
+  },
+  "网页上位机制作交接.md": {
+    "bytes": 57097,
+    "sha256": "792ba40713e08775219cf57ee817591b491f553731ffd45b54c1a869a0098a29"
+  }
+}

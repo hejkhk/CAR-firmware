@@ -1,0 +1,47 @@
+{
+  "result": "PASS",
+  "historical_docs_bytes": "retained; additions only",
+  "release_unchanged": {
+    "103wit_rebuild.log": "661aa484d14e6ee2c990b61e2ce5532e3d585b1391849fd309d19ab6ea8c72bc",
+    "BUILD_MANIFEST.json": "ec06125ce48c6939de76138fe9d9fa74bb1479098d64a3425c97f583392b9927",
+    "F103_ARM_BOOT.hex": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69",
+    "F103_ARM_FIRST_INSTALL.hex": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27",
+    "F103_ARM_OTA.bin": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860",
+    "F103_IMU_BOOT.hex": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225",
+    "F103_IMU_FIRST_INSTALL.hex": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6",
+    "F103_IMU_OTA.bin": "2595752636d5a6c92aefc1fea682a003c2fde5ad40662f6feed91e9c1e29841f",
+    "F407Project_rebuild.log": "808712ab19984cf92772cbc273366a1e41053f70d110217dbf86ece97affd73a",
+    "F407_BOOT.hex": "6580ebf212736387a33c300aa6dfe89958e0b70d8c0bf100bd7eb13bf0a7fe33",
+    "F407_FIRST_INSTALL.hex": "a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339",
+    "F407_OTA.bin": "82509c6464c07c152dab23a847c1aee58c095ac712162cdc0c5feacfd1c2266a",
+    "SHA256.json": "c3c49aa0e02139f715d25a90631bb19eb3b229d81a5ff2e9edb27ef20afa72b5"
+  },
+  "user_keil_unchanged": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "modified_source_sha256": {
+    "README.md": "cbf50e1d04e33c2a514d9c5a2a70549ab74cfda6949df0f802f6ee9727a95d50",
+    "交接文档.md": "3ed0ae5279d221bc8586fbb9115b33c04f9eb3d2b2684787d5e15e70f0e34145",
+    "修改.md": "4ab71cfa6d4bf1bf25cda1bb0076b42de7fbf656dcc288d94de15a329fc3b8c0",
+    "PC/firmware_update.py": "aff05ee5679f3c2cb0df1de6c4847dc6f944ce62e9551f6ad9aac095bdd6e64c",
+    "PC/PC-RTOS上位机使用说明-20261003.md": "ea9ba0f7df54f0bf808a750fb2634262e4d42be4594c9716e2f4947e32c88635",
+    "PC/pc_vqf_module.py": "b2819de643ba2134b4a5564d526de1872d9b446804de9437bcf30c1acbf4d4f6",
+    "PC/simple_ui.py": "45ccd690db5f483c6e38821bc261364ada9ae90e3c308851c35a0ac2913c9af6",
+    "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
+    "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
+    "PC/vehicle_ui.py": "c636f8ecc860ba4ba8793952e2cb5589c290eae80259574012d90c4b13b0cfeb",
+    "PC/device_versions.py": "9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e",
+    "PC/test_device_versions.py": "59cc699d8f1e5b19daf31f31b43c066aaed8b9cebce15605fb053a34a81cbea8"
+  },
+  "original_hashes": {
+    "PC/pc_vqf_module.py": "634cd26d198ffb5b97a5916424af752c16baeb0ef274d09b94b18c6a30751b28",
+    "PC/vehicle_ui.py": "2f443bf0186dd8edd59ef79075c33d7859acbba3549e3ab59bebe3bc9d390d5c",
+    "PC/simple_ui.py": "87d1e1437cb34126830f5d5110694729a3527b754a75b10e1a7ca4db758389f3",
+    "PC/firmware_update.py": "73548e0b08056d39b5ee96bbf6b2d99fe00b6d74475c70e5662d06c88c4c9091",
+    "README.md": "d11ce0dd5c5259a5a9111f5a1caac86016dbb56f37dd591bb874ebaed045cfcf",
+    "交接文档.md": "95314b3a04b9f7e8db97b5a450abbdc76fd695cee176481780c2bcb60b0c4d1d",
+    "修改.md": "5b351d653dd402e2fe2e6aec0a274826c2f048b1f8ee40e9af59c31a1327817b",
+    "PC/PC-RTOS上位机使用说明-20261003.md": "07a13e247d3dc239ba8b306b8a32544a710d0941367acc9db7a7f5d52ae47334",
+    "F407Project/MDK-ARM/F407Project.uvprojx": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+    "PC/test_review_boundaries.py": "946e5a5d575bd35c9706df2d80f608f2b5ab93760f678a9053881f05a05274a7",
+    "PC/test_pr2_deadlines.py": "baed9ca13b9e86d7ee51b090c9cb3fec348ea4bbb945f3e9fbf904aa1e983ee4"
+  }
+}

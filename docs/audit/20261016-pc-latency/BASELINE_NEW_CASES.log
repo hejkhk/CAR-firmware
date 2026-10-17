@@ -1,0 +1,81 @@
+F.FFF...FFFF
+======================================================================
+FAIL: test_bad_crc_then_fragmented_good_frame (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 61, in test_bad_crc_then_fragmented_good_frame
+    self.run_rx(a, s); self.assertEqual(a.serial_rx_frames.qsize(), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_close_during_read_error_does_not_poison_new_connection (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 87, in test_close_during_read_error_does_not_poison_new_connection
+    self.assertTrue(a.serial_rx_results.empty())
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_empty_timeout_is_not_a_frame_or_disconnect (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 48, in test_empty_timeout_is_not_a_frame_or_disconnect
+    self.assertEqual(reads, [1, 1]); self.assertEqual(a.serial_rx_frames.qsize(), 1)
+AssertionError: Lists differ: [] != [1, 1]
+
+Second list contains 2 additional elements.
+First extra element 0:
+1
+
+- []
++ [1, 1]
+
+======================================================================
+FAIL: test_handshake_configures_bounded_blocking_read_after_echo (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 107, in test_handshake_configures_bounded_blocking_read_after_echo
+BASELINE_NEW_CASES 12 FAIL 8 ERROR 0
+    self.assertIs(candidate, s); self.assertAlmostEqual(s.timeout, .02)
+AssertionError: 0 != 0.02 within 7 places (0.02 difference)
+
+======================================================================
+FAIL: test_telemetry_keeps_connection_token_and_receive_stamp (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 67, in test_telemetry_keeps_connection_token_and_receive_stamp
+    a.vehicle.inbox.offer.assert_called_once_with(7, 1234, b'\x01\x01')
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 940, in assert_called_once_with
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to be called once. Called 0 times.
+
+======================================================================
+FAIL: test_zero_in_waiting_reads_first_byte_instead_of_sleeping (test_serial_latency.RxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 34, in test_zero_in_waiting_reads_first_byte_instead_of_sleeping
+    self.assertFalse(a.serial_rx_frames.empty(), 'first byte must wake a blocking read')
+AssertionError: True is not false : first byte must wake a blocking read
+
+======================================================================
+FAIL: test_expired_pc_mapping_removes_old_valid_display (test_serial_latency.TextTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 129, in test_expired_pc_mapping_removes_old_valid_display
+    a.f407_link_text.set.assert_called()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 898, in assert_called
+    raise AssertionError(msg)
+AssertionError: Expected 'set' to have been called.
+
+======================================================================
+FAIL: test_unchanged_system_text_does_not_repeat_tk_set (test_serial_latency.TextTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_serial_latency.py", line 118, in test_unchanged_system_text_does_not_repeat_tk_set
+    self.assertEqual(a.f407_system_text.set.call_count, 1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.016s
+
+FAILED (failures=8)

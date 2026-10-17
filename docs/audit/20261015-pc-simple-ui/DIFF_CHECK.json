@@ -1,0 +1,32 @@
+{
+  "git_version": "git version 2.54.0.windows.1",
+  "base": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+  "target": "staged content on codex/pc-simple-ui-20261015 (final commit SHA recorded in PR after commit)",
+  "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+  "stdout": "",
+  "stderr": "",
+  "exit_status": 0,
+  "committed_head_checks": [
+    {
+      "pr": 10,
+      "git_version": "git version 2.54.0.windows.1",
+      "base": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+      "head": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--check",
+        "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+        "d31073d5bb5279dfb18c1733a3573f370c70d7fc"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "immutable complete old PR range; explicit CRLF-aware whitespace",
+      "stdout": "",
+      "stderr": "",
+      "exit_status": 0,
+      "head_preserved_in_merge_91c69fa_exit": 0
+    }
+  ]
+}

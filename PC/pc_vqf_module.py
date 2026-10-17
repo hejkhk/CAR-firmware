@@ -15,6 +15,8 @@ from serial.tools import list_ports
 
 from jy_calibration import AccelCalibrationDialog, MagCalibrationWindow
 from vehicle_ui import VehicleUI
+from device_versions import f407_protocol_compatible
+from simple_ui import SimpleHome
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -81,6 +83,8 @@ MOTOR_PC_WATCHDOG_MS = 350
 # P3 reads are independent from 1 Hz time-sync/diagnostic traffic.  At 20 ms
 # the PC follows the F407's 50 Hz cache without the old periodic 50-150 ms gap.
 F407_POSE_POLL_MS = 20
+SERIAL_UI_POLL_MS = 5
+SERIAL_READ_TIMEOUT_S = 0.02
 
 STATUS = {
     0: "OK",
@@ -572,7 +576,7 @@ class App(tk.Tk):
     JY_ACT_MAG_STOP = JY_ACT_MAG_STOP
     def __init__(self):
         super().__init__()
-        self.title("F407 RTOS 整车 / JY901B VQF / 四轮与六轴机械臂调试器")
+        self.title("CAR 控制台 · 设备与电机")
         self.geometry("1180x860")
         self.minsize(1050, 760)
 
@@ -666,14 +670,14 @@ class App(tk.Tk):
 
         self._ui()
         self.refresh_ports()
-        self.after(20, self.poll)
+        self.after(SERIAL_UI_POLL_MS, self.poll)
         self.protocol("WM_DELETE_WINDOW", self.close_app)
 
     # ========================================================
     # 总界面
     # ========================================================
     def _ui(self):
-        top = ttk.LabelFrame(self, text="F103 USART1 / USB-TTL 或 F407 USB CDC 连接")
+        top = ttk.LabelFrame(self, text="连接设备（F407 板载 USB / F103 USB-TTL）")
         top.pack(fill="x", padx=10, pady=8)
 
         ttk.Label(top, text="COM：").pack(side="left", padx=(8, 2), pady=8)
@@ -684,15 +688,29 @@ class App(tk.Tk):
 
         ttk.Label(
             top,
-            text="固定460800 baud · 8N1 · 3.3V TTL；同一接口也可拔下后接F407"
+            text="选择串口 → 连接；程序自动完成协议握手"
         ).pack(side="left", padx=16)
 
-        self.btn_conn = ttk.Button(top, text="打开", command=self.toggle)
+        self.btn_conn = ttk.Button(top, text="连接", command=self.toggle)
         self.btn_conn.pack(side="right", padx=10)
         self.lbl_conn = ttk.Label(top, text="未连接")
         self.lbl_conn.pack(side="right")
 
-        nb = ttk.Notebook(self)
+        tools = ttk.Frame(self)
+        tools.pack(fill="x", padx=12, pady=(0, 3))
+        self.advanced_ui = tk.BooleanVar(value=False)
+        ttk.Checkbutton(tools, text="展开高级调试", variable=self.advanced_ui,
+                        command=self.set_advanced_ui).pack(side="left")
+        self.show_logs = tk.BooleanVar(value=False)
+        ttk.Checkbutton(tools, text="显示通信日志", variable=self.show_logs,
+                        command=self.set_log_visible).pack(side="left", padx=15)
+        self.stop_notice = tk.StringVar(value="停止按钮始终可用；软件请求不等于已确认停机")
+        # 先为停止按钮保留右侧空间；长错误提示换行，不能把停止按钮挤出窗口。
+        self.stop_button = tk.Button(tools, text="全车停止 / 撤销解锁", bg="#b42318", fg="white",
+                                     command=self.stop_from_toolbar)
+        self.stop_button.pack(side="right")
+        ttk.Label(tools, textvariable=self.stop_notice, wraplength=380).pack(side="left", padx=8)
+        nb = self.main_tabs = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=10, pady=5)
 
         self.t_echo = ttk.Frame(nb)
@@ -703,23 +721,70 @@ class App(tk.Tk):
         self.t_f407 = ttk.Frame(nb)
         self.t_motor = ttk.Frame(nb)
 
-        nb.add(self.t_jy, text="1. JY901B配置/校准")
-        nb.add(self.t_pose, text="2. VQF姿态显示")
-        nb.add(self.t_f407, text="3. 407接收调试")
-        nb.add(self.t_motor, text="4. 四电机控制")
+        self.t_home = ttk.Frame(nb)
+        nb.add(self.t_home, text="首页 / 设备状态")
+        nb.add(self.t_f407, text="姿态 / 时间同步")
+        nb.add(self.t_motor, text="四电机常用操作")
+        nb.add(self.t_jy, text="高级：陀螺仪配置 / 校准")
+        nb.add(self.t_pose, text="高级：F103 直连姿态")
 
         self._jy_ui()
         self._pose_ui()
         self._f407_ui()
         self._motor_ui()
         self.vehicle = VehicleUI(self, nb)
+        nb.tab(self.vehicle.frame, text="高级：整车 / 六轴 / 升级")
+        from firmware_update import FirmwarePanel
+        self.t_firmware = ttk.Frame(nb)
+        nb.insert(3, self.t_firmware, text="固件")
+        self.firmware_panel = FirmwarePanel(self.vehicle, self.t_firmware)
+        self.motor_ui.attach_vehicle_controls(self.vehicle)
+        self.advanced_pages = (self.t_jy, self.t_pose, self.vehicle.frame)
+        self.set_advanced_ui()
+        self.home = SimpleHome(self, self.t_home)
+        nb.select(self.t_home)
 
-        lf = ttk.LabelFrame(self, text="通信日志")
+        lf = self.communication_log = ttk.LabelFrame(self, text="通信日志（排查问题时展开）")
         lf.pack(fill="both", expand=False, padx=10, pady=(5, 10))
-        self.logbox = ScrolledText(lf, height=9, font=("Consolas", 9))
+        self.logbox = ScrolledText(lf, height=5, font=("Consolas", 9))
         self.logbox.pack(fill="both", expand=True, padx=6, pady=6)
         self.logbox.configure(state="disabled")
         ttk.Button(lf, text="清空日志", command=self.clear_log).pack(anchor="e", padx=6, pady=(0, 6))
+        self.set_log_visible()
+
+    def set_advanced_ui(self):
+        # 隐藏而非销毁页面；切换布局不发送命令，也不更改当前设备状态。
+        expanded = self.advanced_ui.get()
+        if not expanded and self.main_tabs.select() in tuple(map(str, self.advanced_pages)):
+            self.main_tabs.select(self.t_home)
+        for page in self.advanced_pages:
+            if expanded:
+                self.main_tabs.add(page)
+            else:
+                self.main_tabs.hide(page)
+        self.motor_ui.set_advanced(expanded)
+
+    def set_log_visible(self):
+        if self.show_logs.get():
+            self.communication_log.pack(fill="x", padx=10, pady=(5, 10))
+        else:
+            self.communication_log.pack_forget()
+
+    def stop_from_toolbar(self):
+        # 复用原 STOP/撤销租约路径；断线时只清本机控制，不声称硬件已停止。
+        v = self.vehicle
+        v.clear_legacy_motion()
+        v.unlocked.set(False)
+        self.motor_armed.set(False)
+        if not self.ser or not self.ser.is_open:
+            v.session.halt("未连接：本机控制已撤销，硬件停止未确认")
+            self.stop_notice.set("未连接：本机控制已撤销，硬件停止未确认")
+            return
+        try:
+            v.stop()
+            self.stop_notice.set("停止请求已入队；请以设备反馈确认停机")
+        except (ValueError, RuntimeError, OSError) as exc:
+            self.stop_notice.set(f"停止发送失败：{exc}；硬件停止未确认")
 
     # ========================================================
     # ECHO
@@ -1587,7 +1652,10 @@ class App(tk.Tk):
                     break
                 time.sleep(0.01)
             if not matched:
-                raise TimeoutError("该COM口没有响应F103姿态模块握手，请检查460800波特率和TX/RX接线")
+                raise TimeoutError("串口已打开，但未收到本项目协议握手。F407请检查板载USB及应用启动；F103直连请检查460800和TX/RX接线")
+            # 握手后改为后台限时阻塞读：数据到达即唤醒，不靠Windows短sleep轮询。
+            # 超时只用于空闲时检查连接代次；这不改变协议/事务超时门限。
+            candidate.timeout = SERIAL_READ_TIMEOUT_S
         except Exception as exc:
             error = exc
             if candidate is not None:
@@ -1602,7 +1670,7 @@ class App(tk.Tk):
         self.serial_open_token += 1
         self.serial_opening = False
         self.serial_open_deadline = 0.0
-        self.btn_conn.config(text="打开")
+        self.btn_conn.config(text="连接")
         self.lbl_conn.config(text=status_text)
 
     def _finish_serial_open(self, token, port_name, candidate, error):
@@ -1618,7 +1686,7 @@ class App(tk.Tk):
         self.serial_open_deadline = 0.0
         if error is not None or candidate is None:
             self.ser = None
-            self.btn_conn.config(text="打开")
+            self.btn_conn.config(text="连接")
             self.lbl_conn.config(text="连接失败")
             messagebox.showerror("打开失败", str(error or "未知串口错误"))
             return
@@ -1639,7 +1707,7 @@ class App(tk.Tk):
             name="serial-rx",
             daemon=True,
         ).start()
-        self.btn_conn.config(text="关闭")
+        self.btn_conn.config(text="断开")
         self.lbl_conn.config(text=f"已连接 {port_name}")
         self.log(f"OPEN {port_name}（STM32协议握手通过）")
         self.vehicle.connected()
@@ -1663,17 +1731,20 @@ class App(tk.Tk):
     def _serial_rx_worker(self, token, serial_port):
         """Parse frames off the Tk thread and timestamp receipt immediately.
 
-        Capturing t3 here avoids the 20 ms Tk polling interval becoming part
+        Capturing t3 here avoids Tk polling/dispatch delay becoming part
         of the PC/F407 clock-offset estimate.
         """
         parser = FrameParser()
         try:
             while token == self.serial_open_token and serial_port.is_open:
-                waiting = min(int(serial_port.in_waiting), 4096)
-                if waiting <= 0:
-                    time.sleep(0.0005)
-                    continue
+                # 无缓存时等首字节；有缓存时批量读，read不进入Tk线程。
+                # 保留CRC分帧、真实read完成时间和旧连接token隔离。
+                waiting = max(1, min(int(serial_port.in_waiting), 4096))
                 data = serial_port.read(waiting)
+                if token != self.serial_open_token:
+                    return  # read等待期间可能已断开/重连，不让旧帧覆盖新连接缓存。
+                if not data:
+                    continue
                 # 这里记录串口读取完成的主机时间，不是硬件采样时刻；同批解析帧共享该时间。
                 rx_pc_us = time.perf_counter_ns() // 1000
                 for cmd, seq, payload in parser.feed(data):
@@ -1793,7 +1864,7 @@ class App(tk.Tk):
             except Exception:
                 pass
         self.ser = None
-        self.btn_conn.config(text="打开")
+        self.btn_conn.config(text="连接")
         self.lbl_conn.config(text="未连接")
 
     def send_frame(self, cmd, payload, context=None):
@@ -1848,7 +1919,7 @@ class App(tk.Tk):
             self.pending[seq] = context
             self._pending_since[seq] = time.monotonic()
         if not context or context[0] not in (
-                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system",
+                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system", "device_versions",
                 "motor_cmd", "motor_status", "motor_rx", "vehicle"):
             self.log(f"TX CMD=0x{cmd:02X} SEQ={seq} LEN={len(payload)}\n   {hx(frame)}")
         return seq
@@ -2393,6 +2464,14 @@ class App(tk.Tk):
             self.f407_system_since = time.monotonic()
         return seq
 
+    def f407_mark_sync_pending(self):
+        # 映射过期时撤下上一帧的“全链同步有效”，不能让旧画面伪装实时。
+        label = self.__dict__.get("f407_link_text")
+        if label is not None:
+            text = "PC↔F407对时预热/失效：暂停姿态更新，等待3个新样本；暂无可信PC采样年龄"
+            if label.get() != text:
+                label.set(text)
+
     def f407_check_sync_freshness(self, now=None):
         """Expire clock mappings even when pose/status traffic still arrives."""
         if now is None:
@@ -2408,6 +2487,7 @@ class App(tk.Tk):
             self.f407_sample_pc_us = None
             self.f407_pc_sync_next = 0.0
             self.f407_pc_sync_warmup = 3
+            self.f407_mark_sync_pending()
             vehicle = self.__dict__.get("vehicle")
             if vehicle:
                 vehicle.sync_good_at = 0.0
@@ -2464,6 +2544,7 @@ class App(tk.Tk):
             self.f407_request_pending = False
             self.f407_status.set("F407缓存读取超时")
         if not self.f407_pc_sync_valid:
+            self.f407_mark_sync_pending()
             if (not self.f407_system_pending and
                     not self.f407_pc_sync_pending and
                     now >= self.f407_pc_sync_next):
@@ -2516,7 +2597,7 @@ class App(tk.Tk):
 
     def update_f407_pose_view(self, p, default_mode, cache_fresh, age_us,
                               sync_rtt_us, chain_sync_valid,
-                              f407_sample_time_us=None):
+                              f407_sample_time_us=None, pc_queue_us=0):
         if len(p) < 232:
             self.f407_status.set(f"F407缓存中的姿态包过短：{len(p)}")
             return
@@ -2566,6 +2647,18 @@ class App(tk.Tk):
         for key, value in zip(("gx", "gy", "gz"), gyr_dps):
             self.f407_vars[key].set(f"{value:+10.3f}")
         self.f407_canvas.set_pose(quat, yaw_deg)
+        self.f407_check_sync_freshness()
+        # 逐包更新可信采样映射；长文本诊断降为10Hz，避免Tk重排阻塞收包/姿态绘图。
+        # 新鲜度、同步状态或传感器flags改变时立即刷新，不等待节流期限。
+        self.f407_sample_pc_us = (float(f407_sample_time_us) - self.f407_minus_pc_us
+            if chain_sync_valid and self.f407_pc_sync_valid and f407_sample_time_us else None)
+        detail_state = (cache_fresh, chain_sync_valid, self.f407_pc_sync_valid, flags)
+        detail_now = time.monotonic()
+        if (detail_now < self.__dict__.get("_f407_detail_next", 0.0) and
+                detail_state == self.__dict__.get("_f407_detail_state")):
+            return
+        self._f407_detail_next = detail_now + 0.1
+        self._f407_detail_state = detail_state
 
         self.f407_mode.set(
             "9轴 VQF（使用磁力计）" if fusion_mode == 9 else "6轴 VQF（推荐）"
@@ -2583,8 +2676,9 @@ class App(tk.Tk):
                 pc_age_text = f"{pc_age_us / 1000.0:.2f} ms"
         self.f407_link_text.set(
             f"缓存：{cache_text}　config.h默认：{9 if default_mode else 6}轴　"
-            f"当前：{fusion_mode}轴　F407数据年龄：{age_us / 1000.0:.2f} ms　"
-            f"PC端年龄：{pc_age_text}　103↔407 RTT：{sync_rtt_us} us　"
+            f"当前：{fusion_mode}轴　F407缓存年龄：{(age_us-pc_queue_us) / 1000.0:.2f} ms　"
+            f"PC排队：{pc_queue_us / 1000.0:.2f} ms　PC采样总年龄：{pc_age_text}\n"
+            f"103↔407 RTT：{sync_rtt_us} us　"
             f"407↔PC RTT：{self.f407_pc_sync_rtt_us:.0f} us　"
             f"全链同步：{'有效' if chain_sync_valid and self.f407_pc_sync_valid else '无效'}　"
             f"PC同步样本={len(self.f407_pc_sync_samples)}/16　"
@@ -2635,11 +2729,13 @@ class App(tk.Tk):
         return self.__dict__.get("f407_pps_summary", "PPS：等待能力协商")
 
     def refresh_f407_system_text(self):
-        self.f407_system_text.set(
-            f"{self.f407_protocol_summary}\n{self.f407_diag_summary}\n"
-            f"{self.f407_recovery_diag_summary}\n"
-            f"{self.f407_pps_text()}"
-        )
+        text = (f"{self.f407_protocol_summary}\n{self.f407_diag_summary}\n"
+                f"{self.f407_recovery_diag_summary}\n{self.f407_pps_text()}")
+        # 长诊断文本通常1Hz才变化；重复set会让Tk每帧重排/重绘整块文字。
+        # 仍每次检查PPS有效期，但内容不变时不触发布局。
+        if text != self.__dict__.get("_f407_system_rendered_text"):
+            self.f407_system_text.set(text)
+            self._f407_system_rendered_text = text
 
     def handle_f407_system_response(self, seq, p, context, rx_pc_us=None):
         if len(p) < 2:
@@ -2696,12 +2792,8 @@ class App(tk.Tk):
             self.f407_recovery_diag_supported = bool(
                 capabilities & F407_CAP_UART_RECOVERY_DIAG
             )
-            self.f407_protocol_compatible = (
-                proto_major == 1 and proto_minor >= 2 and p3_schema == 2 and
-                p3_len == F407_P3_PAYLOAD_LENGTH and diag_schema == 2 and
-                f407_boot != 0 and
-                (capabilities & F407_REQUIRED_CAPABILITIES) ==
-                F407_REQUIRED_CAPABILITIES
+            self.f407_protocol_compatible = f407_protocol_compatible(
+                p, F407_REQUIRED_CAPABILITIES, F407_P3_PAYLOAD_LENGTH
             )
             self.f103_protocol_compatible = (
                 bool(f103_info_valid) and bool(f103_compatible) and
@@ -2971,7 +3063,7 @@ class App(tk.Tk):
             )
             self.update_f407_pose_view(
                 p[16:248], default_mode, cache_fresh, age_us,
-                sync_rtt_us, chain_sync_valid, f407_sample_time_us
+                sync_rtt_us, chain_sync_valid, f407_sample_time_us, dispatch_us
             )
             return
         if sub in (F407_SUB_SET_MODE, F407_SUB_CONTROL):
@@ -3568,7 +3660,9 @@ class App(tk.Tk):
                 raise ValueError("电机CAN ID必须在0x1000~0x100F")
             sub = MOTOR_SUB_RAW_CAN_ID
             payload = bytes([sub, len(raw)]) + struct.pack("<I", int(can_id)) + raw
-        self.motor_send_payload(payload, sub, raw[2])
+        if self.motor_send_payload(payload, sub, raw[2]) is None:
+            self.vehicle.session.halt('电机命令未进入发送队列，不自动重发', send_stop=True)
+            return
         self.motor_append_log(
             f"TX CAN={f'0x{can_id:X}' if can_id is not None else '0x1000'} "
             f"motor={raw[1]} fn=0x{raw[2]:02X} "
@@ -3649,17 +3743,20 @@ class App(tk.Tk):
     def motor_tick(self, generation):
         if not self.motor_running or generation != self.motor_tick_generation:
             return
-        if not self.ser or not self.ser.is_open or not self.motor_armed.get():
+        if not self.ser or not self.ser.is_open:
             self.motor_running = False
             self.motor_run_kind = None
             return
         try:
+            self.vehicle.legacy_motion_guard(repeating=True)
             if self.motor_run_kind == "chassis":
                 left = float(self.motor_left_rpm.get())
                 right = float(self.motor_right_rpm.get())
                 accel = int(self.motor_accel.get(), 0)
                 payload = bytes([MOTOR_SUB_CHASSIS_SPEED, accel]) + struct.pack("<ff", left, right)
-                self.motor_send_payload(payload, MOTOR_SUB_CHASSIS_SPEED, accel)
+                if self.motor_send_payload(payload, MOTOR_SUB_CHASSIS_SPEED, accel) is None:
+                    self.vehicle.session.halt('重复运动帧未入队，停止而非重试', send_stop=True)
+                    return
             elif self.motor_run_kind == "raw" and self.motor_run_raw:
                 raw = self.motor_run_raw
                 if self.motor_run_can_id is None:
@@ -3669,7 +3766,9 @@ class App(tk.Tk):
                     sub = MOTOR_SUB_RAW_CAN_ID
                     payload = (bytes([sub, len(raw)]) +
                                struct.pack("<I", int(self.motor_run_can_id)) + raw)
-                self.motor_send_payload(payload, sub, raw[2])
+                if self.motor_send_payload(payload, sub, raw[2]) is None:
+                    self.vehicle.session.halt('重复运动帧未入队，停止而非重试', send_stop=True)
+                    return
             else:
                 self.motor_running = False
                 return
@@ -3764,7 +3863,7 @@ class App(tk.Tk):
     # 接收处理
     # ========================================================
     def drain_serial_frames(self):
-        # poll(20ms)与整车tick(50ms)共用入口；先分派已收帧，再清理事务期限。
+        # poll(5ms)与整车tick(50ms)共用入口；先分派已收帧，再清理事务期限。
         # 快照最多512项，与接收队列容量一致；旧连接帧也占预算，不会无限循环。
         frames = self.serial_rx_frames
         budget = min(frames.qsize(), 512)
@@ -3850,7 +3949,7 @@ class App(tk.Tk):
         except Exception as e:
             self.log(f"SERIAL ERROR: {e}")
             self.close_serial()
-        self.after(20, self.poll)
+        self.after(SERIAL_UI_POLL_MS, self.poll)
 
     @staticmethod
     def _response_matches_context(cmd, p, context):
@@ -3880,6 +3979,10 @@ class App(tk.Tk):
                 return False
             pc_t0_us, f407_t1_us, f407_t2_us = struct.unpack_from("<QQQ", p, 2)
             return pc_t0_us == context[1] and f407_t2_us >= f407_t1_us
+
+        if name == "device_versions":
+            from device_versions import DeviceVersions
+            return DeviceVersions.matches(cmd, p)
 
         if name == "f407_system":
             if cmd == RSP_ERROR:
@@ -3978,6 +4081,12 @@ class App(tk.Tk):
                 )
                 return
             self.pending.pop(seq, None)
+        if context and context[0] == "device_versions":
+            if vehicle:
+                stamp = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
+                received_at = stamp / 1e6
+                vehicle.versions.receive(cmd, seq, p, context, received_at)
+            return
         if context and context[0] == "vehicle":
             if vehicle:
                 vehicle.response_rx_us = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
@@ -3989,7 +4098,7 @@ class App(tk.Tk):
         if cmd == 0xC0:
             return  # Late/unsolicited vehicle ACK cannot complete a new transaction.
         if not context or context[0] not in (
-                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system",
+                "vqf_pose", "f407_pose", "f407_time_sync", "f407_system", "device_versions",
                 "motor_cmd", "motor_status", "motor_rx", "vehicle"):
             self.log(f"RX CMD=0x{cmd:02X} SEQ={seq} LEN={len(p)}\n   {hx(p)}")
 

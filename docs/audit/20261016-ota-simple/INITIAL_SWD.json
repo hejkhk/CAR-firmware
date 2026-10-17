@@ -1,0 +1,13 @@
+{
+  "g_uart_error_count": 0,
+  "g_boot_id": "c21d010000000000",
+  "ready": 1,
+  "confirmed": 1,
+  "loops": 1186272922,
+  "uwTick": 4515564,
+  "SystemCoreClock": 72000000,
+  "CFSR": 0,
+  "HFSR": 0,
+  "VTOR": "0x8002000",
+  "RCC_CSR": "0x3"
+}

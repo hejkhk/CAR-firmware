@@ -1,0 +1,13 @@
+{
+  "normal_tests": 155,
+  "optimized_tests": 155,
+  "baseline_tests": 139,
+  "rollback_tests": 139,
+  "baseline_new_cases": "12 tests, 8 failures, 0 errors, expected exit1",
+  "user_keil_hash_preserved": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "hardware_firmware_unchanged": true,
+  "PC_source_sha256": "634cd26d198ffb5b97a5916424af752c16baeb0ef274d09b94b18c6a30751b28",
+  "new_test_sha256": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
+  "no_hardware_write": true,
+  "source_snapshot_note": "PC changed; original firmware packages and source manifest retained; no strict dirty-root PASS claim"
+}

@@ -1,0 +1,52 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "validation_runs\\firmware_two_buttons_20261016\\transaction.py",
+    "BASELINE"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "BASELINE saved PC213 / MODIFIED active PC240 / ROLLBACK modified copy restored to originals; no physical COM",
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\baseline_PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "full PC tests; GUI COM is mocked; original release copied as sibling",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 13.698s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\behavior_probe.py",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\firmware_two_buttons_20261016\\baseline_PC",
+        "old"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "actual original/modified Tk Flash button mapping; simulated 0x30 callback after cancellation; no physical COM",
+      "stdout": "{\"old\": true, \"flash_visible_buttons\": [\"读取升级存储状态\", \"读取持久配置\", \"保存勾选配置\", \"复位 IMU 103-1\", \"复位机械臂 103-2\", \"选择\", \"MAINT 暂存并校验\", \"取消并释放升级会话\", \"显式激活已校验镜像\", \"读取 F407 启动状态\"], \"manual_activate_control_exists\": true, \"activation_after_cancel\": true, \"physical_com_opened\": false}\n",
+      "stderr": "",
+      "exit": 0
+    }
+  ],
+  "result": "BASELINE PASS: PC213; Flash10 buttons; cancelled candidate still emits 0x43 in host simulation",
+  "exit": 0
+}

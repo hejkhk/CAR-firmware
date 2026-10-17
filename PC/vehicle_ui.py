@@ -12,6 +12,8 @@ from tkinter.scrolledtext import ScrolledText
 import vehicle_protocol as vp
 from arm_info import decode_diagnostics, READ_FUNCTIONS, diagnostic_deadline
 from vehicle_session import VehicleSession
+from device_versions import DeviceVersions
+from firmware_update import FirmwareController, FirmwarePanel
 
 class TelemetryInbox:
     """Latest-value rendering, independent bounded, off-Tk loss-accounted recording."""
@@ -81,6 +83,8 @@ class VehicleUI:
     def __init__(self, app, notebook):
         self.app = app
         self.session = VehicleSession(app.send_frame, lambda seq: app.pending.pop(seq,None), self.event)
+        self.versions = DeviceVersions(app.send_frame, lambda seq: app.pending.pop(seq, None))
+        self.version_text = tk.StringVar(value=self.versions.text())
         self.inbox = TelemetryInbox()
         self.online = False
         self.poll_at = self.sync_at = self.render_at = 0
@@ -112,6 +116,7 @@ class VehicleUI:
         self.image_version = tk.StringVar(value='20261008')
         self.config_geometry = tk.BooleanVar(value=True)
         self.config_limits = tk.BooleanVar(value=False)
+        self.firmware = FirmwareController(self)
         self.frame = ttk.Frame(notebook); notebook.add(self.frame, text='5. 整车 RTOS / 机械臂 / Flash')
         self.build()
         app.after(50, self.tick)
@@ -121,7 +126,10 @@ class VehicleUI:
         return b
 
     def action(self, fn):
-        try: fn()
+        try:
+            if self.firmware.flow.busy and fn not in (self.stop, self.firmware.read_boot_state, self.firmware.resolve_wait):
+                raise ValueError('烧录进行中，请等待结果；顶部停止按钮仍可使用。')
+            fn()
         except (ValueError, RuntimeError, OSError, struct.error) as exc:
             self.result.set(str(exc)); messagebox.showwarning('整车操作', str(exc), parent=self.app)
 
@@ -147,6 +155,7 @@ class VehicleUI:
         ttk.Label(row,text='四轮调试还需原页面解锁；心跳仅显式运动期间发送；超时不自动恢复').pack(side='left')
         tabs = ttk.Notebook(self.frame); tabs.pack(fill='both',expand=True,padx=5,pady=5)
         chassis, arm, telemetry, flash = [ttk.Frame(tabs) for _ in range(4)]
+        self.flash_page = flash
         for page,title in zip((chassis,arm,telemetry,flash),('底盘与 RTOS','六轴机械臂','遥测 / 记录','Flash / 维护')): tabs.add(page,text=title)
         row=self.row(chassis)
         for title,var in zip(('轮半径 m','轮距 m','减速比','最大电机 RPM'),self.geometry_vars): self.entry(row,title,var)
@@ -187,27 +196,30 @@ class VehicleUI:
         self.button(row,'记录 JSONL',self.start_record);self.button(row,'停止记录',self.inbox.stop_record)
         ttk.Label(telemetry,text='DEBUG 的 IMU 订阅额外包含 232 字节 VQF、JY901B 寄存器/温度/四元数；同步到原有页面。\n显示最多10Hz，原始记录独立队列。臂订阅：NORMAL轮询六电机系统参数；DEBUG额外轮询21项读命令。四轮CAN仍为总线帧。').pack(anchor='w',padx=8)
         self.telemetry_text=ScrolledText(telemetry,height=15,font=('Consolas',9));self.telemetry_text.pack(fill='both',expand=True,padx=6,pady=5)
-        row=self.row(flash)
+        self.flash_panel = FirmwarePanel(self, flash)
+        self.maintenance_expanded = tk.BooleanVar(value=False)
+        ttk.Checkbutton(flash, text='高级维护（持久配置 / 节点复位）', variable=self.maintenance_expanded,
+                        command=self.toggle_maintenance).pack(anchor='w', padx=16, pady=8)
+        self.maintenance_details = ttk.Frame(flash)
+        details = self.maintenance_details
+        row=self.row(details)
         self.button(row,'读取升级存储状态',lambda:self.session.request(b'\x30'))
+        self.button(row,'读取 F407 启动状态',self.firmware.read_boot_state)
+        self.button(row,'人工解除烧录等待',self.firmware.resolve_wait)
         self.button(row,'读取持久配置',lambda:self.session.request(b'\x32'))
         self.button(row,'保存勾选配置',self.save_config)
         self.button(row,'复位 IMU 103-1',lambda:self.reset_node(1))
         self.button(row,'复位机械臂 103-2',lambda:self.reset_node(2))
-        row=self.row(flash)
+        row=self.row(details)
         ttk.Checkbutton(row,text='持久启用底盘几何',variable=self.config_geometry).pack(side='left')
         ttk.Checkbutton(row,text='持久启用六轴限位',variable=self.config_limits).pack(side='left')
         ttk.Label(row,text='未勾选的模块将被标记为未配置，而非保留原值').pack(side='left',padx=8)
-        row=self.row(flash);self.entry(row,'BIN',self.image_path,65);self.button(row,'选择',self.pick_image)
-        row=self.row(flash)
-        ttk.Combobox(row,textvariable=self.image_target,values=('0:F407','1:IMU F103','2:ARM F103'),state='readonly',width=14).pack(side='left')
-        self.entry(row,'版本号 u32',self.image_version,12)
-        self.button(row,'MAINT 暂存并校验',self.stage_image)
-        self.button(row,'取消并释放升级会话',self.session.release_update)
-        row=self.row(flash)
-        self.button(row,'显式激活已校验镜像',self.activate_image)
-        self.button(row,'读取 F407 启动状态',lambda:self.session.request(b'\x45'))
-        ttk.Label(flash,textvariable=self.stage_status,wraplength=1000).pack(fill='x',padx=8,pady=6)
-        self.flash_text=tk.StringVar(value='Flash 状态待查询');ttk.Label(flash,textvariable=self.flash_text,wraplength=1000).pack(fill='x',padx=8)
+        self.flash_text=tk.StringVar(value='Flash 状态待查询')
+        ttk.Label(details,textvariable=self.flash_text,wraplength=1000).pack(fill='x',padx=8)
+
+    def toggle_maintenance(self):
+        if self.maintenance_expanded.get(): self.maintenance_details.pack(fill='x', padx=8)
+        else: self.maintenance_details.pack_forget()
 
     def clear_legacy_motion(self):
         a=self.app
@@ -217,6 +229,7 @@ class VehicleUI:
         if not self.unlocked.get(): self.action(self.stop)
 
     def stop(self):
+        self.firmware.interrupt()
         self.clear_legacy_motion()
         self.unlocked.set(False)
         self.app.motor_armed.set(False)
@@ -318,22 +331,26 @@ class VehicleUI:
         self.session.ready(2)
         if messagebox.askyesno('节点复位',f'确认复位 103-{node}？BOOT0 保持低电平。',parent=self.app): self.session.request(bytes([0x50,node]))
 
+    def open_upgrade(self):
+        self.app.main_tabs.select(self.app.t_firmware)
+
     def pick_image(self):
-        path=filedialog.askopenfilename(filetypes=[('Binary firmware','*.bin')],parent=self.app)
+        from firmware_update import read_image, RELEASE
+        path=filedialog.askopenfilename(filetypes=[('OTA firmware','*.bin')],initialdir=RELEASE,parent=self.app)
         if path:
-            self.image_path.set(path)
-            raw=Path(path).read_bytes()
-            if len(raw)>=24:
-                tag,node,address,version=struct.unpack_from('<4I',raw,len(raw)-16)
-                if tag==0x3241544F and node in (0,1,2):
-                    self.image_target.set(('0:F407','1:IMU F103','2:ARM F103')[node]);self.image_version.set(str(version))
+            package=read_image(path)
+            self.image_path.set(package['path'])
+            self.image_target.set(('0:F407','1:IMU F103','2:ARM F103')[package['target']])
+            self.image_version.set(str(package['version']))
 
     def stage_image(self):
+        from firmware_update import read_image
+        # 本地文件/目标先验证，空路径不得当成当前目录读取；版本只来自已验证尾标。
+        package=read_image(self.image_path.get(),int(self.image_target.get()[0]))
+        self.image_version.set(str(package['version']))
         self.session.ready(2)
-        path=Path(self.image_path.get());target=int(self.image_target.get()[0]);version=int(self.image_version.get(),0)
-        limit=0x20000 if target==0 else 0xDC00
-        if not 8 <= path.stat().st_size <= limit: raise ValueError('BIN 长度不匹配目标分区')
-        if messagebox.askyesno('候选镜像暂存','确认覆盖现有候选镜像？此操作不激活固件。',parent=self.app): self.session.begin_stage(path.read_bytes(),target,version)
+        if messagebox.askyesno('候选镜像暂存','确认覆盖现有候选镜像？此操作不激活固件。',parent=self.app):
+            self.session.begin_stage(package['image'],package['target'],package['version'])
 
     def activate_image(self):
         self.session.ready(2)
@@ -345,6 +362,8 @@ class VehicleUI:
         if path:self.inbox.start_record(path)
 
     def connected(self):
+        self.versions.reset(connected=True)
+        self.version_text.set(self.versions.text())
         self.session.disconnect()
         self.online=True
         self.arm_diag_until=0;self.arm_diag.set('等待新的103-2诊断')
@@ -356,6 +375,8 @@ class VehicleUI:
         self.session.request(b'\1')
 
     def disconnected(self):
+        self.versions.reset()
+        self.version_text.set(self.versions.text())
         self.online=False
         self.arm_diag_until=0;self.arm_diag.set('连接已断开；同步状态未知')
         self.put(self.arm_data,'连接已断开；电机数据已失效')
@@ -363,10 +384,38 @@ class VehicleUI:
         self.snapshots.clear();self.arm=None;self.sync_good_at=0
         self.unlocked.set(False);self.state.set('连接已断开；数据已失效')
 
+    def legacy_motion_guard(self, repeating=False):
+        """四电机共用运动门禁；重复帧只校验原租约，不续期或自动新建租约。"""
+        try:
+            if repeating: self.session.tick()
+            if self.session._check_lease(self.session.clock()):
+                raise ValueError('运行上限/界面停顿/状态过期；请重新确认后启动')
+            status = self.session.ready(1)
+            if status['fatal'] or status['motion_flags'] & 2:
+                raise ValueError('设备故障或运动锁定，禁止电机动作')
+            if not self.app.motor_armed.get() or not self.unlocked.get():
+                raise ValueError('四电机运动需要同时勾选两个解锁')
+            firmware = self.__dict__.get('firmware')
+            if firmware is not None and firmware.flow.busy:
+                raise ValueError('固件操作未结束，禁止电机动作')
+            if repeating:
+                if self.session.lease_source != 'legacy' or not self.session.lease_until:
+                    raise ValueError('本次电机运行租约已失效，不自动恢复')
+            elif self.session.lease_source != 'legacy':
+                seconds = float(self.duration.get())
+                if not 1 <= seconds <= 120:
+                    raise ValueError('本次电机运行上限须为1~120秒')
+                self.movement(1, seconds=seconds, source='legacy')
+            elif not self.session.lease_until:
+                raise ValueError('本次电机运行租约已失效，请先停止')
+        except (ValueError, RuntimeError):
+            self.session.halt('四电机运动门禁撤销，不自动续跑', send_stop=True)
+            raise
+
     def legacy_guard(self, cmd, payload):
-        """Do not change old/direct-F103 compatibility; gate a verified RTOS peer."""
-        if self.session.status is None: return
+        """IMU直连和电机只读保留；电机写入/运动不得因状态缺失绕过门禁。"""
         if cmd==0x10:
+            if self.session.status is None: return
             self.session.ready(1)
             if payload and payload[0] in (1,3,4,7,8,11,12):
                 self.session.halt('IMU 配置/校准已释放运动控制',send_stop=True)
@@ -382,15 +431,17 @@ class VehicleUI:
         if stop:
             self.session.halt('旧电机页停止',send_stop=True);return
         if read:return
-        self.session.ready(1)
         # Config writes still require DEBUG; commands that can move need both unlocks.
         moving=(sub==2 or (sub==3 and payload[1]==0) or
                 fn is not None and (0xE0<=fn<=0xF7 or fn in (0x01,0x92,0xFA)))
         if moving:
-            if not self.app.motor_armed.get(): raise ValueError('请先勾选四电机页的运动解锁')
-            if self.session.lease_source!='legacy': self.movement(1,source='legacy')
+            self.legacy_motion_guard()
+        else:
+            self.session.ready(1)
 
     def event(self, kind, value):
+        firmware = self.__dict__.get('firmware')
+        if firmware is not None: firmware.event(kind, value)
         if kind=='halt':
             self.clear_legacy_motion()
             self.result.set(str(value))
@@ -411,12 +462,14 @@ class VehicleUI:
                 self.put(self.diagnostics,json.dumps(s,ensure_ascii=False,indent=2)+'\nstack_words 单位为32位字，不是字节')
             elif sub==0x24:
                 self.arm=vp.decode_arm(p);self.arm_at=self.session.response_received_at
+                self.versions.arm_status(self.arm, self.response_rx_us / 1e6)
                 if self.session.lease_source=='arm' and (not self.arm['online'] or not self.arm['synced'] or self.arm['fault']):
                     self.session.halt('机械臂离线/同步丢失/故障',send_stop=True)
                 self.arm_text.set(json.dumps({k:v for k,v in self.arm.items() if k not in ('q','dq')},ensure_ascii=False))
                 for i in range(6):self.actual[i].set('未标定 / 无效' if self.arm['fault'] & 0x40 else f"{self.arm['q'][i]:+.5f} / {self.arm['dq'][i]:+.5f}")
             elif sub==0x27:
                 diag=decode_diagnostics(p);current=time.perf_counter_ns()//1000
+                self.versions.arm_diagnostic(diag, self.response_rx_us / 1e6)
                 self.arm_diag_until=diagnostic_deadline(getattr(self,'response_rx_us',current),current)
                 self.arm_diag.set('最近诊断快照：'+json.dumps(diag,ensure_ascii=False) if self.arm_diag_until else '诊断回复已过期；同步状态未知')
             elif sub==0x26:
@@ -480,6 +533,16 @@ class VehicleUI:
             now=time.monotonic()
             self.app.f407_check_sync_freshness(now)
             self.session.tick()
+            gateway_fresh = (self.online and self.session.status is not None and
+                             0 <= now-self.session.status_at <= 1.5)
+            # 上传/安装期间不插入额外版本查询；状态过期或断开即撤下旧版本。
+            firmware = self.__dict__.get('firmware')
+            paused = self.session.stage is not None or self.session.transition or bool(
+                firmware is not None and firmware.flow.transferring)
+            self.versions.tick(gateway_fresh, paused=paused)
+            text = self.versions.text(gateway_fresh)
+            if self.version_text.get() != text: self.version_text.set(text)
+            if firmware is not None: firmware.tick()
             if self.arm_diag_until and time.perf_counter_ns()//1000>=self.arm_diag_until:
                 self.arm_diag_until=0;self.arm_diag.set('103-2诊断已过期；同步状态未知')
             if self.session.lease_until:

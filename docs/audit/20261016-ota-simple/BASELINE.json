@@ -1,0 +1,43 @@
+{
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_simple_20261016\\baseline_PC",
+  "steps": [
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_simple_20261016\\baseline_PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...........................................................................................................................................................\n----------------------------------------------------------------------\nRan 155 tests in 7.695s\n\nOK\n",
+      "exit_status": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_simple_20261016\\empty_path_probe.py",
+        "--pc",
+        "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_simple_20261016\\baseline_PC",
+        "--expected",
+        "old"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "stdout": "{\"error_type\": \"PermissionError\", \"message\": \"[Errno 13] Permission denied: '.'\", \"upload_calls\": 0}\n",
+      "stderr": "",
+      "exit_status": 0
+    }
+  ],
+  "literal_result": "BASELINE PASS: original PC155 tests; empty-path PermissionError reproduced; no upload called",
+  "exit_status": 0
+}

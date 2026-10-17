@@ -1,0 +1,46 @@
+{
+  "base": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+  "changed_original_paths": [
+    ".gitignore",
+    "README.md",
+    "交接文档.md",
+    "修改.md"
+  ],
+  "unchanged_tracked_count": 3635,
+  "archive_objects": 40,
+  "archive_files": 22869,
+  "historic_handoff_suffix_identical": true,
+  "release_source_collection_unchanged": true,
+  "only_preexisting_user_keil_drift": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_keil_hash": "a78b713c3016b23c6571b53c03b900465ec6d7dcb82518284acb4e23c5e90c01",
+  "nine_images_and_manifest_unchanged": true,
+  "archive_ignored": {
+    "command": [
+      "git",
+      "check-ignore",
+      "--no-index",
+      "archive/INDEX.json",
+      "archive/backups/F407Project.zip"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "archive/INDEX.json\narchive/backups/F407Project.zip\n",
+    "exit": 0
+  },
+  "active_pc_and_public_audit_not_ignored": {
+    "command": [
+      "git",
+      "check-ignore",
+      "--no-index",
+      "PC/pc_vqf_module.py",
+      "docs/audit/20261011-workspace-tidy/check_layout.py"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline workspace archive/document regression",
+    "output": "",
+    "exit": 1
+  },
+  "exit": 0
+}

@@ -1,0 +1,1562 @@
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index 200edb3..ed30ae0 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
++  "git_base_commit": "91c69fadd5d5d79b732574288339c120a42ae4b7",
+@@ -3139,0 +3140,2 @@
++    "PC/device_versions.py": "9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e",
++    "PC/firmware_update.py": "2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec",
+@@ -3142 +3144 @@
+-    "PC/pc_vqf_module.py": "82f4267c83ceff62f7d88fa00103486ed6877d5cd8f92eabe2451eafe945a289",
++    "PC/pc_vqf_module.py": "fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14",
+@@ -3144 +3146 @@
+-    "PC/simple_ui.py": "79c8581b270b96e4a1f5321008934b8ae04cd8e50269a9da66be5206bf5cd5b5",
++    "PC/simple_ui.py": "33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575",
+@@ -3146,0 +3149 @@
++    "PC/test_device_versions.py": "dcd5281e8f8eab9725b8ed2fd93495315084a35ddcab51496df820b9f857dfc2",
+@@ -3147,0 +3151 @@
++    "PC/test_firmware_update.py": "c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c",
+@@ -3150 +3154 @@
+-    "PC/test_pr2_deadlines.py": "baed9ca13b9e86d7ee51b090c9cb3fec348ea4bbb945f3e9fbf904aa1e983ee4",
++    "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
+@@ -3152,2 +3156,3 @@
+-    "PC/test_review_boundaries.py": "946e5a5d575bd35c9706df2d80f608f2b5ab93760f678a9053881f05a05274a7",
+-    "PC/test_simple_ui.py": "d686cf0b0a99cb73ce4fe893f851fcbd61973f11bafae3b4c5af1644bd41ae01",
++    "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
++    "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
++    "PC/test_simple_ui.py": "9d4c647d25d319de2d90427f0a7bd6d6d7184d8663a7c1936e1dd29a4f99f8d8",
+@@ -3157,2 +3162,2 @@
+-    "PC/vehicle_session.py": "706eceb46e3bfe7f0cc07526b27c7a2a57f9fcd7230845ff9d177ebcf87db117",
+-    "PC/vehicle_ui.py": "186b4be28f6911cf721d7b41dca6025d762de1a5a9b2e66ee4c4b859159be709",
++    "PC/vehicle_session.py": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
++    "PC/vehicle_ui.py": "44a76ce32c3476c54d4ca8570771e08c1e2b0aa5d058a9f70ca6239582267a77",
+@@ -3169,3 +3174,3 @@
+-    "F407Project": "67d7f1e189ffc18aeabb076e2f05b25119f1d32417f0fc04043fa7b856bd1568",
+-    "103wit": "0a21fbac6303c35909d1b058fc35fe7fef3df4ef673a89e78173363c95d9b6f4",
+-    "103arm": "b282bad1ea4488e7ef4380076eef8454fe4093c4b3d36bb67eb46d621d19e055"
++    "F407Project": "05de3b5edbda55110d73ced412232d4a67aafd4e853ec1f0cb590d3c91dcc7af",
++    "103wit": "f0f2b86eb46ea7f2d06efbba816d8bb21505b248db479982f1591ccfc01d8621",
++    "103arm": "9885b94b8fd308e927d398ffed2e7428d4c2748eafb2aa87fe0325132998097e"
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index cc7ab9c..3842363 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -166,0 +167,15 @@ class OneClickUpgrade(UpgradeFlow):
++        self.install_baseline = None
++        self.wait_started = None
++
++    @property
++    def awaiting_install(self):
++        return self.phase in ('submitted', 'unknown')
++
++    @property
++    def transferring(self):
++        return self.phase in ('prepare', 'upload', 'activate')
++
++    @property
++    def busy(self):
++        # 接受0x43只是开始安装；结果未知也必须保留本进程的单事务锁。
++        return self.transferring or self.awaiting_install
+@@ -173,0 +189 @@ class OneClickUpgrade(UpgradeFlow):
++        self.wait_started = None
+@@ -187,0 +204,3 @@ class OneClickUpgrade(UpgradeFlow):
++        if self.awaiting_install:
++            self.show(self.phase, '安装结果尚未核验；停止或断开不会解除烧录等待，请读取设备状态。')
++            return
+@@ -220,0 +240,2 @@ class OneClickUpgrade(UpgradeFlow):
++        if phase in ('submitted', 'unknown') and self.wait_started is None:
++            self.wait_started = time.perf_counter()
+@@ -225 +246,3 @@ class OneClickUpgrade(UpgradeFlow):
+-            if self.phase == 'activate':
++            if self.awaiting_install:
++                self.show('unknown', '连接断开；安装结果仍待核验，重连只读查询，不重复烧录。')
++            elif self.phase == 'activate':
+@@ -260,0 +284,6 @@ class OneClickUpgrade(UpgradeFlow):
++                candidate = self.session.verified_image
++                if (candidate is None or candidate['generation'] != self.stage_generation or
++                        candidate['target'] != package['target'] or candidate['version'] != package['version'] or
++                        candidate['image'] != package['image']):
++                    raise ValueError('候选已更换或取消，本次安装确认不再适用。')
++                # 再比较授权对应候选，避免等待新状态时共享verified_image被另一包替换。
+@@ -277,0 +307,2 @@ class FirmwareController:
++        self.boot_status = None
++        self.next_boot_query = 0
+@@ -294 +325 @@ class FirmwareController:
+-        if self.flow.busy: return
++        if self.flow.transferring: return
+@@ -328,0 +360,3 @@ class FirmwareController:
++        prior = self.vehicle.versions.info
++        self.flow.install_baseline = dict(prior) if prior is not None and 0 <= time.perf_counter()-prior['at'] <= 6 else {}
++        self.boot_status = None
+@@ -335,0 +370,43 @@ class FirmwareController:
++    def read_boot_state(self):
++        if self.flow.transferring: return
++        if not self.connected():
++            self.progress.set('请先连接设备再读取F407启动状态。'); return
++        if self.vehicle.session.has(0x45): return
++        def received(payload, error):
++            if error:
++                self.vehicle.flash_text.set('启动状态读取失败：'+str(error)); return
++            values = struct.unpack_from('<7I', payload, 2)
++            self.boot_status = dict(at=time.perf_counter(), state=values[0], current=values[1], pending=values[2])
++        self.vehicle.session.request(b'\x45', received)
++
++    def resolve_wait(self):
++        if not self.flow.awaiting_install: return
++        if messagebox.askyesno('人工解除烧录等待',
++                '仅在已经人工核验设备安装结果后继续。此操作只解除本地等待，既不证明安装成功，也不重发升级或恢复运动。确认？',
++                parent=self.vehicle.app):
++            self.flow.generation += 1
++            self.flow.show('idle', '已人工解除本次等待；安装结果由操作者核验，未自动判定成功。')
++
++    def verify_install(self):
++        flow = self.flow
++        if not flow.awaiting_install or not flow.package or flow.wait_started is None: return
++        info = self.vehicle.versions.info
++        baseline = flow.install_baseline or {}
++        now = time.perf_counter()
++        if (not self.connected() or info is None or not flow.wait_started <= info['at'] <= now or
++                now-info['at'] > 6): return
++        target, version = flow.package['target'], flow.package['version']
++        if target == 1:
++            valid = (info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
++                     info['imu_boot'] != baseline['imu_boot'] and info['imu_build'] == version)
++        elif target == 0:
++            boot = self.boot_status
++            valid = (baseline.get('boot', 0) and info['boot'] != baseline['boot'] and info['build'] == version and
++                     boot is not None and flow.wait_started <= boot['at'] <= now and now-boot['at'] <= 3 and
++                     boot['state'] == 0 and boot['current'] == version and boot['pending'] == 0)
++        else:
++            # 103-2旧诊断版本不绑定boot_id；不能拿网关旧缓存自动确认安装。
++            valid = False
++        if valid:
++            flow.show('complete', '已核验设备的新启动身份和目标构建号；F407另核对启动元数据。不是Flash全字节读回验收，未恢复运动。')
++
+@@ -338 +415,3 @@ class FirmwareController:
+-        if self.flow.phase == 'activate':
++        if self.flow.awaiting_install:
++            self.flow.cancel(release=False)
++        elif self.flow.phase == 'activate':
+@@ -346,0 +426,7 @@ class FirmwareController:
++        self.verify_install()
++        if (self.flow.awaiting_install and self.flow.package and self.flow.package['target'] == 0 and
++                self.connected() and time.perf_counter() >= self.next_boot_query):
++            self.next_boot_query = time.perf_counter()+2
++            try: self.read_boot_state()
++            except (ValueError, RuntimeError, OSError) as exc:
++                self.vehicle.flash_text.set('启动状态等待重试：'+str(exc))
+@@ -348 +434 @@ class FirmwareController:
+-                self.vehicle.versions.info is not None and not self.flow.busy):
++                self.vehicle.versions.info is not None):
+@@ -350 +436,2 @@ class FirmwareController:
+-            self.progress.set('已读取设备报告；离线或待核验项以各设备行的说明为准。')
++            self.progress.set('已读取版本；安装核验尚未通过，保持烧录等待，请查看各设备行。' if self.flow.awaiting_install else
++                              '已读取设备报告；离线或待核验项以各设备行的说明为准。')
+@@ -378,2 +465,2 @@ class FirmwarePanel(ttk.Frame):
+-        for button in (self.read_button, self.burn_button):
+-            button.configure(state='disabled' if busy else 'normal')
++        self.read_button.configure(state='disabled' if self.controller.flow.transferring else 'normal')
++        self.burn_button.configure(state='disabled' if busy else 'normal')
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index 51d4df6..a82b331 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -287,0 +288 @@ class PanelTests(unittest.TestCase):
++        self.c.boot_status=None;self.c.next_boot_query=0
+@@ -409,0 +411,105 @@ class PanelTests(unittest.TestCase):
++class ConsolidatedFlowTests(unittest.TestCase):
++    setUp = OneClickTests.setUp
++    send = FlowTests.send
++    event = FlowTests.event
++    reply = FlowTests.reply
++    prepared = OneClickTests.prepared
++    verified = OneClickTests.verified
++    flash = OneClickTests.flash
++
++    def test_candidate_replaced_before_status_cannot_inherit_authorization(self):
++        self.verified()
++        self.s.verified_image = dict(self.s.verified_image, version=8, image=ota_image(1,8))
++        self.reply(status(mode=2, epoch=2))
++        self.assertEqual(self.flow.phase, 'error')
++        self.assertFalse(any(p[1][0] in (0x30,0x43) for p in self.sent))
++
++    def test_submitted_blocks_next_burn_and_survives_disconnect_and_stop(self):
++        self.verified();self.reply(status(mode=2,epoch=2));self.reply(self.flash());self.reply()
++        self.assertTrue(self.flow.busy);self.assertFalse(self.flow.transferring)
++        with self.assertRaises(ValueError):self.flow.begin_confirmed(self.package)
++        self.flow.cancel(release=False);self.assertTrue(self.flow.awaiting_install)
++        self.flow.event('halt','连接已断开');self.assertEqual(self.flow.phase,'unknown')
++        with self.assertRaises(ValueError):self.flow.begin_confirmed(self.package)
++
++
++class ConsolidatedPanelTests(unittest.TestCase):
++    setUpClass = classmethod(PanelTests.setUpClass.__func__)
++    tearDownClass = classmethod(PanelTests.tearDownClass.__func__)
++    setUp = PanelTests.setUp
++    tearDown = PanelTests.tearDown
++    walk = PanelTests.walk
++
++    def wait_fixture(self, target=1):
++        from types import SimpleNamespace
++        self.a.ser=SimpleNamespace(is_open=True)
++        self.c.flow.package=dict(target=target,version=7,image=ota_image(target,7))
++        self.c.flow.install_baseline=dict(boot=11,imu_boot=21)
++        self.c.flow.wait_started=100
++        self.c.flow.phase='submitted'
++        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7)
++
++    def test_wait_keeps_read_available_but_burn_and_mode_disabled(self):
++        self.wait_fixture();self.c.render('submitted','wait')
++        for p in (self.a.firmware_panel,self.a.vehicle.flash_panel):
++            self.assertEqual(str(p.read_button['state']),'normal')
++            self.assertEqual(str(p.burn_button['state']),'disabled')
++        with patch.object(self.a.vehicle.session,'request') as request:self.c.read()
++        self.assertEqual(request.call_count,3)
++        with patch('firmware_update.filedialog.askopenfilename') as picker:self.c.burn()
++        picker.assert_not_called()
++
++    def test_new_imu_boot_and_build_complete_without_restoring_motion(self):
++        self.wait_fixture()
++        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++        self.assertEqual(self.c.flow.phase,'complete')
++        self.assertFalse(self.a.vehicle.unlocked.get());self.assertFalse(self.a.motor_armed.get())
++        self.assertFalse(self.a.vehicle.session.jobs)
++
++    def test_old_or_wrong_or_stale_or_missing_baseline_cannot_unlock(self):
++        for change in ({'imu_boot':21},{'imu_build':8},{'imu_valid':False},{'at':99},{'at':0}):
++            self.wait_fixture();self.a.vehicle.versions.info.update(change)
++            with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++            self.assertTrue(self.c.flow.awaiting_install,change)
++        self.wait_fixture();self.c.flow.install_baseline={}
++        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++        self.assertTrue(self.c.flow.awaiting_install)
++
++    def test_arm_unbound_version_never_auto_confirms(self):
++        self.wait_fixture(2)
++        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++        self.assertTrue(self.c.flow.awaiting_install)
++
++    def test_f407_requires_confirmed_boot_metadata(self):
++        self.wait_fixture(0)
++        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++        self.assertTrue(self.c.flow.awaiting_install)
++        for bad in ({'state':5},{'pending':8},{'current':8},{'at':99}):
++            self.c.boot_status=dict(at=101,state=0,current=7,pending=0,**{})
++            self.c.boot_status.update(bad)
++            with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++            self.assertTrue(self.c.flow.awaiting_install)
++        self.c.boot_status=dict(at=101,state=0,current=7,pending=0)
++        with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
++        self.assertEqual(self.c.flow.phase,'complete')
++
++    def test_explicit_manual_resolution_is_local_and_cancel_does_nothing(self):
++        self.wait_fixture(2)
++        with patch('firmware_update.messagebox.askyesno',return_value=False):self.c.resolve_wait()
++        self.assertTrue(self.c.flow.awaiting_install)
++        with patch('firmware_update.messagebox.askyesno',return_value=True):self.c.resolve_wait()
++        self.assertEqual(self.c.flow.phase,'idle');self.assertFalse(self.a.vehicle.session.jobs)
++        self.assertIn('人工',self.c.progress.get())
++
++    def test_boot_query_is_reachable_readonly_during_wait(self):
++        self.wait_fixture(0)
++        labels=[w['text'] for w in self.walk(self.a.vehicle.maintenance_details) if w.winfo_class()=='TButton']
++        self.assertIn('读取 F407 启动状态',labels)
++        with patch.object(self.a.vehicle.session,'request') as req:
++            self.a.vehicle.action(self.c.read_boot_state)
++        self.assertEqual(req.call_args.args[0],b'\x45')
++        payload=b'\0\x45'+struct.pack('<7I',0,7,0,0,6,512,123)
++        with patch('firmware_update.time.perf_counter',return_value=101):req.call_args.args[1](payload,None)
++        self.assertEqual(self.c.boot_status['current'],7)
++
++
+diff --git a/PC/vehicle_ui.py b/PC/vehicle_ui.py
+index b956d54..9863fe4 100644
+--- a/PC/vehicle_ui.py
++++ b/PC/vehicle_ui.py
+@@ -130 +130 @@ class VehicleUI:
+-            if self.firmware.flow.busy and fn != self.stop:
++            if self.firmware.flow.busy and fn not in (self.stop, self.firmware.read_boot_state, self.firmware.resolve_wait):
+@@ -206,0 +207,2 @@ class VehicleUI:
++        self.button(row,'读取 F407 启动状态',self.firmware.read_boot_state)
++        self.button(row,'人工解除烧录等待',self.firmware.resolve_wait)
+@@ -511 +513 @@ class VehicleUI:
+-                firmware is not None and firmware.flow.busy)
++                firmware is not None and firmware.flow.transferring)
+diff --git a/README.md b/README.md
+index 0694869..0a756e9 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,11 @@
++## 2026-10-16 九PR整合审核后的当前状态
++
++本节覆盖下文早期“待审候选”说明；完整历史与最初时间戳修复记录仍保留。PR #7～#15集中到独立分支codex/consolidated-review-20261016，逐条23项核验见[审核处理表](docs/audit/20261016-pr-consolidation/审核逐项处理.md)。main仍保持原版本，不将关闭旧PR当合并。
++
++- **启动：** 完全关闭旧PC，运行`PC/run_pc.bat`；普通固件页仍只有“读取已烧录固件 / 烧录固件”。一次确认对应不可变的本次包，不允许另一候选继承该确认。
++- **安装中：** ACK后、断开后或结果未知时不能开始下一次烧录；读取仍可用，后台版本查询继续。IMU新boot+目标build、F407另含启动元数据核验才自动结束等待；旧boot/错版本/过期/ARM旧缓存均不通过。未知情形在折叠高级维护人工明确核验后才解除本地等待，不伪称成功、不自动恢复运动。锁只保存在本次PC进程内，重开程序应先读取设备状态。
++- **启动诊断：** 高级维护恢复只读“读取 F407 启动状态”0x45，F407安装等待时自动低速查询。没有把更多按钮重新塞回普通固件页。
++- **验证：** PC240→249项普通/-OO；审计12+19+10+3项普通/-OO；两轮真实浏览器和6/6变异；三应用/三Boot全量重编译，16组回归通过，9件镜像逐字节不变，发布源清单更新。准确命令、初轮失败、独立回退结果在[整合审计](docs/audit/20261016-pr-consolidation/README.md)。
++- **保留：** 用户F407 Keil本地文件hash cff137b3…不改不提交；当前脏树与发布清洁源仅此差异，严格验包通过对象是独立清洁副本。本轮未操作实物，原复位/IO_ERROR、整链OTA/冷断电和103-2真机仍待验收。
++
++
+diff --git a/docs/103-1新版PCB硬件检查清单-20261007.md b/docs/103-1新版PCB硬件检查清单-20261007.md
+index de02e4a..2fe4a82 100644
+--- a/docs/103-1新版PCB硬件检查清单-20261007.md
++++ b/docs/103-1新版PCB硬件检查清单-20261007.md
+@@ -158 +158 @@ SPI 走线尽量短，Flash 靠近 MCU。SCK/MOSI/CS 可留串联电阻焊盘，
+-**PCB 补齐不等于软件已经全部闭环。**此前时间戳审计还记录了 PC 数据新鲜度/跨重启缓存问题和 ARM 对时问题。本次只核对硬件需求、创建文档，不修改固件、不烧录、不宣称这些缺陷已经修复。[已有时间戳审计报告](C:/Users/Administrator/Documents/ChatGPT/CAR/timestamp_audit_20261004/时间戳链路复查报告-20261005.md)
++**PCB 补齐不等于软件已经全部闭环。**此前时间戳审计还记录了 PC 数据新鲜度/跨重启缓存问题和 ARM 对时问题。本次只核对硬件需求、创建文档，不修改固件、不烧录、不宣称这些缺陷已经修复。[已有时间戳审计报告](../交接文档.md#历史审查证据)
+@@ -164,13 +164,13 @@ SPI 走线尽量短，Flash 靠近 MCU。SCK/MOSI/CS 可留串联电阻焊盘，
+-| MCU、外设与管脚 | [103wit.ioc](C:/Users/Administrator/Desktop/407/103wit/103wit.ioc) |
+-| 100 kHz I2C / SPI mode0 / UART / TIM1 初始化 | [main.c](C:/Users/Administrator/Desktop/407/103wit/Core/Src/main.c) |
+-| PPS 捕获与输入下拉 | [pps_capture.c](C:/Users/Administrator/Desktop/407/103wit/Core/Src/pps_capture.c) |
+-| 读取区间中点时间戳 | [imu_vqf.cpp](C:/Users/Administrator/Desktop/407/103wit/Core/Src/imu_vqf.cpp) |
+-| IMU 默认地址/10 ms 调度 | [imu_vqf.h](C:/Users/Administrator/Desktop/407/103wit/Core/Inc/imu_vqf.h) |
+-| 校准页 | [module_config.c](C:/Users/Administrator/Desktop/407/103wit/Core/Src/module_config.c) |
+-| 共享 Flash 识别/容量/布局 | [boot_port.c](C:/Users/Administrator/Desktop/407/F407Project/Bootloader/boot_port.c)、[boot_port.h](C:/Users/Administrator/Desktop/407/F407Project/Bootloader/boot_port.h) |
+-| 103 应用调用同一后端 | [ota_port.c](C:/Users/Administrator/Desktop/407/103wit/Core/Src/ota_port.c) |
+-| 407 PPS、串口、复位和启动选择 | [F407Project.ioc](C:/Users/Administrator/Desktop/407/F407Project/F407Project.ioc) |
+-| 407 的 20 ms 远程复位 | [vehicle_app.c](C:/Users/Administrator/Desktop/407/F407Project/Core/Src/vehicle_app.c) |
+-| 看门狗启动与应用跳转 | [boot_main.c](C:/Users/Administrator/Desktop/407/F407Project/Bootloader/boot_main.c) |
+-
+-配套自动核验记录：[103-1-PCB固件引脚核验-20261007.json](C:/Users/Administrator/Desktop/407/103-1-PCB固件引脚核验-20261007.json)。记录包含本轮逐项断言与源文件 SHA256；它验证文档依赖的代码事实，不验证未提供的 PCB 电气/布线。
++| MCU、外设与管脚 | [103wit.ioc](../103wit/103wit.ioc) |
++| 100 kHz I2C / SPI mode0 / UART / TIM1 初始化 | [main.c](../103wit/Core/Src/main.c) |
++| PPS 捕获与输入下拉 | [pps_capture.c](../103wit/Core/Src/pps_capture.c) |
++| 读取区间中点时间戳 | [imu_vqf.cpp](../103wit/Core/Src/imu_vqf.cpp) |
++| IMU 默认地址/10 ms 调度 | [imu_vqf.h](../103wit/Core/Inc/imu_vqf.h) |
++| 校准页 | [module_config.c](../103wit/Core/Src/module_config.c) |
++| 共享 Flash 识别/容量/布局 | [boot_port.c](../F407Project/Bootloader/boot_port.c)、[boot_port.h](../F407Project/Bootloader/boot_port.h) |
++| 103 应用调用同一后端 | [ota_port.c](../103wit/Core/Src/ota_port.c) |
++| 407 PPS、串口、复位和启动选择 | [F407Project.ioc](../F407Project/F407Project.ioc) |
++| 407 的 20 ms 远程复位 | [vehicle_app.c](../F407Project/Core/Src/vehicle_app.c) |
++| 看门狗启动与应用跳转 | [boot_main.c](../F407Project/Bootloader/boot_main.c) |
++
++配套自动核验记录：[103-1-PCB固件引脚核验-20261007.json](103-1-PCB固件引脚核验-20261007.json)。记录包含本轮逐项断言与源文件 SHA256；它验证文档依赖的代码事实，不验证未提供的 PCB 电气/布线。
+diff --git a/docs/audit/20261011-pr6-links/check_links.py b/docs/audit/20261011-pr6-links/check_links.py
+index 72d1fac..9bca79a 100644
+--- a/docs/audit/20261011-pr6-links/check_links.py
++++ b/docs/audit/20261011-pr6-links/check_links.py
+@@ -13,0 +14 @@ RELATED_DOCUMENTS = (
++    'docs/103-1新版PCB硬件检查清单-20261007.md',
+@@ -26,0 +28,3 @@ def local_references(text):
++        if re.match(r"^[A-Za-z]:/", value):
++            yield value
++            continue
+@@ -41,0 +46,3 @@ def check_document(root, document):
++        if re.match(r'^[A-Za-z]:[/\\]', reference):
++            errors.append(f'{document.relative_to(root)}: absolute local link: {reference}')
++            continue
+diff --git a/docs/audit/20261011-pr6-links/test_links.py b/docs/audit/20261011-pr6-links/test_links.py
+index 0f7747c..b47002d 100644
+--- a/docs/audit/20261011-pr6-links/test_links.py
++++ b/docs/audit/20261011-pr6-links/test_links.py
+@@ -130,0 +131,9 @@ class MovedLinkTests(unittest.TestCase):
++class PortableLinkTests(unittest.TestCase):
++    setUp = MovedLinkTests.setUp
++    write = MovedLinkTests.write
++
++    def test_windows_absolute_pcb_link_rejected_even_if_local_file_exists(self):
++        _,errors=self.write('[pcb](C:/Users/Administrator/Desktop/407/103-1-PCB.json)')
++        self.assertTrue(any('absolute local link' in e for e in errors),errors)
++
++
+diff --git a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+new file mode 100644
+index 0000000..dbd0561
+--- /dev/null
++++ b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+@@ -0,0 +1,857 @@
++{
++  "baseline_commit": "91c69fadd5d5d79b732574288339c120a42ae4b7",
++  "source_sha256": {
++    "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
++    "PC/device_versions.py": "9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e",
++    "PC/firmware_update.py": "2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec",
++    "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
++    "PC/motor_official_ui.py": "ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0",
++    "PC/pc_vqf_module.py": "fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14",
++    "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
++    "PC/simple_ui.py": "33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575",
++    "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
++    "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
++    "PC/test_device_versions.py": "dcd5281e8f8eab9725b8ed2fd93495315084a35ddcab51496df820b9f857dfc2",
++    "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
++    "PC/test_firmware_update.py": "c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c",
++    "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
++    "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
++    "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
++    "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
++    "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
++    "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
++    "PC/test_simple_ui.py": "9d4c647d25d319de2d90427f0a7bd6d6d7184d8663a7c1936e1dd29a4f99f8d8",
++    "PC/test_sync_lifetime.py": "c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4",
++    "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
++    "PC/vehicle_protocol.py": "0e25ea8dcfc49bb36d879131795a9c44c55788396b2e9bd9ee8eab4b7140a853",
++    "PC/vehicle_session.py": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
++    "PC/vehicle_ui.py": "44a76ce32c3476c54d4ca8570771e08c1e2b0aa5d058a9f70ca6239582267a77"
++  },
++  "motor_functions": {
++    "01": {
++      "name": "校准编码器",
++      "response_data_length": 2
++    },
++    "02": {
++      "name": "复位重启",
++      "response_data_length": 1
++    },
++    "03": {
++      "name": "恢复出厂",
++      "response_data_length": 1
++    },
++    "04": {
++      "name": "保存参数",
++      "response_data_length": 1
++    },
++    "20": {
++      "name": "版本",
++      "response_data_length": 3
++    },
++    "21": {
++      "name": "电机磁链",
++      "response_data_length": 5
++    },
++    "22": {
++      "name": "相电阻/相电感",
++      "response_data_length": 9
++    },
++    "23": {
++      "name": "相电流",
++      "response_data_length": 3
++    },
++    "24": {
++      "name": "总线电压",
++      "response_data_length": 5
++    },
++    "25": {
++      "name": "电流环PID",
++      "response_data_length": 17
++    },
++    "26": {
++      "name": "速度环PID",
++      "response_data_length": 13
++    },
++    "27": {
++      "name": "位置环PID",
++      "response_data_length": 13
++    },
++    "28": {
++      "name": "累计脉冲",
++      "response_data_length": 5
++    },
++    "29": {
++      "name": "实时转速",
++      "response_data_length": 3
++    },
++    "2A": {
++      "name": "实际位置",
++      "response_data_length": 5
++    },
++    "2B": {
++      "name": "位置误差",
++      "response_data_length": 5
++    },
++    "2C": {
++      "name": "运行状态",
++      "response_data_length": 2
++    },
++    "2D": {
++      "name": "堵转标志",
++      "response_data_length": 2
++    },
++    "2E": {
++      "name": "堵转电流",
++      "response_data_length": 3
++    },
++    "2F": {
++      "name": "使能标志",
++      "response_data_length": 2
++    },
++    "30": {
++      "name": "到位标志",
++      "response_data_length": 2
++    },
++    "31": {
++      "name": "系统参数",
++      "response_data_length": 41
++    },
++    "32": {
++      "name": "驱动参数",
++      "response_data_length": 45
++    },
++    "60": {
++      "name": "从机地址",
++      "response_data_length": 2
++    },
++    "61": {
++      "name": "分组地址",
++      "response_data_length": 2
++    },
++    "62": {
++      "name": "工作模式",
++      "response_data_length": 2
++    },
++    "63": {
++      "name": "位置环PID",
++      "response_data_length": 13
++    },
++    "64": {
++      "name": "最大力矩",
++      "response_data_length": 3
++    },
++    "65": {
++      "name": "细分",
++      "response_data_length": 3
++    },
++    "66": {
++      "name": "目标电流",
++      "response_data_length": 3
++    },
++    "67": {
++      "name": "串口波特率",
++      "response_data_length": 5
++    },
++    "68": {
++      "name": "CAN波特率",
++      "response_data_length": 3
++    },
++    "69": {
++      "name": "协议类型",
++      "response_data_length": 2
++    },
++    "6A": {
++      "name": "堵转保护",
++      "response_data_length": 2
++    },
++    "6B": {
++      "name": "堵转电流",
++      "response_data_length": 3
++    },
++    "6C": {
++      "name": "回传CAN ID",
++      "response_data_length": 5
++    },
++    "6D": {
++      "name": "DIR极性",
++      "response_data_length": 2
++    },
++    "6E": {
++      "name": "EN电平",
++      "response_data_length": 2
++    },
++    "6F": {
++      "name": "指令回传",
++      "response_data_length": 2
++    },
++    "70": {
++      "name": "按键锁定",
++      "response_data_length": 2
++    },
++    "71": {
++      "name": "自动息屏",
++      "response_data_length": 2
++    },
++    "72": {
++      "name": "IO启动电平",
++      "response_data_length": 2
++    },
++    "73": {
++      "name": "速度环PID",
++      "response_data_length": 13
++    },
++    "90": {
++      "name": "左限位原点",
++      "response_data_length": 5
++    },
++    "91": {
++      "name": "回零参数",
++      "response_data_length": 9
++    },
++    "92": {
++      "name": "触发回零",
++      "response_data_length": 2
++    },
++    "93": {
++      "name": "强制中断回零",
++      "response_data_length": 1
++    },
++    "94": {
++      "name": "读取回零参数",
++      "response_data_length": 18
++    },
++    "95": {
++      "name": "回零超时",
++      "response_data_length": 5
++    },
++    "96": {
++      "name": "回零状态",
++      "response_data_length": 2
++    },
++    "97": {
++      "name": "上电自动回零",
++      "response_data_length": 2
++    },
++    "98": {
++      "name": "右限位原点",
++      "response_data_length": 5
++    },
++    "99": {
++      "name": "左右限位",
++      "response_data_length": 2
++    },
++    "E0": {
++      "name": "开环速度",
++      "response_data_length": 1
++    },
++    "E1": {
++      "name": "开环绝对位置",
++      "response_data_length": 1
++    },
++    "E2": {
++      "name": "开环相对位置",
++      "response_data_length": 1
++    },
++    "E3": {
++      "name": "开环脉冲",
++      "response_data_length": 1
++    },
++    "E4": {
++      "name": "IO启停",
++      "response_data_length": 1
++    },
++    "F0": {
++      "name": "力矩",
++      "response_data_length": 1
++    },
++    "F1": {
++      "name": "速度",
++      "response_data_length": 1
++    },
++    "F2": {
++      "name": "绝对位置",
++      "response_data_length": 1
++    },
++    "F3": {
++      "name": "相对位置",
++      "response_data_length": 1
++    },
++    "F4": {
++      "name": "脉冲",
++      "response_data_length": 1
++    },
++    "F5": {
++      "name": "PWM位置",
++      "response_data_length": 1
++    },
++    "F6": {
++      "name": "PWM力矩",
++      "response_data_length": 1
++    },
++    "F7": {
++      "name": "PWM速度",
++      "response_data_length": 1
++    },
++    "F8": {
++      "name": "清除当前位置",
++      "response_data_length": 1
++    },
++    "F9": {
++      "name": "清除堵转",
++      "response_data_length": 1
++    },
++    "FA": {
++      "name": "电机使能",
++      "response_data_length": 2
++    },
++    "FB": {
++      "name": "清除状态",
++      "response_data_length": 1
++    },
++    "FC": {
++      "name": "立即停止",
++      "response_data_length": 1
++    }
++  },
++  "jy_registers": [
++    [
++      0,
++      "SAVE",
++      "R/W",
++      "保存/重启/恢复出厂；推荐使用快捷按钮"
++    ],
++    [
++      1,
++      "CALSW",
++      "R/W",
++      "校准模式；推荐使用快捷校准按钮"
++    ],
++    [
++      2,
++      "RSW",
++      "R/W",
++      "串口自动输出内容位掩码；I2C本身是一问一答"
++    ],
++    [
++      3,
++      "RRATE",
++      "R/W",
++      "串口输出速率；I2C主动读取周期由上位机决定"
++    ],
++    [
++      4,
++      "BAUD",
++      "R/W",
++      "传感器串口波特率，不影响本工具的USB/I2C链路"
++    ],
++    [
++      5,
++      "AXOFFSET",
++      "R/W",
++      "加速度X零偏（原始16位）"
++    ],
++    [
++      6,
++      "AYOFFSET",
++      "R/W",
++      "加速度Y零偏（原始16位）"
++    ],
++    [
++      7,
++      "AZOFFSET",
++      "R/W",
++      "加速度Z零偏（原始16位）"
++    ],
++    [
++      8,
++      "GXOFFSET",
++      "R/W",
++      "角速度X零偏（原始16位）"
++    ],
++    [
++      9,
++      "GYOFFSET",
++      "R/W",
++      "角速度Y零偏（原始16位）"
++    ],
++    [
++      10,
++      "GZOFFSET",
++      "R/W",
++      "角速度Z零偏（原始16位）"
++    ],
++    [
++      11,
++      "HXOFFSET",
++      "R/W",
++      "磁场X零偏（原始16位）"
++    ],
++    [
++      12,
++      "HYOFFSET",
++      "R/W",
++      "磁场Y零偏（原始16位）"
++    ],
++    [
++      13,
++      "HZOFFSET",
++      "R/W",
++      "磁场Z零偏（原始16位）"
++    ],
++    [
++      14,
++      "D0MODE",
++      "R/W",
++      "D0端口模式"
++    ],
++    [
++      15,
++      "D1MODE",
++      "R/W",
++      "D1端口模式；0x05为设置相对姿态"
++    ],
++    [
++      16,
++      "D2MODE",
++      "R/W",
++      "D2端口模式"
++    ],
++    [
++      17,
++      "D3MODE",
++      "R/W",
++      "D3端口模式"
++    ],
++    [
++      26,
++      "IICADDR",
++      "R/W",
++      "I2C/Modbus设备地址，文档范围0x01~0x7F，默认0x50"
++    ],
++    [
++      27,
++      "LEDOFF",
++      "R/W",
++      "关闭LED灯；文档未给值含义，使用原始16位值"
++    ],
++    [
++      28,
++      "MAGRANGX",
++      "R/W",
++      "磁场X校准范围（原始16位）"
++    ],
++    [
++      29,
++      "MAGRANGY",
++      "R/W",
++      "磁场Y校准范围（原始16位）"
++    ],
++    [
++      30,
++      "MAGRANGZ",
++      "R/W",
++      "磁场Z校准范围（原始16位）"
++    ],
++    [
++      31,
++      "BANDWIDTH",
++      "R/W",
++      "带宽"
++    ],
++    [
++      32,
++      "GYRORANGE",
++      "R/W",
++      "陀螺仪量程；本PDF未给枚举含义，使用原始16位值"
++    ],
++    [
++      33,
++      "ACCRANGE",
++      "R/W",
++      "加速度量程；本PDF未给枚举含义，使用原始16位值"
++    ],
++    [
++      34,
++      "SLEEP",
++      "R/W",
++      "休眠；本PDF未给值含义，使用原始16位值"
++    ],
++    [
++      35,
++      "ORIENT",
++      "R/W",
++      "安装方向"
++    ],
++    [
++      36,
++      "AXIS6",
++      "R/W",
++      "9轴/6轴算法选择"
++    ],
++    [
++      37,
++      "FILTK",
++      "R/W",
++      "K值动态滤波，文档范围1~10000，默认30"
++    ],
++    [
++      38,
++      "GPSBAUD",
++      "R/W",
++      "GPS波特率；本PDF未给枚举含义，使用原始16位值"
++    ],
++    [
++      39,
++      "READADDR",
++      "R/W",
++      "读取寄存器地址（原始16位）"
++    ],
++    [
++      42,
++      "ACCFILT",
++      "R/W",
++      "加速度滤波，文档范围1~10000，默认500"
++    ],
++    [
++      45,
++      "POWONSEND",
++      "R/W",
++      "指令启动；本PDF未给值含义，使用原始16位值"
++    ],
++    [
++      46,
++      "VERSION",
++      "R",
++      "版本号"
++    ],
++    [
++      48,
++      "YYMM",
++      "R/W",
++      "片上时间：低8位年，高8位月"
++    ],
++    [
++      49,
++      "DDHH",
++      "R/W",
++      "片上时间：低8位日，高8位时"
++    ],
++    [
++      50,
++      "MMSS",
++      "R/W",
++      "片上时间：低8位分，高8位秒"
++    ],
++    [
++      51,
++      "MS",
++      "R/W",
++      "片上时间：毫秒"
++    ],
++    [
++      52,
++      "AX",
++      "R",
++      "加速度X，raw/32768*16g"
++    ],
++    [
++      53,
++      "AY",
++      "R",
++      "加速度Y，raw/32768*16g"
++    ],
++    [
++      54,
++      "AZ",
++      "R",
++      "加速度Z，raw/32768*16g"
++    ],
++    [
++      55,
++      "GX",
++      "R",
++      "角速度X，raw/32768*2000°/s"
++    ],
++    [
++      56,
++      "GY",
++      "R",
++      "角速度Y，raw/32768*2000°/s"
++    ],
++    [
++      57,
++      "GZ",
++      "R",
++      "角速度Z，raw/32768*2000°/s"
++    ],
++    [
++      58,
++      "HX",
++      "R",
++      "磁场X，单位LSB"
++    ],
++    [
++      59,
++      "HY",
++      "R",
++      "磁场Y，单位LSB"
++    ],
++    [
++      60,
++      "HZ",
++      "R",
++      "磁场Z，单位LSB"
++    ],
++    [
++      61,
++      "Roll",
++      "R",
++      "滚转角，raw/32768*180°"
++    ],
++    [
++      62,
++      "Pitch",
++      "R",
++      "俯仰角，raw/32768*180°"
++    ],
++    [
++      63,
++      "Yaw",
++      "R",
++      "航向角，raw/32768*180°"
++    ],
++    [
++      64,
++      "TEMP",
++      "R",
++      "温度，raw/100℃"
++    ],
++    [
++      65,
++      "D0Status",
++      "R",
++      "D0引脚状态"
++    ],
++    [
++      66,
++      "D1Status",
++      "R",
++      "D1引脚状态"
++    ],
++    [
++      67,
++      "D2Status",
++      "R",
++      "D2引脚状态"
++    ],
++    [
++      68,
++      "D3Status",
++      "R",
++      "D3引脚状态"
++    ],
++    [
++      69,
++      "PressureL",
++      "R",
++      "气压低16位"
++    ],
++    [
++      70,
++      "PressureH",
++      "R",
++      "气压高16位；组合后单位Pa"
++    ],
++    [
++      71,
++      "HeightL",
++      "R",
++      "高度低16位"
++    ],
++    [
++      72,
++      "HeightH",
++      "R",
++      "高度高16位；组合后单位cm"
++    ],
++    [
++      81,
++      "q0",
++      "R",
++      "四元数q0，raw/32768"
++    ],
++    [
++      82,
++      "q1",
++      "R",
++      "四元数q1，raw/32768"
++    ],
++    [
++      83,
++      "q2",
++      "R",
++      "四元数q2，raw/32768"
++    ],
++    [
++      84,
++      "q3",
++      "R",
++      "四元数q3，raw/32768"
++    ],
++    [
++      89,
++      "DELAYT",
++      "R/W",
++      "报警信号延时（原始16位）"
++    ],
++    [
++      90,
++      "XMIN",
++      "R/W",
++      "X轴角度报警最小值（原始16位）"
++    ],
++    [
++      91,
++      "XMAX",
++      "R/W",
++      "X轴角度报警最大值（原始16位）"
++    ],
++    [
++      93,
++      "ALARMPIN",
++      "R/W",
++      "报警引脚映射（原始16位）"
++    ],
++    [
++      94,
++      "YMIN",
++      "R/W",
++      "Y轴角度报警最小值（原始16位）"
++    ],
++    [
++      95,
++      "YMAX",
++      "R/W",
++      "Y轴角度报警最大值（原始16位）"
++    ],
++    [
++      97,
++      "GYROCALITHR",
++      "R/W",
++      "陀螺仪静止阈值；与GYROCALTIME配合"
++    ],
++    [
++      98,
++      "ALARMLEVEL",
++      "R/W",
++      "角度报警电平；本PDF未给枚举，使用原始值"
++    ],
++    [
++      99,
++      "GYROCALTIME",
++      "R/W",
++      "陀螺仪自动校准时间，示例500ms=0x01F4"
++    ],
++    [
++      104,
++      "TRIGTIME",
++      "R/W",
++      "报警连续触发时间（原始16位）"
++    ],
++    [
++      105,
++      "KEY",
++      "R/W",
++      "写操作解锁：0xB588"
++    ],
++    [
++      106,
++      "WERROR",
++      "R",
++      "陀螺仪变化值"
++    ],
++    [
++      110,
++      "WZTIME",
++      "R/W",
++      "角速度连续静止时间（原始16位）"
++    ],
++    [
++      111,
++      "WZSTATIC",
++      "R/W",
++      "角速度积分阈值（原始16位）"
++    ],
++    [
++      121,
++      "XREFROLL",
++      "R",
++      "横滚角零位参考值"
++    ],
++    [
++      122,
++      "YREFPITCH",
++      "R",
++      "俯仰角零位参考值"
++    ],
++    [
++      127,
++      "NUMBERID1",
++      "R",
++      "设备编号1-2"
++    ],
++    [
++      128,
++      "NUMBERID2",
++      "R",
++      "设备编号3-4"
++    ],
++    [
++      129,
++      "NUMBERID3",
++      "R",
++      "设备编号5-6"
++    ],
++    [
++      130,
++      "NUMBERID4",
++      "R",
++      "设备编号7-8"
++    ],
++    [
++      131,
++      "NUMBERID5",
++      "R",
++      "设备编号9-10"
++    ],
++    [
++      132,
++      "NUMBERID6",
++      "R",
++      "设备编号11-12"
++    ],
++    [
++      143,
++      "D0MS",
++      "JY901L ONLY",
++      "仅JY901L：D0报警输出时间1~32000ms"
++    ],
++    [
++      144,
++      "ROUSE",
++      "JY901L ONLY",
++      "仅JY901L：震动唤醒阈值0~255"
++    ]
++  ],
++  "inventory_kind": "2026-10-16 current recursive PC source; historical SOURCE_INVENTORY.json unchanged",
++  "excluded_directory_names": [
++    ".git",
++    ".venv",
++    "__pycache__",
++    "build",
++    "dist",
++    "env",
++    "node_modules",
++    "venv"
++  ]
++}
+diff --git a/docs/audit/20261011-web-handoff/check_handoff.py b/docs/audit/20261011-web-handoff/check_handoff.py
+index 5f39e08..bf536fb 100644
+--- a/docs/audit/20261011-web-handoff/check_handoff.py
++++ b/docs/audit/20261011-web-handoff/check_handoff.py
+@@ -33,0 +34,7 @@ def literal(root, file, name):
++SOURCE_EXCLUDES = {'__pycache__', '.venv', 'venv', 'env', 'node_modules', '.git', 'build', 'dist'}
++
++def source_fingerprints(root):
++    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++            for p in sorted((root / 'PC').rglob('*.py'))
++            if not any(part in SOURCE_EXCLUDES for part in p.relative_to(root / 'PC').parts)}
++
+@@ -36,5 +43,3 @@ def check(root):
+-    inventory = json.loads((audit / "SOURCE_INVENTORY.json").read_text(encoding="utf-8"))
+-    source = {
+-        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+-        for p in sorted((root / "PC").glob("*.py"))
+-    }
++    current = audit / 'SOURCE_INVENTORY_CURRENT.json'
++    inventory = json.loads((current if current.exists() else audit / 'SOURCE_INVENTORY.json').read_text(encoding='utf-8'))
++    source = source_fingerprints(root)
+diff --git a/docs/audit/20261011-web-handoff/test_handoff.py b/docs/audit/20261011-web-handoff/test_handoff.py
+index 8bf310d..a44000f 100644
+--- a/docs/audit/20261011-web-handoff/test_handoff.py
++++ b/docs/audit/20261011-web-handoff/test_handoff.py
+@@ -23 +23 @@ class HandoffTests(unittest.TestCase):
+-        files += list(p.relative_to(ROOT) for p in (ROOT / "PC").glob("*.py"))
++        files += list(p.relative_to(ROOT) for p in (ROOT / "PC").rglob("*.py"))
+@@ -89,0 +90,18 @@ class HandoffTests(unittest.TestCase):
++class RecursiveHandoffTests(unittest.TestCase):
++    setUp = HandoffTests.setUp
++    tearDown = HandoffTests.tearDown
++    run_check = HandoffTests.run_check
++
++    def test_nested_source_detected(self):
++        for directory in ('bridge','core'):
++            p=self.root/'PC'/directory/'new_source.py';p.parent.mkdir(parents=True,exist_ok=True)
++            p.write_text('# new module',encoding='utf8')
++            self.run_check(1);p.unlink()
++
++    def test_generated_directories_excluded(self):
++        for directory in ('__pycache__','.venv','node_modules','dist','build'):
++            p=self.root/'PC'/directory/'generated.py';p.parent.mkdir(parents=True,exist_ok=True)
++            p.write_text('# excluded generated file',encoding='utf8')
++        self.run_check(0)
++
++
+diff --git a/docs/audit/20261011-workspace-tidy/check_layout.py b/docs/audit/20261011-workspace-tidy/check_layout.py
+index 8fb3413..ec530c9 100644
+--- a/docs/audit/20261011-workspace-tidy/check_layout.py
++++ b/docs/audit/20261011-workspace-tidy/check_layout.py
+@@ -6,0 +7 @@ import sys
++import stat
+@@ -27,0 +29,7 @@ def check_root(root):
++def reject_reparse(path):
++    # Python 3.10没有Path.is_junction；lstat保留Windows junction/reparse属性。
++    attrs = getattr(path.lstat(), 'st_file_attributes', 0)
++    require(not path.is_symlink() and not attrs & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400),
++            'reparse point: ' + str(path))
++
++
+@@ -31,2 +39,4 @@ def tree_record(path):
+-    for p in [path] + (list(path.rglob('*')) if directory else []):
+-        require(not p.is_symlink() and not (hasattr(p, 'is_junction') and p.is_junction()), 'reparse point: ' + str(p))
++    pending = [path]
++    while pending:
++        p = pending.pop()
++        reject_reparse(p)
+@@ -37,0 +48 @@ def tree_record(path):
++            pending.extend(p.iterdir())
+@@ -43 +54 @@ def tree_record(path):
+-def check_archives(root, manifest):
++def check_archives(root, manifest, expected=None):
+@@ -44,0 +56,5 @@ def check_archives(root, manifest):
++    expected = json.loads(Path(__file__).with_name('MOVES.json').read_text(encoding='utf8')) if expected is None else expected
++    sources = [row['source'] for row in manifest['moves']]
++    require(len(sources) == len(set(sources)), 'duplicate original root object')
++    require({r['source']: r for r in manifest['moves']} == {r['source']: r for r in expected['moves']},
++            'archive manifest differs from committed move set')
+@@ -52 +68,6 @@ def check_archives(root, manifest):
+-        p = (root / destination).resolve()
++        require('..' not in Path(destination).parts, 'archive destination escapes workspace')
++        p = root
++        for part in Path(destination).parts:
++            p = p / part
++            if p.exists() or p.is_symlink(): reject_reparse(p)
++        p = p.resolve()
+diff --git a/docs/audit/20261011-workspace-tidy/test_layout.py b/docs/audit/20261011-workspace-tidy/test_layout.py
+index 3383e2a..b3cf5c9 100644
+--- a/docs/audit/20261011-workspace-tidy/test_layout.py
++++ b/docs/audit/20261011-workspace-tidy/test_layout.py
+@@ -32 +32,3 @@ class LayoutTests(unittest.TestCase):
+-        return p, {'schema': 1, 'moves': [row]}
++        manifest = {'schema': 1, 'moves': [row]}
++        self.expected = json.loads(json.dumps(manifest))
++        return p, manifest
+@@ -52 +54 @@ class LayoutTests(unittest.TestCase):
+-        self.assertEqual(check_archives(self.root, manifest), (1, 1))
++        self.assertEqual(check_archives(self.root, manifest, self.expected), (1, 1))
+@@ -56 +58 @@ class LayoutTests(unittest.TestCase):
+-        self.assertEqual(check_archives(self.root, manifest), (1, 1))
++        self.assertEqual(check_archives(self.root, manifest, self.expected), (1, 1))
+@@ -59 +61 @@ class LayoutTests(unittest.TestCase):
+-            check_archives(self.root, manifest)
++            check_archives(self.root, manifest, self.expected)
+@@ -65 +67 @@ class LayoutTests(unittest.TestCase):
+-            check_archives(self.root, manifest)
++            check_archives(self.root, manifest, self.expected)
+@@ -71 +73 @@ class LayoutTests(unittest.TestCase):
+-            check_archives(self.root, manifest)
++            check_archives(self.root, manifest, self.expected)
+@@ -76,2 +78,2 @@ class LayoutTests(unittest.TestCase):
+-        with self.assertRaisesRegex(ValueError, 'escapes workspace'):
+-            check_archives(self.root, manifest)
++        with self.assertRaisesRegex(ValueError, 'committed move set|escapes workspace'):
++            check_archives(self.root, manifest, self.expected)
+@@ -85 +87,30 @@ class LayoutTests(unittest.TestCase):
+-            check_archives(self.root, manifest)
++            check_archives(self.root, manifest, self.expected)
++
++
++class ConsolidatedLayoutTests(unittest.TestCase):
++    setUp = LayoutTests.setUp
++    fixture = LayoutTests.fixture
++
++    def test_omitted_row_and_recomputed_hash_rejected(self):
++        p, manifest=self.fixture()
++        extra=dict(manifest['moves'][0],source='other',destination='archive/backups/other')
++        self.expected['moves'].append(extra)
++        with self.assertRaisesRegex(ValueError,'committed move set'):
++            check_archives(self.root,manifest,self.expected)
++        self.expected['moves'].pop()
++        p.write_bytes(b'forged')
++        record,digest=tree_record(p);manifest['moves'][0].update(tree_sha256=digest,bytes=6)
++        with self.assertRaisesRegex(ValueError,'committed move set'):
++            check_archives(self.root,manifest,self.expected)
++
++    def test_root_windows_junction_rejected_before_resolve(self):
++        import os, subprocess
++        if os.name!='nt':self.skipTest('Windows junction integration')
++        p,manifest=self.fixture(True)
++        target=p.parent/'target';p.rename(target)
++        cp=subprocess.run(['cmd','/c','mklink','/J',str(p),str(target)],capture_output=True)
++        self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
++        try:
++            with self.assertRaisesRegex(ValueError,'reparse point'):
++                check_archives(self.root,manifest,self.expected)
++        finally:os.rmdir(p)  # 仅移除junction本身，不递归删除目标。
+diff --git a/docs/audit/replay/run_audit.py b/docs/audit/replay/run_audit.py
+index b182ce6..3ae8fbf 100644
+--- a/docs/audit/replay/run_audit.py
++++ b/docs/audit/replay/run_audit.py
+@@ -43,0 +44,26 @@ def unpack(date, target):
++def persist(out, logs):
++    (out / 'RESULTS.json').write_text(json.dumps(logs, ensure_ascii=False, indent=2), 'utf8')
++
++
++def run_command(label, argv, out, env, logs, timeout=180):
++    # 超时也先落盘命令、部分输出及退出约定，不能让失败证据随异常丢失。
++    row = dict(label=label, argv=list(argv), cwd=str(ROOT),
++               input='pinned snapshot; fake serial; no device I/O', timeout_seconds=timeout)
++    try:
++        result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True,
++                                encoding='utf8', errors='replace', timeout=timeout)
++        row.update(stdout=result.stdout, stderr=result.stderr, exit_status=result.returncode,
++                   timed_out=False, status='PASS' if result.returncode == 0 else 'FAIL')
++    except subprocess.TimeoutExpired as exc:
++        def decoded(value):
++            return value.decode('utf8', errors='replace') if isinstance(value, bytes) else (value or '')
++        row.update(stdout=decoded(exc.stdout), stderr=decoded(exc.stderr), exit_status=124,
++                   timed_out=True, status='TIMEOUT')
++    except OSError as exc:
++        row.update(stdout='', stderr=str(exc), exit_status=127, timed_out=False, status='ERROR')
++    logs.append(row)
++    persist(out, logs)
++    print(label, 'exit', row['exit_status'], flush=True)
++    return row
++
++
+@@ -65,5 +91,2 @@ def main():
+-        result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, encoding='utf8', errors='replace', timeout=180)
+-        logs.append(dict(label=label, argv=argv, cwd=str(ROOT), input='pinned snapshot; fake serial; no device I/O', stdout=result.stdout, stderr=result.stderr, exit_status=result.returncode))
+-        print(label, 'exit', result.returncode, flush=True)
+-        failed |= result.returncode != 0
+-        (out / 'RESULTS.json').write_text(json.dumps(logs, ensure_ascii=False, indent=2), 'utf8')
++        row = run_command(label, argv, out, env, logs)
++        failed |= row['exit_status'] != 0
+@@ -75,0 +99,4 @@ def main():
++    if a.skip_browser:
++        logs.append(dict(label='browser', status='SKIPPED', argv=None, exit_status=None,
++                         reason='explicit --skip-browser; no browser assertions executed'))
++        persist(out, logs)
+@@ -92,0 +120,4 @@ def main():
++    except (ValueError, OSError, queue.Empty, KeyError) as exc:
++        failed = True
++        logs.append(dict(label='browser_startup', status='ERROR', exit_status=1, error=repr(exc)))
++        persist(out, logs)
+@@ -96 +127,4 @@ def main():
+-            service.wait(timeout=10)
++            try: service.wait(timeout=10)
++            except subprocess.TimeoutExpired:
++                service.kill()
++                service.wait()
+@@ -100 +134 @@ def main():
+-    print('REPLAY', a.round, 'FAIL' if failed else 'PASS', 'PINNED_SOURCE NO_DEVICE_IO')
++    print('REPLAY', a.round, 'FAIL' if failed else 'PASS', 'PYTHON_ONLY_BROWSER_SKIPPED' if a.skip_browser else 'FULL_BROWSER', 'PINNED_SOURCE NO_DEVICE_IO')
+diff --git a/docs/audit/replay/test_run_audit.py b/docs/audit/replay/test_run_audit.py
+new file mode 100644
+index 0000000..e9199eb
+--- /dev/null
++++ b/docs/audit/replay/test_run_audit.py
+@@ -0,0 +1,40 @@
++"""审计执行器的超时证据测试，不接串口。"""
++import importlib.util
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++spec=importlib.util.spec_from_file_location('run_audit',Path(__file__).with_name('run_audit.py'))
++audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
++
++class ReplayTests(unittest.TestCase):
++    def test_timeout_retains_argv_partial_bytes_and_exit(self):
++        with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:
++            logs=[];out=Path(tmp);argv=[sys.executable,'child.py']
++            exc=subprocess.TimeoutExpired(argv,180,output=b'partial stdout',stderr=b'partial stderr')
++            with patch.object(audit.subprocess,'run',side_effect=exc):
++                row=audit.run_command('timeout',argv,out,os.environ,logs)
++            saved=json.loads((out/'RESULTS.json').read_text('utf8'))[0]
++            self.assertEqual(saved,row);self.assertEqual(row['argv'],argv)
++            self.assertEqual((row['exit_status'],row['timed_out'],row['timeout_seconds']),(124,True,180))
++            self.assertEqual((row['stdout'],row['stderr']),('partial stdout','partial stderr'))
++
++    def test_real_timeout_has_persisted_partial_output(self):
++        with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:
++            row=audit.run_command('real_timeout',[sys.executable,'-u','-c',
++                'import time;print("before timeout",flush=True);time.sleep(30)'],Path(tmp),os.environ,[],timeout=.5)
++            self.assertEqual(row['exit_status'],124);self.assertIn('before timeout',row['stdout'])
++            self.assertTrue((Path(tmp)/'RESULTS.json').is_file())
++
++    def test_spawn_failure_is_not_pass(self):
++        with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:
++            with patch.object(audit.subprocess,'run',side_effect=OSError('fixture missing executable')):
++                row=audit.run_command('missing',['MISSING_EXECUTABLE'],Path(tmp),os.environ,[])
++            self.assertEqual(row['exit_status'],127)
++
++if __name__=='__main__':unittest.main()
+diff --git a/docs/网页上位机制作交接.md b/docs/网页上位机制作交接.md
+index b6feedf..8cf4121 100644
+--- a/docs/网页上位机制作交接.md
++++ b/docs/网页上位机制作交接.md
+@@ -2,0 +3,3 @@
++> **2026-10-16当前PC入口补充：** 日常界面是首页、姿态、四电机、固件4页；原5个功能域以下仍按迁移职责展开，不代表当前5个默认标签。固件页仅“读取已烧录固件 / 烧录固件”两按钮，选择OTA后一次明确确认覆盖停止、维护、上传、CRC、安装、重启；高级区保留0x45启动状态。submitted/unknown不解锁下一次烧录，但只读版本查询继续；103-2不绑定boot的缓存版本不能自动验收。网页实现须复用此授权与等待语义，不照历史弹窗重建多步入口。见[整合审核说明](audit/20261016-pr-consolidation/审核逐项处理.md)。
++
++
+@@ -669 +672,3 @@ HTTP/WS命名只是待实现草案，先提交类型/schema及golden vectors，
+-### 16.3 对照源码指纹
++### 16.3 对照源码指纹（2026-10-16当前递归集合）
++
++旧20261011清单SOURCE_INVENTORY.json保留为历史基线；当前检查使用SOURCE_INVENTORY_CURRENT.json，覆盖PC全部Python（含测试、将来的bridge/core），排除明确列出的生成目录。更新源码后必须重新核对清单，不得删除新文件条目掩盖漂移。
+@@ -673,0 +679,2 @@ HTTP/WS命名只是待实现草案，先提交类型/schema及golden vectors，
++| `PC/device_versions.py` | `9925eb8d9cee39680b55057d8e33a9afdab5a9a5f4db69216cb74d0b183b9f9e` |
++| `PC/firmware_update.py` | `2d0f45ffea4e2f20600dfe5761ab9fff26896e7fd2806d24f900b78187e7a2ec` |
+@@ -675,2 +682,2 @@ HTTP/WS命名只是待实现草案，先提交类型/schema及golden vectors，
+-| `PC/motor_official_ui.py` | `2cb98db98cd3a2ef0d2928ccf8bf178abc72b6bf7556164fbd703e3522b48da1` |
+-| `PC/pc_vqf_module.py` | `cfc910127ea8ba236a1cc560895837e9dbb8914c330938ee9c7a8acd158e9753` |
++| `PC/motor_official_ui.py` | `ac81d0e9a9ce42477ea4e6253753280de148363a00961fb3b3fb999317ade5d0` |
++| `PC/pc_vqf_module.py` | `fd1bd42f6b32e052f0f391a236ce1511d21984528977b47ffda3a0ac2e94fd14` |
+@@ -677,0 +685,15 @@ HTTP/WS命名只是待实现草案，先提交类型/schema及golden vectors，
++| `PC/simple_ui.py` | `33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575` |
++| `PC/smoke_arm_gui.py` | `207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba` |
++| `PC/test_arm_info.py` | `f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1` |
++| `PC/test_device_versions.py` | `dcd5281e8f8eab9725b8ed2fd93495315084a35ddcab51496df820b9f857dfc2` |
++| `PC/test_dispatch_age.py` | `01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d` |
++| `PC/test_firmware_update.py` | `c8ae0c5911039252da5f20907577df6b16ca2c4542d3b0be9689c86a75ec0e3c` |
++| `PC/test_ota.py` | `963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c` |
++| `PC/test_pps.py` | `1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472` |
++| `PC/test_pr2_deadlines.py` | `9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c` |
++| `PC/test_protocol.py` | `5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5` |
++| `PC/test_review_boundaries.py` | `b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352` |
++| `PC/test_serial_latency.py` | `3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77` |
++| `PC/test_simple_ui.py` | `9d4c647d25d319de2d90427f0a7bd6d6d7184d8663a7c1936e1dd29a4f99f8d8` |
++| `PC/test_sync_lifetime.py` | `c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4` |
++| `PC/test_vehicle.py` | `5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441` |
+@@ -679,2 +701,2 @@ HTTP/WS命名只是待实现草案，先提交类型/schema及golden vectors，
+-| `PC/vehicle_session.py` | `706eceb46e3bfe7f0cc07526b27c7a2a57f9fcd7230845ff9d177ebcf87db117` |
+-| `PC/vehicle_ui.py` | `186b4be28f6911cf721d7b41dca6025d762de1a5a9b2e66ee4c4b859159be709` |
++| `PC/vehicle_session.py` | `aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8` |
++| `PC/vehicle_ui.py` | `44a76ce32c3476c54d4ca8570771e08c1e2b0aa5d058a9f70ca6239582267a77` |
+diff --git a/交接文档.md b/交接文档.md
+index 6f2d820..e99303c 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -2,0 +3,11 @@
++## 2026-10-16 九PR整合审核后的当前状态
++
++本节覆盖下文早期“待审候选”说明；完整历史与最初时间戳修复记录仍保留。PR #7～#15集中到独立分支codex/consolidated-review-20261016，逐条23项核验见[审核处理表](docs/audit/20261016-pr-consolidation/审核逐项处理.md)。main仍保持原版本，不将关闭旧PR当合并。
++
++- **启动：** 完全关闭旧PC，运行`PC/run_pc.bat`；普通固件页仍只有“读取已烧录固件 / 烧录固件”。一次确认对应不可变的本次包，不允许另一候选继承该确认。
++- **安装中：** ACK后、断开后或结果未知时不能开始下一次烧录；读取仍可用，后台版本查询继续。IMU新boot+目标build、F407另含启动元数据核验才自动结束等待；旧boot/错版本/过期/ARM旧缓存均不通过。未知情形在折叠高级维护人工明确核验后才解除本地等待，不伪称成功、不自动恢复运动。锁只保存在本次PC进程内，重开程序应先读取设备状态。
++- **启动诊断：** 高级维护恢复只读“读取 F407 启动状态”0x45，F407安装等待时自动低速查询。没有把更多按钮重新塞回普通固件页。
++- **验证：** PC240→249项普通/-OO；审计12+19+10+3项普通/-OO；两轮真实浏览器和6/6变异；三应用/三Boot全量重编译，16组回归通过，9件镜像逐字节不变，发布源清单更新。准确命令、初轮失败、独立回退结果在[整合审计](docs/audit/20261016-pr-consolidation/README.md)。
++- **保留：** 用户F407 Keil本地文件hash cff137b3…不改不提交；当前脏树与发布清洁源仅此差异，严格验包通过对象是独立清洁副本。本轮未操作实物，原复位/IO_ERROR、整链OTA/冷断电和103-2真机仍待验收。
++
++
+diff --git a/修改.md b/修改.md
+index 62eb71b..8e5b0e6 100644
+--- a/修改.md
++++ b/修改.md
+@@ -455,0 +456,8 @@ PPS交付依据：pps_sync_20261004/VERIFICATION.txt；版本F4070.10.2/F1031.1.
++- 时间与命令补证（2026-10-16整合审核补入）：Git提交d31073d的真实时间为2026-10-15 12:18:41 +08:00；这是提交时间，不编造未知的操作起始分钟。原测试逐字命令如下，均139项、exit0：
++
++```powershell
++C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s C:\Users\Administrator\Desktop\407\PC -p test_*.py
++C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -OO -m unittest discover -s C:\Users\Administrator\Desktop\407\PC -p test_*.py
++```
++
++
+@@ -510,0 +519,11 @@ PPS交付依据：pps_sync_20261004/VERIFICATION.txt；版本F4070.10.2/F1031.1.
++## 2026-10-16 17:09:31+08:00 — 九个开放PR整合、逐项审查修复和发布源快照更新
++
++- 类型/状态：独立codex分支候选；根据用户要求读取GitHub9个PR，23条行内意见逐项核验，修复集中为一个面向main的新PR；旧PR按被替代关闭，不合并main、不删分支，实际回执另存PR_LIFECYCLE.json。
++- 改动与作用：PC OneClickUpgrade安装前再次绑定generation/target/version/image，堵住等待状态时共享候选更换竞态；submitted/unknown保持写入锁，断线/STOP不误解锁，只读版本仍可查询。FirmwareController在新boot/目标build及F407启动元数据满足时结束等待；ARM旧缓存不作验收，高级区显式人工解除只影响本地。恢复高级只读0x45，普通页仍两按钮。
++- 工具/文档：归档完整MOVES对比和resolve前reparse检查；PCB活动链接改相对路径；PC递归指纹及CURRENT清单；审计skip-browser明确SKIPPED，超时保留部分输出和124；补PR9/10/11/13完整不可变提交检查、PR10真实Git时间及原命令。唯一交接文档原位更新，历史附录字节保留。
++- 验证命令：`python -B -X utf8 -m unittest discover -s PC -p test_*.py`及`python -B -OO -X utf8 -m unittest discover -s PC -p test_*.py`各249项exit0（基线240）；`python -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py`12项、同目录pr6-links19项、web-handoff10项、replay3项，普通/-OO均exit0。精确绝对argv和原样输出见docs/audit/20261016-pr-consolidation/TEST_EXECUTIONS.json；全浏览器两轮和6/6变异命令见REPLAY_EXECUTIONS.json。
++- 全量构建/验证：在桌面407内独立清洁副本执行`python -B -X utf8 F407Project/Bootloader/build_release.py`，三应用Keil各0错误0警告，三Boot重建；`python -B -X utf8 tools/run_regressions.py --root <clean> --out <本批clean_regressions>`输出REGRESSION_SUITE 16 FAILURES 0；`python -B -X utf8 tools/check_release.py`输出RELEASE CHECK PASS，均exit0。9件镜像SHA与原件一致，版本20261009不变，只更新BUILD_MANIFEST当前完整源快照。未以--no-rebuild给旧AXF贴新指纹。
++- 失败与回退：首轮旧清单漂移及测试共享状态两组失败已单列，最终清洁全量复跑通过；独立副本恢复3份PC原件后240项与基线缺陷行为恢复，活动PC保留修复。四产物与精确BASELINE/MODIFIED/ROLLBACK在整合审计。
++- 不变/待实测：用户Keil本地改动原hash cff137b3…保留且不提交；严格全源码验包通过指清洁副本，活动脏树只此差异。归档40对象22869文件不变。本轮无实体连接/复位/烧录/运动，既有IO_ERROR/NRST及完整OTA、冷断电/回退、103-2真机未新增验收，机械参数未定继续禁止动作。
++- 来源：main443f78a、PR15 head5b9d96d和独立PR7 head07c3c8b汇合于91c69fa；9个旧head均保留。完整23条对照与本轮作用见[审核逐项处理](docs/audit/20261016-pr-consolidation/审核逐项处理.md)。新整合PR仍需最新head审核和用户批准。
++

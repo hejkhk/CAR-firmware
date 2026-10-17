@@ -1,0 +1,50 @@
+[
+  {
+    "id": 4242088349,
+    "path": "docs/audit/20261011-web-full/网页上位机全量审查.md",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Include the inputs required by the reproduction commands**\n\nThese advertised reproduction commands cannot run from a fresh checkout: `/validation_runs/` is ignored, and a repository-wide tree search finds neither `web_full_audit_20261011/sample` nor the `serve_audit.py` required for the browser probe. Consequently the first and third commands cannot import the audited `bridge` modules, while the browser command has no service on port 18783; `SOURCE_MANIFEST.json` contains only hashes and cannot reconstruct those inputs. Check in an immutable audited-source snapshot and server harness, or provide a pinned retrievable artifact with hash verification, so the follow-up evidence remains inside the sole project workspace.\n\nAGENTS.md reference: [AGENTS.md:L24-L24](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L24-L24)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088349"
+  },
+  {
+    "id": 4242088352,
+    "path": "docs/audit/20261011-web-full/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Exercise the full receive path in the timestamp probe**\n\nThis probe never feeds the claimed `5000000` µs receive timestamp into the code under test: it calls `on_device_frame` directly with only CMD/SEQ/payload, patches the current clock to 5500000 µs, and then hard-codes `serial_read_us='5000000'` into the evidence. It therefore cannot demonstrate that `serial_tick` discarded a real RX anchor, and it would report the same 500 ms loss even if the actual drain path preserved that anchor elsewhere. Drive an RX tuple through the real drain/dispatch path and assert both input and emitted timestamps before recording this as reproduced validation evidence.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088352"
+  },
+  {
+    "id": 4242088355,
+    "path": "修改.md",
+    "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record the required diff-check provenance**\n\nThis entry says only that the explicit `cr-at-eol` rule was used, while neither this record nor `RESULTS.json` contains the Git version, exact comparison range, command output, or exit status. Anyone auditing this commit therefore cannot determine whether the required whitespace check actually covered the reviewed base and candidate, despite the repository requiring all four details for a reproducible diff check. Record `git --version`, the precise base/head range, the full configured `diff --check` invocation, and its exit status.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088355"
+  },
+  {
+    "id": 4258043038,
+    "path": "docs/audit/20261013-web-recheck/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Fail when a foreign-origin socket connects**\n\nIf a candidate regresses and accepts the foreign-origin WebSocket, `websocket_connect` returns normally, this probe continues, and it still records `foreign_origin_http=403` as `FIXED`. The backend suite can therefore pass and publish a false security result; explicitly fail and close the socket on the successful-connect path.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043038"
+  },
+  {
+    "id": 4258043046,
+    "path": "docs/audit/20261013-web-recheck/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Verify the ACK instead of hard-coding its absence**\n\nWhen a candidate starts registering a chassis transaction or processing an ACK while retaining the current HTTP 200 response and wire identity, this probe still passes and writes `ack_received=false` because that value is a literal rather than an observation. Since the report uses this evidence to conclude that real-device operations have no confirmation, inspect the pending/request callback state or inject and verify a response before recording the ACK result.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043046"
+  },
+  {
+    "id": 4258043059,
+    "path": "docs/audit/20261013-web-recheck/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Assert the unauthenticated record-stop response**\n\nIf `/record/stop` is secured while `/record/start` remains open, this test still passes because it discards the stop response and asserts only the start status. The accompanying report states that both recording endpoints accept unauthenticated requests, so assert and record the second status independently to keep that security conclusion reproducible.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043059"
+  },
+  {
+    "id": 4258043067,
+    "path": "docs/audit/20261013-web-recheck/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Preserve pending transactions when rejecting invalid replies**\n\nIf `drain_frames()` silently removes transaction 7 while rejecting either malformed reply, `calls` remains empty and this test still marks the behavior `FIXED`, even though the later valid response can no longer complete the request. Retain the transport instance and assert that the pending transaction remains, ideally then feed a valid reply and verify completion.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043067"
+  },
+  {
+    "id": 4258043075,
+    "path": "docs/audit/20261013-web-recheck/check_backend.py",
+    "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Observe emergency-stop calls instead of discarding them**\n\nThe shared capture setup replaces `transport.send_emergency_stop` with an unobserved no-op, so the later Demo-switch probe can pass and record `stop_calls=0` even if the connect path invokes that transport method directly while leaving the motion lease active. Replace it with a counter or frame capture so the report's claim that switching to Demo sends no STOP is based on the actual stop path.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043075"
+  }
+]

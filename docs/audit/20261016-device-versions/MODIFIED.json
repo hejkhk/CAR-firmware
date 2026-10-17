@@ -1,0 +1,58 @@
+{
+  "mode": "MODIFIED",
+  "command": [
+    "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "validation_runs\\device_versions_20261016\\transaction.py",
+    "MODIFIED"
+  ],
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "baseline saved PC183; modified active PC213 and existing LIVE.json; rollback isolated copies only",
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\Users\\Administrator\\Desktop\\407\\PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "independent/original PC or active PC, GUI tests mock COM",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 8.610s\n\nOK\n",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-OO",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "C:\\Users\\Administrator\\Desktop\\407\\PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+      "input": "independent/original PC or active PC, GUI tests mock COM",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": ".....................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 213 tests in 8.360s\n\nOK\n",
+      "exit": 0
+    }
+  ],
+  "result": "MODIFIED PASS: PC213 normal/-OO; automatic COM8 F4070.10.5/IMU1.1.8/ARM offline; read-only",
+  "exit": 0
+}

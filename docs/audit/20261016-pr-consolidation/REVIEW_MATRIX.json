@@ -1,0 +1,354 @@
+{
+  "pull_requests": [
+    {
+      "number": 7,
+      "title": "整理桌面407目录：分类归档本机资料，保持正式工程入口",
+      "base_sha": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+      "head_sha": "07c3c8b471a7cabcb03e8a44babee9599c113bbb",
+      "threads": 3,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/7"
+    },
+    {
+      "number": 8,
+      "title": "docs: 网页上位机制作交接与时间戳/控制迁移契约",
+      "base_sha": "443f78a87e8e26f76a48c3d365879240ba644bd4",
+      "head_sha": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+      "threads": 1,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/8"
+    },
+    {
+      "number": 9,
+      "title": "docs: 两轮全量审查网页上位机并区分已修与残留缺陷",
+      "base_sha": "1ecb98ab5f9875443df00ba46d691a76331f055f",
+      "head_sha": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+      "threads": 11,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9"
+    },
+    {
+      "number": 10,
+      "title": "简化PC日常操作：三页入口、按需高级调试与常用电机控制",
+      "base_sha": "ac733c470f613855845ac04cbf1dfc5c8a73bc5f",
+      "head_sha": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "threads": 3,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/10"
+    },
+    {
+      "number": 11,
+      "title": "修复F103 Bootloader时钟交接，更新完整安装包并完成103-1启动实测",
+      "base_sha": "d31073d5bb5279dfb18c1733a3573f370c70d7fc",
+      "head_sha": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+      "threads": 1,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/11"
+    },
+    {
+      "number": 12,
+      "title": "fix(pc): 降低姿态延迟并修复PC对时失效后停更",
+      "base_sha": "b0dd015156281d3f4abf4dc933d5699e42f22219",
+      "head_sha": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+      "threads": 0,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/12"
+    },
+    {
+      "number": 13,
+      "title": "feat(pc): 两步固件升级入口、文件校验与远程复位诊断",
+      "base_sha": "c14604b541f9ff706a1585c05b446ea57e7938a2",
+      "head_sha": "e2f070e614a2f3a15aca13847a0519d96631942a",
+      "threads": 2,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/13"
+    },
+    {
+      "number": 14,
+      "title": "连接后自动读取三控制板固件版本，区分设备报告与升级包",
+      "base_sha": "e2f070e614a2f3a15aca13847a0519d96631942a",
+      "head_sha": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+      "threads": 0,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/14"
+    },
+    {
+      "number": 15,
+      "title": "把实际固件页面改为读取与烧录两个按钮，一次确认自动完成升级步骤",
+      "base_sha": "5e14ab6bb3b56f24975a99f759b9f37d7d38f57a",
+      "head_sha": "5b9d96df3e3ae12348bfb39035876e23ed50c567",
+      "threads": 2,
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/15"
+    }
+  ],
+  "findings": [
+    {
+      "pr": 7,
+      "comment_id": 4240287622,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYyt",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Retarget the PCB audit link before archiving its file**\n\nMoving this file breaks the link in `docs/103-1新版PCB硬件检查清单-20261007.md:176`, which still targets `C:/Users/Administrator/Desktop/407/103-1-PCB固件引脚核验-20261007.json`; after the documented move, that path no longer exists. A tracked copy already exists at `docs/103-1-PCB固件引脚核验-20261007.json`, so retarget the active checklist to that copy (or the archive destination) and include it in the link check.\n\nAGENTS.md reference: [AGENTS.md:L20-L20](https://github.com/hejkhk/CAR-firmware/blob/07c3c8b471a7cabcb03e8a44babee9599c113bbb/AGENTS.md#L20-L20)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-workspace-tidy/MOVES.json",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/7#discussion_r4240287622",
+      "disposition": "本轮修复",
+      "verdict": "活动PCB清单绝对链接/已归档根路径确有问题；改为仓库相对链接，连同指向停用Documents副本的链接纳入检查。",
+      "files": "docs/103-1新版PCB硬件检查清单-20261007.md; docs/audit/20261011-pr6-links/check_links.py",
+      "verification": "PortableLinkTests; check_links 27 references"
+    },
+    {
+      "pr": 7,
+      "comment_id": 4240287626,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYyx",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Pin the local manifest to the committed move set**\n\nWhen `--manifest archive/INDEX.json` is used, this validation accepts any nonempty `moves` list without comparing it with the 40-entry committed `MOVES.json`. If an archived object is lost and its row is removed from or omitted by the ignored, locally mutable `INDEX.json`, the checker validates the remaining rows, prints `LAYOUT PASS`, and exits 0 even though the documented full archive is incomplete. Compare the source/destination set or a manifest digest against the committed move record before validating individual objects.\n\nAGENTS.md reference: [AGENTS.md:L26-L26](https://github.com/hejkhk/CAR-firmware/blob/07c3c8b471a7cabcb03e8a44babee9599c113bbb/AGENTS.md#L26-L26)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/7#discussion_r4240287626",
+      "disposition": "本轮修复",
+      "verdict": "本机INDEX可删行或重算hash后冒充完整归档；现在源/目标/类型/数量/大小/hash完整对比已提交MOVES，不接受子集。",
+      "files": "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "verification": "test_omitted_row_and_recomputed_hash_rejected; 40 objects/22869 files"
+    },
+    {
+      "pr": 7,
+      "comment_id": 4240287630,
+      "thread_id": "PRRT_kwDOU_sx5c6rKYy0",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Check the archive entry before resolving it**\n\nIf an archived directory is replaced by a symlink or Windows junction to an identical directory elsewhere under `archive`, calling `resolve()` here erases the reparse point before `tree_record()` performs its explicit symlink/junction check. The hash, count, and `kind == directory` checks then all pass even though the original directory object was not preserved; inspect the unresolved destination for reparse points before resolving it for containment.\n\nAGENTS.md reference: [AGENTS.md:L26-L26](https://github.com/hejkhk/CAR-firmware/blob/07c3c8b471a7cabcb03e8a44babee9599c113bbb/AGENTS.md#L26-L26)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/7#discussion_r4240287630",
+      "disposition": "本轮修复",
+      "verdict": "resolve会消去junction身份；现在对未解析目标及每级祖先lstat检查Windows reparse属性，再做包含和hash判断。",
+      "files": "docs/audit/20261011-workspace-tidy/check_layout.py",
+      "verification": "test_root_windows_junction_rejected_before_resolve (真实mklink /J夹具)"
+    },
+    {
+      "pr": 8,
+      "comment_id": 4240431838,
+      "thread_id": "PRRT_kwDOU_sx5c6rKvPf",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Scan the recommended nested PC source directories**\n\nThe source fingerprint guard only uses `PC/*.py`, so Python files added under the document's recommended `PC/bridge/` or `PC/core/` directories are invisible. For example, adding `PC/bridge/new_service.py` still produces `WEB HANDOFF CHECK PASS` with 18 fingerprints, allowing the implementation to diverge while the supposedly baseline-locked handoff remains stale. Recursively scan the relevant source tree, with explicit exclusions for generated or environment files, and add a nested-source negative test.\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-web-handoff/check_handoff.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/8#discussion_r4240431838",
+      "disposition": "本轮修复",
+      "verdict": "仅glob根Python会漏子目录；递归指纹并显式排除生成目录，新CURRENT清单覆盖当前全部PC Python，旧历史清单保留。",
+      "files": "docs/audit/20261011-web-handoff/check_handoff.py; SOURCE_INVENTORY_CURRENT.json",
+      "verification": "nested bridge/core source negative; generated exclusions positive"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088349,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxma",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Include the inputs required by the reproduction commands**\n\nThese advertised reproduction commands cannot run from a fresh checkout: `/validation_runs/` is ignored, and a repository-wide tree search finds neither `web_full_audit_20261011/sample` nor the `serve_audit.py` required for the browser probe. Consequently the first and third commands cannot import the audited `bridge` modules, while the browser command has no service on port 18783; `SOURCE_MANIFEST.json` contains only hashes and cannot reconstruct those inputs. Check in an immutable audited-source snapshot and server harness, or provide a pinned retrievable artifact with hash verification, so the follow-up evidence remains inside the sole project workspace.\n\nAGENTS.md reference: [AGENTS.md:L24-L24](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L24-L24)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-web-full/网页上位机全量审查.md",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088349",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "固定ZIP、逐文件SHA、源码快照与离线重放入口已在PR9补入，9个PR合并后仍保留。",
+      "files": "docs/audit/replay/run_audit.py; docs/audit/20261011-web-full/SOURCE_SNAPSHOT.zip; docs/audit/20261013-web-recheck/SOURCE_SNAPSHOT.zip",
+      "verification": "两轮 supplied/backend/optimized/browser 全通过；审计通过不等于网页产品无缺陷"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088352,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxmd",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Exercise the full receive path in the timestamp probe**\n\nThis probe never feeds the claimed `5000000` µs receive timestamp into the code under test: it calls `on_device_frame` directly with only CMD/SEQ/payload, patches the current clock to 5500000 µs, and then hard-codes `serial_read_us='5000000'` into the evidence. It therefore cannot demonstrate that `serial_tick` discarded a real RX anchor, and it would report the same 500 ms loss even if the actual drain path preserved that anchor elsewhere. Drive an RX tuple through the real drain/dispatch path and assert both input and emitted timestamps before recording this as reproduced validation evidence.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261011-web-full/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088352",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "真实FakeSerial读取→drain_frames→生产AST serial_tick锚点测试已存在，重新执行并用删除锚点变异验证测试敏感性。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "receive_anchor_dropped DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4242088355,
+      "thread_id": "PRRT_kwDOU_sx5c6rOxmf",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record the required diff-check provenance**\n\nThis entry says only that the explicit `cr-at-eol` rule was used, while neither this record nor `RESULTS.json` contains the Git version, exact comparison range, command output, or exit status. Anyone auditing this commit therefore cannot determine whether the required whitespace check actually covered the reviewed base and candidate, despite the repository requiring all four details for a reproducible diff check. Record `git --version`, the precise base/head range, the full configured `diff --check` invocation, and its exit status.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/9e0967cced17fd7cd8a58c9a65805594c9650e05/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "修改.md",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4242088355",
+      "disposition": "本轮补齐提交证据",
+      "verdict": "早期证据只比较中间提交/暂存区，不足以证明PR最终head；补不可变base/head完整比较，保留原记录。",
+      "files": "docs/audit/20261014-pr9-review/DIFF_CHECKS.json",
+      "verification": "COMMITTED_DIFF_CHECKS.json PR9 base→ac733c4 exit0"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043038,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fIm",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Fail when a foreign-origin socket connects**\n\nIf a candidate regresses and accepts the foreign-origin WebSocket, `websocket_connect` returns normally, this probe continues, and it still records `foreign_origin_http=403` as `FIXED`. The backend suite can therefore pass and publish a false security result; explicitly fail and close the socket on the successful-connect path.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261013-web-recheck/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043038",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "外域WebSocket成功握手已明确令测试失败；不再吞掉测试自己的断言。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "foreign_origin DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043046,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fIs",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Verify the ACK instead of hard-coding its absence**\n\nWhen a candidate starts registering a chassis transaction or processing an ACK while retaining the current HTTP 200 response and wire identity, this probe still passes and writes `ack_received=false` because that value is a literal rather than an observation. Since the report uses this evidence to conclude that real-device operations have no confirmation, inspect the pending/request callback state or inject and verify a response before recording the ACK result.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261013-web-recheck/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043046",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "已有真实请求注册/pending/回调观察，不用恒定ack:false字段充当行为证据。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "transaction_registered DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043059,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fI0",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Assert the unauthenticated record-stop response**\n\nIf `/record/stop` is secured while `/record/start` remains open, this test still passes because it discards the stop response and asserts only the start status. The accompanying report states that both recording endpoints accept unauthenticated requests, so assert and record the second status independently to keep that security conclusion reproducible.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261013-web-recheck/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043059",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "start/stop两条记录API鉴权结果均断言；不再只读取stop状态。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "record_stop_secured DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043067,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fI8",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Preserve pending transactions when rejecting invalid replies**\n\nIf `drain_frames()` silently removes transaction 7 while rejecting either malformed reply, `calls` remains empty and this test still marks the behavior `FIXED`, even though the later valid response can no longer complete the request. Retain the transport instance and assert that the pending transaction remains, ideally then feed a valid reply and verify completion.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261013-web-recheck/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043067",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "格式错误回复不得消耗pending；随后有效回复必须实际完成回调，两阶段均验证。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "pending_deleted DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4258043075,
+      "thread_id": "PRRT_kwDOU_sx5c6r1fJE",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Observe emergency-stop calls instead of discarding them**\n\nThe shared capture setup replaces `transport.send_emergency_stop` with an unobserved no-op, so the later Demo-switch probe can pass and record `stop_calls=0` even if the connect path invokes that transport method directly while leaving the motion lease active. Replace it with a counter or frame capture so the report's claim that switching to Demo sends no STOP is based on the actual stop path.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/23ed61cbce50ba60b23306cf1486d18b12d0c3d5/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261013-web-recheck/check_backend.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4258043075",
+      "disposition": "前序已修，本轮复验",
+      "verdict": "对底层transport.send_emergency_stop作调用计数；不是被替换no-op的表面计数。",
+      "files": "docs/audit/20261013-web-recheck/check_backend.py",
+      "verification": "transport_stop_called DETECTED"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242346,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyzn",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record a diff check for the reviewed head**\n\nFresh evidence is that the reviewed commit is `40f407e831fc1164cce306c3376d4357d41af11d`, but the committed-object checks stop at `23ed61c`, while the remaining records name only an `INDEX` captured before this evidence file was updated. Those checks therefore do not cover the complete `1ecb98a`→`40f407e` delta, including the final audit-fix files and metadata updates. Record the required configured `diff --check` against the exact reviewed head with its Git version, output, and exit status.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/ac733c470f613855845ac04cbf1dfc5c8a73bc5f/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261014-pr9-review/DIFF_CHECKS.json",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4265242346",
+      "disposition": "本轮修复",
+      "verdict": "追加PR9真实最终ac733c4完整范围的argv/输出/退出状态，而不是把中间40f407或工作树当最终提交。",
+      "files": "docs/audit/20261014-pr9-review/DIFF_CHECKS.json",
+      "verification": "PR9 immutable complete head check exit0"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242357,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyzv",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Record that the browser audit was skipped**\n\nWhen the documented `--skip-browser` path is used, this branch silently omits the browser command, leaves no skipped-browser entry in `RESULTS.json`, and still emits the generic `REPLAY ... PASS` summary. Consequently copied or archived output can be mistaken for a full replay even though the README explicitly requires the offline run to record that browser coverage was skipped; add an explicit skipped result and distinguish the final summary from a full browser run.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/ac733c470f613855845ac04cbf1dfc5c8a73bc5f/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/replay/run_audit.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4265242357",
+      "disposition": "本轮修复",
+      "verdict": "--skip-browser曾漏报跳过；现在RESULTS含browser SKIPPED原因，最终明确PYTHON_ONLY_BROWSER_SKIPPED，不冒充全量浏览器通过。",
+      "files": "docs/audit/replay/run_audit.py",
+      "verification": "replay_skip/RESULTS.json; FULL_BROWSER两轮与SKIPPED一次独立记录"
+    },
+    {
+      "pr": 9,
+      "comment_id": 4265242367,
+      "thread_id": "PRRT_kwDOU_sx5c6sGyz3",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Persist timed-out audit commands**\n\nIf any supplied, backend, or browser subprocess exceeds 180 seconds, `subprocess.run` raises `TimeoutExpired` before the command is appended to `logs` or `RESULTS.json` is updated. The replay then terminates with a traceback while its durable evidence contains no argv, captured partial output, or timeout result for the failed step, which defeats the stated requirement to retain exact validation commands and results; catch the timeout and record it before returning failure.\n\nAGENTS.md reference: [AGENTS.md:L17-L18](https://github.com/hejkhk/CAR-firmware/blob/ac733c470f613855845ac04cbf1dfc5c8a73bc5f/AGENTS.md#L17-L18)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/replay/run_audit.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/9#discussion_r4265242367",
+      "disposition": "本轮修复",
+      "verdict": "TimeoutExpired曾在写结果前抛出；现在先记录argv/cwd/timeout/部分stdout+stderr/124并落盘，再使总任务失败。",
+      "files": "docs/audit/replay/run_audit.py; test_run_audit.py",
+      "verification": "真实0.5s超时保留before timeout；模拟bytes双流、缺程序127测试"
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989118,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEX",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record the committed base and head in the diff check**\n\nThis artifact records a staged-content target and runs `diff --cached`, so it does not provide the required reproducible `<base> <head>` check for the reviewed commit `4a079bbc…`; after committing, regenerate the record against the actual immutable commit IDs and preserve that command and result.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/d31073d5bb5279dfb18c1733a3573f370c70d7fc/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "docs/audit/20261015-pc-simple-ui/DIFF_CHECK.json",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/10#discussion_r4278989118",
+      "disposition": "本轮修复",
+      "verdict": "暂存区检查不是最终PR10 head；补ac733c4→d31073d的显式CRLF不可变比较。",
+      "files": "docs/audit/20261015-pc-simple-ui/DIFF_CHECK.json",
+      "verification": "PR10 committed_head_checks exit0"
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989122,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEa",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Add the required Asia/Shanghai timestamp**\n\nThis new modification-log entry contains only the date, so it cannot establish the required actual operation/commit ordering among entries from the same day; include the known time and `+08:00` timezone rather than leaving the entry date-only.\n\nAGENTS.md reference: [AGENTS.md:L15-L17](https://github.com/hejkhk/CAR-firmware/blob/d31073d5bb5279dfb18c1733a3573f370c70d7fc/AGENTS.md#L15-L17)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "修改.md",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/10#discussion_r4278989122",
+      "disposition": "有条件采纳",
+      "verdict": "日期记录粒度可补。AGENTS同时要求未知历史分钟不编造，故补Git可证明的2026-10-15 12:18:41 +08:00并标明是提交时间，未伪造操作开始时间。",
+      "files": "修改.md",
+      "verification": "git show d31073d --format=%cI"
+    },
+    {
+      "pr": 10,
+      "comment_id": 4278989125,
+      "thread_id": "PRRT_kwDOU_sx5c6snrEc",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record the exact validation commands in the change log**\n\nThis entry reports test counts and points to another artifact but does not record the actual validation commands in `修改.md`; without those commands, the dedicated chronological log does not contain the required reproducible verification details for this change.\n\nAGENTS.md reference: [AGENTS.md:L15-L17](https://github.com/hejkhk/CAR-firmware/blob/d31073d5bb5279dfb18c1733a3573f370c70d7fc/AGENTS.md#L15-L17)\n\nUseful? React with 👍 / 👎.",
+      "original_path": "修改.md",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/10#discussion_r4278989125",
+      "disposition": "本轮修复",
+      "verdict": "原条目只有数量和链接，不够直接复跑；现补RESULTS中原样精确普通/-OO命令并保留完整JSON。",
+      "files": "修改.md",
+      "verification": "PR10 RESULTS MODIFIED.tests / optimized_tests exact commands"
+    },
+    {
+      "pr": 11,
+      "comment_id": 4291704559,
+      "thread_id": "PRRT_kwDOU_sx5c6tF-bb",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Pin the audited head instead of using the index**\n\nWhen this evidence is replayed after the branch advances or any other content is staged, `--cached` compares the base against the then-current index, so the recorded exit status no longer proves the reviewed 15-file commit range. Record the exact committed head and run `git ... diff --check <base> <head>` so the audit remains reproducible independently of checkout/index state.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/b0dd015156281d3f4abf4dc933d5699e42f22219/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "original_path": "docs/audit/20261016-f103-boot-clock/DIFF_CHECK.json",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/11#discussion_r4291704559",
+      "disposition": "本轮修复",
+      "verdict": "F103时钟修复原记录只有cached检查；补d31073d→b0dd015真实提交的完整差异。",
+      "files": "docs/audit/20261016-f103-boot-clock/DIFF_CHECK.json",
+      "verification": "PR11 committed_head_checks exit0；三应用三boot全量重建"
+    },
+    {
+      "pr": 13,
+      "comment_id": 4290054109,
+      "thread_id": "PRRT_kwDOU_sx5c6tCCWJ",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Revalidate the staged package before activation**\n\nWhen this dialog reaches `ready`, the retained advanced Flash page can still stage a different image because the shared session is no longer transition-locked; those `stage` events are ignored while the wizard is ready. Clicking this button then calls `session.activate()` on whatever is currently in `session.verified_image`, so the dialog may still display and confirm 103-1 while actually activating a subsequently staged 103-2 or F407 image. Compare the current verified image's generation, target, version, and bytes with `self.flow.package` immediately before activation, or invalidate the wizard's ready state whenever another staging operation begins.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "original_path": "PC/firmware_update.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/13#discussion_r4290054109",
+      "disposition": "原入口已撤下，相关竞态本轮修复",
+      "verdict": "旧Dialog已被PR15移除，但OneClick在等待状态时仍可能用新的共享候选继承旧授权。基线实测仍进入0x30；新回调先核代次/目标/版本/镜像字节，再保留原activate对0x30之后身份的复核。",
+      "files": "PC/firmware_update.py; PC/test_firmware_update.py",
+      "verification": "candidate_replacement_reaches_activation_query true→false；两个时间窗回归保留"
+    },
+    {
+      "pr": 13,
+      "comment_id": 4290054115,
+      "thread_id": "PRRT_kwDOU_sx5c6tCCWN",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Record the mandated CRLF-aware diff check**\n\nThe recorded check list ends after the optimized Python tests and never runs the repository-required `git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check <base> <head>` comparison. The earlier `git diff --quiet HEAD` entry only checks selected firmware paths for uncommitted changes, so it neither covers this commit's PC/documentation changes nor records the required Git version, base/head range, and exit status; add the mandated base-to-head check and its reproducible evidence.\n\nAGENTS.md reference: [AGENTS.md:L27-L27](https://github.com/hejkhk/CAR-firmware/blob/e2f070e614a2f3a15aca13847a0519d96631942a/AGENTS.md#L27-L27)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "original_path": "docs/audit/20261016-ota-simple/CHECKS.json",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/13#discussion_r4290054115",
+      "disposition": "本轮修复",
+      "verdict": "评论所指CHECKS.json与当前目录名不完全一致，但缺最终head证据成立。新增真正c14604b→e2f070e完整比较。",
+      "files": "docs/audit/20261016-ota-simple/COMMITTED_DIFF_CHECK.json",
+      "verification": "PR13 immutable complete head check exit0"
+    },
+    {
+      "pr": 15,
+      "comment_id": 4291669254,
+      "thread_id": "PRRT_kwDOU_sx5c6tF4_x",
+      "original_body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Keep burn controls locked until the submitted install is verified**\n\nWhen a target accepts `0x43`, this sets the phase to `submitted`, but `UpgradeFlow.busy` excludes that phase, so `render()` immediately re-enables both firmware views and `begin_confirmed()` permits another burn because the stage and transition have already cleared. For an F103 update, a user can therefore start the next stop/maintenance/release/upload sequence while the node is still rebooting or confirming the previous image, potentially interrupting that installation; retain an in-flight state until the reported target version or an explicit user action resolves the submitted result.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "original_path": "PC/firmware_update.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/15#discussion_r4291669254",
+      "disposition": "本轮修复",
+      "verdict": "基线submitted后busy=false、断开后仍false。submitted/unknown现均保持本进程写入锁，断开/STOP/普通取消不解锁；只读查询继续。新boot+目标构建可核验103-1；F407额外需0x45已确认/无候选；ARM不绑定boot的旧版本缓存不自动确认。无法自动核验时仅高级区明确人工确认可本地解除，不发送升级/运动。",
+      "files": "PC/firmware_update.py; PC/vehicle_ui.py; PC/test_firmware_update.py",
+      "verification": "submitted_install_locked false→true；disconnect_preserves_lock false→true；old/wrong/stale/no-baseline/ARM拒绝；人工解除取消无副作用"
+    },
+    {
+      "pr": 15,
+      "comment_id": 4291669266,
+      "thread_id": "PRRT_kwDOU_sx5c6tF4_8",
+      "original_body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Restore access to the F407 boot-state query**\n\nThe rebuilt maintenance panel omits the former `读取 F407 启动状态` action, and a repo-wide search shows no remaining UI path that submits `b'\\x45'`, even though `event()` still decodes that response. After an F407 OTA/reconnect, the ordinary version inventory cannot show whether the bootloader is in trial state, has rolled back, or still has a pending image and attempt count, so users lose the only existing way to perform the post-install verification that the new flow says is still required; retain the `0x45` read action in the folded advanced-maintenance controls.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "original_path": "PC/vehicle_ui.py",
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/15#discussion_r4291669266",
+      "disposition": "本轮修复",
+      "verdict": "简化确实删掉F407启动状态入口；折叠高级维护恢复只读0x45按钮，F407等待时每2s最多一次自动查询。普通固件页仍恰好2按钮。",
+      "files": "PC/firmware_update.py; PC/vehicle_ui.py; PC/test_firmware_update.py",
+      "verification": "test_boot_query_is_reachable_readonly_during_wait; 两按钮Tk测试"
+    }
+  ]
+}
