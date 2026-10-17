@@ -50,3 +50,7 @@ Desktop.ini
 
 # Local archived backups, hardware reference files and old audit copies.
 /archive/
+
+# User-facing firmware delivery; build outputs remain independently checked.
+!固件/OTA/*.bin
+!固件/STLink/*.hex

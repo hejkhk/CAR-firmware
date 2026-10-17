@@ -350,6 +350,14 @@ class PanelTests(unittest.TestCase):
             self.c.burn()
         ask.assert_not_called();self.assertFalse(self.a.vehicle.session.jobs)
 
+    def test_default_directory_is_separate_user_ota_folder(self):
+        self.assertEqual(RELEASE, Path(__file__).resolve().parents[1] / '固件' / 'OTA')
+
+    def test_bundled_manifest_contains_only_three_ota_files(self):
+        manifest=json.loads((RELEASE/'SHA256.json').read_text('utf8'))
+        self.assertEqual(set(manifest),set(PACKAGES))
+        self.assertTrue(all(name.endswith('_OTA.bin') for name in manifest))
+
     def test_confirm_once_auto_detects_target_and_version(self):
         from types import SimpleNamespace
         self.a.ser=SimpleNamespace(is_open=True)
@@ -358,9 +366,10 @@ class PanelTests(unittest.TestCase):
              patch.object(self.c.flow,'begin_confirmed') as begin:
             self.c.burn()
         ask.assert_called_once();begin.assert_called_once()
-        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,20261009))
+        expected_version=struct.unpack('<I',(RELEASE/PACKAGES[1]).read_bytes()[-4:])[0]
+        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,expected_version))
         self.assertIn('安装并重启',ask.call_args.args[1])
-        self.assertIn('待安装包版本：20261009',self.c.info.get())
+        self.assertIn(f'待安装包版本：{expected_version}',self.c.info.get())
 
     def test_cancel_confirmation_never_prepares_or_stages(self):
         from types import SimpleNamespace

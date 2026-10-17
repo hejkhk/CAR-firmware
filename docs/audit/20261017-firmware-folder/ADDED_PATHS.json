@@ -1,0 +1,18 @@
+[
+  "tools/publish_firmware.py",
+  "tools/test_publish_firmware.py",
+  "固件/BUILD_MANIFEST.json",
+  "固件/README.md",
+  "固件/SHA256.json",
+  "固件/OTA/F103_ARM_OTA.bin",
+  "固件/OTA/F103_IMU_OTA.bin",
+  "固件/OTA/F407_OTA.bin",
+  "固件/OTA/SHA256.json",
+  "固件/STLink/F103_ARM_BOOT.hex",
+  "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+  "固件/STLink/F103_IMU_BOOT.hex",
+  "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+  "固件/STLink/F407_BOOT.hex",
+  "固件/STLink/F407_FIRST_INSTALL.hex",
+  "固件/STLink/SHA256.json"
+]

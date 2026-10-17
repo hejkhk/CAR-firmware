@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,sys,zlib,struct,json,hashlib
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=20261009
+VERSION=20261017
 DIST=B/'release';DIST.mkdir(exist_ok=True)
 
 # 生成前先核对 CubeMX/Keil 的正式配置，不能用旧 AXF 掩盖正式工程的缺源或分区错误。
@@ -85,3 +85,8 @@ evidence={'package_version':VERSION,'git_base_commit':git.stdout.strip() if git.
           'source_note':'Source/config/test Python/C/C++/ASM files under three projects, root PC and tools, excluding build/release; not a claim that every recorded file is a linker dependency.'}
 (DIST/'BUILD_MANIFEST.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning')
+
+# Publish a separate end-user folder only after the strict release checks pass.
+sys.path.insert(0,str(ROOT/'tools'))
+from publish_firmware import publish
+publish(ROOT)

@@ -1,0 +1,128 @@
+diff --git a/103wit/Core/Src/module_gateway.c b/103wit/Core/Src/module_gateway.c
+index a8b70c4..b403957 100644
+--- a/103wit/Core/Src/module_gateway.c
++++ b/103wit/Core/Src/module_gateway.c
+@@ -79 +79 @@ extern UART_HandleTypeDef huart1;
+-#define GW_BUILD_ID             20261009u
++#define GW_BUILD_ID             20261017u
+diff --git a/F407Project/Bootloader/build_release.py b/F407Project/Bootloader/build_release.py
+index 6282add..496c7dc 100644
+--- a/F407Project/Bootloader/build_release.py
++++ b/F407Project/Bootloader/build_release.py
+@@ -5 +5 @@ B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
+-VERSION=20261009
++VERSION=20261017
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index ce97a51..e6d36b4 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -2,2 +2,2 @@
+-  "package_version": 20261009,
+-  "git_base_commit": "60d71bc0429b38639b55bc2abc302eb190790d34",
++  "package_version": 20261017,
++  "git_base_commit": "40176eb7f258c37b08b1c3c4f36864fd1c159506",
+@@ -11 +11 @@
+-    "F407Project/Bootloader/build_release.py": "56700fb233280c174411cbb070c31ac9e9d849b27981ab3bae104adefdfb92e7",
++    "F407Project/Bootloader/build_release.py": "3c07960714a1b65338a50d86202b33dacf6af18924169e63c0aab983c1e6cdad",
+@@ -34 +34 @@
+-    "F407Project/Core/Src/f103_link.c": "121fac0995e6d287948fa59ccc8521898900453d63090892576dd2b3d2f737f6",
++    "F407Project/Core/Src/f103_link.c": "d459b4a297ff1f9f59204a91a2432eaf949935b49a9b39b063e5e38082829fda",
+@@ -46 +46 @@
+-    "F407Project/Core/Src/vehicle_app.c": "4e53319f8734c9f752c7bc68c6376926588669f2e54ab3faf8f920baa2248236",
++    "F407Project/Core/Src/vehicle_app.c": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
+@@ -1418 +1418 @@
+-    "103wit/Core/Src/module_gateway.c": "9a2b4f1c1b32a0d0d65d5848996ca16d7f0aeb540b6355d5faec5ba7a75ead07",
++    "103wit/Core/Src/module_gateway.c": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
+@@ -3151 +3151 @@
+-    "PC/test_firmware_update.py": "6905b39effe6813ec14d230b9785bc7e6e3e7a8e28019a20a16cfd382872427e",
++    "PC/test_firmware_update.py": "9a6daffa1dcb884651931df5942b642abc5466d9ab70d710bb6be6dd633ef41f",
+@@ -3174,3 +3174,3 @@
+-    "F407Project": "614913622172b03645ae22c4f9339ca10037751ba9aed1148080ec53c2812d31",
+-    "103wit": "c2a183821091d6f45f57c68af19a34d7f9e14001aba8826e953bb66a2cc3b778",
+-    "103arm": "d2a5639c669d957e4e2a91a75be377cc34490355222f8d8775afcdfe39b493f5"
++    "F407Project": "e974272cc1fb32aadbcb6f91ea2e7a01f8a0ff3ba998a74cfcb2991db8dd84d0",
++    "103wit": "d542d14f7fe588f3a59650c4a0f178b3f1ed068fd5c26a719045d8feeaf5dca4",
++    "103arm": "722ff735dec032fe19ea61ee43159a8d28786c91cbca34dea672d7c5014d787e"
+@@ -3181 +3181 @@
+-      "sha256": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69"
++      "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
+@@ -3185 +3185 @@
+-      "sha256": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27"
++      "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
+@@ -3189 +3189 @@
+-      "sha256": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860"
++      "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
+@@ -3193 +3193 @@
+-      "sha256": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225"
++      "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed"
+@@ -3197 +3197 @@
+-      "sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6"
++      "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3"
+@@ -3201 +3201 @@
+-      "sha256": "2595752636d5a6c92aefc1fea682a003c2fde5ad40662f6feed91e9c1e29841f"
++      "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f"
+@@ -3205 +3205 @@
+-      "sha256": "6580ebf212736387a33c300aa6dfe89958e0b70d8c0bf100bd7eb13bf0a7fe33"
++      "sha256": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73"
+@@ -3209 +3209 @@
+-      "sha256": "a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339"
++      "sha256": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472"
+@@ -3213 +3213 @@
+-      "sha256": "82509c6464c07c152dab23a847c1aee58c095ac712162cdc0c5feacfd1c2266a"
++      "sha256": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be"
+diff --git a/F407Project/Bootloader/release/SHA256.json b/F407Project/Bootloader/release/SHA256.json
+index 2e7d13d..6e51f4b 100644
+--- a/F407Project/Bootloader/release/SHA256.json
++++ b/F407Project/Bootloader/release/SHA256.json
+@@ -4 +4 @@
+-    "sha256": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69"
++    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
+@@ -8 +8 @@
+-    "sha256": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27"
++    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
+@@ -12 +12 @@
+-    "sha256": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860"
++    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
+@@ -16 +16 @@
+-    "sha256": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225"
++    "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed"
+@@ -20 +20 @@
+-    "sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6"
++    "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3"
+@@ -24 +24 @@
+-    "sha256": "2595752636d5a6c92aefc1fea682a003c2fde5ad40662f6feed91e9c1e29841f"
++    "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f"
+@@ -28 +28 @@
+-    "sha256": "6580ebf212736387a33c300aa6dfe89958e0b70d8c0bf100bd7eb13bf0a7fe33"
++    "sha256": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73"
+@@ -32 +32 @@
+-    "sha256": "a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339"
++    "sha256": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472"
+@@ -36 +36 @@
+-    "sha256": "82509c6464c07c152dab23a847c1aee58c095ac712162cdc0c5feacfd1c2266a"
++    "sha256": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be"
+diff --git a/F407Project/Core/Src/f103_link.c b/F407Project/Core/Src/f103_link.c
+index 8486208..b025a56 100644
+--- a/F407Project/Core/Src/f103_link.c
++++ b/F407Project/Core/Src/f103_link.c
+@@ -70 +70 @@ extern TIM_HandleTypeDef htim5;
+-#define F407_BUILD_ID            20261009u
++#define F407_BUILD_ID            20261017u
+diff --git a/F407Project/Core/Src/vehicle_app.c b/F407Project/Core/Src/vehicle_app.c
+index 6068d97..da80312 100644
+--- a/F407Project/Core/Src/vehicle_app.c
++++ b/F407Project/Core/Src/vehicle_app.c
+@@ -167 +167 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n)
+-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,20261009);VW_P64(r+8,VehicleTime_NowUs());
++  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,20261017);VW_P64(r+8,VehicleTime_NowUs());
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index ec256ce..191951b 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -361 +361,2 @@ class PanelTests(unittest.TestCase):
+-        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,20261009))
++        expected_version=struct.unpack('<I',(RELEASE/PACKAGES[1]).read_bytes()[-4:])[0]
++        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,expected_version))
+@@ -363 +364 @@ class PanelTests(unittest.TestCase):
+-        self.assertIn('待安装包版本：20261009',self.c.info.get())
++        self.assertIn(f'待安装包版本：{expected_version}',self.c.info.get())

@@ -11,7 +11,7 @@ from vehicle_protocol import validate_image
 
 TARGETS = ('F407 主控', '103-1 惯导模块', '103-2 机械臂模块')
 PACKAGES = ('F407_OTA.bin', 'F103_IMU_OTA.bin', 'F103_ARM_OTA.bin')
-RELEASE = Path(__file__).resolve().parents[1] / 'F407Project' / 'Bootloader' / 'release'
+RELEASE = Path(__file__).resolve().parents[1] / '固件' / 'OTA'
 
 
 def read_image(path, expected=None, bundled=False):

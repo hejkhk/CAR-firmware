@@ -1,0 +1,306 @@
+diff --git a/.gitignore b/.gitignore
+index b170ba5..3cebc95 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -52,0 +53,4 @@ Desktop.ini
++
++# User-facing firmware delivery; build outputs remain independently checked.
++!固件/OTA/*.bin
++!固件/STLink/*.hex
+diff --git a/F407Project/Bootloader/build_release.py b/F407Project/Bootloader/build_release.py
+index 496c7dc..32d9c82 100644
+--- a/F407Project/Bootloader/build_release.py
++++ b/F407Project/Bootloader/build_release.py
+@@ -87,0 +88,5 @@ print('PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three ap
++
++# Publish a separate end-user folder only after the strict release checks pass.
++sys.path.insert(0,str(ROOT/'tools'))
++from publish_firmware import publish
++publish(ROOT)
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index da3079b..35a031c 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -14 +14 @@ PACKAGES = ('F407_OTA.bin', 'F103_IMU_OTA.bin', 'F103_ARM_OTA.bin')
+-RELEASE = Path(__file__).resolve().parents[1] / 'F407Project' / 'Bootloader' / 'release'
++RELEASE = Path(__file__).resolve().parents[1] / '固件' / 'OTA'
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index 191951b..2aa168d 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -352,0 +353,8 @@ class PanelTests(unittest.TestCase):
++    def test_default_directory_is_separate_user_ota_folder(self):
++        self.assertEqual(RELEASE, Path(__file__).resolve().parents[1] / '固件' / 'OTA')
++
++    def test_bundled_manifest_contains_only_three_ota_files(self):
++        manifest=json.loads((RELEASE/'SHA256.json').read_text('utf8'))
++        self.assertEqual(set(manifest),set(PACKAGES))
++        self.assertTrue(all(name.endswith('_OTA.bin') for name in manifest))
++
+diff --git a/docs/audit/20261011-workspace-tidy/check_layout.py b/docs/audit/20261011-workspace-tidy/check_layout.py
+index 8ee134e..f880923 100644
+--- a/docs/audit/20261011-workspace-tidy/check_layout.py
++++ b/docs/audit/20261011-workspace-tidy/check_layout.py
+@@ -9 +9 @@ import stat
+-CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools'}
++CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools', '固件'}
+diff --git a/tools/publish_firmware.py b/tools/publish_firmware.py
+new file mode 100644
+index 0000000..d6f1933
+--- /dev/null
++++ b/tools/publish_firmware.py
+@@ -0,0 +1,133 @@
++"""将已验构建输出发布到根目录固件；不连接设备，不删除未知文件。"""
++from pathlib import Path
++import argparse
++import hashlib
++import json
++import stat
++import struct
++
++from check_release import check_release
++
++NAMES = ('F407', 'F103_IMU', 'F103_ARM')
++PAYLOADS = {name + suffix for name in NAMES
++            for suffix in ('_OTA.bin', '_BOOT.hex', '_FIRST_INSTALL.hex')}
++
++
++def require(ok, message):
++    if not ok: raise ValueError(message)
++
++
++def guard(path):
++    # 先检查原始路径和父级；不得先resolve消除junction，再写到仓库外。
++    for entry in reversed((path, *path.parents)):
++        try: value = entry.lstat()
++        except FileNotFoundError: continue
++        require(not stat.S_ISLNK(value.st_mode) and
++                not getattr(value, 'st_file_attributes', 0) & 0x400,
++                'reparse point: ' + str(entry))
++
++
++def checked_root(root):
++    root = Path(root)
++    require(not root.drive or root.is_absolute(), 'drive-relative root is unsupported')
++    if not root.is_absolute(): root = Path.cwd() / root
++    guard(root)
++    require(root.is_dir(), 'missing repository root')
++    return root.resolve()
++
++
++def encoded(value):
++    return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf8')
++
++
++def hashes(files):
++    return {name: dict(size=len(data), sha256=hashlib.sha256(data).hexdigest())
++            for name, data in sorted(files.items())}
++
++
++def plan(root):
++    dist = root / 'F407Project/Bootloader/release'
++    for name in PAYLOADS | {'SHA256.json', 'BUILD_MANIFEST.json'}: guard(dist / name)
++    manifest = json.loads((dist / 'SHA256.json').read_text('utf8'))
++    build_bytes = (dist / 'BUILD_MANIFEST.json').read_bytes()
++    build = json.loads(build_bytes)
++    require(set(manifest) == PAYLOADS and build['artifacts'] == manifest, 'source artifact set mismatch')
++    files, ota, stlink = {}, {}, {}
++    version = build['package_version']
++    require(type(version) is int and 0 <= version <= 0xffffffff, 'invalid package version')
++    for name in sorted(PAYLOADS):
++        data = (dist / name).read_bytes()
++        require(hashes({name: data})[name] == manifest[name], 'source payload hash mismatch: ' + name)
++        folder = 'OTA' if name.endswith('_OTA.bin') else 'STLink'
++        files[folder + '/' + name] = data
++        (ota if folder == 'OTA' else stlink)[name] = manifest[name]
++    for target, name in enumerate(NAMES):
++        data = files['OTA/' + name + '_OTA.bin']
++        base = 0x08020000 if target == 0 else 0x08002000
++        require(len(data) >= 24 and struct.unpack_from('<4I', data, len(data)-16) ==
++                (0x3241544f, target, base, version), 'OTA target/version mismatch')
++    files['OTA/SHA256.json'] = encoded(ota)
++    files['STLink/SHA256.json'] = encoded(stlink)
++    files['BUILD_MANIFEST.json'] = build_bytes
++    files['README.md'] = (f'# 固件下载与更新\n\n当前候选包版本：**{version}**；尚未实机验收。\n\n'
++        '## PC上位机升级\n\n打开OTA文件夹，选择对应目标的*_OTA.bin。上位机会自动识别目标和版本；'
++        '先读取设备当前版本，再确认烧录，不手填版本号。\n\n'
++        '## ST-Link首次安装\n\nSTLink内的*_FIRST_INSTALL.hex用于首次安装完整Bootloader+应用；'
++        '*_BOOT.hex只含Bootloader。不要把HEX当作PC升级文件。\n\n'
++        'OTA与STLink各有自己的SHA256.json；根SHA256.json覆盖全部交付文件。'
++        'BUILD_MANIFEST.json原样保留构建源指纹。内部F407Project/Bootloader/release是构建输出，'
++        '日常只使用本文件夹。重新构建会自动刷新本目录，不删除未知资料。\n\n'
++        '本说明不是第二份系统交接；完整项目说明见../交接文档.md。\n').encode('utf8')
++    return files, version
++
++
++def destination(root, names):
++    top = root / '固件'
++    guard(top)
++    if top.exists():
++        require(top.is_dir(), 'firmware entry is not a directory')
++        pending = list(top.iterdir())
++        while pending:
++            path = pending.pop(); guard(path)
++            relative = path.relative_to(top).as_posix()
++            if path.is_dir():
++                require(relative in {'OTA', 'STLink'}, 'unknown firmware directory: ' + relative)
++                pending.extend(path.iterdir())
++            else:
++                require(path.is_file() and relative in names, 'unknown firmware file: ' + relative)
++    return top
++
++
++def verify_delivery(root):
++    root = checked_root(root); files, version = plan(root)
++    files['SHA256.json'] = encoded(hashes(files))
++    top = destination(root, set(files))
++    actual = {p.relative_to(top).as_posix() for p in top.rglob('*') if p.is_file()}
++    require(actual == set(files), 'delivery file set mismatch')
++    for name, expected in files.items():
++        require((top / name).read_bytes() == expected, 'delivery bytes mismatch: ' + name)
++    print('FIRMWARE_FOLDER_CHECK_PASS', version, 'OTA=3 STLink=6')
++    return version
++
++
++def publish(root):
++    root = checked_root(root)
++    # 全源/分区/向量/HEX检查必须通过后才发布，不为旧包伪造新清单。
++    check_release(root)
++    files, _ = plan(root); files['SHA256.json'] = encoded(hashes(files))
++    top = destination(root, set(files))
++    for name, data in files.items():
++        path = top / name; guard(path)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        guard(path); path.write_bytes(data)
++    return verify_delivery(root)
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--root', type=Path, default=Path(__file__).parents[1])
++    parser.add_argument('--check', action='store_true')
++    args = parser.parse_args()
++    try: (verify_delivery if args.check else publish)(args.root)
++    except (ValueError, OSError, KeyError, AssertionError) as exc:
++        parser.exit(1, 'FIRMWARE_FOLDER_FAIL: ' + str(exc) + '\n')
+diff --git a/tools/test_publish_firmware.py b/tools/test_publish_firmware.py
+new file mode 100644
+index 0000000..7afa11e
+--- /dev/null
++++ b/tools/test_publish_firmware.py
+@@ -0,0 +1,115 @@
++"""独立交付目录正反例；夹具只在407/validation_runs，不操作设备。"""
++from pathlib import Path
++import json
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import publish_firmware as pub
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++class FirmwareFolderTests(unittest.TestCase):
++    def setUp(self):
++        (ROOT / 'validation_runs').mkdir(exist_ok=True)
++        self.tmp = tempfile.TemporaryDirectory(dir=ROOT / 'validation_runs')
++        self.addCleanup(self.tmp.cleanup)
++        self.root = Path(self.tmp.name) / 'checkout'; self.root.mkdir()
++        self.external = self.root.parent / 'outside'; self.external.mkdir()
++        self.source = self.root / 'F407Project/Bootloader/release'
++        self.source.mkdir(parents=True)
++        for name in pub.PAYLOADS | {'SHA256.json', 'BUILD_MANIFEST.json'}:
++            shutil.copyfile(ROOT / 'F407Project/Bootloader/release' / name, self.source / name)
++
++    def publish(self):
++        with patch.object(pub, 'check_release') as check:
++            version = pub.publish(self.root)
++        check.assert_called_once_with(self.root)
++        return version
++
++    def junction(self, path, target):
++        import contextlib
++        @contextlib.contextmanager
++        def fixture():
++            if os.name != 'nt': self.skipTest('Windows junction integration')
++            cp = subprocess.run(['cmd', '/c', 'mklink', '/J', str(path), str(target)], capture_output=True)
++            self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
++            try: yield path
++            finally: os.rmdir(path)  # 只移除已知junction自身，不递归操作目标。
++        return fixture()
++
++    def test_publish_all_nine_payloads_byte_identical(self):
++        self.publish(); top = self.root / '固件'
++        for name in pub.PAYLOADS:
++            folder = 'OTA' if name.endswith('_OTA.bin') else 'STLink'
++            self.assertEqual((top / folder / name).read_bytes(), (self.source / name).read_bytes())
++
++    def test_ota_manifest_has_only_three_bin_packages(self):
++        self.publish(); manifest = json.loads((self.root / '固件/OTA/SHA256.json').read_text('utf8'))
++        self.assertEqual(set(manifest), {name + '_OTA.bin' for name in pub.NAMES})
++        self.assertEqual(len(manifest), 3)
++
++    def test_root_manifest_covers_all_thirteen_other_files(self):
++        self.publish(); top = self.root / '固件'
++        manifest = json.loads((top / 'SHA256.json').read_text('utf8'))
++        actual = {p.relative_to(top).as_posix(): p.read_bytes() for p in top.rglob('*')
++                  if p.is_file() and p != top / 'SHA256.json'}
++        self.assertEqual(len(actual), 13)
++        self.assertEqual(manifest, pub.hashes(actual))
++
++    def test_changed_source_rejected_without_creating_delivery(self):
++        path = self.source / 'F407_OTA.bin'; path.write_bytes(path.read_bytes() + b'bad')
++        with self.assertRaisesRegex(ValueError, 'source payload hash mismatch'): self.publish()
++        self.assertFalse((self.root / '固件').exists())
++
++    def test_strict_source_failure_cannot_publish(self):
++        with patch.object(pub, 'check_release', side_effect=AssertionError('fixture failed')):
++            with self.assertRaisesRegex(AssertionError, 'fixture failed'): pub.publish(self.root)
++        self.assertFalse((self.root / '固件').exists())
++
++    def test_modified_delivery_rejected(self):
++        self.publish(); path = self.root / '固件/OTA/F407_OTA.bin'
++        data = bytearray(path.read_bytes()); data[100] ^= 1; path.write_bytes(data)
++        with self.assertRaisesRegex(ValueError, 'delivery bytes mismatch'): pub.verify_delivery(self.root)
++
++    def test_unknown_user_file_is_not_deleted_or_overwritten(self):
++        top = self.root / '固件'; top.mkdir(); path = top / '用户资料.txt'; path.write_text('keep', 'utf8')
++        with self.assertRaisesRegex(ValueError, 'unknown firmware file'): self.publish()
++        self.assertEqual(path.read_text('utf8'), 'keep')
++        self.assertEqual(list(top.iterdir()), [path])
++
++    def test_top_junction_rejected_before_write(self):
++        with self.junction(self.root / '固件', self.external):
++            with self.assertRaisesRegex(ValueError, 'reparse point'): self.publish()
++        self.assertEqual(list(self.external.iterdir()), [])
++
++    def test_nested_junction_rejected_before_write(self):
++        top = self.root / '固件'; top.mkdir()
++        with self.junction(top / 'OTA', self.external):
++            with self.assertRaisesRegex(ValueError, 'reparse point'): self.publish()
++        self.assertEqual(list(self.external.iterdir()), [])
++
++    def test_root_junction_rejected_before_strict_check(self):
++        with self.junction(self.root.parent / 'alias', self.root) as alias:
++            with patch.object(pub, 'check_release') as check:
++                with self.assertRaisesRegex(ValueError, 'reparse point'): pub.publish(alias)
++            check.assert_not_called()
++
++    def test_repeat_publication_is_idempotent(self):
++        self.publish(); top = self.root / '固件'
++        before = {p.relative_to(top).as_posix(): p.read_bytes() for p in top.rglob('*') if p.is_file()}
++        self.publish()
++        self.assertEqual(before, {p.relative_to(top).as_posix(): p.read_bytes() for p in top.rglob('*') if p.is_file()})
++
++    def test_missing_payload_is_not_accepted(self):
++        (self.source / 'F103_IMU_OTA.bin').unlink()
++        with self.assertRaises(OSError): self.publish()
++        self.assertFalse((self.root / '固件').exists())
++
++
++if __name__ == '__main__': unittest.main()
