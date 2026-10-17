@@ -1,0 +1,57 @@
+[
+  {
+    "name": "config_failure_probe",
+    "argv": [
+      "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+      "--cpu=Cortex-M3",
+      "--fpu=SoftVFP",
+      "--c99",
+      "-O2",
+      "--split_sections",
+      "-DSTM32F103xB",
+      "-DUSE_HAL_DRIVER",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Inc",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.c",
+      "-o",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.axf"
+    ],
+    "compile_exit": 0,
+    "compile_output": "",
+    "rc": 0,
+    "pc": "0x30000000",
+    "observed": {
+      "gyro_return": 0,
+      "gyro_applied": 1,
+      "gyro_cached": 1,
+      "mag_return": 0,
+      "mag_applied": 1,
+      "mag_cached": 1
+    },
+    "kind": "actual production C included; HAL failure/completion-preemption fixture; ARM emulation, not physical board"
+  },
+  {
+    "name": "can_completion_probe",
+    "argv": [
+      "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+      "--cpu=Cortex-M4",
+      "--fpu=SoftVFP",
+      "--c99",
+      "-O2",
+      "--split_sections",
+      "-DSTM32F407xx",
+      "-DUSE_HAL_DRIVER",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.c",
+      "-o",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.axf"
+    ],
+    "compile_exit": 1,
+    "compile_output": "Error: L6218E: Undefined symbol HAL_CAN_ActivateNotification (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_ConfigFilter (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_GetError (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_GetRxFifoFillLevel (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_GetRxMessage (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_GetState (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_ResetError (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_Start (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_CAN_Stop (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol HAL_GetTick (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol VehicleApp_CanRx (referred from can_completion_probe.o).\r\nError: L6218E: Undefined symbol VehicleTime_NowUs (referred from can_completion_probe.o).\r\nFinished: 0 information, 0 warning and 12 error messages.\r\n"
+  }
+]

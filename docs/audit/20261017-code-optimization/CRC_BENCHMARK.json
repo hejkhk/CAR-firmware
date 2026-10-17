@@ -1,0 +1,28 @@
+{
+  "equivalence_vectors": 1288,
+  "classic_check": "0x29b1",
+  "bench": {
+    "production_python": {
+      "calls_per_run": 3000,
+      "bytes_per_call": 256,
+      "run_seconds": [
+        1.1756311999633908,
+        1.1631651999196038,
+        1.2111440000589937
+      ],
+      "median_us_per_call": 391.8770666544636
+    },
+    "stdlib_crc_hqx": {
+      "calls_per_run": 3000,
+      "bytes_per_call": 256,
+      "run_seconds": [
+        0.002320299972780049,
+        0.002423499943688512,
+        0.0023387999972328544
+      ],
+      "median_us_per_call": 0.7795999990776181
+    }
+  },
+  "speedup_this_host": 502.6642728554541,
+  "note": "microbenchmark only; not measured end-to-end UI/USB latency improvement; production files unchanged"
+}

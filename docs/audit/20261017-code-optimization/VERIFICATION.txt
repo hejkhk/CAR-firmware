@@ -1,0 +1,279 @@
+2026-10-17 Asia/Shanghai — code audit; not production fixes
+BASELINE_HEAD=3ca1663d83ac1f41bb8b1342057b0712689d8bb5
+BRANCH=codex/code-optimization-audit-20261017
+CHANGED_FIELDS=review findings 5/optimization proposals9; root current status/report links/log entry; no production source/image/device changes
+CWD=C:\Users\Administrator\Desktop\407
+MODIFIED_FILE.json=C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\MODIFIED_FILE.json
+DIFF_FILE.patch=C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\DIFF_FILE.patch
+VERIFICATION.txt=C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\VERIFICATION.txt
+ROLLBACK.sh=C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\ROLLBACK.sh
+
+BASELINE_FULL_REGRESSIONS
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\baseline\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\baseline --out C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\regressions
+INPUT=git archive3ca1663, committed Keil configuration; PYTHONPATH=C:\Users\Administrator\Desktop\407\validation_runs\pc_relocation_20261010\test_deps;C:\Users\Administrator\Desktop\407\validation_runs\f407_usb_diag_20261014\runtime
+LITERAL_OUTPUT_BEGIN
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 17 FAILURES 0
+LITERAL_OUTPUT_END
+EXIT=0
+
+PYTHON_NEW_BOUNDARIES
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\probe_python.py
+INPUT=frozen baseline production code; added source/old receipt/CRC error/HAL error/completion interleave only in isolated fixtures
+LITERAL_OUTPUT_BEGIN
+{"id": "F01", "case": "new_C_not_in_source_snapshot", "mode": "normal", "argv": ["C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe", "-B", "-X", "utf8", "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py"], "exit": 1, "stdout": "", "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 95, in <module>\r\n    check_release()\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 61, in check_release\r\n    assert set(current) == set(build['source_sha256']), 'Source snapshot path set differs'\r\nAssertionError: Source snapshot path set differs\r\n"}
+{"id": "F01", "case": "new_C_not_in_source_snapshot", "mode": "optimized", "argv": ["C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe", "-B", "-OO", "-X", "utf8", "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py"], "exit": 0, "stdout": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\r\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\r\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\r\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\r\n", "stderr": ""}
+{"id": "F02", "input_hex": "aa5599010600aa55c01702000003a50e", "good_frame_hex": "aa55c01702000003a50e", "good_alone": [[192, 23, "0003"]], "actual_good_responses": [], "remaining_hex": "", "lost_valid_frame": true}
+{"id": "F03", "request_created_at": 100.0, "response_read_at": 99.9, "dispatch_at": 100.0, "seq": 7, "accepted": true, "status_at": 99.9, "condition": "queued older reply and reused same 8-bit SEQ/subcommand; no wire generation in this response"}
+AUDIT_PYTHON_REPRO_PASS findings=3 normal_release_reject=1 optimized_release_accept=1 lost_good_frame=1 pre_request_reply_accepted=1
+LITERAL_OUTPUT_END
+EXIT=0 (wrapper confirms defects reproduced, not fixed)
+
+ARM_ACTUAL_C_MODELS
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\probe_arm.py
+INPUT=frozen baseline production code; added source/old receipt/CRC error/HAL error/completion interleave only in isolated fixtures
+LITERAL_OUTPUT_BEGIN
+{
+  "name": "config_failure_probe",
+  "argv": [
+    "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+    "--cpu=Cortex-M3",
+    "--fpu=SoftVFP",
+    "--c99",
+    "-O2",
+    "--split_sections",
+    "-DSTM32F103xB",
+    "-DUSE_HAL_DRIVER",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Inc",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Include",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.c",
+    "-o",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.axf"
+  ],
+  "compile_exit": 0,
+  "compile_output": "",
+  "rc": 0,
+  "pc": "0x30000000",
+  "observed": {
+    "gyro_return": 0,
+    "gyro_applied": 1,
+    "gyro_cached": 1,
+    "mag_return": 0,
+    "mag_applied": 1,
+    "mag_cached": 1
+  },
+  "kind": "actual production C included; HAL failure/completion-preemption fixture; ARM emulation, not physical board"
+}
+{
+  "name": "can_completion_probe",
+  "argv": [
+    "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+    "--cpu=Cortex-M4",
+    "--fpu=SoftVFP",
+    "--c99",
+    "-O2",
+    "--split_sections",
+    "-DSTM32F407xx",
+    "-DUSE_HAL_DRIVER",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+    "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.c",
+    "-o",
+    "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.axf"
+  ],
+  "compile_exit": 0,
+  "compile_output": "",
+  "rc": 0,
+  "pc": "0x30000000",
+  "observed": {
+    "submitted": 1,
+    "first_in_flight": 1,
+    "second_in_flight": 1,
+    "remaining": 1,
+    "completed": 1
+  },
+  "kind": "actual production C included; HAL failure/completion-preemption fixture; ARM emulation, not physical board"
+}
+AUDIT_ARM_REPRO_PASS actual_production_C=2 physical_board_IO=0
+LITERAL_OUTPUT_END
+EXIT=0 (wrapper confirms defects reproduced, not fixed)
+
+CRC_AND_REAL_PUBLISHER
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\probe_perf_release.py
+INPUT=frozen baseline production code; added source/old receipt/CRC error/HAL error/completion interleave only in isolated fixtures
+LITERAL_OUTPUT_BEGIN
+{
+  "equivalence_vectors": 1288,
+  "classic_check": "0x29b1",
+  "bench": {
+    "production_python": {
+      "calls_per_run": 3000,
+      "bytes_per_call": 256,
+      "run_seconds": [
+        1.1756311999633908,
+        1.1631651999196038,
+        1.2111440000589937
+      ],
+      "median_us_per_call": 391.8770666544636
+    },
+    "stdlib_crc_hqx": {
+      "calls_per_run": 3000,
+      "bytes_per_call": 256,
+      "run_seconds": [
+        0.002320299972780049,
+        0.002423499943688512,
+        0.0023387999972328544
+      ],
+      "median_us_per_call": 0.7795999990776181
+    }
+  },
+  "speedup_this_host": 502.6642728554541,
+  "note": "microbenchmark only; not measured end-to-end UI/USB latency improvement; production files unchanged"
+}
+[
+  {
+    "mode": "normal",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "FIRMWARE_FOLDER_FAIL: Source snapshot path set differs\r\n"
+  },
+  {
+    "mode": "optimized",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline"
+    ],
+    "exit": 0,
+    "stdout": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\r\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\r\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\r\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\r\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\r\n",
+    "stderr": ""
+  }
+]
+CRC_EQUIVALENCE_PASS vectors=1288; PUBLISHER_GUARD_REPRO normal_reject=1 optimized_accept=1
+LITERAL_OUTPUT_END
+EXIT=0 (wrapper confirms defects reproduced, not fixed)
+
+BASELINE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\check_audit.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\baseline_docs --expect baseline
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+BASELINE_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0
+LITERAL_OUTPUT_END
+EXIT=0
+
+MODIFIED
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\check_audit.py --root C:\Users\Administrator\Desktop\407 --expect modified
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0
+LITERAL_OUTPUT_END
+EXIT=0
+
+MODIFIED_OO
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\check_audit.py --root C:\Users\Administrator\Desktop\407 --expect modified
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0
+LITERAL_OUTPUT_END
+EXIT=0
+
+ROLLBACK
+COMMAND="C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched
+LITERAL_OUTPUT_END
+EXIT=0
+
+ROLLBACK_BASELINE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\check_audit.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\rollback_copy --expect baseline
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+BASELINE_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0
+LITERAL_OUTPUT_END
+EXIT=0
+
+ACTIVE_REPORT_REMAINS
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-optimization\check_audit.py --root C:\Users\Administrator\Desktop\407 --expect modified
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0
+LITERAL_OUTPUT_END
+EXIT=0
+
+NEGATIVE_SCOPE_NORMAL
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\baseline_docs --expect baseline
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 39, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root.resolve(),a.expect)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 14, in check
+    report=read('MODIFIED_FILE.json');require(report['status']=='review_only_no_production_fixes' and report['hardware_io_this_audit'] is False,'review scope')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 7, in require
+    if not ok:raise RuntimeError(message)
+RuntimeError: review scope
+LITERAL_OUTPUT_END
+EXIT=1
+
+NEGATIVE_SCOPE_OO
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\baseline_docs --expect baseline
+INPUT=offline audit evidence and document fixtures
+CWD=C:\Users\Administrator\Desktop\407
+LITERAL_OUTPUT_BEGIN
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 39, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root.resolve(),a.expect)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 14, in check
+    report=read('MODIFIED_FILE.json');require(report['status']=='review_only_no_production_fixes' and report['hardware_io_this_audit'] is False,'review scope')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\code_optimization_20261017\negative_audit\check_audit.py", line 7, in require
+    if not ok:raise RuntimeError(message)
+RuntimeError: review scope
+LITERAL_OUTPUT_END
+EXIT=1
+
+RESTORED_BEHAVIOR=independent three-document copy restored pre-audit SHA256/current headings. Production source/firmware/boards were never changed, so no hardware rollback executed. Active report remains findings5/optimizations9 with all5 explicitly unrepaired.
+SCOPE=source inventory3171; mixed application/generated117 files30635 lines, tests/tools45 files4862 lines, third_party3009 files2232455 lines. Third-party integration review only, not complete semantic audit.
+INITIAL_FIXTURE_ERRORS=ARM first const prototype mismatch, second missing HAL stubs, third ConfigFilter const mismatch; repaired fixtures then actual ARM tests rc0. Stats codec utf8-sig corrected to utf-8-sig. These were not production compile defects.
+PROTECTION=user Keil sha256 cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344 unchanged. Active source snapshot differs frombaseline only this Keil file; nine payloads byte equal baseline. No COM/SWD/reset/programming/motion. No formal full firmware rebuild in this audit.

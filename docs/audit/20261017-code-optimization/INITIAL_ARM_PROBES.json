@@ -1,0 +1,57 @@
+[
+  {
+    "name": "config_failure_probe",
+    "argv": [
+      "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+      "--cpu=Cortex-M3",
+      "--fpu=SoftVFP",
+      "--c99",
+      "-O2",
+      "--split_sections",
+      "-DSTM32F103xB",
+      "-DUSE_HAL_DRIVER",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Core\\Inc",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.c",
+      "-o",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\config_failure_probe.axf"
+    ],
+    "compile_exit": 0,
+    "compile_output": "",
+    "rc": 0,
+    "pc": "0x30000000",
+    "observed": {
+      "gyro_return": 0,
+      "gyro_applied": 1,
+      "gyro_cached": 1,
+      "mag_return": 0,
+      "mag_applied": 1,
+      "mag_cached": 1
+    },
+    "kind": "actual production C included; HAL failure/completion-preemption fixture; ARM emulation, not physical board"
+  },
+  {
+    "name": "can_completion_probe",
+    "argv": [
+      "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe",
+      "--cpu=Cortex-M4",
+      "--fpu=SoftVFP",
+      "--c99",
+      "-O2",
+      "--split_sections",
+      "-DSTM32F407xx",
+      "-DUSE_HAL_DRIVER",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+      "-IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.c",
+      "-o",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.axf"
+    ],
+    "compile_exit": 1,
+    "compile_output": "\"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.c\", line 6: Error:  #147-D: declaration is incompatible with \"HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *, const CAN_TxHeaderTypeDef *, const uint8_t *, uint32_t *)\"  (declared at line 688 of \"C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\stm32f4xx_hal_can.h\")\r\n  HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,CAN_TxHeaderTypeDef *header,uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=0;submitted++;if(submitted==1)HAL_CAN_TxMailbox0CompleteCallback(h);return HAL_OK;}\r\n                    ^\r\nC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\can_completion_probe.c: 0 warnings, 1 error\r\n"
+  }
+]

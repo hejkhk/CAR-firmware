@@ -1,0 +1,58 @@
+[
+  {
+    "id": "F01",
+    "case": "new_C_not_in_source_snapshot",
+    "mode": "normal",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 95, in <module>\r\n    check_release()\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 61, in check_release\r\n    assert set(current) == set(build['source_sha256']), 'Source snapshot path set differs'\r\nAssertionError: Source snapshot path set differs\r\n"
+  },
+  {
+    "id": "F01",
+    "case": "new_C_not_in_source_snapshot",
+    "mode": "optimized",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py"
+    ],
+    "exit": 0,
+    "stdout": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\r\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\r\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\r\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\r\n",
+    "stderr": ""
+  },
+  {
+    "id": "F02",
+    "input_hex": "aa5599010600aa55c01702000003a50e",
+    "good_frame_hex": "aa55c01702000003a50e",
+    "good_alone": [
+      [
+        192,
+        23,
+        "0003"
+      ]
+    ],
+    "actual_good_responses": [],
+    "remaining_hex": "",
+    "lost_valid_frame": true
+  },
+  {
+    "id": "F03",
+    "request_created_at": 100.0,
+    "response_read_at": 99.9,
+    "dispatch_at": 100.0,
+    "seq": 7,
+    "accepted": true,
+    "status_at": 99.9,
+    "condition": "queued older reply and reused same 8-bit SEQ/subcommand; no wire generation in this response"
+  }
+]
