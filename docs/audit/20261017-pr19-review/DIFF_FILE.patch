@@ -1,0 +1,1690 @@
+diff --git a/README.md b/README.md
+index 95dc817..37a5388 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,17 @@
++## PR19审核补修：四条意见均已复现并修正
++
++本次核对GitHub原始审核：最新 `146e729` 新增1条，旧 `f5c2f05` 仍遗留3条；四条全部成立，不把“审核已完成”当作已通过。继续原PR19，不合并main、不烧录、不改任何生产源码或固件字节。
++
++|审核意见|复现与正式修正|作用与边界|
++|---|---|---|
++|O02/O03等优化编号错位|metrics生成器及COVERAGE_METRICS补齐O01～O09，O02指向Tk分派/绘制、O03指向文件open/收尾，后续O04～O07重新对应；F01～F05共14主锚点逐项核对针句/行号/源SHA|数据明确属于f5c/3ca历史源码，不冒充当前修复代码行号；未实施九项优化本身|
++|历史审查检查器只信声明|check_audit先枚举、哈希传入root的3171源及完整25件固件/清单/说明文件，再允许输出production_fixes=0；新增/缺失/改名/字节漂移均拒绝，Keil只允许记录过的精确cff137b3…例外；root在resolve前检查junction|当前生产修复树3176源本应被该历史检查器拒绝，不再给它盖“未修改”章；历史控制样本仍通过|
++|旧审查回退硬链接越界|旧ROLLBACK.sh整批预检目标/祖先/链接数和备份哈希，再以同目录新普通文件os.replace替换|真实NTFS硬链接在旧程序中会改到夹具外的模拟活动文档；新程序拒绝且所有目标/模拟活动文档不变|
++|新修复回退重复同问题|code-fixes/rollback.py同样整批预检38项、33件备份/5个待删除源，禁止多链接，再原子替换并恢复原SHA；ROOT改为脚本所在仓库推导|两份历史回退都补齐，不只修评论指出的一处；这是每文件替换，不宣称整批文件在磁盘I/O故障时具有事务原子性|
++
++- **验证：** 新18项回归在旧程序复现21个失败检查（含子测试），新实现普通/-OO全部通过；检查器自身也分别真实启动普通/-OO子进程。覆盖文件增删改名、源/交付BIN/内部HEX/清单漂移、未知/已记录Keil、root junction、所有锚点，以及两份回退真实硬链接拒绝和正常恢复。模拟活动文件都放在validation_runs，未把真实活动源码当作破坏对象。用户Keil内容只本机作为测试输入，不提交其差异或二进制副本。
++- **生产影响：** 3176源集合/指纹（除已知本机Keil）及两个发布目录25件字节与146e729相同；本批只改docs下审计工具、数据和文档，不重编/不换固件。上一轮19组/PC325/ARM357是上轮证据，本轮没有冒充全量重跑；PC另行复测和本轮18项的准确命令/结果见专题。
++- **交接与历史：** 根交接原位更新、修改日志追加。原错误工具/数据的字节与SHA保存在本轮原件ZIP；旧测试输出保留作当时记录，不改成历史已通过。新的ROOT_SCOPE清楚标明历史基线。上轮check_repair针对146e的精确文件集合，不用于给后续文档版本背书；本轮用新检查器验证当前交付。
++- **状态：** 等待本次新提交审核及用户明确合并批准；未操作COM/SWD、未更新板卡，103-2运动锁及IMU同构建号独立镜像核验边界不变。[本次审核复现、补修与回退](docs/audit/20261017-pr19-review/README.md)。
++
++
+diff --git a/docs/audit/20261017-code-fixes/README.md b/docs/audit/20261017-code-fixes/README.md
+index 4155dfb..e9e49bd 100644
+--- a/docs/audit/20261017-code-fixes/README.md
++++ b/docs/audit/20261017-code-fixes/README.md
+@@ -2,0 +3,3 @@
++> PR19审核补修说明：本专题的基线/修复结果属于当时快照，不是后续HEAD的零变化证明。新版历史check_audit会核对实际传入root的源/固件集合与哈希，只接受f5c/3ca历史树（及记录的精确本机Keil例外），当前已修生产树应拒绝；旧check_repair认证146e的精确文件，后续文档变更也应拒绝。当前补修结果及可复现测试见[审核补修](../20261017-pr19-review/README.md)。历史输出保留，旧文中“--root .”须放到对应历史快照执行，不能向当前树套用。
++
++
+diff --git a/docs/audit/20261017-code-fixes/rollback.py b/docs/audit/20261017-code-fixes/rollback.py
+index 1059da4..1a270d5 100644
+--- a/docs/audit/20261017-code-fixes/rollback.py
++++ b/docs/audit/20261017-code-fixes/rollback.py
+@@ -6,0 +7,3 @@ import zipfile
++import os
++import stat
++import tempfile
+@@ -9 +12,35 @@ A = Path(__file__).resolve().parent
+-ROOT = Path(r'C:\Users\Administrator\Desktop\407')
++ROOT = A.parents[2]
++
++def checked_target(path, boundary):
++    # resolve能检查目录边界，但硬链接不会改变路径；写入前还必须核对链接数。
++    if not path.resolve().is_relative_to(boundary):
++        raise RuntimeError('rollback target escapes fixture')
++    for node in [path, *path.parents]:
++        if node.exists() or node.is_symlink():
++            st = node.lstat()
++            if node.is_symlink() or getattr(st, 'st_file_attributes', 0) & 0x400:
++                raise RuntimeError('reparse rollback target rejected')
++            if node == path and (not stat.S_ISREG(st.st_mode) or st.st_nlink != 1):
++                raise RuntimeError('hard-linked rollback target rejected: ' + str(path))
++        if node == boundary:
++            break
++    return path
++
++
++def replace_bytes(path, data, boundary):
++    # 用同目录的新普通文件替换目录项，绝不截断原inode；复检还覆盖普通静态误链。
++    checked_target(path, boundary)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = None
++    try:
++        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.car-rollback-', delete=False) as f:
++            temporary = Path(f.name)
++            f.write(data)
++            f.flush()
++            os.fsync(f.fileno())
++        checked_target(path, boundary)
++        os.replace(temporary, path)
++    finally:
++        if temporary is not None and temporary.exists():
++            temporary.unlink()
++
+@@ -21,2 +58 @@ for row in report['files']:
+-    path = (TARGET / row['path']).resolve()
+-    if not path.is_relative_to(TARGET):raise RuntimeError('path escapes fixture')
++    path = checked_target(TARGET / row['path'], TARGET)
+@@ -24,0 +61,2 @@ for row in report['files']:
++hashes = json.loads((A / 'BASELINE_HASHES.json').read_text(encoding='utf-8'))
++restores = []
+@@ -26,7 +64,12 @@ with zipfile.ZipFile(A / 'BASELINE_FILES.zip') as z:
+-    for name in z.namelist():
+-        path = (TARGET / name).resolve()
+-        if not path.is_relative_to(TARGET):raise RuntimeError('archive path escapes')
+-        path.parent.mkdir(parents=True, exist_ok=True)
+-        path.write_bytes(z.read(name))
+-for name in report['added']:
+-    (TARGET / name).unlink()
++    if set(z.namelist()) != set(hashes):raise RuntimeError('baseline archive set differs')
++    # 整批预检通过才改第一个文件，避免后面的硬链接/坏备份导致半次回退。
++    for name, sha in hashes.items():
++        path = checked_target(TARGET / name, TARGET)
++        data = z.read(name)
++        if hashlib.sha256(data).hexdigest() != sha:raise RuntimeError('baseline archive hash differs')
++        restores.append((path, data))
++removals = [checked_target(TARGET / name, TARGET) for name in report['added']]
++for path, data in restores:
++    replace_bytes(path, data, TARGET)
++for path in removals:
++    checked_target(path, TARGET).unlink()
+diff --git a/docs/audit/20261017-code-optimization/COVERAGE_METRICS.json b/docs/audit/20261017-code-optimization/COVERAGE_METRICS.json
+index 8cd7ad6..2280bcc 100644
+--- a/docs/audit/20261017-code-optimization/COVERAGE_METRICS.json
++++ b/docs/audit/20261017-code-optimization/COVERAGE_METRICS.json
+@@ -1,569 +1,704 @@
+-{
+-  "source_snapshot_count": 3171,
+-  "category_counts": {
+-    "tests_tools": {
+-      "files": 45,
+-      "lines": 4862
+-    },
+-    "application_generated_mixed": {
+-      "files": 117,
+-      "lines": 30635
+-    },
+-    "third_party": {
+-      "files": 3009,
+-      "lines": 2232455
+-    }
+-  },
+-  "python_metrics": [
+-    {
+-      "path": "PC/pc_vqf_module.py",
+-      "lines": 4559,
+-      "functions": 133,
+-      "classes": 3,
+-      "largest_functions": [
+-        {
+-          "name": "handle_jy_response",
+-          "line": 4203,
+-          "lines": 240
+-        },
+-        {
+-          "name": "_jy_quick_ui",
+-          "line": 1341,
+-          "lines": 195
+-        },
+-        {
+-          "name": "handle_f407_system_response",
+-          "line": 2747,
+-          "lines": 184
+-        },
+-        {
+-          "name": "_pose_ui",
+-          "line": 897,
+-          "lines": 179
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/vehicle_ui.py",
+-      "lines": 593,
+-      "functions": 44,
+-      "classes": 2,
+-      "largest_functions": [
+-        {
+-          "name": "build",
+-          "line": 143,
+-          "lines": 76
+-        },
+-        {
+-          "name": "tick",
+-          "line": 529,
+-          "lines": 65
+-        },
+-        {
+-          "name": "event",
+-          "line": 442,
+-          "lines": 47
+-        },
+-        {
+-          "name": "__init__",
+-          "line": 83,
+-          "lines": 40
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/jy_calibration.py",
+-      "lines": 558,
+-      "functions": 23,
+-      "classes": 2,
+-      "largest_functions": [
+-        {
+-          "name": "_build_controls",
+-          "line": 212,
+-          "lines": 95
+-        },
+-        {
+-          "name": "fit_current",
+-          "line": 420,
+-          "lines": 55
+-        },
+-        {
+-          "name": "__init__",
+-          "line": 28,
+-          "lines": 48
+-        },
+-        {
+-          "name": "_redraw",
+-          "line": 379,
+-          "lines": 40
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/motor_official_ui.py",
+-      "lines": 556,
+-      "functions": 52,
+-      "classes": 1,
+-      "largest_functions": [
+-        {
+-          "name": "_build_motion",
+-          "line": 319,
+-          "lines": 70
+-        },
+-        {
+-          "name": "_build_system",
+-          "line": 251,
+-          "lines": 67
+-        },
+-        {
+-          "name": "_decode",
+-          "line": 495,
+-          "lines": 57
+-        },
+-        {
+-          "name": "_build",
+-          "line": 106,
+-          "lines": 43
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/firmware_update.py",
+-      "lines": 531,
+-      "functions": 50,
+-      "classes": 4,
+-      "largest_functions": [
+-        {
+-          "name": "event",
+-          "line": 269,
+-          "lines": 52
+-        },
+-        {
+-          "name": "start_stage",
+-          "line": 214,
+-          "lines": 48
+-        },
+-        {
+-          "name": "begin",
+-          "line": 74,
+-          "lines": 47
+-        },
+-        {
+-          "name": "verify_install",
+-          "line": 448,
+-          "lines": 28
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/vehicle_session.py",
+-      "lines": 251,
+-      "functions": 20,
+-      "classes": 1,
+-      "largest_functions": [
+-        {
+-          "name": "receive",
+-          "line": 38,
+-          "lines": 48
+-        },
+-        {
+-          "name": "activate",
+-          "line": 226,
+-          "lines": 26
+-        },
+-        {
+-          "name": "_stage_next",
+-          "line": 194,
+-          "lines": 21
+-        },
+-        {
+-          "name": "tick",
+-          "line": 150,
+-          "lines": 19
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/vehicle_protocol.py",
+-      "lines": 168,
+-      "functions": 13,
+-      "classes": 0,
+-      "largest_functions": [
+-        {
+-          "name": "decode_telemetry",
+-          "line": 109,
+-          "lines": 41
+-        },
+-        {
+-          "name": "response_matches",
+-          "line": 57,
+-          "lines": 25
+-        },
+-        {
+-          "name": "validate_image",
+-          "line": 158,
+-          "lines": 11
+-        },
+-        {
+-          "name": "decode_status",
+-          "line": 83,
+-          "lines": 10
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/device_versions.py",
+-      "lines": 117,
+-      "functions": 9,
+-      "classes": 1,
+-      "largest_functions": [
+-        {
+-          "name": "receive",
+-          "line": 53,
+-          "lines": 29
+-        },
+-        {
+-          "name": "text",
+-          "line": 91,
+-          "lines": 27
+-        },
+-        {
+-          "name": "tick",
+-          "line": 40,
+-          "lines": 12
+-        },
+-        {
+-          "name": "__init__",
+-          "line": 17,
+-          "lines": 9
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/simple_ui.py",
+-      "lines": 77,
+-      "functions": 5,
+-      "classes": 1,
+-      "largest_functions": [
+-        {
+-          "name": "overview",
+-          "line": 7,
+-          "lines": 25
+-        },
+-        {
+-          "name": "__init__",
+-          "line": 35,
+-          "lines": 24
+-        },
+-        {
+-          "name": "refresh",
+-          "line": 71,
+-          "lines": 7
+-        },
+-        {
+-          "name": "show_pose",
+-          "line": 60,
+-          "lines": 5
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/arm_info.py",
+-      "lines": 53,
+-      "functions": 8,
+-      "classes": 2,
+-      "largest_functions": [
+-        {
+-          "name": "decode_record",
+-          "line": 18,
+-          "lines": 24
+-        },
+-        {
+-          "name": "decode_diagnostics",
+-          "line": 43,
+-          "lines": 7
+-        },
+-        {
+-          "name": "diagnostic_deadline",
+-          "line": 51,
+-          "lines": 3
+-        },
+-        {
+-          "name": "__init__",
+-          "line": 10,
+-          "lines": 1
+-        }
+-      ]
+-    },
+-    {
+-      "path": "PC/pps_diag.py",
+-      "lines": 20,
+-      "functions": 2,
+-      "classes": 0,
+-      "largest_functions": [
+-        {
+-          "name": "decode_pps",
+-          "line": 4,
+-          "lines": 10
+-        },
+-        {
+-          "name": "format_pps",
+-          "line": 15,
+-          "lines": 6
+-        }
+-      ]
+-    }
+-  ],
+-  "duplicates": [
+-    {
+-      "files": [
+-        "103wit/Core/Src/pps_capture.c",
+-        "103arm/Core/Src/pps_capture.c"
+-      ],
+-      "byte_identical": true
+-    },
+-    {
+-      "files": [
+-        "103wit/Core/Src/ota_health.c",
+-        "103arm/Core/Src/ota_health.c"
+-      ],
+-      "byte_identical": true
+-    }
+-  ],
+-  "anchors": {
+-    "F01": {
+-      "path": "tools/check_release.py",
+-      "anchors": [
+-        {
+-          "needle": "assert set(current)",
+-          "lines": [
+-            61
+-          ]
+-        },
+-        {
+-          "needle": "assert current ==",
+-          "lines": [
+-            62
+-          ]
+-        },
+-        {
+-          "needle": "assert tail ==",
+-          "lines": [
+-            73
+-          ]
+-        }
+-      ]
+-    },
+-    "F02": {
+-      "path": "PC/pc_vqf_module.py",
+-      "anchors": [
+-        {
+-          "needle": "frame = bytes(self.buf[:total])",
+-          "lines": [
+-            444
+-          ]
+-        },
+-        {
+-          "needle": "del self.buf[:total]",
+-          "lines": [
+-            445
+-          ]
+-        },
+-        {
+-          "needle": "if recv == calc:",
+-          "lines": [
+-            449
+-          ]
+-        }
+-      ]
+-    },
+-    "F03": {
+-      "path": "PC/vehicle_session.py",
+-      "anchors": [
+-        {
+-          "needle": "self.jobs[seq] =",
+-          "lines": [
+-            32
+-          ]
+-        },
+-        {
+-          "needle": "if (not math.isfinite(received_at)",
+-          "lines": [
+-            45
+-          ]
+-        }
+-      ]
+-    },
+-    "F04": {
+-      "path": "103wit/Core/Src/module_config.c",
+-      "anchors": [
+-        {
+-          "needle": "uint8_t ModuleConfig_SetGyroScale",
+-          "lines": [
+-            117
+-          ]
+-        },
+-        {
+-          "needle": "if (!ImuVqf_SetGyroScale",
+-          "lines": [
+-            127
+-          ]
+-        },
+-        {
+-          "needle": "return save ? ModuleConfig_Save()",
+-          "lines": [
+-            130,
+-            152,
+-            164
+-          ]
+-        },
+-        {
+-          "needle": "uint8_t ModuleConfig_SetMagCalibration",
+-          "lines": [
+-            133
+-          ]
+-        }
+-      ]
+-    },
+-    "F05": {
+-      "path": "F407Project/Core/Src/motor_can.c",
+-      "anchors": [
+-        {
+-          "needle": "static void MotorCAN_TryTransmit",
+-          "lines": [
+-            348
+-          ]
+-        },
+-        {
+-          "needle": "if (HAL_CAN_AddTxMessage",
+-          "lines": [
+-            386
+-          ]
+-        },
+-        {
+-          "needle": "g_tx_frame_in_flight = 1u;",
+-          "lines": [
+-            394
+-          ]
+-        },
+-        {
+-          "needle": "static void MotorCAN_TxComplete",
+-          "lines": [
+-            727
+-          ]
+-        }
+-      ]
+-    },
+-    "O02": {
+-      "path": "PC/vehicle_ui.py",
+-      "anchors": [
+-        {
+-          "needle": "file = open(path, 'x'",
+-          "lines": [
+-            55
+-          ]
+-        },
+-        {
+-          "needle": "daemon=False",
+-          "lines": [
+-            75
+-          ]
+-        },
+-        {
+-          "needle": "self.render_at=now+.1",
+-          "lines": [
+-            567
+-          ]
+-        }
+-      ]
+-    },
+-    "O03": {
+-      "path": "103wit/Core/Src/module_gateway.c",
+-      "anchors": [
+-        {
+-          "needle": "HAL_Delay(200)",
+-          "lines": [
+-            561,
+-            566,
+-            586,
+-            592,
+-            599,
+-            606,
+-            622,
+-            629
+-          ]
+-        },
+-        {
+-          "needle": "while (ring_pop(&b))",
+-          "lines": [
+-            1602
+-          ]
+-        }
+-      ]
+-    },
+-    "O04": {
+-      "path": "PC/jy_calibration.py",
+-      "anchors": [
+-        {
+-          "needle": "self.samples.append",
+-          "lines": [
+-            359
+-          ]
+-        },
+-        {
+-          "needle": "def _redraw",
+-          "lines": [
+-            379
+-          ]
+-        },
+-        {
+-          "needle": "def fit_current",
+-          "lines": [
+-            420
+-          ]
+-        }
+-      ]
+-    },
+-    "O05": {
+-      "path": "F407Project/Core/Src/vehicle_app.c",
+-      "anchors": [
+-        {
+-          "needle": "if(enable_requested)",
+-          "lines": [
+-            116
+-          ]
+-        },
+-        {
+-          "needle": "static StackType_t supervisor_stack",
+-          "lines": [
+-            38
+-          ]
+-        }
+-      ]
+-    },
+-    "O06": {
+-      "path": "F407Project/Bootloader/build_release.py",
+-      "anchors": [
+-        {
+-          "needle": "VERSION=20261017",
+-          "lines": [
+-            5
+-          ]
+-        },
+-        {
+-          "needle": "if '--no-rebuild' not in sys.argv",
+-          "lines": [
+-            42
+-          ]
+-        },
+-        {
+-          "needle": "assert p.returncode==0",
+-          "lines": [
+-            46
+-          ]
+-        }
+-      ]
+-    }
+-  },
+-  "note": "inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF"
+-}
+\ No newline at end of file
++{
++  "source_snapshot_count": 3171,
++  "category_counts": {
++    "tests_tools": {
++      "files": 45,
++      "lines": 4862
++    },
++    "application_generated_mixed": {
++      "files": 117,
++      "lines": 30635
++    },
++    "third_party": {
++      "files": 3009,
++      "lines": 2232455
++    }
++  },
++  "python_metrics": [
++    {
++      "path": "PC/pc_vqf_module.py",
++      "lines": 4559,
++      "functions": 133,
++      "classes": 3,
++      "largest_functions": [
++        {
++          "name": "handle_jy_response",
++          "line": 4203,
++          "lines": 240
++        },
++        {
++          "name": "_jy_quick_ui",
++          "line": 1341,
++          "lines": 195
++        },
++        {
++          "name": "handle_f407_system_response",
++          "line": 2747,
++          "lines": 184
++        },
++        {
++          "name": "_pose_ui",
++          "line": 897,
++          "lines": 179
++        }
++      ]
++    },
++    {
++      "path": "PC/vehicle_ui.py",
++      "lines": 593,
++      "functions": 44,
++      "classes": 2,
++      "largest_functions": [
++        {
++          "name": "build",
++          "line": 143,
++          "lines": 76
++        },
++        {
++          "name": "tick",
++          "line": 529,
++          "lines": 65
++        },
++        {
++          "name": "event",
++          "line": 442,
++          "lines": 47
++        },
++        {
++          "name": "__init__",
++          "line": 83,
++          "lines": 40
++        }
++      ]
++    },
++    {
++      "path": "PC/jy_calibration.py",
++      "lines": 558,
++      "functions": 23,
++      "classes": 2,
++      "largest_functions": [
++        {
++          "name": "_build_controls",
++          "line": 212,
++          "lines": 95
++        },
++        {
++          "name": "fit_current",
++          "line": 420,
++          "lines": 55
++        },
++        {
++          "name": "__init__",
++          "line": 28,
++          "lines": 48
++        },
++        {
++          "name": "_redraw",
++          "line": 379,
++          "lines": 40
++        }
++      ]
++    },
++    {
++      "path": "PC/motor_official_ui.py",
++      "lines": 556,
++      "functions": 52,
++      "classes": 1,
++      "largest_functions": [
++        {
++          "name": "_build_motion",
++          "line": 319,
++          "lines": 70
++        },
++        {
++          "name": "_build_system",
++          "line": 251,
++          "lines": 67
++        },
++        {
++          "name": "_decode",
++          "line": 495,
++          "lines": 57
++        },
++        {
++          "name": "_build",
++          "line": 106,
++          "lines": 43
++        }
++      ]
++    },
++    {
++      "path": "PC/firmware_update.py",
++      "lines": 531,
++      "functions": 50,
++      "classes": 4,
++      "largest_functions": [
++        {
++          "name": "event",
++          "line": 269,
++          "lines": 52
++        },
++        {
++          "name": "start_stage",
++          "line": 214,
++          "lines": 48
++        },
++        {
++          "name": "begin",
++          "line": 74,
++          "lines": 47
++        },
++        {
++          "name": "verify_install",
++          "line": 448,
++          "lines": 28
++        }
++      ]
++    },
++    {
++      "path": "PC/vehicle_session.py",
++      "lines": 251,
++      "functions": 20,
++      "classes": 1,
++      "largest_functions": [
++        {
++          "name": "receive",
++          "line": 38,
++          "lines": 48
++        },
++        {
++          "name": "activate",
++          "line": 226,
++          "lines": 26
++        },
++        {
++          "name": "_stage_next",
++          "line": 194,
++          "lines": 21
++        },
++        {
++          "name": "tick",
++          "line": 150,
++          "lines": 19
++        }
++      ]
++    },
++    {
++      "path": "PC/vehicle_protocol.py",
++      "lines": 168,
++      "functions": 13,
++      "classes": 0,
++      "largest_functions": [
++        {
++          "name": "decode_telemetry",
++          "line": 109,
++          "lines": 41
++        },
++        {
++          "name": "response_matches",
++          "line": 57,
++          "lines": 25
++        },
++        {
++          "name": "validate_image",
++          "line": 158,
++          "lines": 11
++        },
++        {
++          "name": "decode_status",
++          "line": 83,
++          "lines": 10
++        }
++      ]
++    },
++    {
++      "path": "PC/device_versions.py",
++      "lines": 117,
++      "functions": 9,
++      "classes": 1,
++      "largest_functions": [
++        {
++          "name": "receive",
++          "line": 53,
++          "lines": 29
++        },
++        {
++          "name": "text",
++          "line": 91,
++          "lines": 27
++        },
++        {
++          "name": "tick",
++          "line": 40,
++          "lines": 12
++        },
++        {
++          "name": "__init__",
++          "line": 17,
++          "lines": 9
++        }
++      ]
++    },
++    {
++      "path": "PC/simple_ui.py",
++      "lines": 77,
++      "functions": 5,
++      "classes": 1,
++      "largest_functions": [
++        {
++          "name": "overview",
++          "line": 7,
++          "lines": 25
++        },
++        {
++          "name": "__init__",
++          "line": 35,
++          "lines": 24
++        },
++        {
++          "name": "refresh",
++          "line": 71,
++          "lines": 7
++        },
++        {
++          "name": "show_pose",
++          "line": 60,
++          "lines": 5
++        }
++      ]
++    },
++    {
++      "path": "PC/arm_info.py",
++      "lines": 53,
++      "functions": 8,
++      "classes": 2,
++      "largest_functions": [
++        {
++          "name": "decode_record",
++          "line": 18,
++          "lines": 24
++        },
++        {
++          "name": "decode_diagnostics",
++          "line": 43,
++          "lines": 7
++        },
++        {
++          "name": "diagnostic_deadline",
++          "line": 51,
++          "lines": 3
++        },
++        {
++          "name": "__init__",
++          "line": 10,
++          "lines": 1
++        }
++      ]
++    },
++    {
++      "path": "PC/pps_diag.py",
++      "lines": 20,
++      "functions": 2,
++      "classes": 0,
++      "largest_functions": [
++        {
++          "name": "decode_pps",
++          "line": 4,
++          "lines": 10
++        },
++        {
++          "name": "format_pps",
++          "line": 15,
++          "lines": 6
++        }
++      ]
++    }
++  ],
++  "duplicates": [
++    {
++      "files": [
++        "103wit/Core/Src/pps_capture.c",
++        "103arm/Core/Src/pps_capture.c"
++      ],
++      "byte_identical": true
++    },
++    {
++      "files": [
++        "103wit/Core/Src/ota_health.c",
++        "103arm/Core/Src/ota_health.c"
++      ],
++      "byte_identical": true
++    }
++  ],
++  "anchors": {
++    "F01": {
++      "path": "tools/check_release.py",
++      "source_sha256": "6e1be078b94f5ddc90a0f6963188b5dfaa4dcb21e9ad955c64891f17f4e546d5",
++      "anchors": [
++        {
++          "needle": "assert set(current)",
++          "lines": [
++            61
++          ]
++        },
++        {
++          "needle": "assert current ==",
++          "lines": [
++            62
++          ]
++        },
++        {
++          "needle": "assert tail ==",
++          "lines": [
++            73
++          ]
++        }
++      ]
++    },
++    "F02": {
++      "path": "PC/pc_vqf_module.py",
++      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
++      "anchors": [
++        {
++          "needle": "frame = bytes(self.buf[:total])",
++          "lines": [
++            444
++          ]
++        },
++        {
++          "needle": "del self.buf[:total]",
++          "lines": [
++            445
++          ]
++        },
++        {
++          "needle": "if recv == calc:",
++          "lines": [
++            449
++          ]
++        }
++      ]
++    },
++    "F03": {
++      "path": "PC/vehicle_session.py",
++      "source_sha256": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
++      "anchors": [
++        {
++          "needle": "self.jobs[seq] =",
++          "lines": [
++            32
++          ]
++        },
++        {
++          "needle": "if (not math.isfinite(received_at)",
++          "lines": [
++            45
++          ]
++        }
++      ]
++    },
++    "F04": {
++      "path": "103wit/Core/Src/module_config.c",
++      "source_sha256": "6a2caffd180e539432f008211d8f73a08d2ce4b0607843ee460ae8322bef2c8c",
++      "anchors": [
++        {
++          "needle": "uint8_t ModuleConfig_SetGyroScale",
++          "lines": [
++            117
++          ]
++        },
++        {
++          "needle": "if (!ImuVqf_SetGyroScale",
++          "lines": [
++            127
++          ]
++        },
++        {
++          "needle": "return save ? ModuleConfig_Save()",
++          "lines": [
++            130,
++            152,
++            164
++          ]
++        },
++        {
++          "needle": "uint8_t ModuleConfig_SetMagCalibration",
++          "lines": [
++            133
++          ]
++        }
++      ]
++    },
++    "F05": {
++      "path": "F407Project/Core/Src/motor_can.c",
++      "source_sha256": "8797a7656dd7d97a0cf3ed682c83e35ef353a9c2ec6bb315cf061a2e2518aa47",
++      "anchors": [
++        {
++          "needle": "static void MotorCAN_TryTransmit",
++          "lines": [
++            348
++          ]
++        },
++        {
++          "needle": "if (HAL_CAN_AddTxMessage",
++          "lines": [
++            386
++          ]
++        },
++        {
++          "needle": "g_tx_frame_in_flight = 1u;",
++          "lines": [
++            394
++          ]
++        },
++        {
++          "needle": "static void MotorCAN_TxComplete",
++          "lines": [
++            727
++          ]
++        }
++      ],
++      "related_locations": [
++        {
++          "path": "F407Project/Core/Src/f103_link.c",
++          "source_sha256": "d459b4a297ff1f9f59204a91a2432eaf949935b49a9b39b063e5e38082829fda",
++          "anchors": [
++            {
++              "needle": "if (HAL_UART_Transmit_DMA",
++              "lines": [
++                1713
++              ]
++            },
++            {
++              "needle": "g_uart_tx_busy = 1u;",
++              "lines": [
++                1718
++              ]
++            }
++          ]
++        }
++      ]
++    },
++    "O01": {
++      "path": "PC/pc_vqf_module.py",
++      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
++      "anchors": [
++        {
++          "needle": "def crc16_ccitt",
++          "lines": [
++            367
++          ]
++        }
++      ]
++    },
++    "O02": {
++      "path": "PC/pc_vqf_module.py",
++      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
++      "anchors": [
++        {
++          "needle": "def drain_serial_frames",
++          "lines": [
++            3872
++          ]
++        },
++        {
++          "needle": "def log(self, text)",
++          "lines": [
++            4526
++          ]
++        }
++      ],
++      "related_locations": [
++        {
++          "path": "PC/vehicle_ui.py",
++          "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
++          "anchors": [
++            {
++              "needle": "def tick(self)",
++              "lines": [
++                529
++              ]
++            },
++            {
++              "needle": "self.render_at=now+.1",
++              "lines": [
++                567
++              ]
++            }
++          ]
++        }
++      ]
++    },
++    "O03": {
++      "path": "PC/vehicle_ui.py",
++      "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
++      "anchors": [
++        {
++          "needle": "file = open(path, 'x'",
++          "lines": [
++            55
++          ]
++        },
++        {
++          "needle": "daemon=False",
++          "lines": [
++            75
++          ]
++        }
++      ]
++    },
++    "O04": {
++      "path": "103wit/Core/Src/module_gateway.c",
++      "source_sha256": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
++      "anchors": [
++        {
++          "needle": "HAL_Delay(200)",
++          "lines": [
++            561,
++            566,
++            586,
++            592,
++            599,
++            606,
++            622,
++            629
++          ]
++        },
++        {
++          "needle": "while (ring_pop(&b))",
++          "lines": [
++            1602
++          ]
++        }
++      ]
++    },
++    "O05": {
++      "path": "PC/jy_calibration.py",
++      "source_sha256": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
++      "anchors": [
++        {
++          "needle": "self.samples.append",
++          "lines": [
++            359
++          ]
++        },
++        {
++          "needle": "def _redraw",
++          "lines": [
++            379
++          ]
++        },
++        {
++          "needle": "def fit_current",
++          "lines": [
++            420
++          ]
++        }
++      ]
++    },
++    "O06": {
++      "path": "F407Project/Core/Src/vehicle_app.c",
++      "source_sha256": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
++      "anchors": [
++        {
++          "needle": "if(enable_requested)",
++          "lines": [
++            116
++          ]
++        },
++        {
++          "needle": "static StackType_t supervisor_stack",
++          "lines": [
++            38
++          ]
++        }
++      ]
++    },
++    "O07": {
++      "path": "F407Project/Bootloader/build_release.py",
++      "source_sha256": "aa778dafe3c684c8e26fcb89e089ae4205fb078d70cae85caa8adeff7bfc6413",
++      "anchors": [
++        {
++          "needle": "VERSION=20261017",
++          "lines": [
++            5
++          ]
++        },
++        {
++          "needle": "if '--no-rebuild' not in sys.argv",
++          "lines": [
++            42
++          ]
++        },
++        {
++          "needle": "assert p.returncode==0",
++          "lines": [
++            46
++          ]
++        }
++      ]
++    },
++    "O08": {
++      "path": "PC/pc_vqf_module.py",
++      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
++      "anchors": [
++        {
++          "needle": "class App",
++          "lines": [
++            570
++          ]
++        },
++        {
++          "needle": "def handle_jy_response",
++          "lines": [
++            4203
++          ]
++        }
++      ]
++    },
++    "O09": {
++      "path": "tools/run_regressions.py",
++      "source_sha256": "c10b87b81af801cca923f3e1b93a99f95a12a82850e97dc1c37a1bc8bd98ce11",
++      "anchors": [
++        {
++          "needle": "release_semantics",
++          "lines": [
++            21
++          ]
++        }
++      ],
++      "related_locations": [
++        {
++          "path": "tools/test_release.py",
++          "source_sha256": "435bfa28cf14fcaedf739ca023ad6136f73aa29a39568138b8776a91a7a4acc0",
++          "anchors": [
++            {
++              "needle": "sys.executable",
++              "lines": [
++                92
++              ]
++            }
++          ]
++        },
++        {
++          "path": "tools/test_publish_firmware.py",
++          "source_sha256": "c29056aa3b4464911cc51156a1ea275650b4a8a77e5546077e02f8c466f38c12",
++          "anchors": [
++            {
++              "needle": "check_release",
++              "lines": [
++                30,
++                71,
++                99
++              ]
++            }
++          ]
++        }
++      ]
++    }
++  },
++  "note": "inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF",
++  "snapshot_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
++  "source_baseline": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
++  "anchor_scope": "historical snapshot; not current repaired firmware line numbers"
++}
+diff --git a/docs/audit/20261017-code-optimization/README.md b/docs/audit/20261017-code-optimization/README.md
+index 579b043..2742b47 100644
+--- a/docs/audit/20261017-code-optimization/README.md
++++ b/docs/audit/20261017-code-optimization/README.md
+@@ -1,0 +2,3 @@
++
++> PR19审核补修说明：本专题的基线/修复结果属于当时快照，不是后续HEAD的零变化证明。新版历史check_audit会核对实际传入root的源/固件集合与哈希，只接受f5c/3ca历史树（及记录的精确本机Keil例外），当前已修生产树应拒绝；旧check_repair认证146e的精确文件，后续文档变更也应拒绝。当前补修结果及可复现测试见[审核补修](../20261017-pr19-review/README.md)。历史输出保留，旧文中“--root .”须放到对应历史快照执行，不能向当前树套用。
++
+diff --git a/docs/audit/20261017-code-optimization/ROLLBACK.sh b/docs/audit/20261017-code-optimization/ROLLBACK.sh
+index 838e9c5..dccf471 100755
+--- a/docs/audit/20261017-code-optimization/ROLLBACK.sh
++++ b/docs/audit/20261017-code-optimization/ROLLBACK.sh
+@@ -7 +7,35 @@ from pathlib import Path
+-import hashlib,json,sys,zipfile
++import hashlib,json,sys,zipfile,os,stat,tempfile
++
++def checked_target(path, boundary):
++    # resolve能检查目录边界，但硬链接不会改变路径；写入前还必须核对链接数。
++    if not path.resolve().is_relative_to(boundary):
++        raise RuntimeError('rollback target escapes fixture')
++    for node in [path, *path.parents]:
++        if node.exists() or node.is_symlink():
++            st = node.lstat()
++            if node.is_symlink() or getattr(st, 'st_file_attributes', 0) & 0x400:
++                raise RuntimeError('reparse rollback target rejected')
++            if node == path and (not stat.S_ISREG(st.st_mode) or st.st_nlink != 1):
++                raise RuntimeError('hard-linked rollback target rejected: ' + str(path))
++        if node == boundary:
++            break
++    return path
++
++
++def replace_bytes(path, data, boundary):
++    # 用同目录的新普通文件替换目录项，绝不截断原inode；复检还覆盖普通静态误链。
++    checked_target(path, boundary)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = None
++    try:
++        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.car-rollback-', delete=False) as f:
++            temporary = Path(f.name)
++            f.write(data)
++            f.flush()
++            os.fsync(f.fileno())
++        checked_target(path, boundary)
++        os.replace(temporary, path)
++    finally:
++        if temporary is not None and temporary.exists():
++            temporary.unlink()
++
+@@ -13,0 +48 @@ hashes=json.loads((here/'BASELINE_HASHES.json').read_text('utf8'))
++restores=[]
+@@ -17,3 +52,5 @@ with zipfile.ZipFile(here/'BASELINE_FILES.zip') as z:
+-  b=z.read(n);p=dst/n
+-  if hashlib.sha256(b).hexdigest()!=h or p.is_symlink() or not p.resolve().is_relative_to(dst):raise SystemExit('baseline hash/path')
+-  p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
++  b=z.read(n);p=checked_target(dst/n,dst)
++  if hashlib.sha256(b).hexdigest()!=h:raise SystemExit('baseline archive hash')
++  restores.append((p,b))
++# 所有目标和备份先通过，随后原子替换，不通过硬链接回写活动文件。
++for p,b in restores:replace_bytes(p,b,dst)
+diff --git a/docs/audit/20261017-code-optimization/ROOT_SCOPE.json b/docs/audit/20261017-code-optimization/ROOT_SCOPE.json
+new file mode 100644
+index 0000000..9155693
+--- /dev/null
++++ b/docs/audit/20261017-code-optimization/ROOT_SCOPE.json
+@@ -0,0 +1,31 @@
++{
++  "snapshot_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
++  "source_baseline": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
++  "firmware_files": {
++    "固件/BUILD_MANIFEST.json": "eac71e61b9c02e905b846dd0d75d41a06d2555fac9cc4d3fc6abf3004133b9d5",
++    "固件/README.md": "3c6d9cb8adc99fb5b666a9520f615304b1fa1a8ffc87ba312c81b18168267bdf",
++    "固件/SHA256.json": "603639fb24e2d03509106e8e29b2311aae15529e7538534c96174d3d6ba62a2c",
++    "固件/OTA/F103_ARM_OTA.bin": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
++    "固件/OTA/F103_IMU_OTA.bin": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
++    "固件/OTA/F407_OTA.bin": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96",
++    "固件/OTA/SHA256.json": "36d407b5547efff4396fb91a7f65bb72f6e84ffd80216f581c31f8a533d9f828",
++    "固件/STLink/F103_ARM_BOOT.hex": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
++    "固件/STLink/F103_ARM_FIRST_INSTALL.hex": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
++    "固件/STLink/F103_IMU_BOOT.hex": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
++    "固件/STLink/F103_IMU_FIRST_INSTALL.hex": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
++    "固件/STLink/F407_BOOT.hex": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95",
++    "固件/STLink/F407_FIRST_INSTALL.hex": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3",
++    "固件/STLink/SHA256.json": "2ac5c469b32f9e3510525d6260d227c96c24b2550610cd8239607d69822dbdfd",
++    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "eac71e61b9c02e905b846dd0d75d41a06d2555fac9cc4d3fc6abf3004133b9d5",
++    "F407Project/Bootloader/release/F103_ARM_BOOT.hex": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
++    "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
++    "F407Project/Bootloader/release/F103_ARM_OTA.bin": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
++    "F407Project/Bootloader/release/F103_IMU_BOOT.hex": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
++    "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
++    "F407Project/Bootloader/release/F103_IMU_OTA.bin": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
++    "F407Project/Bootloader/release/F407_BOOT.hex": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95",
++    "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3",
++    "F407Project/Bootloader/release/F407_OTA.bin": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96",
++    "F407Project/Bootloader/release/SHA256.json": "42b03c79b95e88ec1045df6dd535236d111af017146341faf43812daf6bf9d8a"
++  }
++}
+\ No newline at end of file
+diff --git a/docs/audit/20261017-code-optimization/check_audit.py b/docs/audit/20261017-code-optimization/check_audit.py
+index 47d4718..6fe9c8a 100644
+--- a/docs/audit/20261017-code-optimization/check_audit.py
++++ b/docs/audit/20261017-code-optimization/check_audit.py
+@@ -8,0 +9,33 @@ def read(n):return json.loads((A/n).read_text(encoding='utf8'))
++
++def verify_root(root, expected_source):
++    raw = Path(root).absolute()
++    for p in [raw, *raw.parents]:
++        if p.exists() and (p.is_symlink() or getattr(p.lstat(), 'st_file_attributes', 0) & 0x400):
++            raise RuntimeError('reparse root rejected')
++    root = raw.resolve()
++    actual = {}
++    suffixes = {'.c', '.cpp', '.h', '.hpp', '.s', '.sct', '.uvprojx', '.ioc', '.py'}
++    for folder in ('F407Project', '103wit', '103arm', 'PC', 'tools'):
++        require((root/folder).is_dir(), 'missing source folder: '+folder)
++        for p in (root/folder).rglob('*'):
++            if p.is_symlink() or getattr(p.lstat(), 'st_file_attributes', 0) & 0x400:
++                raise RuntimeError('reparse source rejected')
++            if p.is_file() and p.suffix.lower() in suffixes and not {'build', '__pycache__', 'release'} & set(p.relative_to(root).parts):
++                actual[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
++    require(set(actual)==set(expected_source), 'historical source path set differs')
++    differences = {p for p,h in actual.items() if h!=expected_source[p]}
++    protection = read('SOURCE_PROTECTION.json')
++    if differences:
++        known = 'F407Project/MDK-ARM/F407Project.uvprojx'
++        require(differences=={known} and actual[known]==protection['user_keil_sha256'],
++                'historical source bytes differ')
++    # 只允许记录过的那个本机Keil差异，不把任意工程变化一律豁免。
++    frozen = read('ROOT_SCOPE.json')['firmware_files']
++    actual_firmware = {}
++    for folder in ('固件', 'F407Project/Bootloader/release'):
++        for p in (root/folder).rglob('*'):
++            if p.is_file():actual_firmware[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
++    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')
++    require(all(actual_firmware.get(p)==h for p,h in protection['nine_payloads'].items()), 'historical payload drift')
++    return root
++
+@@ -9,0 +43,3 @@ def check(root,expect):
++    with zipfile.ZipFile(A/'SOURCE_INVENTORY.zip') as z:
++        source=json.loads(z.read('SOURCE_SNAPSHOT.json'))
++    root=verify_root(root,source)
+@@ -15 +51,12 @@ def check(root,expect):
+-    require(len(report['findings'])==5 and len(report['optimizations'])==9,'finding counts')
++    require(len(report['findings'])==5 and len(report['optimizations'])==9,'finding counts')
++    coverage=read('COVERAGE_METRICS.json')['anchors']
++    require(set(coverage)=={x['id'] for x in report['findings']+report['optimizations']}, 'coverage id set differs')
++    for item in report['optimizations']:
++        require(coverage[item['id']]['path'] in item['location'], 'optimization anchor id mismatch: '+item['id'])
++    for item in coverage.values():
++        for location in [item,*item.get('related_locations',[])]:
++            path=location['path']
++            require(location['source_sha256']==source[path], 'anchor snapshot hash differs')
++            lines=(root/path).read_text(encoding='utf-8').splitlines()
++            for anchor in location['anchors']:
++                require(bool(anchor['lines']) and anchor['lines']==[i+1 for i,line in enumerate(lines) if anchor['needle'] in line], 'anchor line/needle differs')
+@@ -37 +84 @@ def check(root,expect):
+-    print(('BASELINE_AUDIT_PASS' if expect=='baseline' else 'MODIFIED_AUDIT_PASS')+' findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0')
++    print(('BASELINE_AUDIT_PASS' if expect=='baseline' else 'MODIFIED_AUDIT_PASS')+' findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1')
+@@ -39 +86 @@ if __name__=='__main__':
+-    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root.resolve(),a.expect)
++    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)
+diff --git a/docs/audit/20261017-code-optimization/probes/metrics.py b/docs/audit/20261017-code-optimization/probes/metrics.py
+index 6a02f74..ced7eab 100644
+--- a/docs/audit/20261017-code-optimization/probes/metrics.py
++++ b/docs/audit/20261017-code-optimization/probes/metrics.py
+@@ -0,0 +1 @@
++"""Regenerate historical audit metrics from its exact frozen source snapshot."""
+@@ -2,17 +3,8 @@ from pathlib import Path
+-import ast,json,subprocess,hashlib,sys
+-R=Path.cwd();O=R/'validation_runs/code_optimization_20261017';D=O/'baseline'
+-sys.path.insert(0,str(R/'F407Project/Bootloader'));from release_inputs import source_inputs
+-snapshot=source_inputs(D);(O/'SOURCE_SNAPSHOT.json').write_text(json.dumps(snapshot,indent=2),encoding='utf8')
+-metrics=[]
+-for rel in sorted(snapshot):
+- p=D/rel;b=p.read_bytes();third=('/Drivers/' in '/'+rel or '/Middlewares/' in '/'+rel or '/Third_Party/' in '/'+rel);test=('test' in p.name.lower() or '/Tests/' in rel or rel.startswith('tools/'))
+- if third:kind='third_party'
+- elif test:kind='tests_tools'
+- else:kind='application_generated_mixed'
+- row={'path':rel,'lines':len(b.splitlines()),'bytes':len(b),'sha256':snapshot[rel],'category':kind};metrics.append(row)
+-summary={k:{'files':sum(r['category']==k for r in metrics),'lines':sum(r['lines'] for r in metrics if r['category']==k)} for k in {r['category'] for r in metrics}}
+-python=[]
+-for p in (D/'PC').glob('*.py'):
+- if p.name.startswith(('test_','smoke_')):continue
+- tree=ast.parse(p.read_text(encoding='utf-8-sig'));nodes=[n for n in ast.walk(tree) if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))];python.append({'path':p.relative_to(D).as_posix(),'lines':len(p.read_bytes().splitlines()),'functions':len(nodes),'classes':sum(isinstance(n,ast.ClassDef) for n in ast.walk(tree)),'largest_functions':sorted([{'name':n.name,'line':n.lineno,'lines':n.end_lineno-n.lineno+1} for n in nodes],key=lambda x:x['lines'],reverse=True)[:4]})
+-anchors={
++import argparse
++import ast
++import hashlib
++import importlib.util
++import json
++import zipfile
++
++ANCHORS = {
+@@ -24,5 +16,9 @@ anchors={
+- 'O02':('PC/vehicle_ui.py',["file = open(path, 'x'",'daemon=False','self.render_at=now+.1']),
+- 'O03':('103wit/Core/Src/module_gateway.c',['HAL_Delay(200)','while (ring_pop(&b))']),
+- 'O04':('PC/jy_calibration.py',['self.samples.append','def _redraw','def fit_current']),
+- 'O05':('F407Project/Core/Src/vehicle_app.c',['if(enable_requested)','static StackType_t supervisor_stack']),
+- 'O06':('F407Project/Bootloader/build_release.py',['VERSION=20261017',"if '--no-rebuild' not in sys.argv",'assert p.returncode==0']),
++ 'O01':('PC/pc_vqf_module.py',['def crc16_ccitt']),
++ 'O02':('PC/pc_vqf_module.py',['def drain_serial_frames','def log(self, text)']),
++ 'O03':('PC/vehicle_ui.py',["file = open(path, 'x'",'daemon=False']),
++ 'O04':('103wit/Core/Src/module_gateway.c',['HAL_Delay(200)','while (ring_pop(&b))']),
++ 'O05':('PC/jy_calibration.py',['self.samples.append','def _redraw','def fit_current']),
++ 'O06':('F407Project/Core/Src/vehicle_app.c',['if(enable_requested)','static StackType_t supervisor_stack']),
++ 'O07':('F407Project/Bootloader/build_release.py',['VERSION=20261017',"if '--no-rebuild' not in sys.argv",'assert p.returncode==0']),
++ 'O08':('PC/pc_vqf_module.py',['class App','def handle_jy_response']),
++ 'O09':('tools/run_regressions.py',['release_semantics']),
+@@ -30,9 +26,53 @@ anchors={
+-a={}
+-for fid,(rel,terms) in anchors.items():
+- lines=(D/rel).read_text(encoding='utf8').splitlines();a[fid]={'path':rel,'anchors':[{'needle':term,'lines':[i+1 for i,l in enumerate(lines) if term in l]} for term in terms]}
+-# Shared duplicate production adapters, not a directive to edit vendor libraries.
+-dup=[]
+-for a1,b1 in [('103wit/Core/Src/pps_capture.c','103arm/Core/Src/pps_capture.c'),('103wit/Core/Src/ota_health.c','103arm/Core/Src/ota_health.c')]:dup.append({'files':[a1,b1],'byte_identical':(D/a1).read_bytes()==(D/b1).read_bytes()})
+-result={'source_snapshot_count':len(snapshot),'category_counts':summary,'python_metrics':sorted(python,key=lambda x:x['lines'],reverse=True),'duplicates':dup,'anchors':a,'note':'inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF'}
+-(O/'COVERAGE_METRICS.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8');(O/'ALL_INPUTS.json').write_text(json.dumps(metrics,indent=2),encoding='utf8')
+-print(json.dumps({'source_count':len(snapshot),'summary':summary,'python_largest':result['python_metrics'][:3],'duplicates':dup,'anchors':a},ensure_ascii=False,indent=2))
++RELATED = {
++ 'F05':[('F407Project/Core/Src/f103_link.c',['if (HAL_UART_Transmit_DMA','g_uart_tx_busy = 1u;'])],
++ 'O02':[('PC/vehicle_ui.py',['def tick(self)','self.render_at=now+.1'])],
++ 'O09':[('tools/test_release.py',['sys.executable']),('tools/test_publish_firmware.py',['check_release'])],
++}
++
++
++def generate(root, out):
++    audit = Path(__file__).resolve().parent.parent
++    # 只读取已知工具实现；目标root的Python文件是被核对的数据，不作为代码执行。
++    toolroot = audit.parents[2]
++    spec = importlib.util.spec_from_file_location('audit_inputs', toolroot/'F407Project/Bootloader/release_inputs.py')
++    module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++    snapshot = module.source_inputs(root)
++    with zipfile.ZipFile(audit/'SOURCE_INVENTORY.zip') as z:
++        expected = json.loads(z.read('SOURCE_SNAPSHOT.json'))
++    if snapshot != expected:raise RuntimeError('metrics requires exact historical source snapshot')
++    metrics = []
++    for rel in sorted(snapshot):
++        p=root/rel;b=p.read_bytes()
++        third=('/Drivers/' in '/'+rel or '/Middlewares/' in '/'+rel or '/Third_Party/' in '/'+rel)
++        test=('test' in p.name.lower() or '/Tests/' in rel or rel.startswith('tools/'))
++        kind='third_party' if third else 'tests_tools' if test else 'application_generated_mixed'
++        metrics.append({'path':rel,'lines':len(b.splitlines()),'bytes':len(b),'sha256':snapshot[rel],'category':kind})
++    summary={k:{'files':sum(r['category']==k for r in metrics),'lines':sum(r['lines'] for r in metrics if r['category']==k)} for k in ('tests_tools','application_generated_mixed','third_party')}
++    python=[]
++    for p in (root/'PC').glob('*.py'):
++        if p.name.startswith(('test_','smoke_')):continue
++        tree=ast.parse(p.read_text(encoding='utf-8-sig'))
++        nodes=[n for n in ast.walk(tree) if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))]
++        python.append({'path':p.relative_to(root).as_posix(),'lines':len(p.read_bytes().splitlines()),'functions':len(nodes),'classes':sum(isinstance(n,ast.ClassDef) for n in ast.walk(tree)),'largest_functions':sorted([{'name':n.name,'line':n.lineno,'lines':n.end_lineno-n.lineno+1} for n in nodes],key=lambda x:x['lines'],reverse=True)[:4]})
++    def location(rel, terms):
++        lines=(root/rel).read_text(encoding='utf-8').splitlines();rows=[]
++        for term in terms:
++            found=[i+1 for i,line in enumerate(lines) if term in line]
++            if not found:raise RuntimeError('missing anchor: '+rel+' '+term)
++            rows.append({'needle':term,'lines':found})
++        return {'path':rel,'source_sha256':snapshot[rel],'anchors':rows}
++    # 编号与报告逐条对齐；O02分派/绘制和O03文件开启/收尾不能混在一起。
++    anchors={key:location(*value) for key,value in ANCHORS.items()}
++    for key, locations in RELATED.items():anchors[key]['related_locations']=[location(*v) for v in locations]
++    dup=[{'files':[a,b],'byte_identical':(root/a).read_bytes()==(root/b).read_bytes()} for a,b in [('103wit/Core/Src/pps_capture.c','103arm/Core/Src/pps_capture.c'),('103wit/Core/Src/ota_health.c','103arm/Core/Src/ota_health.c')]]
++    result={'source_snapshot_count':len(snapshot),'category_counts':summary,'python_metrics':sorted(python,key=lambda x:x['lines'],reverse=True),'duplicates':dup,'anchors':anchors,'note':'inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF','snapshot_commit':'f5c2f054ed63648f387793a93cd4cdcb14870af9','source_baseline':'3ca1663d83ac1f41bb8b1342057b0712689d8bb5','anchor_scope':'historical snapshot; not current repaired firmware line numbers'}
++    out.mkdir(parents=True,exist_ok=True)
++    for name,data in [('SOURCE_SNAPSHOT.json',snapshot),('ALL_INPUTS.json',metrics),('COVERAGE_METRICS.json',result)]:
++        (out/name).write_bytes((json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
++    print('METRICS_PASS source_snapshot=3171 findings=5 optimizations=9 all_anchors_nonempty=1 historical_snapshot=1')
++    return result
++
++
++if __name__=='__main__':
++    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
++    args=p.parse_args();generate(args.root.resolve(),args.out.resolve())
+diff --git a/交接文档.md b/交接文档.md
+index ec86498..b0a62c9 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -2,0 +3,17 @@
++## PR19审核补修：四条意见均已复现并修正
++
++本次核对GitHub原始审核：最新 `146e729` 新增1条，旧 `f5c2f05` 仍遗留3条；四条全部成立，不把“审核已完成”当作已通过。继续原PR19，不合并main、不烧录、不改任何生产源码或固件字节。
++
++|审核意见|复现与正式修正|作用与边界|
++|---|---|---|
++|O02/O03等优化编号错位|metrics生成器及COVERAGE_METRICS补齐O01～O09，O02指向Tk分派/绘制、O03指向文件open/收尾，后续O04～O07重新对应；F01～F05共14主锚点逐项核对针句/行号/源SHA|数据明确属于f5c/3ca历史源码，不冒充当前修复代码行号；未实施九项优化本身|
++|历史审查检查器只信声明|check_audit先枚举、哈希传入root的3171源及完整25件固件/清单/说明文件，再允许输出production_fixes=0；新增/缺失/改名/字节漂移均拒绝，Keil只允许记录过的精确cff137b3…例外；root在resolve前检查junction|当前生产修复树3176源本应被该历史检查器拒绝，不再给它盖“未修改”章；历史控制样本仍通过|
++|旧审查回退硬链接越界|旧ROLLBACK.sh整批预检目标/祖先/链接数和备份哈希，再以同目录新普通文件os.replace替换|真实NTFS硬链接在旧程序中会改到夹具外的模拟活动文档；新程序拒绝且所有目标/模拟活动文档不变|
++|新修复回退重复同问题|code-fixes/rollback.py同样整批预检38项、33件备份/5个待删除源，禁止多链接，再原子替换并恢复原SHA；ROOT改为脚本所在仓库推导|两份历史回退都补齐，不只修评论指出的一处；这是每文件替换，不宣称整批文件在磁盘I/O故障时具有事务原子性|
++
++- **验证：** 新18项回归在旧程序复现21个失败检查（含子测试），新实现普通/-OO全部通过；检查器自身也分别真实启动普通/-OO子进程。覆盖文件增删改名、源/交付BIN/内部HEX/清单漂移、未知/已记录Keil、root junction、所有锚点，以及两份回退真实硬链接拒绝和正常恢复。模拟活动文件都放在validation_runs，未把真实活动源码当作破坏对象。用户Keil内容只本机作为测试输入，不提交其差异或二进制副本。
++- **生产影响：** 3176源集合/指纹（除已知本机Keil）及两个发布目录25件字节与146e729相同；本批只改docs下审计工具、数据和文档，不重编/不换固件。上一轮19组/PC325/ARM357是上轮证据，本轮没有冒充全量重跑；PC另行复测和本轮18项的准确命令/结果见专题。
++- **交接与历史：** 根交接原位更新、修改日志追加。原错误工具/数据的字节与SHA保存在本轮原件ZIP；旧测试输出保留作当时记录，不改成历史已通过。新的ROOT_SCOPE清楚标明历史基线。上轮check_repair针对146e的精确文件集合，不用于给后续文档版本背书；本轮用新检查器验证当前交付。
++- **状态：** 等待本次新提交审核及用户明确合并批准；未操作COM/SWD、未更新板卡，103-2运动锁及IMU同构建号独立镜像核验边界不变。[本次审核复现、补修与回退](docs/audit/20261017-pr19-review/README.md)。
++
++
+diff --git a/修改.md b/修改.md
+index 9a8fa85..e1f6e87 100644
+--- a/修改.md
++++ b/修改.md
+@@ -658,0 +659,12 @@ C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -OO -m
++## 2026-10-17T23:48:07+08:00 — PR19审核四条补修（审计工具/证据，不改生产固件）
++
++- 审查来源：GitHub最新146e729新增硬链接回退问题，加上f5c2f05遗留的优化编号、根目录核验、旧回退硬链接共4条，全部已复现；Copilot未提供技术审核意见，不当成通过。
++- 原问题：旧工具在真实NTFS硬链接夹具中exit0且把夹具外模拟活动文档改了；check_audit对有增删改名/坏BIN/内部HEX/清单的根仍production_fixes=0；O02/O03及后续编号指错主题，O07等缺失。
++- 修改：docs/audit/20261017-code-optimization/probes/metrics.py与COVERAGE_METRICS对齐F01～F05/O01～O09，增加历史基线、源SHA/相关位置并要求所有锚点非空。check_audit枚举传入root的3171源+25固件/清单/说明，严格集合/哈希且核对锚点与报告；ROOT_SCOPE.json固定历史引用，精确已知Keil例外，其余变化都失败闭合；在resolve前拒绝root junction。
++- 回退：旧code-optimization/ROLLBACK.sh、新code-fixes/rollback.py都在首写前预检所有目标链接数/祖先/路径、归档集合及每份备份SHA，用同目录新普通文件fsync+os.replace，不截断原inode；新增源删除也先验。保留每文件原子替换边界，不承诺整批I/O故障原子性。
++- 验证：18项旧程序21个失败检查（含子测试），新普通/-OO通过；两份回退硬链接nlink=2真实复现后新程序拒绝、无部分回退/外部模拟活动文档改变；正常回退恢复3文档及33原件/移除5源。各源/固件漂移、未知Keil、junction均拒绝；精确历史/已记录Keil控制通过。仅本机读取用户Keil，不提交它的差异或复制件。
++- 作用/未做：修的是审计结论可信性与回退工具越界，生产3176源/发布包不变，不需为本批重烧或重编。历史check_audit只认证f5c/3ca快照，当前已修生产树应拒绝；旧check_repair只认证146e快照，当前补修有独立证据，不能把旧工具的历史结果冒充当前全量背书。
++- 文档/交付：唯一根交接更新、本日志追加；两旧专题加用途说明但保留历史输出；原件/hash、差异、可执行回退和准确输入/原始输出/exit在[本次审核证据](docs/audit/20261017-pr19-review/README.md)。同一PR19继续，未合并/未烧录。
++
++- 本批完成记录时间：2026-10-18T00:50:10+08:00；跨日完成，沿用17日开始的审核专题目录。
++

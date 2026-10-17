@@ -1,0 +1,311 @@
+{
+  "reviewed_head": "146e7298f7a38422b5c042ac5f860b3d90b766c7",
+  "timeline": {
+    "comments": [
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#pullrequestreview-5557782552",
+        "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+        "user": {
+          "login": "copilot-pull-request-reviewer[bot]",
+          "name": "copilot-pull-request-reviewer[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+          "id": 175728472
+        },
+        "id": 5557782552,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:37:25Z",
+        "updated_at": null,
+        "review": "COMMENTED",
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.</p>"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#issuecomment-6233961668",
+        "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"146e7298f7a38422b5c042ac5f860b3d90b766c7\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n## Codex Review Summary\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-10-17T14:03:19.895983Z\">2026-10-17T14:03:19.895983Z</relative-time> | `146e729` | New commits |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 6233961668,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:37:30Z",
+        "updated_at": "2026-10-17T14:03:20Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "\n\n<h2 dir=\"auto\">Codex Review Summary</h2>\n<p dir=\"auto\">This comment shows the latest Codex review activity on this pull request.</p>\n<markdown-accessiblity-table><table role=\"table\">\n<thead>\n<tr>\n<th>Review</th>\n<th>Status</th>\n<th>Commit</th>\n<th>Review trigger</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>📝 <strong>Code Review</strong></td>\n<td>✅ <strong>Completed</strong> <relative-time datetime=\"2026-10-17T14:03:19.895983Z\">2026-10-17T14:03:19.895983Z</relative-time></td>\n<td><code class=\"notranslate\">146e729</code></td>\n<td>New commits</td>\n</tr>\n</tbody>\n</table></markdown-accessiblity-table>\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br>\n<p dir=\"auto\"><a href=\"https://chatgpt.com/codex/cloud/settings/general\" rel=\"nofollow\">Your team has set up Codex to review pull requests in this repo</a>. Reviews are triggered when you</p>\n<ul dir=\"auto\">\n<li>Open a pull request for review</li>\n<li>Mark a draft as ready</li>\n<li>Comment \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review\" or \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> security review\".</li>\n</ul>\n<p dir=\"auto\">Codex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.</p>\n</details>"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#discussion_r4302689450",
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Align optimization anchor IDs with the report**\n\nWhen tooling or a reviewer uses `COVERAGE_METRICS.json` to locate optimization O03, this mapping directs them to `module_gateway.c` and its delays, which the report defines as O04; the following entries are similarly shifted (O04→O05, O05→O06, O06→O07), and O07 is consequently absent. This makes the committed machine-readable audit evidence disagree with `MODIFIED_FILE.json` and the audit README, so the keys should be updated and actual O02/O03 anchors recorded under their matching IDs.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 4302689450,
+        "pull_request_review_id": 5557798695,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:41:56Z",
+        "updated_at": "2026-10-17T12:41:56Z",
+        "review": null,
+        "side": "RIGHT",
+        "line": 25,
+        "start_line": null,
+        "path": "docs/audit/20261017-code-optimization/probes/metrics.py",
+        "body_html": "<p dir=\"auto\"><strong><sub><sub><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\"><img src=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\" alt=\"P2 Badge\" data-canonical-src=\"https://img.shields.io/badge/P2-yellow?style=flat\" style=\"max-width: 100%;\"></a></sub></sub>  Align optimization anchor IDs with the report</strong></p>\n<p dir=\"auto\">When tooling or a reviewer uses <code class=\"notranslate\">COVERAGE_METRICS.json</code> to locate optimization O03, this mapping directs them to <code class=\"notranslate\">module_gateway.c</code> and its delays, which the report defines as O04; the following entries are similarly shifted (O04→O05, O05→O06, O06→O07), and O07 is consequently absent. This makes the committed machine-readable audit evidence disagree with <code class=\"notranslate\">MODIFIED_FILE.json</code> and the audit README, so the keys should be updated and actual O02/O03 anchors recorded under their matching IDs.</p>\n<p dir=\"auto\">Useful? React with 👍 / 👎.</p>\n"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#discussion_r4302689455",
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Verify the root before certifying no production changes**\n\nWhen the documented checker is run against a checkout whose production sources or firmware payloads have drifted, it still prints `production_fixes=0` because this line only trusts the declaration in `MODIFIED_FILE.json`; the later inventory check merely counts entries inside the committed ZIP and never compares them, or the hashes in `SOURCE_PROTECTION.json`, with `root`. Thus even a root with missing or modified production files passes as long as its three documents match, so the checker should enumerate and hash the supplied root before issuing this scope result.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 4302689455,
+        "pull_request_review_id": 5557798695,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:41:56Z",
+        "updated_at": "2026-10-17T12:41:56Z",
+        "review": null,
+        "side": "RIGHT",
+        "line": 14,
+        "start_line": null,
+        "path": "docs/audit/20261017-code-optimization/check_audit.py",
+        "body_html": "<p dir=\"auto\"><strong><sub><sub><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\"><img src=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\" alt=\"P2 Badge\" data-canonical-src=\"https://img.shields.io/badge/P2-yellow?style=flat\" style=\"max-width: 100%;\"></a></sub></sub>  Verify the root before certifying no production changes</strong></p>\n<p dir=\"auto\">When the documented checker is run against a checkout whose production sources or firmware payloads have drifted, it still prints <code class=\"notranslate\">production_fixes=0</code> because this line only trusts the declaration in <code class=\"notranslate\">MODIFIED_FILE.json</code>; the later inventory check merely counts entries inside the committed ZIP and never compares them, or the hashes in <code class=\"notranslate\">SOURCE_PROTECTION.json</code>, with <code class=\"notranslate\">root</code>. Thus even a root with missing or modified production files passes as long as its three documents match, so the checker should enumerate and hash the supplied root before issuing this scope result.</p>\n<p dir=\"auto\">Useful? React with 👍 / 👎.</p>\n"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#discussion_r4302689458",
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Reject hard-linked rollback targets before writing**\n\nWhen a fixture under `validation_runs` contains hard links to active repository documents, `is_symlink()` is false and `resolve()` remains inside the fixture, so the subsequent `write_bytes` truncates the shared inode and silently rolls back the active document as well. This violates the script's stated isolated-copy boundary; reject existing targets with multiple links or replace them atomically with newly created regular files before writing.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 4302689458,
+        "pull_request_review_id": 5557798695,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:41:56Z",
+        "updated_at": "2026-10-17T12:41:56Z",
+        "review": null,
+        "side": "RIGHT",
+        "line": 19,
+        "start_line": 18,
+        "path": "docs/audit/20261017-code-optimization/ROLLBACK.sh",
+        "body_html": "<p dir=\"auto\"><strong><sub><sub><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\"><img src=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\" alt=\"P2 Badge\" data-canonical-src=\"https://img.shields.io/badge/P2-yellow?style=flat\" style=\"max-width: 100%;\"></a></sub></sub>  Reject hard-linked rollback targets before writing</strong></p>\n<p dir=\"auto\">When a fixture under <code class=\"notranslate\">validation_runs</code> contains hard links to active repository documents, <code class=\"notranslate\">is_symlink()</code> is false and <code class=\"notranslate\">resolve()</code> remains inside the fixture, so the subsequent <code class=\"notranslate\">write_bytes</code> truncates the shared inode and silently rolls back the active document as well. This violates the script's stated isolated-copy boundary; reject existing targets with multiple links or replace them atomically with newly created regular files before writing.</p>\n<p dir=\"auto\">Useful? React with 👍 / 👎.</p>\n"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#pullrequestreview-5557798695",
+        "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `f5c2f054ed`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 5557798695,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T12:41:56Z",
+        "updated_at": null,
+        "review": "COMMENTED",
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "\n<h3 dir=\"auto\">💡 Codex Review</h3>\n<p dir=\"auto\">Here are some automated review suggestions for this pull request.</p>\n<p dir=\"auto\"><strong>Reviewed commit:</strong> <code class=\"notranslate\">f5c2f054ed</code></p>\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br>\n<p dir=\"auto\"><a href=\"https://chatgpt.com/codex/cloud/settings/general\" rel=\"nofollow\">Your team has set up Codex to review pull requests in this repo</a>. Reviews are triggered when you</p>\n<ul dir=\"auto\">\n<li>Open a pull request for review</li>\n<li>Mark a draft as ready</li>\n<li>Comment \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review\".</li>\n</ul>\n<p dir=\"auto\">If Codex has suggestions, it will comment; otherwise it will react with 👍.</p>\n<p dir=\"auto\">Codex can also answer questions or update the PR. Try commenting \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> address that feedback\".</p>\n</details>"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#discussion_r4302939222",
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Reject hard-linked repair rollback targets**\n\nWhen a marked validation fixture contains a hard link to an active repository file whose bytes match `after_sha256`, the `resolve()` containment and hash checks pass, but this `write_bytes()` call truncates the shared inode and rolls back the active file too. Fresh evidence beyond the existing `20261017-code-optimization/ROLLBACK.sh` finding is that this separate code-fixes rollback implementation performs the same unguarded write; reject multiply linked targets or replace each target atomically with a new regular file.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 4302939222,
+        "pull_request_review_id": 5558121713,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T14:03:17Z",
+        "updated_at": "2026-10-17T14:03:17Z",
+        "review": null,
+        "side": "RIGHT",
+        "line": 30,
+        "start_line": null,
+        "path": "docs/audit/20261017-code-fixes/rollback.py",
+        "body_html": "<p dir=\"auto\"><strong><sub><sub><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\"><img src=\"https://camo.githubusercontent.com/f2c1aacb361ddd3a0e9f9cacdb84fab050de434017f6747bb916e31e29bdf03d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f50322d79656c6c6f773f7374796c653d666c6174\" alt=\"P2 Badge\" data-canonical-src=\"https://img.shields.io/badge/P2-yellow?style=flat\" style=\"max-width: 100%;\"></a></sub></sub>  Reject hard-linked repair rollback targets</strong></p>\n<p dir=\"auto\">When a marked validation fixture contains a hard link to an active repository file whose bytes match <code class=\"notranslate\">after_sha256</code>, the <code class=\"notranslate\">resolve()</code> containment and hash checks pass, but this <code class=\"notranslate\">write_bytes()</code> call truncates the shared inode and rolls back the active file too. Fresh evidence beyond the existing <code class=\"notranslate\">20261017-code-optimization/ROLLBACK.sh</code> finding is that this separate code-fixes rollback implementation performs the same unguarded write; reject multiply linked targets or replace each target atomically with a new regular file.</p>\n<p dir=\"auto\">Useful? React with 👍 / 👎.</p>\n"
+      },
+      {
+        "url": "https://github.com/hejkhk/CAR-firmware/pull/19#pullrequestreview-5558121713",
+        "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `146e7298f7`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": "chatgpt-codex-connector[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "id": 5558121713,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2026-10-17T14:03:17Z",
+        "updated_at": null,
+        "review": "COMMENTED",
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "\n<h3 dir=\"auto\">💡 Codex Review</h3>\n<p dir=\"auto\">Here are some automated review suggestions for this pull request.</p>\n<p dir=\"auto\"><strong>Reviewed commit:</strong> <code class=\"notranslate\">146e7298f7</code></p>\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br>\n<p dir=\"auto\"><a href=\"https://chatgpt.com/codex/cloud/settings/general\" rel=\"nofollow\">Your team has set up Codex to review pull requests in this repo</a>. Reviews are triggered when you</p>\n<ul dir=\"auto\">\n<li>Open a pull request for review</li>\n<li>Mark a draft as ready</li>\n<li>Comment \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review\".</li>\n</ul>\n<p dir=\"auto\">If Codex has suggestions, it will comment; otherwise it will react with 👍.</p>\n<p dir=\"auto\">Codex can also answer questions or update the PR. Try commenting \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> address that feedback\".</p>\n</details>"
+      }
+    ],
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/19",
+    "title": "hejkhk/CAR-firmware PR #19 comments",
+    "display_url": "https://github.com/hejkhk/CAR-firmware/pull/19",
+    "display_title": "hejkhk/CAR-firmware PR #19 comments"
+  },
+  "threads": {
+    "review_threads": [
+      {
+        "id": "PRRT_kwDOU_sx5c6tgMFz",
+        "is_resolved": false,
+        "is_outdated": false,
+        "path": "docs/audit/20261017-code-optimization/probes/metrics.py",
+        "line": 25,
+        "diff_side": "RIGHT",
+        "start_line": 25,
+        "start_diff_side": null,
+        "original_line": 25,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOU_sx5c8AAAABAHXUqg",
+            "database_id": 4302689450,
+            "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Align optimization anchor IDs with the report**\n\nWhen tooling or a reviewer uses `COVERAGE_METRICS.json` to locate optimization O03, this mapping directs them to `module_gateway.c` and its delays, which the report defines as O04; the following entries are similarly shifted (O04→O05, O05→O06, O06→O07), and O07 is consequently absent. This makes the committed machine-readable audit evidence disagree with `MODIFIED_FILE.json` and the audit README, so the keys should be updated and actual O02/O03 anchors recorded under their matching IDs.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+            "created_at": "2026-10-17T12:41:56Z",
+            "updated_at": "2026-10-17T12:41:56Z",
+            "author": {
+              "login": "chatgpt-codex-connector",
+              "name": "chatgpt-codex-connector",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+              "id": null
+            },
+            "viewer_did_author": false
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOU_sx5c6tgMF3",
+        "is_resolved": false,
+        "is_outdated": false,
+        "path": "docs/audit/20261017-code-optimization/check_audit.py",
+        "line": 14,
+        "diff_side": "RIGHT",
+        "start_line": 14,
+        "start_diff_side": null,
+        "original_line": 14,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOU_sx5c8AAAABAHXUrw",
+            "database_id": 4302689455,
+            "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Verify the root before certifying no production changes**\n\nWhen the documented checker is run against a checkout whose production sources or firmware payloads have drifted, it still prints `production_fixes=0` because this line only trusts the declaration in `MODIFIED_FILE.json`; the later inventory check merely counts entries inside the committed ZIP and never compares them, or the hashes in `SOURCE_PROTECTION.json`, with `root`. Thus even a root with missing or modified production files passes as long as its three documents match, so the checker should enumerate and hash the supplied root before issuing this scope result.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+            "created_at": "2026-10-17T12:41:56Z",
+            "updated_at": "2026-10-17T12:41:56Z",
+            "author": {
+              "login": "chatgpt-codex-connector",
+              "name": "chatgpt-codex-connector",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+              "id": null
+            },
+            "viewer_did_author": false
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOU_sx5c6tgMF6",
+        "is_resolved": false,
+        "is_outdated": false,
+        "path": "docs/audit/20261017-code-optimization/ROLLBACK.sh",
+        "line": 19,
+        "diff_side": "RIGHT",
+        "start_line": 18,
+        "start_diff_side": "RIGHT",
+        "original_line": 19,
+        "original_start_line": 18,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOU_sx5c8AAAABAHXUsg",
+            "database_id": 4302689458,
+            "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Reject hard-linked rollback targets before writing**\n\nWhen a fixture under `validation_runs` contains hard links to active repository documents, `is_symlink()` is false and `resolve()` remains inside the fixture, so the subsequent `write_bytes` truncates the shared inode and silently rolls back the active document as well. This violates the script's stated isolated-copy boundary; reject existing targets with multiple links or replace them atomically with newly created regular files before writing.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+            "created_at": "2026-10-17T12:41:56Z",
+            "updated_at": "2026-10-17T12:41:56Z",
+            "author": {
+              "login": "chatgpt-codex-connector",
+              "name": "chatgpt-codex-connector",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+              "id": null
+            },
+            "viewer_did_author": false
+          }
+        ]
+      },
+      {
+        "id": "PRRT_kwDOU_sx5c6tgxLx",
+        "is_resolved": false,
+        "is_outdated": false,
+        "path": "docs/audit/20261017-code-fixes/rollback.py",
+        "line": 30,
+        "diff_side": "RIGHT",
+        "start_line": 30,
+        "start_diff_side": null,
+        "original_line": 30,
+        "original_start_line": null,
+        "resolved_by": null,
+        "comments": [
+          {
+            "id": "PRRC_kwDOU_sx5c8AAAABAHmkVg",
+            "database_id": 4302939222,
+            "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Reject hard-linked repair rollback targets**\n\nWhen a marked validation fixture contains a hard link to an active repository file whose bytes match `after_sha256`, the `resolve()` containment and hash checks pass, but this `write_bytes()` call truncates the shared inode and rolls back the active file too. Fresh evidence beyond the existing `20261017-code-optimization/ROLLBACK.sh` finding is that this separate code-fixes rollback implementation performs the same unguarded write; reject multiply linked targets or replace each target atomically with a new regular file.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+            "created_at": "2026-10-17T14:03:17Z",
+            "updated_at": "2026-10-17T14:03:17Z",
+            "author": {
+              "login": "chatgpt-codex-connector",
+              "name": "chatgpt-codex-connector",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+              "id": null
+            },
+            "viewer_did_author": false
+          }
+        ]
+      }
+    ]
+  }
+}

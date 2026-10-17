@@ -333,6 +333,7 @@
   "anchors": {
     "F01": {
       "path": "tools/check_release.py",
+      "source_sha256": "6e1be078b94f5ddc90a0f6963188b5dfaa4dcb21e9ad955c64891f17f4e546d5",
       "anchors": [
         {
           "needle": "assert set(current)",
@@ -356,6 +357,7 @@
     },
     "F02": {
       "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
       "anchors": [
         {
           "needle": "frame = bytes(self.buf[:total])",
@@ -379,6 +381,7 @@
     },
     "F03": {
       "path": "PC/vehicle_session.py",
+      "source_sha256": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
       "anchors": [
         {
           "needle": "self.jobs[seq] =",
@@ -396,6 +399,7 @@
     },
     "F04": {
       "path": "103wit/Core/Src/module_config.c",
+      "source_sha256": "6a2caffd180e539432f008211d8f73a08d2ce4b0607843ee460ae8322bef2c8c",
       "anchors": [
         {
           "needle": "uint8_t ModuleConfig_SetGyroScale",
@@ -427,6 +431,7 @@
     },
     "F05": {
       "path": "F407Project/Core/Src/motor_can.c",
+      "source_sha256": "8797a7656dd7d97a0cf3ed682c83e35ef353a9c2ec6bb315cf061a2e2518aa47",
       "anchors": [
         {
           "needle": "static void MotorCAN_TryTransmit",
@@ -452,10 +457,81 @@
             727
           ]
         }
+      ],
+      "related_locations": [
+        {
+          "path": "F407Project/Core/Src/f103_link.c",
+          "source_sha256": "d459b4a297ff1f9f59204a91a2432eaf949935b49a9b39b063e5e38082829fda",
+          "anchors": [
+            {
+              "needle": "if (HAL_UART_Transmit_DMA",
+              "lines": [
+                1713
+              ]
+            },
+            {
+              "needle": "g_uart_tx_busy = 1u;",
+              "lines": [
+                1718
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "O01": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "def crc16_ccitt",
+          "lines": [
+            367
+          ]
+        }
       ]
     },
     "O02": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "def drain_serial_frames",
+          "lines": [
+            3872
+          ]
+        },
+        {
+          "needle": "def log(self, text)",
+          "lines": [
+            4526
+          ]
+        }
+      ],
+      "related_locations": [
+        {
+          "path": "PC/vehicle_ui.py",
+          "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
+          "anchors": [
+            {
+              "needle": "def tick(self)",
+              "lines": [
+                529
+              ]
+            },
+            {
+              "needle": "self.render_at=now+.1",
+              "lines": [
+                567
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "O03": {
       "path": "PC/vehicle_ui.py",
+      "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
       "anchors": [
         {
           "needle": "file = open(path, 'x'",
@@ -468,17 +544,12 @@
           "lines": [
             75
           ]
-        },
-        {
-          "needle": "self.render_at=now+.1",
-          "lines": [
-            567
-          ]
         }
       ]
     },
-    "O03": {
+    "O04": {
       "path": "103wit/Core/Src/module_gateway.c",
+      "source_sha256": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
       "anchors": [
         {
           "needle": "HAL_Delay(200)",
@@ -501,8 +572,9 @@
         }
       ]
     },
-    "O04": {
+    "O05": {
       "path": "PC/jy_calibration.py",
+      "source_sha256": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
       "anchors": [
         {
           "needle": "self.samples.append",
@@ -524,8 +596,9 @@
         }
       ]
     },
-    "O05": {
+    "O06": {
       "path": "F407Project/Core/Src/vehicle_app.c",
+      "source_sha256": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
       "anchors": [
         {
           "needle": "if(enable_requested)",
@@ -541,8 +614,9 @@
         }
       ]
     },
-    "O06": {
+    "O07": {
       "path": "F407Project/Bootloader/build_release.py",
+      "source_sha256": "aa778dafe3c684c8e26fcb89e089ae4205fb078d70cae85caa8adeff7bfc6413",
       "anchors": [
         {
           "needle": "VERSION=20261017",
@@ -563,7 +637,68 @@
           ]
         }
       ]
+    },
+    "O08": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "class App",
+          "lines": [
+            570
+          ]
+        },
+        {
+          "needle": "def handle_jy_response",
+          "lines": [
+            4203
+          ]
+        }
+      ]
+    },
+    "O09": {
+      "path": "tools/run_regressions.py",
+      "source_sha256": "c10b87b81af801cca923f3e1b93a99f95a12a82850e97dc1c37a1bc8bd98ce11",
+      "anchors": [
+        {
+          "needle": "release_semantics",
+          "lines": [
+            21
+          ]
+        }
+      ],
+      "related_locations": [
+        {
+          "path": "tools/test_release.py",
+          "source_sha256": "435bfa28cf14fcaedf739ca023ad6136f73aa29a39568138b8776a91a7a4acc0",
+          "anchors": [
+            {
+              "needle": "sys.executable",
+              "lines": [
+                92
+              ]
+            }
+          ]
+        },
+        {
+          "path": "tools/test_publish_firmware.py",
+          "source_sha256": "c29056aa3b4464911cc51156a1ea275650b4a8a77e5546077e02f8c466f38c12",
+          "anchors": [
+            {
+              "needle": "check_release",
+              "lines": [
+                30,
+                71,
+                99
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
-  "note": "inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF"
+  "note": "inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF",
+  "snapshot_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
+  "source_baseline": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
+  "anchor_scope": "historical snapshot; not current repaired firmware line numbers"
 }

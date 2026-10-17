@@ -1,0 +1,782 @@
+PR19 review fixes; base 146e7298f7a38422b5c042ac5f860b3d90b766c7
+BRANCH codex/code-optimization-audit-20261017
+FIELDS fixed: O01-O09/F01-F05 anchor ids/locations; actual historical root source/payload/manifest verification; both rollback link-count preflight + atomic inode replacement.
+REVIEW ids 4302689450 4302689455 4302689458 4302939222
+No production source/firmware changes or hardware operations. User Keil content is not committed.
+Four artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr19-review\MODIFIED_FILE.json
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr19-review\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr19-review\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr19-review\ROLLBACK.sh
+
+EXACT BASELINE / MODIFIED / ROLLBACK COMMANDS AND LITERAL RESULTS
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-pr19-review\\test_review.py --implementation C:\\Users\\Administrator\\Desktop\\407 --snapshot C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded --known-keil C:\\Users\\Administrator\\Desktop\\407\\F407Project\\MDK-ARM\\F407Project.uvprojx",
+    "input": "frozen f5c source tree; actual NTFS hard-link fixtures; declared known Keil SHA only",
+    "literal_result": "REVIEW_REGRESSION tests=18 failures=21 errors=0 hardware_IO=0",
+    "exit": 1
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-pr19-review\\test_review.py --implementation C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate --snapshot C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal --known-keil C:\\Users\\Administrator\\Desktop\\407\\F407Project\\MDK-ARM\\F407Project.uvprojx",
+    "input": "frozen f5c source tree; actual NTFS hard-link fixtures; declared known Keil SHA only",
+    "literal_result": "REVIEW_REGRESSION tests=18 failures=0 errors=0 hardware_IO=0",
+    "exit": 0
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "exit": 0,
+    "output": "REVIEW_ROLLBACK_PASS restored=10 removed=1 fixture_verified=1\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": false
+  }
+]
+
+RESTORED_STATUS: independent copy restored 10 original hashes and removed one added ROOT_SCOPE; active files remain fixed. Own rollback hard-link case rejected with no target/victim changes. Existing two rollback routines likewise rejected nlink=2, normal 3-document and 33-original/5-added restores passed.
+The 18-method baseline had 21 failed checks including subtests; this is not 21 independent defects. Historical f5c snapshot source count=3171; current production unchanged count=3176; do not confuse their scopes.
+Ordinary/-OO 18 review tests and PC325 passed; 19 full MCU suites/ARM357 remain prior task evidence, not newly rerun here. New docs/tool changes do not alter the production snapshot or firmware.
+Full child command/input/raw stdout+stderr/exit records follow:
+
+==== BASELINE_RESULTS.json ====
+
+{
+  "implementation": "C:\\Users\\Administrator\\Desktop\\407",
+  "snapshot": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+  "tests": 18,
+  "failures": 21,
+  "errors": 0,
+  "commands": [
+    {
+      "test": "test_audit_rollback_hardlink",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_16oa69rl\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_16oa69rl\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "88741408c1236f3ed085a10e7a37ade7bcdd11aa9dfb6663319f7e8be6f96f79",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_audit_rollback_normal",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_tj_a8ri_\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_tj_a8ri_\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_repair_rollback_hardlink",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_8kahl_at\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_8kahl_at\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "ROLLBACK_PASS originals=33 removed_added_sources=5 restored_status=baseline_files_verified hardware_IO=0\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "b83d61bbc94be314b5dc9f7cc7ad5ee3e839eb767232e6685e1ebbdd115ff9d3",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_repair_rollback_normal",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_46ohumh8\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_46ohumh8\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "ROLLBACK_PASS originals=33 removed_added_sources=5 restored_status=baseline_files_verified hardware_IO=0\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_scope_added_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_changed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_delivered_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_extra_payload",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_internal_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_manifest_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_missing_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_renamed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "cmd /c mklink /J C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_k5f67_6w\\root_alias C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "Junction created for C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_k5f67_6w\\root_alias <<===>> C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_k5f67_6w\\root_alias --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    },
+    {
+      "test": "test_scope_unknown_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_baseline_recorded\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n"
+    }
+  ]
+}
+
+==== MODIFIED_RESULTS.json ====
+
+{
+  "implementation": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+  "snapshot": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+  "tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "commands": [
+    {
+      "test": "test_audit_rollback_hardlink",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_ewotqltg\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_ewotqltg\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 47, in <module>\n  File \"<stdin>\", line 14, in checked_target\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_ewotqltg\\tool_repo\\validation_runs\\case\\�޸�.md\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "fixture_unchanged": true
+    },
+    {
+      "test": "test_audit_rollback_normal",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review___cyzzz3\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review___cyzzz3\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_repair_rollback_hardlink",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_2pw1fhlc\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_2pw1fhlc\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_2pw1fhlc\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py\", line 58, in <module>\n    path = checked_target(TARGET / row['path'], TARGET)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_2pw1fhlc\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py\", line 24, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_2pw1fhlc\\tool_repo\\validation_runs\\case\\README.md\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "fixture_unchanged": true
+    },
+    {
+      "test": "test_repair_rollback_normal",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_5ylei3qr\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_5ylei3qr\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "ROLLBACK_PASS originals=33 removed_added_sources=5 restored_status=baseline_files_verified hardware_IO=0\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_scope_added_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_added_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_changed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_changed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_delivered_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_delivered_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_extra_payload",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_extra_payload",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_internal_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_internal_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_manifest_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_manifest_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_missing_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_missing_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_renamed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_renamed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "cmd /c mklink /J C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_vcd0jpch\\root_alias C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "Junction created for C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_vcd0jpch\\root_alias <<===>> C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_vcd0jpch\\root_alias --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 14, in verify_root\n    raise RuntimeError('reparse root rejected')\nRuntimeError: reparse root rejected\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_vcd0jpch\\root_alias --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 14, in verify_root\n    raise RuntimeError('reparse root rejected')\nRuntimeError: reparse root rejected\n"
+    },
+    {
+      "test": "test_scope_unknown_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_unknown_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_normal\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    }
+  ]
+}
+
+==== MODIFIED_OO_RESULTS.json ====
+
+{
+  "implementation": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+  "snapshot": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+  "tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "commands": [
+    {
+      "test": "test_audit_rollback_hardlink",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_s4yhcmli\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_s4yhcmli\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 47, in <module>\n  File \"<stdin>\", line 14, in checked_target\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_s4yhcmli\\tool_repo\\validation_runs\\case\\�޸�.md\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "fixture_unchanged": true
+    },
+    {
+      "test": "test_audit_rollback_normal",
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_hg217gp8\\tool_repo\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_hg217gp8\\tool_repo\\validation_runs\\case C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "victim_after": "c7c978db24ad9f12c8a4a6dbfb12c5d9acd0e1651ac3eff1acb601f8519a7486",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_repair_rollback_hardlink",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_jgm8d7ro\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_jgm8d7ro\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_jgm8d7ro\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py\", line 58, in <module>\n    path = checked_target(TARGET / row['path'], TARGET)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_jgm8d7ro\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py\", line 24, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_jgm8d7ro\\tool_repo\\validation_runs\\case\\README.md\n",
+      "hardlink": true,
+      "link_count": 2,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "fixture_unchanged": true
+    },
+    {
+      "test": "test_repair_rollback_normal",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_brjptipk\\tool_repo\\docs\\audit\\20261017-code-fixes\\rollback.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_brjptipk\\tool_repo\\validation_runs\\case",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "ROLLBACK_PASS originals=33 removed_added_sources=5 restored_status=baseline_files_verified hardware_IO=0\n",
+      "hardlink": false,
+      "link_count": 1,
+      "victim_before": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "victim_after": "640bb94b6aa86409338477e02ad6445f08baba7a8728e00c0c4bd97acd8083ba",
+      "fixture_unchanged": false
+    },
+    {
+      "test": "test_scope_added_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_added_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_changed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_changed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_control",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_delivered_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_delivered_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_extra_payload",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_extra_payload",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_internal_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_internal_payload_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_manifest_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_manifest_drift",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 38, in verify_root\n    require(actual_firmware==frozen, 'historical firmware file set/bytes differ')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical firmware file set/bytes differ\n"
+    },
+    {
+      "test": "test_scope_missing_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_missing_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_recorded_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0 root_source_and_firmware_verified=1\n"
+    },
+    {
+      "test": "test_scope_renamed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_renamed_source",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 25, in verify_root\n    require(set(actual)==set(expected_source), 'historical source path set differs')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source path set differs\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "cmd /c mklink /J C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_31wvokpc\\root_alias C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 0,
+      "output": "Junction created for C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_31wvokpc\\root_alias <<===>> C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_31wvokpc\\root_alias --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 14, in verify_root\n    raise RuntimeError('reparse root rejected')\nRuntimeError: reparse root rejected\n"
+    },
+    {
+      "test": "test_scope_root_junction",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\pr19_review_31wvokpc\\root_alias --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 14, in verify_root\n    raise RuntimeError('reparse root rejected')\nRuntimeError: reparse root rejected\n"
+    },
+    {
+      "test": "test_scope_unknown_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    },
+    {
+      "test": "test_scope_unknown_keil_change",
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\tests_modified_OO\\scope --expect modified",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+      "exit": 1,
+      "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 86, in <module>\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root,a.expect)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 45, in check\n    root=verify_root(root,source)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 30, in verify_root\n    require(differences=={known} and actual[known]==protection['user_keil_sha256'],\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\check_audit.py\", line 7, in require\n    if not ok:raise RuntimeError(message)\nRuntimeError: historical source bytes differ\n"
+    }
+  ]
+}
+
+==== OWN_ROLLBACK_RESULTS.json ====
+
+[
+  {
+    "stage": "HARDLINK_REJECT",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 61, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 46, in main\n    p=checked_target(dst/row['path'],dst)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 15, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink\\修改.md\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": true
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "exit": 0,
+    "output": "REVIEW_ROLLBACK_PASS restored=10 removed=1 fixture_verified=1\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": false
+  }
+]
+
+==== EXTRA_RESULTS.json ====
+
+[
+  {
+    "test": "PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 14.330s\n\nOK\n"
+  },
+  {
+    "test": "PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 14.318s\n\nOK\n"
+  },
+  {
+    "test": "web",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "web_tests",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-web-handoff/test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 4.334s\n\nOK\n"
+  },
+  {
+    "test": "layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  },
+  {
+    "test": "metrics_regeneration",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\probes\\metrics.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\metrics_normal",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+    "exit": 0,
+    "output": "METRICS_PASS source_snapshot=3171 findings=5 optimizations=9 all_anchors_nonempty=1 historical_snapshot=1\n"
+  },
+  {
+    "test": "metrics_regeneration",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\probes\\metrics.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\metrics_OO",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+    "exit": 0,
+    "output": "METRICS_PASS source_snapshot=3171 findings=5 optimizations=9 all_anchors_nonempty=1 historical_snapshot=1\n"
+  }
+]
+
+===== CANONICAL REPLAYABLE BASELINE/MODIFIED/ROLLBACK =====
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py --implementation C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\baseline146e --snapshot C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\baseline_replayable --known-keil C:\\Users\\Administrator\\Desktop\\407\\F407Project\\MDK-ARM\\F407Project.uvprojx",
+    "input": "immutable 146e tool export + historical f5c source/data + native hard-link fixtures",
+    "exit": 1,
+    "output": "REVIEW_REGRESSION tests=18 failures=21 errors=0 hardware_IO=0\ntest_anchor_ids (__main__.ReviewTests) ... test_anchor_locations_match_snapshot (__main__.ReviewTests) ... ok\ntest_audit_rollback_hardlink (__main__.ReviewTests) ... FAIL\ntest_audit_rollback_normal (__main__.ReviewTests) ... ok\ntest_repair_rollback_hardlink (__main__.ReviewTests) ... FAIL\ntest_repair_rollback_normal (__main__.ReviewTests) ... ok\ntest_scope_added_source (__main__.ReviewTests) ... FAIL\ntest_scope_changed_source (__main__.ReviewTests) ... FAIL\ntest_scope_control (__main__.ReviewTests) ... ok\ntest_scope_delivered_payload_drift (__main__.ReviewTests) ... FAIL\ntest_scope_extra_payload (__main__.ReviewTests) ... FAIL\ntest_scope_internal_payload_drift (__main__.ReviewTests) ... FAIL\ntest_scope_manifest_drift (__main__.ReviewTests) ... FAIL\ntest_scope_missing_source (__main__.ReviewTests) ... FAIL\ntest_scope_recorded_keil_change (__main__.ReviewTests) ... ok\ntest_scope_renamed_source (__main__.ReviewTests) ... FAIL\ntest_scope_root_junction (__main__.ReviewTests) ... FAIL\ntest_scope_unknown_keil_change (__main__.ReviewTests) ... FAIL\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O01')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'O01' not found in {'F01': {'path': 'tools/check_release.py', 'anchors': [{'needle': 'assert set(current)', 'lines': [61]}, {'needle': 'assert current ==', 'lines': [62]}, {'needle': 'assert tail ==', 'lines': [73]}]}, 'F02': {'path': 'PC/pc_vqf_module.py', 'anchors': [{'needle': 'frame = bytes(self.buf[:total])', 'lines': [444]}, {'needle': 'del self.buf[:total]', 'lines': [445]}, {'needle': 'if recv == calc:', 'lines': [449]}]}, 'F03': {'path': 'PC/vehicle_session.py', 'anchors': [{'needle': 'self.jobs[seq] =', 'lines': [32]}, {'needle': 'if (not math.isfinite(received_at)', 'lines': [45]}]}, 'F04': {'path': '103wit/Core/Src/module_config.c', 'anchors': [{'needle': 'uint8_t ModuleConfig_SetGyroScale', 'lines': [117]}, {'needle': 'if (!ImuVqf_SetGyroScale', 'lines': [127]}, {'needle': 'return save ? ModuleConfig_Save()', 'lines': [130, 152, 164]}, {'needle': 'uint8_t ModuleConfig_SetMagCalibration', 'lines': [133]}]}, 'F05': {'path': 'F407Project/Core/Src/motor_can.c', 'anchors': [{'needle': 'static void MotorCAN_TryTransmit', 'lines': [348]}, {'needle': 'if (HAL_CAN_AddTxMessage', 'lines': [386]}, {'needle': 'g_tx_frame_in_flight = 1u;', 'lines': [394]}, {'needle': 'static void MotorCAN_TxComplete', 'lines': [727]}]}, 'O02': {'path': 'PC/vehicle_ui.py', 'anchors': [{'needle': \"file = open(path, 'x'\", 'lines': [55]}, {'needle': 'daemon=False', 'lines': [75]}, {'needle': 'self.render_at=now+.1', 'lines': [567]}]}, 'O03': {'path': '103wit/Core/Src/module_gateway.c', 'anchors': [{'needle': 'HAL_Delay(200)', 'lines': [561, 566, 586, 592, 599, 606, 622, 629]}, {'needle': 'while (ring_pop(&b))', 'lines': [1602]}]}, 'O04': {'path': 'PC/jy_calibration.py', 'anchors': [{'needle': 'self.samples.append', 'lines': [359]}, {'needle': 'def _redraw', 'lines': [379]}, {'needle': 'def fit_current', 'lines': [420]}]}, 'O05': {'path': 'F407Project/Core/Src/vehicle_app.c', 'anchors': [{'needle': 'if(enable_requested)', 'lines': [116]}, {'needle': 'static StackType_t supervisor_stack', 'lines': [38]}]}, 'O06': {'path': 'F407Project/Bootloader/build_release.py', 'anchors': [{'needle': 'VERSION=20261017', 'lines': [5]}, {'needle': \"if '--no-rebuild' not in sys.argv\", 'lines': [42]}, {'needle': 'assert p.returncode==0', 'lines': [46]}]}}\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O02')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'PC/vehicle_ui.py' != 'PC/pc_vqf_module.py'\n- PC/vehicle_ui.py\n+ PC/pc_vqf_module.py\n\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O03')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: '103wit/Core/Src/module_gateway.c' != 'PC/vehicle_ui.py'\n- 103wit/Core/Src/module_gateway.c\n+ PC/vehicle_ui.py\n\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O04')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'PC/jy_calibration.py' != '103wit/Core/Src/module_gateway.c'\n- PC/jy_calibration.py\n+ 103wit/Core/Src/module_gateway.c\n\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O05')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'F407Project/Core/Src/vehicle_app.c' != 'PC/jy_calibration.py'\n- F407Project/Core/Src/vehicle_app.c\n+ PC/jy_calibration.py\n\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O06')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'F407Project/Bootloader/build_release.py' != 'F407Project/Core/Src/vehicle_app.c'\n- F407Project/Bootloader/build_release.py\n+ F407Project/Core/Src/vehicle_app.c\n\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O07')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'O07' not found in {'F01': {'path': 'tools/check_release.py', 'anchors': [{'needle': 'assert set(current)', 'lines': [61]}, {'needle': 'assert current ==', 'lines': [62]}, {'needle': 'assert tail ==', 'lines': [73]}]}, 'F02': {'path': 'PC/pc_vqf_module.py', 'anchors': [{'needle': 'frame = bytes(self.buf[:total])', 'lines': [444]}, {'needle': 'del self.buf[:total]', 'lines': [445]}, {'needle': 'if recv == calc:', 'lines': [449]}]}, 'F03': {'path': 'PC/vehicle_session.py', 'anchors': [{'needle': 'self.jobs[seq] =', 'lines': [32]}, {'needle': 'if (not math.isfinite(received_at)', 'lines': [45]}]}, 'F04': {'path': '103wit/Core/Src/module_config.c', 'anchors': [{'needle': 'uint8_t ModuleConfig_SetGyroScale', 'lines': [117]}, {'needle': 'if (!ImuVqf_SetGyroScale', 'lines': [127]}, {'needle': 'return save ? ModuleConfig_Save()', 'lines': [130, 152, 164]}, {'needle': 'uint8_t ModuleConfig_SetMagCalibration', 'lines': [133]}]}, 'F05': {'path': 'F407Project/Core/Src/motor_can.c', 'anchors': [{'needle': 'static void MotorCAN_TryTransmit', 'lines': [348]}, {'needle': 'if (HAL_CAN_AddTxMessage', 'lines': [386]}, {'needle': 'g_tx_frame_in_flight = 1u;', 'lines': [394]}, {'needle': 'static void MotorCAN_TxComplete', 'lines': [727]}]}, 'O02': {'path': 'PC/vehicle_ui.py', 'anchors': [{'needle': \"file = open(path, 'x'\", 'lines': [55]}, {'needle': 'daemon=False', 'lines': [75]}, {'needle': 'self.render_at=now+.1', 'lines': [567]}]}, 'O03': {'path': '103wit/Core/Src/module_gateway.c', 'anchors': [{'needle': 'HAL_Delay(200)', 'lines': [561, 566, 586, 592, 599, 606, 622, 629]}, {'needle': 'while (ring_pop(&b))', 'lines': [1602]}]}, 'O04': {'path': 'PC/jy_calibration.py', 'anchors': [{'needle': 'self.samples.append', 'lines': [359]}, {'needle': 'def _redraw', 'lines': [379]}, {'needle': 'def fit_current', 'lines': [420]}]}, 'O05': {'path': 'F407Project/Core/Src/vehicle_app.c', 'anchors': [{'needle': 'if(enable_requested)', 'lines': [116]}, {'needle': 'static StackType_t supervisor_stack', 'lines': [38]}]}, 'O06': {'path': 'F407Project/Bootloader/build_release.py', 'anchors': [{'needle': 'VERSION=20261017', 'lines': [5]}, {'needle': \"if '--no-rebuild' not in sys.argv\", 'lines': [42]}, {'needle': 'assert p.returncode==0', 'lines': [46]}]}}\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O08')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'O08' not found in {'F01': {'path': 'tools/check_release.py', 'anchors': [{'needle': 'assert set(current)', 'lines': [61]}, {'needle': 'assert current ==', 'lines': [62]}, {'needle': 'assert tail ==', 'lines': [73]}]}, 'F02': {'path': 'PC/pc_vqf_module.py', 'anchors': [{'needle': 'frame = bytes(self.buf[:total])', 'lines': [444]}, {'needle': 'del self.buf[:total]', 'lines': [445]}, {'needle': 'if recv == calc:', 'lines': [449]}]}, 'F03': {'path': 'PC/vehicle_session.py', 'anchors': [{'needle': 'self.jobs[seq] =', 'lines': [32]}, {'needle': 'if (not math.isfinite(received_at)', 'lines': [45]}]}, 'F04': {'path': '103wit/Core/Src/module_config.c', 'anchors': [{'needle': 'uint8_t ModuleConfig_SetGyroScale', 'lines': [117]}, {'needle': 'if (!ImuVqf_SetGyroScale', 'lines': [127]}, {'needle': 'return save ? ModuleConfig_Save()', 'lines': [130, 152, 164]}, {'needle': 'uint8_t ModuleConfig_SetMagCalibration', 'lines': [133]}]}, 'F05': {'path': 'F407Project/Core/Src/motor_can.c', 'anchors': [{'needle': 'static void MotorCAN_TryTransmit', 'lines': [348]}, {'needle': 'if (HAL_CAN_AddTxMessage', 'lines': [386]}, {'needle': 'g_tx_frame_in_flight = 1u;', 'lines': [394]}, {'needle': 'static void MotorCAN_TxComplete', 'lines': [727]}]}, 'O02': {'path': 'PC/vehicle_ui.py', 'anchors': [{'needle': \"file = open(path, 'x'\", 'lines': [55]}, {'needle': 'daemon=False', 'lines': [75]}, {'needle': 'self.render_at=now+.1', 'lines': [567]}]}, 'O03': {'path': '103wit/Core/Src/module_gateway.c', 'anchors': [{'needle': 'HAL_Delay(200)', 'lines': [561, 566, 586, 592, 599, 606, 622, 629]}, {'needle': 'while (ring_pop(&b))', 'lines': [1602]}]}, 'O04': {'path': 'PC/jy_calibration.py', 'anchors': [{'needle': 'self.samples.append', 'lines': [359]}, {'needle': 'def _redraw', 'lines': [379]}, {'needle': 'def fit_current', 'lines': [420]}]}, 'O05': {'path': 'F407Project/Core/Src/vehicle_app.c', 'anchors': [{'needle': 'if(enable_requested)', 'lines': [116]}, {'needle': 'static StackType_t supervisor_stack', 'lines': [38]}]}, 'O06': {'path': 'F407Project/Bootloader/build_release.py', 'anchors': [{'needle': 'VERSION=20261017', 'lines': [5]}, {'needle': \"if '--no-rebuild' not in sys.argv\", 'lines': [42]}, {'needle': 'assert p.returncode==0', 'lines': [46]}]}}\n\n======================================================================\nFAIL: test_anchor_ids (__main__.ReviewTests) (id='O09')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 85, in test_anchor_ids\n    with self.subTest(id=key):self.assertIn(key,data);self.assertEqual(data[key]['path'],path);self.assertIn(key,script);self.assertEqual(script[key][0],path)\nAssertionError: 'O09' not found in {'F01': {'path': 'tools/check_release.py', 'anchors': [{'needle': 'assert set(current)', 'lines': [61]}, {'needle': 'assert current ==', 'lines': [62]}, {'needle': 'assert tail ==', 'lines': [73]}]}, 'F02': {'path': 'PC/pc_vqf_module.py', 'anchors': [{'needle': 'frame = bytes(self.buf[:total])', 'lines': [444]}, {'needle': 'del self.buf[:total]', 'lines': [445]}, {'needle': 'if recv == calc:', 'lines': [449]}]}, 'F03': {'path': 'PC/vehicle_session.py', 'anchors': [{'needle': 'self.jobs[seq] =', 'lines': [32]}, {'needle': 'if (not math.isfinite(received_at)', 'lines': [45]}]}, 'F04': {'path': '103wit/Core/Src/module_config.c', 'anchors': [{'needle': 'uint8_t ModuleConfig_SetGyroScale', 'lines': [117]}, {'needle': 'if (!ImuVqf_SetGyroScale', 'lines': [127]}, {'needle': 'return save ? ModuleConfig_Save()', 'lines': [130, 152, 164]}, {'needle': 'uint8_t ModuleConfig_SetMagCalibration', 'lines': [133]}]}, 'F05': {'path': 'F407Project/Core/Src/motor_can.c', 'anchors': [{'needle': 'static void MotorCAN_TryTransmit', 'lines': [348]}, {'needle': 'if (HAL_CAN_AddTxMessage', 'lines': [386]}, {'needle': 'g_tx_frame_in_flight = 1u;', 'lines': [394]}, {'needle': 'static void MotorCAN_TxComplete', 'lines': [727]}]}, 'O02': {'path': 'PC/vehicle_ui.py', 'anchors': [{'needle': \"file = open(path, 'x'\", 'lines': [55]}, {'needle': 'daemon=False', 'lines': [75]}, {'needle': 'self.render_at=now+.1', 'lines': [567]}]}, 'O03': {'path': '103wit/Core/Src/module_gateway.c', 'anchors': [{'needle': 'HAL_Delay(200)', 'lines': [561, 566, 586, 592, 599, 606, 622, 629]}, {'needle': 'while (ring_pop(&b))', 'lines': [1602]}]}, 'O04': {'path': 'PC/jy_calibration.py', 'anchors': [{'needle': 'self.samples.append', 'lines': [359]}, {'needle': 'def _redraw', 'lines': [379]}, {'needle': 'def fit_current', 'lines': [420]}]}, 'O05': {'path': 'F407Project/Core/Src/vehicle_app.c', 'anchors': [{'needle': 'if(enable_requested)', 'lines': [116]}, {'needle': 'static StackType_t supervisor_stack', 'lines': [38]}]}, 'O06': {'path': 'F407Project/Bootloader/build_release.py', 'anchors': [{'needle': 'VERSION=20261017', 'lines': [5]}, {'needle': \"if '--no-rebuild' not in sys.argv\", 'lines': [42]}, {'needle': 'assert p.returncode==0', 'lines': [46]}]}}\n\n======================================================================\nFAIL: test_audit_rollback_hardlink (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 120, in test_audit_rollback_hardlink\n    def test_audit_rollback_hardlink(self):self.rollback_case('audit',True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 111, in rollback_case\n    self.assertNotEqual(cp.returncode,0,'hard-linked target accepted')\nAssertionError: 0 == 0 : hard-linked target accepted\n\n======================================================================\nFAIL: test_repair_rollback_hardlink (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 121, in test_repair_rollback_hardlink\n    def test_repair_rollback_hardlink(self):self.rollback_case('repair',True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 111, in rollback_case\n    self.assertNotEqual(cp.returncode,0,'hard-linked target accepted')\nAssertionError: 0 == 0 : hard-linked target accepted\n\n======================================================================\nFAIL: test_scope_added_source (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 50, in test_scope_added_source\n    def test_scope_added_source(self):self.mutate('103arm/Core/Src/review_new.c',lambda f:f.write_text('int review_new;\\n'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_changed_source (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 48, in test_scope_changed_source\n    def test_scope_changed_source(self):self.mutate('103arm/Core/Src/arm_motor.c',lambda f:f.write_bytes(f.read_bytes()+b'\\n/* drift */\\n'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_delivered_payload_drift (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 60, in test_scope_delivered_payload_drift\n    def test_scope_delivered_payload_drift(self):self.mutate('固件/OTA/F407_OTA.bin',lambda f:f.write_bytes(b'broken'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_extra_payload (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 62, in test_scope_extra_payload\n    def test_scope_extra_payload(self):self.mutate('固件/OTA/extra.bin',lambda f:f.write_bytes(b'extra'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_internal_payload_drift (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 61, in test_scope_internal_payload_drift\n    def test_scope_internal_payload_drift(self):self.mutate('F407Project/Bootloader/release/F407_BOOT.hex',lambda f:f.write_text(':00000001FF\\n'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_manifest_drift (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 63, in test_scope_manifest_drift\n    def test_scope_manifest_drift(self):self.mutate('固件/BUILD_MANIFEST.json',lambda f:f.write_text('{}'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_missing_source (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 49, in test_scope_missing_source\n    def test_scope_missing_source(self):self.mutate('103arm/Core/Src/arm_motor.c',lambda f:f.unlink())\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_renamed_source (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 66, in test_scope_renamed_source\n    try:f.rename(other);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n======================================================================\nFAIL: test_scope_root_junction (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 76, in test_scope_root_junction\n    self.assertNotEqual(cp.returncode,0,'root alias was erased before validation')\nAssertionError: 0 == 0 : root alias was erased before validation\n\n======================================================================\nFAIL: test_scope_unknown_keil_change (__main__.ReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 51, in test_scope_unknown_keil_change\n    def test_scope_unknown_keil_change(self):self.mutate('F407Project/MDK-ARM/F407Project.uvprojx',lambda f:f.write_bytes(f.read_bytes()+b'\\n<!-- different -->\\n'))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 43, in mutate\n    try:operation(f);self.audit(1);self.audit(1,True)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py\", line 38, in audit\n    if expected:self.assertNotEqual(cp.returncode,0,cp.stdout+cp.stderr)\nAssertionError: 0 == 0 : MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\n\n\n----------------------------------------------------------------------\nRan 18 tests in 5.066s\n\nFAILED (failures=21)\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\test_review.py --implementation C:\\Users\\Administrator\\Desktop\\407 --snapshot C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\modified_live --known-keil C:\\Users\\Administrator\\Desktop\\407\\F407Project\\MDK-ARM\\F407Project.uvprojx",
+    "input": "current active tool files; isolated snapshot and native link fixtures",
+    "exit": 0,
+    "output": "REVIEW_REGRESSION tests=18 failures=0 errors=0 hardware_IO=0\ntest_anchor_ids (__main__.ReviewTests) ... ok\ntest_anchor_locations_match_snapshot (__main__.ReviewTests) ... ok\ntest_audit_rollback_hardlink (__main__.ReviewTests) ... ok\ntest_audit_rollback_normal (__main__.ReviewTests) ... ok\ntest_repair_rollback_hardlink (__main__.ReviewTests) ... ok\ntest_repair_rollback_normal (__main__.ReviewTests) ... ok\ntest_scope_added_source (__main__.ReviewTests) ... ok\ntest_scope_changed_source (__main__.ReviewTests) ... ok\ntest_scope_control (__main__.ReviewTests) ... ok\ntest_scope_delivered_payload_drift (__main__.ReviewTests) ... ok\ntest_scope_extra_payload (__main__.ReviewTests) ... ok\ntest_scope_internal_payload_drift (__main__.ReviewTests) ... ok\ntest_scope_manifest_drift (__main__.ReviewTests) ... ok\ntest_scope_missing_source (__main__.ReviewTests) ... ok\ntest_scope_recorded_keil_change (__main__.ReviewTests) ... ok\ntest_scope_renamed_source (__main__.ReviewTests) ... ok\ntest_scope_root_junction (__main__.ReviewTests) ... ok\ntest_scope_unknown_keil_change (__main__.ReviewTests) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 33.193s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "exit": 0,
+    "output": "REVIEW_ROLLBACK_PASS restored=10 removed=1 fixture_verified=1\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": false
+  }
+]
+Earlier baseline records with --implementation pointing to the active root were captured BEFORE edits; use the frozen baseline146e command above for replay after this fix.
