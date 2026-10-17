@@ -6,7 +6,7 @@ import json
 import sys
 import stat
 
-CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools'}
+CORE_DIRS = {'F407Project', '103wit', '103arm', 'PC', 'docs', 'tools', '固件'}
 CORE_FILES = {'.gitattributes', '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', '交接文档.md', '修改.md'}
 OPTIONAL_DIRS = {'archive', 'validation_runs'}
 ALLOWED = CORE_DIRS | CORE_FILES | OPTIONAL_DIRS | {'.git'}

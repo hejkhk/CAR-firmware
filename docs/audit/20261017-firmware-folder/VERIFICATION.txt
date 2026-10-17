@@ -1,0 +1,374 @@
+Changed branch: codex/release-20261017
+Changed fields: PC RELEASE=固件/OTA; build auto-publish; root CORE_DIRS/ignore; delivery SHA/file layout
+Original SHA256: {".gitignore": "87b471c0366048ea7eaa3c18f29840fe41e62382e57bfe2bac71944bd7a90650", "F407Project/Bootloader/build_release.py": "3c07960714a1b65338a50d86202b33dacf6af18924169e63c0aab983c1e6cdad", "F407Project/Bootloader/release/BUILD_MANIFEST.json": "956d5e0b0a17095c906a9b44eb208d666e41081b184d7af4310188923dcb391a", "F407Project/Bootloader/release/F103_ARM_BOOT.hex": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0", "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6", "F407Project/Bootloader/release/F103_ARM_OTA.bin": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3", "F407Project/Bootloader/release/F103_IMU_BOOT.hex": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed", "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3", "F407Project/Bootloader/release/F103_IMU_OTA.bin": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f", "F407Project/Bootloader/release/F407_BOOT.hex": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73", "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472", "F407Project/Bootloader/release/F407_OTA.bin": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be", "F407Project/Bootloader/release/SHA256.json": "212fa586d8a1353a4335081a1ed37c6d49de22700d5be2e43a9f40ae7f850d97", "PC/firmware_update.py": "32a2f56db1a22204c113a586e8db69d9500b7bcf1a2d735c834def344919f5d5", "PC/test_firmware_update.py": "9a6daffa1dcb884651931df5942b642abc5466d9ab70d710bb6be6dd633ef41f", "README.md": "8eefc587c2471ead54f1c339edf9d4a3cca16fab64a9d84ae44de4a359682f9c", "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "ace5fd15fb0fbcbb7b192b535d976337c462e2ebb464999f11afb4a91298328b", "docs/audit/20261011-workspace-tidy/check_layout.py": "d44cf51048cebb0d1d0957635823943a85e9389c640892eda1035e1751da2cfe", "docs/目录整理索引.md": "d72a16e1fca633c6c3af9461c87ba890c5a8dc05e376cfa067dae3789e9506b6", "docs/网页上位机制作交接.md": "ceb215cc8923b99d3288f3c0b3ca356c66f3ad495a52bccc4c10e440438e5e13", "交接文档.md": "79ef610b3d309faf0fe223a25f20b6fa97f44231333f63b54b358729f6a90af4", "修改.md": "852a6de8623d05431a9865cdc0f7cb58b33ebcc09ada511d2f6cce6822d41fca"}
+Rollback restores22 originals and removes16 added delivery/tool files; original internal PC path and package20261017 restored. Active folder and PC path remain changed.
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\MODIFIED_FILE.py
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\ROLLBACK.sh
+
+BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\baseline
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+F407 VERSION 20261017 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_PATH
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\probe_path.py C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"package_versions": [20261017, 20261017, 20261017], "pc_default": "F407Project/Bootloader/release"}
+BASELINE_PC_FIRMWARE_PATH_PASS
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\baseline
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 290 tests in 15.539s
+
+OK
+
+EXIT_STATUS: 0
+
+FULL_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 20261017 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+F407 VERSION 20261017 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PATH
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\probe_path.py C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"package_versions": [20261017, 20261017, 20261017], "pc_default": "固件/OTA"}
+MODIFIED_PC_FIRMWARE_PATH_PASS
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean --out C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\full_regressions
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 16 FAILURES 0
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 14.790s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PUBLISHER
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s tools -p test_publish_firmware.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+STDERR (literal):
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.588s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\固件
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_gd8pb0wo\103arm
+LAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_5d43x5ks\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_5d43x5ks\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_dkgq71mi_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_spyr2vjw_alias
+
+STDERR (literal):
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.896s
+
+OK
+
+EXIT_STATUS: 0
+
+HANDOFF
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\clean
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+....................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 292 tests in 14.602s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_PUBLISHER_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s tools -p test_publish_firmware.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+STDERR (literal):
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.586s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_290xcher\固件
+LAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_z_oc6tzr\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_z_oc6tzr\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wbihvkkt_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_dpj7_fpf_alias
+
+STDERR (literal):
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 1.016s
+
+OK
+
+EXIT_STATUS: 0
+
+HANDOFF_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ACTIVE_FOLDER
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/publish_firmware.py --check
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ACTIVE_PATH
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\probe_path.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"package_versions": [20261017, 20261017, 20261017], "pc_default": "固件/OTA"}
+MODIFIED_PC_FIRMWARE_PATH_PASS
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ACTIVE_LAYOUT_ARCHIVE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --manifest archive/INDEX.json
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+LAYOUT PASS: 17 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_COMMAND
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+ROLLBACK_RESTORED 22 ORIGINALS; REMOVED 16 ADDITIONS; ACTIVE_SOURCE_UNCHANGED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\rollback_copy
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+F407 VERSION 20261017 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PATH
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-firmware-folder\probe_path.py C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+{"package_versions": [20261017, 20261017, 20261017], "pc_default": "F407Project/Bootloader/release"}
+BASELINE_PC_FIRMWARE_PATH_PASS
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\firmware_folder_20261017\rollback_copy
+INPUT: 45838db canonical source; dedicated OTA/STLink delivery; byte-identical version20261017; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 290 tests in 15.196s
+
+OK
+
+EXIT_STATUS: 0
