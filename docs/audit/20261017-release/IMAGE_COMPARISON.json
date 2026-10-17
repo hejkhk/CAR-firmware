@@ -1,0 +1,68 @@
+{
+  "F103_ARM_BOOT.hex": {
+    "old_sha256": "699a2efc27fd2a8593fec23e314eb35292a47e0a6f63583b5bab79579af56d69",
+    "new_sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
+    "old_bytes": 14864,
+    "new_bytes": 14864,
+    "changed": true
+  },
+  "F103_ARM_FIRST_INSTALL.hex": {
+    "old_sha256": "dbba128dc89211f634a6a114c8935bd304c59922dd160b6654599004b13c5e27",
+    "new_sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
+    "old_bytes": 69290,
+    "new_bytes": 69290,
+    "changed": true
+  },
+  "F103_ARM_OTA.bin": {
+    "old_sha256": "0e6d575d0a19923ff58992355ba3c373374e730335cd55e10df6ff24b4348860",
+    "new_sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
+    "old_bytes": 19348,
+    "new_bytes": 19348,
+    "changed": true,
+    "application_body_equal_excluding_tail": true
+  },
+  "F103_IMU_BOOT.hex": {
+    "old_sha256": "214a2cbba1b780d2a5ab1cd752b75de6eeea903ef3206f562795bf4335450225",
+    "new_sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed",
+    "old_bytes": 14864,
+    "new_bytes": 14864,
+    "changed": true
+  },
+  "F103_IMU_FIRST_INSTALL.hex": {
+    "old_sha256": "13bba2d21d828f9bfb6635d5588ac56f8edb4d2447e62f195c10380081ab52e6",
+    "new_sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3",
+    "old_bytes": 156516,
+    "new_bytes": 156516,
+    "changed": true
+  },
+  "F103_IMU_OTA.bin": {
+    "old_sha256": "2595752636d5a6c92aefc1fea682a003c2fde5ad40662f6feed91e9c1e29841f",
+    "new_sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f",
+    "old_bytes": 50364,
+    "new_bytes": 50364,
+    "changed": true,
+    "application_body_equal_excluding_tail": false
+  },
+  "F407_BOOT.hex": {
+    "old_sha256": "6580ebf212736387a33c300aa6dfe89958e0b70d8c0bf100bd7eb13bf0a7fe33",
+    "new_sha256": "34d32f83150e70e18d02a874c5adedda58f44f53f146d5d4c7fb56185ed62b73",
+    "old_bytes": 9517,
+    "new_bytes": 9517,
+    "changed": true
+  },
+  "F407_FIRST_INSTALL.hex": {
+    "old_sha256": "a2e1f5fe8371411a797b667b26b778005bfbe719a216426908861ddc2f8fd339",
+    "new_sha256": "bfd54b8559fbb0b0b22ce37f284391744e15b3c69a2e33a874d247f4f48d5472",
+    "old_bytes": 276585,
+    "new_bytes": 276585,
+    "changed": true
+  },
+  "F407_OTA.bin": {
+    "old_sha256": "82509c6464c07c152dab23a847c1aee58c095ac712162cdc0c5feacfd1c2266a",
+    "new_sha256": "f26f7160780a62c23e624af25ef12b3927b3f0a62ac5b2aa2ace5cf9005ff4be",
+    "old_bytes": 62180,
+    "new_bytes": 62180,
+    "changed": true,
+    "application_body_equal_excluding_tail": false
+  }
+}

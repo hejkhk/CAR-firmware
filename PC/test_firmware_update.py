@@ -358,9 +358,10 @@ class PanelTests(unittest.TestCase):
              patch.object(self.c.flow,'begin_confirmed') as begin:
             self.c.burn()
         ask.assert_called_once();begin.assert_called_once()
-        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,20261009))
+        expected_version=struct.unpack('<I',(RELEASE/PACKAGES[1]).read_bytes()[-4:])[0]
+        p=begin.call_args.args[0];self.assertEqual((p['target'],p['version']),(1,expected_version))
         self.assertIn('安装并重启',ask.call_args.args[1])
-        self.assertIn('待安装包版本：20261009',self.c.info.get())
+        self.assertIn(f'待安装包版本：{expected_version}',self.c.info.get())
 
     def test_cancel_confirmation_never_prepares_or_stages(self):
         from types import SimpleNamespace

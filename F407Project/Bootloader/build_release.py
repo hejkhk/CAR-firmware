@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,sys,zlib,struct,json,hashlib
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=20261009
+VERSION=20261017
 DIST=B/'release';DIST.mkdir(exist_ok=True)
 
 # 生成前先核对 CubeMX/Keil 的正式配置，不能用旧 AXF 掩盖正式工程的缺源或分区错误。

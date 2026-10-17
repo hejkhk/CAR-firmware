@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "60d71bc0429b38639b55bc2abc302eb190790d34",
+  "baseline_commit": "40176eb7f258c37b08b1c3c4f36864fd1c159506",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
@@ -13,7 +13,7 @@
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
     "PC/test_device_versions.py": "5cd7bbd9031bbd292507b6a41efccd28c10bfeb847953490ad921ebde402309b",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
-    "PC/test_firmware_update.py": "6905b39effe6813ec14d230b9785bc7e6e3e7a8e28019a20a16cfd382872427e",
+    "PC/test_firmware_update.py": "9a6daffa1dcb884651931df5942b642abc5466d9ab70d710bb6be6dd633ef41f",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
@@ -843,7 +843,7 @@
       "仅JY901L：震动唤醒阈值0~255"
     ]
   ],
-  "inventory_kind": "2026-10-17 PR16 F407 compatibility and replay output follow-up; current recursive PC source",
+  "inventory_kind": "2026-10-17 release date; package-selection test follows actual OTA tail",
   "excluded_directory_names": [
     ".git",
     ".venv",
