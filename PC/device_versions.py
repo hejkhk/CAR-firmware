@@ -4,6 +4,15 @@ import struct
 import time
 
 
+def f407_protocol_compatible(p, required_capabilities=0x7F, p3_length=256):
+    """版本盘点、安装核验与姿态页共用同一F407协议门禁。"""
+    return (len(p) == 64 and p[:2] == b'\0\1' and
+            p[2] == 1 and p[3] >= 2 and p[7] == 2 and p[60] == 2 and
+            struct.unpack_from('<H', p, 46)[0] == p3_length and
+            struct.unpack_from('<Q', p, 16)[0] != 0 and
+            struct.unpack_from('<I', p, 8)[0] & required_capabilities == required_capabilities)
+
+
 class DeviceVersions:
     def __init__(self, send, forget, clock=time.perf_counter):
         self.send, self.forget, self.clock = send, forget, clock
@@ -61,10 +70,12 @@ class DeviceVersions:
             return False
         if self.info is not None and self.info['boot'] != boot:
             self.arm = self.diag = None
+        compatible = f407_protocol_compatible(p)
         self.info = dict(at=received_at, boot=boot, imu_boot=imu_boot,
+                         f407_compatible=compatible,
                          version='.'.join(map(str, p[4:7])), build=struct.unpack_from('<I', p, 12)[0],
                          # 信息已收到不等于协议兼容；网关拒绝的节点不得作为版本/安装验收证据。
-                         imu_valid=p[38] == 1 and p[61] == 1 and bool(imu_boot),
+                         imu_valid=compatible and p[38] == 1 and p[61] == 1 and bool(imu_boot),
                          imu_version='.'.join(map(str, p[34:37])),
                          imu_build=struct.unpack_from('<I', p, 52)[0])
         return True
@@ -84,7 +95,8 @@ class DeviceVersions:
         info = self.info
         fresh = gateway_fresh and info is not None and 0 <= now-info['at'] <= 6
         if fresh:
-            lines = [f"F407：{info['version']} · 构建 {info['build']}（设备回报）"]
+            note = '设备回报' if info.get('f407_compatible') is True else '协议不兼容，仅版本回报'
+            lines = [f"F407：{info['version']} · 构建 {info['build']}（{note}）"]
             lines.append(f"103-1：{info['imu_version']} · 构建 {info['imu_build']}（节点报告）"
                          if info['imu_valid'] else '103-1：未读取 / 节点信息无效')
         else:

@@ -1,0 +1,276 @@
+diff --git a/PC/device_versions.py b/PC/device_versions.py
+index 5e6e7cb..9f7779b 100644
+--- a/PC/device_versions.py
++++ b/PC/device_versions.py
+@@ -6,0 +7,9 @@ import time
++def f407_protocol_compatible(p, required_capabilities=0x7F, p3_length=256):
++    """版本盘点、安装核验与姿态页共用同一F407协议门禁。"""
++    return (len(p) == 64 and p[:2] == b'\0\1' and
++            p[2] == 1 and p[3] >= 2 and p[7] == 2 and p[60] == 2 and
++            struct.unpack_from('<H', p, 46)[0] == p3_length and
++            struct.unpack_from('<Q', p, 16)[0] != 0 and
++            struct.unpack_from('<I', p, 8)[0] & required_capabilities == required_capabilities)
++
++
+@@ -63,0 +73 @@ class DeviceVersions:
++        compatible = f407_protocol_compatible(p)
+@@ -64,0 +75 @@ class DeviceVersions:
++                         f407_compatible=compatible,
+@@ -67 +78 @@ class DeviceVersions:
+-                         imu_valid=p[38] == 1 and p[61] == 1 and bool(imu_boot),
++                         imu_valid=compatible and p[38] == 1 and p[61] == 1 and bool(imu_boot),
+@@ -87 +98,2 @@ class DeviceVersions:
+-            lines = [f"F407：{info['version']} · 构建 {info['build']}（设备回报）"]
++            note = '设备回报' if info.get('f407_compatible') is True else '协议不兼容，仅版本回报'
++            lines = [f"F407：{info['version']} · 构建 {info['build']}（{note}）"]
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index 4d85274..da3079b 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -457 +457,3 @@ class FirmwareController:
+-            valid = (baseline.get('boot', 0) and info['boot'] != baseline['boot'] and info['build'] == version and
++            # 目标构建号/新boot不能替代协议兼容；不兼容时继续保持烧录等待锁。
++            valid = (info.get('f407_compatible') is True and baseline.get('boot', 0) and
++                     info['boot'] != baseline['boot'] and info['build'] == version and
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index 0557ead..6f03f37 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -17,0 +18 @@ from vehicle_ui import VehicleUI
++from device_versions import f407_protocol_compatible
+@@ -2794,6 +2795,2 @@ class App(tk.Tk):
+-            self.f407_protocol_compatible = (
+-                proto_major == 1 and proto_minor >= 2 and p3_schema == 2 and
+-                p3_len == F407_P3_PAYLOAD_LENGTH and diag_schema == 2 and
+-                f407_boot != 0 and
+-                (capabilities & F407_REQUIRED_CAPABILITIES) ==
+-                F407_REQUIRED_CAPABILITIES
++            self.f407_protocol_compatible = f407_protocol_compatible(
++                p, F407_REQUIRED_CAPABILITIES, F407_P3_PAYLOAD_LENGTH
+diff --git a/PC/test_device_versions.py b/PC/test_device_versions.py
+index edb6b35..d0230e2 100644
+--- a/PC/test_device_versions.py
++++ b/PC/test_device_versions.py
+@@ -13,0 +14,2 @@ def protocol(boot=12, imu_boot=13, valid=1, compatible=1):
++    struct.pack_into('<I', p, 8, 0x3ff)
++    struct.pack_into('<H', p, 46, 256); p[60] = 2
+@@ -291,0 +294,88 @@ class InstallCompatibilityTests(unittest.TestCase):
++class GatewayInstallCompatibilityTests(unittest.TestCase):
++    setUpClass = classmethod(IntegrationTests.setUpClass.__func__)
++    tearDownClass = classmethod(IntegrationTests.tearDownClass.__func__)
++
++    def setUp(self):
++        from firmware_update import OneClickUpgrade
++        self.a=self.__class__.a;self.c=self.a.vehicle.firmware;self.v=self.a.vehicle.versions
++        self.old_clock=self.v.clock;self.v.clock=lambda:101.
++        self.a.ser=SimpleNamespace(is_open=True)
++        self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
++        self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009)
++        self.c.flow.install_baseline=dict(boot=12,imu_boot=13);self.c.flow.wait_started=100.
++        self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0)
++
++    def tearDown(self):
++        self.a.ser=None;self.v.clock=self.old_clock;self.v.reset(False)
++        self.c.flow.phase='idle';self.c.render('idle','test finished')
++
++    def report(self, p=None):
++        with patch.object(self.v,'send',return_value=199):self.v.reset(True);self.v.tick(True)
++        self.assertTrue(self.v.receive(0xA1,199,protocol(boot=14,imu_boot=15) if p is None else p,
++                                     ('device_versions',self.v.generation),101.))
++
++    def verify(self):
++        with patch('firmware_update.time.perf_counter',return_value=101.):self.c.verify_install()
++
++    def bad_reports(self):
++        for offset,value in ((2,2),(3,1),(7,3),(60,3)):
++            p=bytearray(protocol(boot=14,imu_boot=15));p[offset]=value
++            yield bytes(p)
++        p=bytearray(protocol(boot=14,imu_boot=15));struct.pack_into('<H',p,46,255);yield bytes(p)
++        for bit in range(7):
++            p=bytearray(protocol(boot=14,imu_boot=15));struct.pack_into('<I',p,8,0x3ff & ~(1<<bit));yield bytes(p)
++
++    def test_report_parser_checks_all_gateway_requirements(self):
++        for p in self.bad_reports():
++            self.report(p);self.assertIs(self.v.info['f407_compatible'],False)
++            self.assertFalse(self.v.info['imu_valid'])
++        self.report();self.assertIs(self.v.info['f407_compatible'],True)
++
++    def test_pose_page_and_inventory_share_production_predicate(self):
++        for p in [*self.bad_reports(),protocol(boot=14)]:
++            self.report(p)
++            self.a.handle_f407_system_response(None,p,('f407_system',1))
++            self.assertEqual(self.a.f407_protocol_compatible,self.v.info['f407_compatible'])
++
++    def test_incompatible_new_boot_keeps_both_burn_buttons_locked(self):
++        for p in self.bad_reports():
++            self.c.flow.phase='submitted';self.report(p);self.verify()
++            self.assertEqual(self.c.flow.phase,'submitted');self.assertTrue(self.c.flow.busy)
++            self.c.render('submitted','test')
++            for panel in (self.a.firmware_panel,self.a.vehicle.flash_panel):
++                self.assertEqual(str(panel.burn_button['state']),'disabled')
++                self.assertEqual(str(panel.read_button['state']),'normal')
++            self.assertFalse(self.a.vehicle.unlocked.get());self.assertFalse(self.a.motor_armed.get())
++        self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
++
++    def test_missing_or_non_boolean_compatibility_cannot_unlock(self):
++        for value in (None,False,1,'true'):
++            self.report();self.v.info['f407_compatible']=value
++            self.c.flow.phase='unknown';self.verify();self.assertTrue(self.c.flow.busy)
++        self.report();self.v.info.pop('f407_compatible');self.verify();self.assertTrue(self.c.flow.busy)
++
++    def test_gateway_install_does_not_require_online_imu(self):
++        self.report(protocol(boot=14,imu_boot=0,valid=0,compatible=0))
++        self.assertFalse(self.v.info['imu_valid']);self.verify()
++        self.assertEqual(self.c.flow.phase,'complete')
++
++    def test_compatibility_does_not_replace_boot_build_or_metadata(self):
++        for change in ({'boot':12},{'build':7},{'at':99.}):
++            self.c.flow.phase='submitted';self.report();self.v.info.update(change);self.verify()
++            self.assertTrue(self.c.flow.busy)
++        for change in ({'state':5},{'current':7},{'pending':7},{'at':99.}):
++            self.report();old=self.c.boot_status.copy();self.c.boot_status.update(change)
++            self.verify();self.assertTrue(self.c.flow.busy);self.c.boot_status=old
++
++    def test_incompatible_gateway_cannot_confirm_imu_install(self):
++        self.c.flow.package['target']=1
++        p=next(self.bad_reports());self.report(p);self.verify()
++        self.assertTrue(self.c.flow.busy)
++        self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
++
++    def test_untrusted_gateway_version_is_explicit_and_imu_hidden(self):
++        self.report(next(self.bad_reports()));text=self.v.text(True)
++        self.assertIn('协议不兼容，仅版本回报',text);self.assertNotIn('103-1：1.1.8',text)
++        self.report();self.assertIn('（设备回报）',self.v.text(True))
++
++
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index afa3161..ec256ce 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -451 +451 @@ class ConsolidatedPanelTests(unittest.TestCase):
+-        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7)
++        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7,f407_compatible=True)
+diff --git a/docs/audit/replay/run_audit.py b/docs/audit/replay/run_audit.py
+index 3ae8fbf..33ed620 100644
+--- a/docs/audit/replay/run_audit.py
++++ b/docs/audit/replay/run_audit.py
+@@ -11,0 +12 @@ import queue
++import stat
+@@ -13 +14 @@ import queue
+-ROOT = Path(__file__).resolve().parents[3]
++ROOT = Path(__file__).parents[3]
+@@ -69,0 +71,27 @@ def run_command(label, argv, out, env, logs, timeout=180):
++def unresolved_absolute(path):
++    path = Path(path)
++    return path if path.is_absolute() else Path.cwd() / path
++
++
++def reject_reparse_chain(path):
++    # 不先resolve/abspath：保留原路径、父级和“..”，在创建任何目录前检查。
++    for entry in reversed((path, *path.parents)):
++        try: attrs = entry.lstat()
++        except FileNotFoundError: continue
++        if stat.S_ISLNK(attrs.st_mode) or getattr(attrs, 'st_file_attributes', 0) & 0x400:
++            raise ValueError('reparse point in replay path: ' + str(entry))
++
++
++def prepare_output(raw):
++    root_path = unresolved_absolute(ROOT)
++    reject_reparse_chain(root_path)
++    if not root_path.is_dir(): raise ValueError('replay root is not a directory')
++    path = unresolved_absolute(raw)
++    reject_reparse_chain(path)
++    root, out = root_path.resolve(), path.resolve()
++    if not out.is_relative_to(root / 'validation_runs') or out == root / 'validation_runs' or out.exists():
++        raise ValueError('out must be a fresh path under this checkout validation_runs')
++    out.mkdir(parents=True)
++    return out
++
++
+@@ -79,4 +107 @@ def main():
+-    out = Path(a.out).resolve()
+-    if not out.is_relative_to((ROOT / 'validation_runs').resolve()) or out.exists():
+-        raise ValueError('out must be a fresh path under this checkout validation_runs')
+-    out.mkdir(parents=True)
++    out = prepare_output(a.out)
+diff --git a/docs/audit/replay/test_run_audit.py b/docs/audit/replay/test_run_audit.py
+index e9199eb..e090563 100644
+--- a/docs/audit/replay/test_run_audit.py
++++ b/docs/audit/replay/test_run_audit.py
+@@ -39,0 +40,76 @@ class ReplayTests(unittest.TestCase):
++class ReplayOutputPathTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp=tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs')
++        self.addCleanup(self.tmp.cleanup);self.base=Path(self.tmp.name)
++        self.root=self.base/'checkout';self.root.mkdir()
++        self.external=self.base/'outside_checkout';self.external.mkdir()
++        self.patch=patch.object(audit,'ROOT',self.root);self.patch.start();self.addCleanup(self.patch.stop)
++
++    def junction(self, link, target):
++        import contextlib
++        @contextlib.contextmanager
++        def fixture():
++            if os.name!='nt':self.skipTest('Windows junction integration')
++            cp=subprocess.run(['cmd','/c','mklink','/J',str(link),str(target)],capture_output=True)
++            self.assertEqual(cp.returncode,0,cp.stdout+cp.stderr)
++            try:yield link
++            finally:os.rmdir(link)  # 只移除已知junction自身，不递归操作目标。
++        return fixture()
++
++    def rejected(self, out):
++        before=sorted(p.relative_to(self.external).as_posix() for p in self.external.rglob('*'))
++        with self.assertRaisesRegex(ValueError,'reparse point'):audit.prepare_output(out)
++        self.assertEqual(before,sorted(p.relative_to(self.external).as_posix() for p in self.external.rglob('*')))
++
++    def test_validation_parent_junction_rejected_before_any_write(self):
++        with self.junction(self.root/'validation_runs',self.external) as link:self.rejected(link/'case')
++
++    def test_nested_output_parent_junction_rejected(self):
++        v=self.root/'validation_runs';v.mkdir()
++        with self.junction(v/'alias',self.external) as link:self.rejected(link/'case')
++
++    def test_output_itself_junction_rejected(self):
++        v=self.root/'validation_runs';v.mkdir()
++        with self.junction(v/'case',self.external) as link:self.rejected(link)
++
++    def test_root_junction_preserved_and_rejected(self):
++        with self.junction(self.base/'alias_root',self.root) as link:
++            with patch.object(audit,'ROOT',link):self.rejected(link/'validation_runs/case')
++        self.assertFalse((self.root/'validation_runs').exists())
++
++    def test_relative_output_parent_cannot_hide_junction(self):
++        with self.junction(self.root/'validation_runs',self.external) as link:
++            relative=link.relative_to(Path.cwd())/'case';self.rejected(relative)
++
++    def test_dot_dot_cannot_erase_alias_before_check(self):
++        v=self.root/'validation_runs';v.mkdir()
++        with self.junction(v/'alias',self.external) as link:self.rejected(link/'..'/'case')
++
++    def test_normal_new_nested_output_allowed(self):
++        out=self.root/'validation_runs/deep/case'
++        self.assertEqual(audit.prepare_output(out),out.resolve());self.assertTrue(out.is_dir())
++
++    def test_existing_outside_and_bare_parent_rejected(self):
++        parent=self.root/'validation_runs';parent.mkdir();existing=parent/'case';existing.mkdir()
++        for out in (existing,self.external/'case',parent):
++            with self.assertRaisesRegex(ValueError,'fresh path'):audit.prepare_output(out)
++        self.assertFalse((self.external/'case').exists())
++
++    def test_main_rejects_before_unpack_or_subprocess(self):
++        with self.junction(self.root/'validation_runs',self.external) as link:
++            argv=['run_audit.py','--round','20261011','--out',str(link/'case'),'--skip-browser']
++            with patch.object(sys,'argv',argv),patch.object(audit,'unpack') as unpack,patch.object(audit,'run_command') as run:
++                with self.assertRaisesRegex(ValueError,'reparse point'):audit.main()
++            unpack.assert_not_called();run.assert_not_called();self.assertEqual(list(self.external.iterdir()),[])
++
++    def test_real_cli_preserves_default_root_junction(self):
++        import shutil
++        script=self.root/'docs/audit/replay/run_audit.py';script.parent.mkdir(parents=True)
++        shutil.copyfile(Path(__file__).with_name('run_audit.py'),script)
++        with self.junction(self.base/'alias_root',self.root) as link:
++            cp=subprocess.run([sys.executable,'-B','-X','utf8',str(link/'docs/audit/replay/run_audit.py'),
++                               '--round','20261011','--out',str(link/'validation_runs/case'),'--skip-browser'],capture_output=True,text=True)
++            self.assertEqual(cp.returncode,1);self.assertIn('reparse point',cp.stderr)
++        self.assertFalse((self.root/'validation_runs').exists())
++
++

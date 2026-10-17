@@ -448,7 +448,7 @@ class ConsolidatedPanelTests(unittest.TestCase):
         self.c.flow.install_baseline=dict(boot=11,imu_boot=21)
         self.c.flow.wait_started=100
         self.c.flow.phase='submitted'
-        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7)
+        self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7,f407_compatible=True)
 
     def test_wait_keeps_read_available_but_burn_and_mode_disabled(self):
         self.wait_fixture();self.c.render('submitted','wait')

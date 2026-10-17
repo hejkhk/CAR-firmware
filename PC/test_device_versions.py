@@ -11,6 +11,8 @@ from pc_vqf_module import App
 def protocol(boot=12, imu_boot=13, valid=1, compatible=1):
     p = bytearray(64); p[:8] = bytes([0, 1, 1, 4, 0, 10, 5, 2])
     struct.pack_into('<IQQ', p, 12, 20261009, boot, imu_boot)
+    struct.pack_into('<I', p, 8, 0x3ff)
+    struct.pack_into('<H', p, 46, 256); p[60] = 2
     p[34:37] = bytes([1, 1, 8]); p[38] = valid; p[61] = compatible
     struct.pack_into('<I', p, 52, 20261009)
     return bytes(p)
@@ -287,6 +289,94 @@ class InstallCompatibilityTests(unittest.TestCase):
         finally:
             a.ser = None; v.clock = old_clock; v.reset(False)
             c.flow = OneClickUpgrade(a.vehicle.session, c.render, c.clear_motion)
+
+
+class GatewayInstallCompatibilityTests(unittest.TestCase):
+    setUpClass = classmethod(IntegrationTests.setUpClass.__func__)
+    tearDownClass = classmethod(IntegrationTests.tearDownClass.__func__)
+
+    def setUp(self):
+        from firmware_update import OneClickUpgrade
+        self.a=self.__class__.a;self.c=self.a.vehicle.firmware;self.v=self.a.vehicle.versions
+        self.old_clock=self.v.clock;self.v.clock=lambda:101.
+        self.a.ser=SimpleNamespace(is_open=True)
+        self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
+        self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009)
+        self.c.flow.install_baseline=dict(boot=12,imu_boot=13);self.c.flow.wait_started=100.
+        self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0)
+
+    def tearDown(self):
+        self.a.ser=None;self.v.clock=self.old_clock;self.v.reset(False)
+        self.c.flow.phase='idle';self.c.render('idle','test finished')
+
+    def report(self, p=None):
+        with patch.object(self.v,'send',return_value=199):self.v.reset(True);self.v.tick(True)
+        self.assertTrue(self.v.receive(0xA1,199,protocol(boot=14,imu_boot=15) if p is None else p,
+                                     ('device_versions',self.v.generation),101.))
+
+    def verify(self):
+        with patch('firmware_update.time.perf_counter',return_value=101.):self.c.verify_install()
+
+    def bad_reports(self):
+        for offset,value in ((2,2),(3,1),(7,3),(60,3)):
+            p=bytearray(protocol(boot=14,imu_boot=15));p[offset]=value
+            yield bytes(p)
+        p=bytearray(protocol(boot=14,imu_boot=15));struct.pack_into('<H',p,46,255);yield bytes(p)
+        for bit in range(7):
+            p=bytearray(protocol(boot=14,imu_boot=15));struct.pack_into('<I',p,8,0x3ff & ~(1<<bit));yield bytes(p)
+
+    def test_report_parser_checks_all_gateway_requirements(self):
+        for p in self.bad_reports():
+            self.report(p);self.assertIs(self.v.info['f407_compatible'],False)
+            self.assertFalse(self.v.info['imu_valid'])
+        self.report();self.assertIs(self.v.info['f407_compatible'],True)
+
+    def test_pose_page_and_inventory_share_production_predicate(self):
+        for p in [*self.bad_reports(),protocol(boot=14)]:
+            self.report(p)
+            self.a.handle_f407_system_response(None,p,('f407_system',1))
+            self.assertEqual(self.a.f407_protocol_compatible,self.v.info['f407_compatible'])
+
+    def test_incompatible_new_boot_keeps_both_burn_buttons_locked(self):
+        for p in self.bad_reports():
+            self.c.flow.phase='submitted';self.report(p);self.verify()
+            self.assertEqual(self.c.flow.phase,'submitted');self.assertTrue(self.c.flow.busy)
+            self.c.render('submitted','test')
+            for panel in (self.a.firmware_panel,self.a.vehicle.flash_panel):
+                self.assertEqual(str(panel.burn_button['state']),'disabled')
+                self.assertEqual(str(panel.read_button['state']),'normal')
+            self.assertFalse(self.a.vehicle.unlocked.get());self.assertFalse(self.a.motor_armed.get())
+        self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
+
+    def test_missing_or_non_boolean_compatibility_cannot_unlock(self):
+        for value in (None,False,1,'true'):
+            self.report();self.v.info['f407_compatible']=value
+            self.c.flow.phase='unknown';self.verify();self.assertTrue(self.c.flow.busy)
+        self.report();self.v.info.pop('f407_compatible');self.verify();self.assertTrue(self.c.flow.busy)
+
+    def test_gateway_install_does_not_require_online_imu(self):
+        self.report(protocol(boot=14,imu_boot=0,valid=0,compatible=0))
+        self.assertFalse(self.v.info['imu_valid']);self.verify()
+        self.assertEqual(self.c.flow.phase,'complete')
+
+    def test_compatibility_does_not_replace_boot_build_or_metadata(self):
+        for change in ({'boot':12},{'build':7},{'at':99.}):
+            self.c.flow.phase='submitted';self.report();self.v.info.update(change);self.verify()
+            self.assertTrue(self.c.flow.busy)
+        for change in ({'state':5},{'current':7},{'pending':7},{'at':99.}):
+            self.report();old=self.c.boot_status.copy();self.c.boot_status.update(change)
+            self.verify();self.assertTrue(self.c.flow.busy);self.c.boot_status=old
+
+    def test_incompatible_gateway_cannot_confirm_imu_install(self):
+        self.c.flow.package['target']=1
+        p=next(self.bad_reports());self.report(p);self.verify()
+        self.assertTrue(self.c.flow.busy)
+        self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
+
+    def test_untrusted_gateway_version_is_explicit_and_imu_hidden(self):
+        self.report(next(self.bad_reports()));text=self.v.text(True)
+        self.assertIn('协议不兼容，仅版本回报',text);self.assertNotIn('103-1：1.1.8',text)
+        self.report();self.assertIn('（设备回报）',self.v.text(True))
 
 
 if __name__ == '__main__': unittest.main()

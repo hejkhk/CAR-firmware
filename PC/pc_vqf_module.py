@@ -15,6 +15,7 @@ from serial.tools import list_ports
 
 from jy_calibration import AccelCalibrationDialog, MagCalibrationWindow
 from vehicle_ui import VehicleUI
+from device_versions import f407_protocol_compatible
 from simple_ui import SimpleHome
 from vehicle_protocol import response_matches as vehicle_response_matches
 
@@ -2791,12 +2792,8 @@ class App(tk.Tk):
             self.f407_recovery_diag_supported = bool(
                 capabilities & F407_CAP_UART_RECOVERY_DIAG
             )
-            self.f407_protocol_compatible = (
-                proto_major == 1 and proto_minor >= 2 and p3_schema == 2 and
-                p3_len == F407_P3_PAYLOAD_LENGTH and diag_schema == 2 and
-                f407_boot != 0 and
-                (capabilities & F407_REQUIRED_CAPABILITIES) ==
-                F407_REQUIRED_CAPABILITIES
+            self.f407_protocol_compatible = f407_protocol_compatible(
+                p, F407_REQUIRED_CAPABILITIES, F407_P3_PAYLOAD_LENGTH
             )
             self.f103_protocol_compatible = (
                 bool(f103_info_valid) and bool(f103_compatible) and

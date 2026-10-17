@@ -1,0 +1,538 @@
+Changed branch: codex/consolidated-review-20261016
+Changed fields: DeviceVersions.info f407_compatible/imu_valid; shared f407_protocol_compatible; FirmwareController.verify_install target0; replay.prepare_output/reject_reparse_chain
+Original SHA256: {
+  "PC/device_versions.py": "3d45b7c67e6520d36c57dabba08248937eac3c03b2f8f2f031125950ebecee26",
+  "PC/firmware_update.py": "289ce24fe8349929374d8a73857b05ea89041203820c3d44446aba1b586d14d9",
+  "PC/pc_vqf_module.py": "472c93859fcccf987ceb4ac4e20892994a3df0b5d2a8c76ef6aab5b670d88f15",
+  "PC/test_device_versions.py": "0f63a55880b3e269511c8b00d1f8bb8e0589a3c3b5c620b37a6068ab4b3b4eac",
+  "PC/test_firmware_update.py": "c1c82fbfe0627b2da08d7904fad6aec2e288aafded5bdacb68fb48a76b33ce33",
+  "docs/audit/replay/run_audit.py": "66c1d19fb9e7802d533fa1fd373d223adb0f83201976bb360e6670b20b4a5d79",
+  "docs/audit/replay/test_run_audit.py": "a3e4f57db8cb7837e7c32f164e56a2b1780d143c388dcd5e0b0ea446125ff94a"
+}
+Rollback restores: seven originals; PC282/replay3; incompatible F407 marked complete and junction writes outside fixture root. Active source retains fixes.
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\MODIFIED_FILE.py
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\DIFF_FILE.patch
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\VERIFICATION.txt
+ARTIFACT: C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\ROLLBACK.sh
+
+BASELINE_GATEWAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_gateway.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+[{"burn_lock": false, "case": "major", "complete": true, "received": true}, {"burn_lock": false, "case": "minor", "complete": true, "received": true}, {"burn_lock": false, "case": "p3_schema", "complete": true, "received": true}, {"burn_lock": false, "case": "p3_length", "complete": true, "received": true}, {"burn_lock": false, "case": "diag_schema", "complete": true, "received": true}, {"burn_lock": false, "case": "capabilities", "complete": true, "received": true}, {"burn_lock": false, "case": "compatible", "complete": true, "received": true}]
+BASELINE_GATEWAY_COMPATIBILITY_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_REPLAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_replay.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\baseline baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"evidence_written_outside_checkout": true, "output_created_outside_checkout": true, "rejected_before_write": false}
+BASELINE_REPLAY_OUTPUT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\baseline
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..........................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 282 tests in 15.991s
+
+OK
+
+EXIT_STATUS: 0
+
+BASELINE_REPLAY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/replay -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\baseline
+INPUT: repaired baseline fixture: ignored validation_runs explicitly created; production code unchanged; offline
+STDOUT (literal):
+real_timeout exit 124
+missing exit 127
+timeout exit 124
+
+STDERR (literal):
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.514s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_GATEWAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_gateway.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+[{"burn_lock": true, "case": "major", "complete": false, "received": true}, {"burn_lock": true, "case": "minor", "complete": false, "received": true}, {"burn_lock": true, "case": "p3_schema", "complete": false, "received": true}, {"burn_lock": true, "case": "p3_length", "complete": false, "received": true}, {"burn_lock": true, "case": "diag_schema", "complete": false, "received": true}, {"burn_lock": true, "case": "capabilities", "complete": false, "received": true}, {"burn_lock": false, "case": "compatible", "complete": true, "received": true}]
+MODIFIED_GATEWAY_COMPATIBILITY_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_REPLAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_replay.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"evidence_written_outside_checkout": false, "output_created_outside_checkout": false, "rejected_before_write": true}
+MODIFIED_REPLAY_OUTPUT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 290 tests in 15.936s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_REPLAY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/replay -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+real_timeout exit 124
+missing exit 127
+timeout exit 124
+
+STDERR (literal):
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.742s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\F407Project
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_wknartba\103wit
+LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_y9ih1lky\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_y9ih1lky\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_x49fxfn7_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_zuqmxg9e_alias
+
+STDERR (literal):
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 0.923s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_GATEWAY_PROBE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_gateway.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+[{"burn_lock": true, "case": "major", "complete": false, "received": true}, {"burn_lock": true, "case": "minor", "complete": false, "received": true}, {"burn_lock": true, "case": "p3_schema", "complete": false, "received": true}, {"burn_lock": true, "case": "p3_length", "complete": false, "received": true}, {"burn_lock": true, "case": "diag_schema", "complete": false, "received": true}, {"burn_lock": true, "case": "capabilities", "complete": false, "received": true}, {"burn_lock": false, "case": "compatible", "complete": true, "received": true}]
+MODIFIED_GATEWAY_COMPATIBILITY_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_REPLAY_PROBE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_replay.py C:\Users\Administrator\Desktop\407 modified
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"evidence_written_outside_checkout": false, "output_created_outside_checkout": false, "rejected_before_write": true}
+MODIFIED_REPLAY_OUTPUT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+MODIFIED_PC_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 290 tests in 16.669s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_REPLAY_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/replay -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+real_timeout exit 124
+missing exit 127
+timeout exit 124
+
+STDERR (literal):
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.718s
+
+OK
+
+EXIT_STATUS: 0
+
+MODIFIED_LAYOUT_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-workspace-tidy -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\103wit
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\103arm
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\docs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\PC
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\tools
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2ui_p0_4\F407Project
+LAYOUT PASS: 13 root entries; active projects and root documents present; no scattered legacy objects
+LAYOUT FAIL: missing active directory: PC
+LAYOUT FAIL: unorganized root objects: old.zip
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_dosgp__l\archive
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_dosgp__l\validation_runs
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_2fo_zc_v_alias
+LAYOUT FAIL: reparse point: C:\Users\Administrator\Desktop\407\validation_runs\tidy_case_1dddff88_alias
+
+STDERR (literal):
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 1.067s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK_COMMAND
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\rollback_copy C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+ROLLBACK_RESTORED 7 PC/AUDIT FILES; BASELINE_HASHES_MATCH; ACTIVE_SOURCE_UNCHANGED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_GATEWAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_gateway.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+[{"burn_lock": false, "case": "major", "complete": true, "received": true}, {"burn_lock": false, "case": "minor", "complete": true, "received": true}, {"burn_lock": false, "case": "p3_schema", "complete": true, "received": true}, {"burn_lock": false, "case": "p3_length", "complete": true, "received": true}, {"burn_lock": false, "case": "diag_schema", "complete": true, "received": true}, {"burn_lock": false, "case": "capabilities", "complete": true, "received": true}, {"burn_lock": false, "case": "compatible", "complete": true, "received": true}]
+BASELINE_GATEWAY_COMPATIBILITY_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_REPLAY_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-pr16-gateway-compat-replay\probe_replay.py C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\rollback_copy baseline
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"evidence_written_outside_checkout": true, "output_created_outside_checkout": true, "rejected_before_write": false}
+BASELINE_REPLAY_OUTPUT_BEHAVIOR_CONFIRMED
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\rollback_copy
+INPUT: repaired rollback fixture includes original release artifacts required by existing tests; restored original source hashes unchanged; offline
+STDOUT (literal):
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+
+STDERR (literal):
+..........................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 282 tests in 31.660s
+
+OK
+
+EXIT_STATUS: 0
+
+ROLLBACK_REPLAY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/replay -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\rollback_copy
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+real_timeout exit 124
+missing exit 127
+timeout exit 124
+
+STDERR (literal):
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.515s
+
+OK
+
+EXIT_STATUS: 0
+
+CLEAN_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\clean
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3372 APP_BYTES 62180 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50364 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\clean --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\full_regressions
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\clean
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 16 FAILURES 0
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+CLEAN_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\clean
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+F407 VERSION 20261009 APP_BYTES 62180 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261009 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261009 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+REPLAY_FULL_20261011
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/replay/run_audit.py --round 20261011 --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\replay_20261011 --node C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe --playwright C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\playwright --browser "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+supplied exit 0
+backend exit 0
+backend_optimized exit 0
+browser exit 0
+REPLAY 20261011 PASS FULL_BROWSER PINNED_SOURCE NO_DEVICE_IO
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+REPLAY_FULL_20261013
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/replay/run_audit.py --round 20261013 --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\replay_20261013 --node C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe --playwright C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules\playwright --browser "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+supplied exit 0
+backend exit 0
+backend_optimized exit 0
+browser exit 0
+REPLAY 20261013 PASS FULL_BROWSER PINNED_SOURCE NO_DEVICE_IO
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+REPLAY_SKIP
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/replay/run_audit.py --round 20261011 --out C:\Users\Administrator\Desktop\407\validation_runs\pr16_gateway_compat_replay_20261017\replay_skip --skip-browser
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+supplied exit 0
+backend exit 0
+backend_optimized exit 0
+REPLAY 20261011 PASS PYTHON_ONLY_BROWSER_SKIPPED PINNED_SOURCE NO_DEVICE_IO
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_TESTS[]
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 5.553s
+
+OK
+
+EXIT_STATUS: 0
+
+HANDOFF_CHECK['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 docs/audit/20261011-web-handoff/check_handoff.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 25, "local_links": 20, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+HANDOFF_TESTS['-OO']
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest discover -s docs/audit/20261011-web-handoff -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+
+STDERR (literal):
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 5.537s
+
+OK
+
+EXIT_STATUS: 0
+
+ACTIVE_LAYOUT_ARCHIVES
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --manifest archive/INDEX.json
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD
+STDOUT (literal):
+LAYOUT PASS: 16 root entries; active projects and root documents present; no scattered legacy objects; archive 40 objects / 22869 files byte-identical
+
+STDERR (literal):
+
+EXIT_STATUS: 0
+
+INITIAL_FIXTURE_FAILURES_PRESERVED (not product fixes):
+{
+  "reason": "Baseline git archive omits ignored validation_runs; original replay tests require it before tempfile creation. Test fixture setup repaired; production code unchanged for this repair.",
+  "executions": [
+    {
+      "label": "BASELINE_REPLAY",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "docs/audit/replay",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline",
+      "input": "offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD",
+      "stdout": "",
+      "stderr": "EEE\n======================================================================\nERROR: test_real_timeout_has_persisted_partial_output (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 28, in test_real_timeout_has_persisted_partial_output\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmpwnolohw2'\n\n======================================================================\nERROR: test_spawn_failure_is_not_pass (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 35, in test_spawn_failure_is_not_pass\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmp_3_9ce8v'\n\n======================================================================\nERROR: test_timeout_retains_argv_partial_bytes_and_exit (test_run_audit.ReplayTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\baseline\\docs\\audit\\replay\\test_run_audit.py\", line 17, in test_timeout_retains_argv_partial_bytes_and_exit\n    with tempfile.TemporaryDirectory(dir=audit.ROOT/'validation_runs') as tmp:\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 835, in __init__\n    self.name = mkdtemp(suffix, prefix, dir)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\tempfile.py\", line 384, in mkdtemp\n    _os.mkdir(file, 0o700)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\pr16_gateway_compat_replay_20261017\\\\baseline\\\\validation_runs\\\\tmp1zowamru'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (errors=3)\n",
+      "exit_status": 1
+    },
+    {
+      "label": "ROLLBACK_PC",
+      "argv": [
+        "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "PC",
+        "-p",
+        "test_*.py"
+      ],
+      "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy",
+      "input": "offline: new F407 boot and expected build/metadata with protocol mutations; real Windows junction replay fixtures; no physical COM/SWD",
+      "stdout": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n",
+      "stderr": "...............................................................E....................................................F.....................................................................................................................................................................\n======================================================================\nERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\test_firmware_update.py\", line 46, in test_real_bundled_files_are_valid_not_just_named_bin\n    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\firmware_update.py\", line 23, in read_image\n    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')\nValueError: 请选择存在的 OTA.bin 文件，不是文件夹。\n\n======================================================================\nFAIL: test_confirm_once_auto_detects_target_and_version (test_firmware_update.PanelTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr16_gateway_compat_replay_20261017\\rollback_copy\\PC\\test_firmware_update.py\", line 360, in test_confirm_once_auto_detects_target_and_version\n    ask.assert_called_once();begin.assert_called_once()\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\unittest\\mock.py\", line 908, in assert_called_once\n    raise AssertionError(msg)\nAssertionError: Expected 'askyesno' to have been called once. Called 0 times.\n\n----------------------------------------------------------------------\nRan 282 tests in 14.458s\n\nFAILED (failures=1, errors=1)\n",
+      "exit_status": 1
+    }
+  ],
+  "rollback_repair": "Partial rollback fixture omitted committed release packages required by two existing PC tests. Extract original committed release subtree; no code assertions changed."
+}

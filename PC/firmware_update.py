@@ -454,7 +454,9 @@ class FirmwareController:
                      info['imu_boot'] != baseline['imu_boot'] and info['imu_build'] == version)
         elif target == 0:
             boot = self.boot_status
-            valid = (baseline.get('boot', 0) and info['boot'] != baseline['boot'] and info['build'] == version and
+            # 目标构建号/新boot不能替代协议兼容；不兼容时继续保持烧录等待锁。
+            valid = (info.get('f407_compatible') is True and baseline.get('boot', 0) and
+                     info['boot'] != baseline['boot'] and info['build'] == version and
                      boot is not None and flow.wait_started <= boot['at'] <= now and now-boot['at'] <= 3 and
                      boot['state'] == 0 and boot['current'] == version and boot['pending'] == 0)
         else:

@@ -9,8 +9,9 @@ import sys
 import zipfile
 import threading
 import queue
+import stat
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).parents[3]
 AUDIT = ROOT / 'docs/audit'
 
 
@@ -67,6 +68,33 @@ def run_command(label, argv, out, env, logs, timeout=180):
     return row
 
 
+def unresolved_absolute(path):
+    path = Path(path)
+    return path if path.is_absolute() else Path.cwd() / path
+
+
+def reject_reparse_chain(path):
+    # 不先resolve/abspath：保留原路径、父级和“..”，在创建任何目录前检查。
+    for entry in reversed((path, *path.parents)):
+        try: attrs = entry.lstat()
+        except FileNotFoundError: continue
+        if stat.S_ISLNK(attrs.st_mode) or getattr(attrs, 'st_file_attributes', 0) & 0x400:
+            raise ValueError('reparse point in replay path: ' + str(entry))
+
+
+def prepare_output(raw):
+    root_path = unresolved_absolute(ROOT)
+    reject_reparse_chain(root_path)
+    if not root_path.is_dir(): raise ValueError('replay root is not a directory')
+    path = unresolved_absolute(raw)
+    reject_reparse_chain(path)
+    root, out = root_path.resolve(), path.resolve()
+    if not out.is_relative_to(root / 'validation_runs') or out == root / 'validation_runs' or out.exists():
+        raise ValueError('out must be a fresh path under this checkout validation_runs')
+    out.mkdir(parents=True)
+    return out
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--round', choices=['20261011', '20261013'], required=True)
@@ -76,10 +104,7 @@ def main():
     p.add_argument('--browser')
     p.add_argument('--skip-browser', action='store_true')
     a = p.parse_args()
-    out = Path(a.out).resolve()
-    if not out.is_relative_to((ROOT / 'validation_runs').resolve()) or out.exists():
-        raise ValueError('out must be a fresh path under this checkout validation_runs')
-    out.mkdir(parents=True)
+    out = prepare_output(a.out)
     date = '20261011-web-full' if a.round == '20261011' else '20261013-web-recheck'
     public = AUDIT / date
     source = unpack(date, out / 'sample')
