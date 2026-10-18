@@ -110,6 +110,7 @@ class CodecTests(unittest.TestCase):
             good=bytearray(size);good[1]=sub
             if sub==1:good[:]=status()
             if sub==0x50:good[2]=1
+            if sub==0x15:good[2]=1
             with self.subTest(sub=sub):
                 self.assertTrue(p.response_matches(0xC0,good,req))
                 self.assertFalse(p.response_matches(0xC0,good+b'\0',req))
@@ -176,7 +177,7 @@ class InboxTests(unittest.TestCase):
             for reg in range(256):
                 raw=bytearray(20);raw[0]=topic;raw[15]=reg
                 inbox.offer(1,1,raw)
-        self.assertLessEqual(len(inbox.latest),8)
+        self.assertLessEqual(len(inbox.latest),9)
     def test_latest_values_are_bounded_and_registers_separate(self):
         inbox=TelemetryInbox()
         for n in range(1000):inbox.offer(1,n,bytes([1,1,0,0])+bytes(52))

@@ -1,0 +1,13 @@
+E...................
+======================================================================
+ERROR: test_calibration_normal_denied_debug_allowed (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 170, in test_calibration_normal_denied_debug_allowed
+    with self.assertRaises(ValueError):self.v.legacy_guard(0x10,b'\x03\x50\x01\0\0',None)
+TypeError: VehicleUI.legacy_guard() takes 3 positional arguments but 4 were given
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.287s
+
+FAILED (errors=1)

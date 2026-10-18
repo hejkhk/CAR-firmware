@@ -64,13 +64,13 @@ class VehicleSession:
             del self.jobs[seq]
             self.forget(seq)
             error = '响应超时/接收队列过期；执行状态未知，不自动重发'
-            if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
                 self.halt(error, send_stop=True)
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
             return False
         # 按接收时刻判断事务及时性，但旧心跳不能复活已经到期的运动租约。
-        if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+        if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
             self.forget(seq)
             error = '运行上限/界面停顿/状态过期；旧控制回复不续跑'
             if job[2]: job[2](None, error)
@@ -95,7 +95,7 @@ class VehicleSession:
             self.status, self.status_at = status, received_at
             if status['fatal'] or status['motion_flags'] & 2:
                 self.halt('F407 故障/运动锁定', send_stop=True)
-        if error and sub in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+        if error and sub in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
             self.halt(error, send_stop=True)
         if job[2]: job[2](p, error)
         self.event('response', (sub, p, error))
@@ -135,7 +135,7 @@ class VehicleSession:
         self.lease_until = 0
         self.lease_source = None
         for seq, job in list(self.jobs.items()):
-            if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
                 self.jobs.pop(seq, None)
                 self.forget(seq)
         self.event('halt', reason)
@@ -173,7 +173,7 @@ class VehicleSession:
             if self.receipt_clock() > job[5]:
                 del self.jobs[seq]
                 self.forget(seq)
-                if job[0][0] in (5, 0x11, 0x12, 0x22, 0x23, 0x25):
+                if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
                     self.halt('控制响应超时', send_stop=True)
                 if job[2]: job[2](None, '响应超时；执行状态未知，不自动重发')
                 self.event('timeout', job[0][0])

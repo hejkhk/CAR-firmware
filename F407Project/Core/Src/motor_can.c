@@ -541,14 +541,14 @@ MotorCAN_Result_t MotorCAN_SetCommandEcho(const uint8_t *addresses,
                                           uint8_t count, bool enabled)
 {
     return MotorCAN_QueueSimpleGroup(addresses, count, MOTOR_FCT_SET_CMD_ECHO,
-                                     true, enabled ? 1u : 0u);
+                                     true, enabled ? 0u : 1u);
 }
 
 MotorCAN_Result_t MotorCAN_EnableMotors(const uint8_t *addresses,
                                         uint8_t count, bool enabled)
 {
     return MotorCAN_QueueSimpleGroup(addresses, count, MOTOR_FCT_MOTOR_ENABLE,
-                                     true, enabled ? 1u : 0u);
+                                     true, enabled ? 0u : 1u);
 }
 
 MotorCAN_Result_t MotorCAN_ClearStates(const uint8_t *addresses, uint8_t count)

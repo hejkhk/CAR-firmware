@@ -1,0 +1,5 @@
+REOPENED C:\Users\Administrator\Desktop\407\docs\audit\20261018-normal-debug-drive\MODIFIED_FILE.json SHA256 3b22a08fc0165b0877f24f5562a43cbfac5f972e76f0929aa00b1a7cff1433a7
+REOPENED C:\Users\Administrator\Desktop\407\docs\audit\20261018-normal-debug-drive\DIFF_FILE.patch SHA256 2e424aac2f6bae418c4694f69056406aad13d713fdb248879bd5455f522e22b5
+REOPENED C:\Users\Administrator\Desktop\407\docs\audit\20261018-normal-debug-drive\VERIFICATION.txt SHA256 2d4625b4a0e026e5bd05a4dbbea9704aaa903e6241c5b4056649ce987fa499be
+REOPENED C:\Users\Administrator\Desktop\407\docs\audit\20261018-normal-debug-drive\ROLLBACK.sh SHA256 2de6e35776249016f3cfa9d33b59a5dff0b479c785d240a46c1eb5247745b05e
+DRIVE_DELIVERY_PASS source_count=3182 package=2026101801 pc=367 suites=20 rollback_verified=1 hardware_IO=0

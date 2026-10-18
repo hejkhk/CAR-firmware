@@ -20,6 +20,7 @@ tests=[
  ('scanner',['tools/run_review_scanner.py',str(root),str(out/'scanner')]),
  ('release_semantics',['tools/test_release.py']),
  ('publisher',['tools/test_publish_firmware.py']),
+ ('drive_profile',['tools/run_drive_tests.py',str(root),str(out/'drive_profile')]),
  ('optimization_fixes',['tools/run_optimization_tests.py',str(root),str(out/'optimization_fixes')]),
  ('link_boundaries',['tools/run_review_boundaries.py',str(root),str(out/'link_boundaries')]),
  ('stability',['F407Project/Tests/run_stability_review.py',str(root),'20261008']),

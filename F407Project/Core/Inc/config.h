@@ -73,3 +73,7 @@
 #endif
 
 #endif
+
+#ifndef APP_ARM_INTERFACE_ENABLED
+#define APP_ARM_INTERFACE_ENABLED 0
+#endif

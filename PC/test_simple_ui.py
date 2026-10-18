@@ -87,9 +87,9 @@ class SimpleGuiTests(unittest.TestCase):
         app.motor_ui.values['move_rpm'].set('123')
         for _ in range(3):
             app.advanced_ui.set(True); app.set_advanced_ui()
-            self.assertEqual(app.main_tabs.tab(app.vehicle.frame, 'state'), 'normal')
-            app.main_tabs.select(app.vehicle.frame)
-            app.motor_ui.tabs.select(app.motor_ui.advanced_tabs[0])
+            self.assertEqual(app.main_tabs.tab(app.vehicle.frame, 'state'), 'hidden')
+            app.main_tabs.select(app.t_pose)
+            self.assertEqual(app.main_tabs.tab(app.t_motor,'state'),'hidden')
             app.advanced_ui.set(False); app.set_advanced_ui()
             self.assertEqual(app.main_tabs.select(), str(app.t_home))
             self.assertEqual(app.motor_ui.tabs.select(), str(app.motor_ui.basic_tab))

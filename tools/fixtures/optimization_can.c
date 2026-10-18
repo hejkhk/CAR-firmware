@@ -40,6 +40,14 @@ int main(void){
  g_tx_frame_in_flight=1;HAL_CAN_TxMailbox2CompleteCallback(&handle);CHECK(g_tx_frame_in_flight==0);
  g_tx_frame_in_flight=1;HAL_CAN_TxMailbox1AbortCallback(&handle);CHECK(g_tx_frame_in_flight==0);
  g_tx_frame_in_flight=1;HAL_CAN_TxMailbox2AbortCallback(&handle);CHECK(g_tx_frame_in_flight==0);
+ {uint8_t ids[4]={1,2,3,4};unsigned i;
+ g_tx_count=0;g_tx_head=g_tx_tail=0;g_tx_frame_in_flight=0;
+ CHECK(!MotorCAN_SetCommandEcho(ids,4,false));CHECK(g_tx_count==4);
+ for(i=0;i<4;i++){CHECK(g_tx_queue[i].data[1]==i+1);CHECK(g_tx_queue[i].data[2]==0x6f);CHECK(g_tx_queue[i].data[3]==1);}
+ g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_SetCommandEcho(ids,4,true));CHECK(g_tx_queue[0].data[3]==0);
+ g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,true));CHECK(g_tx_queue[0].data[3]==0);
+ g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,false));CHECK(g_tx_queue[0].data[3]==1);
+ }
  return 0;
 }
 HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef *h,uint32_t n){(void)h;(void)n;return HAL_OK;}

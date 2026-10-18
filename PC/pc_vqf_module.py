@@ -704,6 +704,12 @@ class App(tk.Tk):
         self.advanced_ui = tk.BooleanVar(value=False)
         ttk.Checkbutton(tools, text="展开高级调试", variable=self.advanced_ui,
                         command=self.set_advanced_ui).pack(side="left")
+        self.run_mode=tk.StringVar(value='NORMAL')
+        self.mode_selector=ttk.Combobox(tools,textvariable=self.run_mode,values=('NORMAL','DEBUG'),state='readonly',width=9)
+        self.mode_selector.pack(side='left',padx=8)
+        self.mode_selector.bind('<<ComboboxSelected>>',self.select_run_mode)
+        self.mode_actual=tk.StringVar(value='未确认模式')
+        ttk.Label(tools,textvariable=self.mode_actual).pack(side='left',padx=4)
         self.show_logs = tk.BooleanVar(value=False)
         ttk.Checkbutton(tools, text="显示通信日志", variable=self.show_logs,
                         command=self.set_log_visible).pack(side="left", padx=15)
@@ -729,20 +735,23 @@ class App(tk.Tk):
         nb.add(self.t_f407, text="姿态 / 时间同步")
         nb.add(self.t_motor, text="四电机常用操作")
         nb.add(self.t_jy, text="高级：陀螺仪配置 / 校准")
-        nb.add(self.t_pose, text="高级：F103 直连姿态")
+        nb.add(self.t_pose, text="高级：WIT/F103 串口直连")
 
         self._jy_ui()
         self._pose_ui()
         self._f407_ui()
         self._motor_ui()
         self.vehicle = VehicleUI(self, nb)
-        nb.tab(self.vehicle.frame, text="高级：整车 / 六轴 / 升级")
+        nb.hide(self.vehicle.frame)  # 保留协议服务，不把六轴/重复升级页面暴露给用户。
         from firmware_update import FirmwarePanel
         self.t_firmware = ttk.Frame(nb)
         nb.insert(3, self.t_firmware, text="固件")
         self.firmware_panel = FirmwarePanel(self.vehicle, self.t_firmware)
         self.motor_ui.attach_vehicle_controls(self.vehicle)
-        self.advanced_pages = (self.t_jy, self.t_pose, self.vehicle.frame)
+        from drive_ui import DriveUI
+        self.t_drive=ttk.Frame(nb);nb.insert(2,self.t_drive,text='小车移动')
+        self.drive_ui=DriveUI(self,self.t_drive)
+        self.advanced_pages = (self.t_pose,)
         self.set_advanced_ui()
         self.home = SimpleHome(self, self.t_home)
         nb.select(self.t_home)
@@ -755,17 +764,52 @@ class App(tk.Tk):
         ttk.Button(lf, text="清空日志", command=self.clear_log).pack(anchor="e", padx=6, pady=(0, 6))
         self.set_log_visible()
 
+    def select_run_mode(self,event=None):
+        if self.vehicle.firmware.flow.busy:
+            self.stop_notice.set('升级期间不可切换模式');self.refresh_profile();return
+        if self.vehicle.session.status is None:
+            self.mode_actual.set('本机直连选择；F407模式未确认')
+            self.set_advanced_ui();return
+        self.vehicle.mode.set(self.run_mode.get())
+        self.vehicle.action(self.vehicle.change_mode)
+        self.refresh_profile()
+
     def set_advanced_ui(self):
-        # 隐藏而非销毁页面；切换布局不发送命令，也不更改当前设备状态。
-        expanded = self.advanced_ui.get()
-        if not expanded and self.main_tabs.select() in tuple(map(str, self.advanced_pages)):
-            self.main_tabs.select(self.t_home)
-        for page in self.advanced_pages:
-            if expanded:
-                self.main_tabs.add(page)
+        self.refresh_profile(force=True)
+
+    def refresh_profile(self,force=False):
+        if 'vehicle' not in self.__dict__:return
+        s=self.vehicle.session.status
+        fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
+        debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
+            s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
+        if fresh:
+            self.mode_actual.set(('NORMAL已确认 · 精简数据','DEBUG已确认 · 完整数据','固件维护中')[s['mode']])
+            if s['mode'] in (0,1) and not self.vehicle.session.transition:self.run_mode.set(('NORMAL','DEBUG')[s['mode']])
+        elif not self.ser or not self.ser.is_open:self.mode_actual.set('未连接 · 模式未确认')
+        else:self.mode_actual.set('主控模式未确认；禁止驾驶')
+        signature=(bool(debug),self.advanced_ui.get())
+        if not force and signature==self.__dict__.get('_profile_signature'):return
+        self._profile_signature=signature
+        show={self.t_pose:self.advanced_ui.get(),self.t_motor:debug,self.t_jy:debug,self.vehicle.frame:False,self.t_debug:debug}
+        for page,visible in show.items():
+            if visible:self.main_tabs.add(page)
             else:
+                if self.main_tabs.select()==str(page):self.main_tabs.select(self.t_home)
                 self.main_tabs.hide(page)
-        self.motor_ui.set_advanced(expanded)
+        self.motor_ui.set_advanced(bool(debug))
+        # NORMAL姿态页只保留姿态与新鲜度；配置/校准控件在DEBUG才展示。
+        for widget in self.__dict__.get('_f407_debug_widgets',[]):
+            if debug:widget.pack(**self._f407_debug_pack[str(widget)])
+            else:widget.pack_forget()
+        def buttons(parent):
+            for child in parent.winfo_children():
+                if child.winfo_class() in ('TButton','Button'):child.configure(state='normal' if debug else 'disabled')
+                buttons(child)
+        buttons(self.t_pose)
+        if not debug:
+            self.pose_running=False;self.jy_live_running=False
+            self.pose_request_pending=False
 
     def set_log_visible(self):
         if self.show_logs.get():
@@ -1107,6 +1151,7 @@ class App(tk.Tk):
             command=lambda: self.f407_control(0)
         ).pack(side="left")
 
+        self._f407_debug_widgets=list(controls.winfo_children())[1:]
         self.f407_status = tk.StringVar(
             value="等待连接；本页读取F407缓存，不直接校准F103"
         )
@@ -1116,6 +1161,7 @@ class App(tk.Tk):
 
         link_box = ttk.LabelFrame(self.t_f407, text="F407接收链路")
         link_box.pack(fill="x", padx=10, pady=(0, 5))
+        self._f407_debug_widgets.append(link_box)
         self.f407_link_text = tk.StringVar(
             value="缓存：--　默认算法：--　当前算法：--　数据年龄：--　时间同步RTT：--"
         )
@@ -1206,6 +1252,8 @@ class App(tk.Tk):
 
         health_box = ttk.LabelFrame(values, text="F103解算与F407接收状态")
         health_box.pack(fill="x", pady=8)
+        self._f407_debug_widgets.extend((gyro_box,health_box))
+        self._f407_debug_pack={str(w):w.pack_info() for w in self._f407_debug_widgets}
         self.f407_health = tk.StringVar(value="等待F407姿态缓存……")
         ttk.Label(
             health_box, textvariable=self.f407_health, justify="left",
@@ -2534,6 +2582,11 @@ class App(tk.Tk):
             generation = self.f407_tick_generation
         if not self.f407_running or generation != self.f407_tick_generation:
             return
+        vehicle=self.__dict__.get('vehicle')
+        if vehicle and vehicle.session.status and vehicle.session.status['mode']==0:
+            age=time.monotonic()-self.__dict__.get('compact_pose_at',0)
+            if age>.25:self.f407_status.set('精简姿态未更新 / 已过期');self.f407_sample_pc_us=None
+            self.after(33,lambda:self.f407_tick(generation));return
         if not self.ser or not self.ser.is_open:
             self.f407_running = False
             self.f407_pps_received_at = 0.0

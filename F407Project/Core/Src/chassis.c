@@ -19,6 +19,18 @@ static float Chassis_Abs(float value)
     return (value < 0.0f) ? -value : value;
 }
 
+/* 顺序固定为左前1、左后2、右后3、右前4；符号是实际驱动DIR，不猜安装方向。 */
+MotorCAN_Result_t Chassis_SetWheelRPM(const float rpm[4],uint8_t acceleration)
+{
+ MotorCAN_SpeedTarget_t target[4];uint8_t i;
+ if(!rpm||acceleration>200u)return MOTOR_CAN_INVALID_ARGUMENT;
+ for(i=0;i<4;i++) {
+  if(!Chassis_SignedRpmValid(rpm[i]))return MOTOR_CAN_INVALID_ARGUMENT;
+  target[i].address=g_motor_addresses[i];target[i].direction=rpm[i]<0?1u:0u;
+  target[i].acceleration=acceleration;target[i].rpm=Chassis_Abs(rpm[i]);
+ }
+ return MotorCAN_QueueSpeedTargets(target,4u);
+}
 void Chassis_Init(void)
 {
     /* Deliberately sends no command: power-up is motion-safe. */

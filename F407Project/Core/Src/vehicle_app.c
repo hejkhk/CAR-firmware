@@ -1,4 +1,5 @@
 #include "vehicle_app.h"
+#include "config.h"
 #include "vehicle_wire.h"
 #include "vehicle_time.h"
 #include "pps_output.h"
@@ -23,7 +24,18 @@ static uint32_t stack_min[6];
 static uint32_t last_control_ms;
 static uint8_t geometry_valid,velocity_active,enable_requested;
 static float wheel_radius,track_width,gear_ratio=8,max_rpm=600;
-static float target_left,target_right;
+static float target_left,target_right,wheel_target[4];
+static uint8_t wheel_control,velocity_dirty,clear_requested,echo_dirty=1;
+static volatile uint8_t ping_active;
+static uint8_t ping_node,ping_phase,scan_node,scan_fn=0x20u,scan_fast,scan_fast_node;
+static uint32_t ping_next,scan_next;
+static uint32_t motor_seen[4];static uint8_t motor_version[4][2],motor_seen_valid[4];
+static uint8_t drive_native(uint8_t address,uint8_t fn,uint8_t has_param,uint8_t value) {
+ uint8_t b[6]={0xC5u,0,0,0,0,0x5Cu},sum;uint8_t size=has_param?6u:5u;
+ b[1]=address;b[2]=fn;if(has_param)b[3]=value;
+ sum=(uint8_t)(b[0]+b[1]+b[2]+(has_param?b[3]:0));b[size-2]=sum;b[size-1]=0x5Cu;
+ return MotorCAN_QueueRawCommand(b,size)==MOTOR_CAN_OK;
+}
 static QueueHandle_t replies,can_samples;
 static StaticQueue_t replies_cb,can_cb;
 static uint8_t replies_mem[8*sizeof(AppReply)],can_mem[32*sizeof(CanSample)];
@@ -55,7 +67,7 @@ uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n) {
 /* 高优先级任务/中断只撤销授权并置停止标记，实际总线停止操作交给各业务任务执行。 */
 void VehicleApp_Stop(void) {
  /* No HAL work here: callable from a high-priority supervisor or USB ISR. */
- stop_latch=1;lease_active=0;velocity_active=0;enable_requested=0;ArmLink_Stop();
+ stop_latch=1;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
 void VehicleApp_Fatal(uint32_t reason) {
@@ -70,7 +82,13 @@ void VehicleApp_Reply(uint8_t seq,const uint8_t *p,uint16_t n) {
  if(xQueueSend(replies,&r,0)!=pdPASS) reply_drops++;
 }
 void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp) {
- CanSample s;if(!(telemetry_mask&4)||mode!=APP_DEBUG) return;
+ CanSample s;
+ /* MotorCAN_Process任务调用；只认带校验和的本次版本回复，不把USB ACK当电机在线。 */
+ if(n==8u&&p[0]==0xC5u&&p[1]>=1u&&p[1]<=4u&&p[2]==0x20u&&p[3]==1u&&p[7]==0x5Cu) {
+  uint8_t k,sum=0;for(k=0;k<6;k++)sum=(uint8_t)(sum+p[k]);
+  if(sum==p[6]) {k=(uint8_t)(p[1]-1u);motor_seen[k]=HAL_GetTick();motor_seen_valid[k]=1;motor_version[k][0]=p[4];motor_version[k][1]=p[5];}
+ }
+ if(!(telemetry_mask&4)||mode!=APP_DEBUG) return;
  s.us=stamp;s.id=id;s.n=n>8?8:n;memset(s.p,0,8);memcpy(s.p,p,s.n);
  if(xQueueSend(can_samples,&s,0)!=pdPASS) telemetry_drops++;
 }
@@ -84,7 +102,7 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
   fn=p[(p[0]==4)?4:8];
   /* Original driver's read commands remain usable in NORMAL. */
   if(fn>=0x20&&fn<=0x3F) return 1;
-  if(fn==0x6F) return 1; /* Legacy Ping opens echo before reading version. */
+  if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
  }
  if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit) return 0;
@@ -102,10 +120,9 @@ static void supervisor(void *arg) {
   vTaskDelayUntil(&wake,pdMS_TO_TICKS(5));
  }
 }
-static void motor_task(void *arg) {
- TickType_t wake=xTaskGetTickCount();uint32_t now,last_bus_off=0;MotorCAN_Diagnostics_t can;(void)arg;
- for(;;) {
-  now=HAL_GetTick();
+/* 单次有界控制步可独立验证；电机控制不等待USB、Flash或诊断消费者。 */
+static void motor_step(uint32_t now) {
+ static uint32_t last_bus_off;MotorCAN_Diagnostics_t can;
   MotorCAN_GetDiagnostics(&can);
   /* 总线故障后置运动锁定；总线恢复不应自动恢复上一条速度命令。 */
   if(can.bus_off_count!=last_bus_off) { last_bus_off=can.bus_off_count;motion_inhibit=1;VehicleApp_Stop(); }
@@ -113,15 +130,41 @@ static void motor_task(void *arg) {
    if(Chassis_EmergencyStop()==MOTOR_CAN_OK) stop_latch=0;
    F103Link_SetVehicleMotion(0,0,0);
   } else if(!fatal_reason&&!motion_inhibit) {
-   if(enable_requested) { (void)Chassis_Enable(enable_requested==1);enable_requested=0; }
-   if(velocity_active&&now-last_control_ms>=10) {
-    float l,r;taskENTER_CRITICAL();l=target_left;r=target_right;taskEXIT_CRITICAL();
-    if(Chassis_SetDifferentialRPM(l,r,100)!=MOTOR_CAN_OK) VehicleApp_Stop();
+   if(echo_dirty) {if(Chassis_SetCommandEcho(mode==APP_DEBUG)==MOTOR_CAN_OK)echo_dirty=0;}
+   if(clear_requested&&!echo_dirty) {if(Chassis_ClearFaults()==MOTOR_CAN_OK)clear_requested=0;}
+   if(ping_active) {
+    if((int32_t)(now-ping_next)>=0) {
+     uint8_t ok=drive_native((uint8_t)(ping_node+1u),ping_phase==1?0x20u:0x6Fu,ping_phase!=1,ping_phase==0?0u:(mode==APP_DEBUG?0u:1u));
+     if(ok){ping_next=now+60u;if(++ping_phase==3u){ping_phase=0;if(++ping_node==4u){ping_active=0;echo_dirty=1;}}}
+    }
+   }
+   if(mode==APP_DEBUG&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u) {
+    /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
+    uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
+    if(drive_native(address,fn,0,0)) {
+     scan_next=now+5u;
+     if(scan_fast)scan_fast_node=(uint8_t)((scan_fast_node+1u)%4u);
+     else if(++scan_node==4u){scan_node=0;if(++scan_fn>0x32u)scan_fn=0x20u;}
+     scan_fast^=1u;
+    }
+   }
+   /* 排队失败必须撤销租约，不能回ACK后默默丢弃使能/失能。 */
+   if(enable_requested&&!echo_dirty&&!ping_active) { if(Chassis_Enable(enable_requested==1)!=MOTOR_CAN_OK)VehicleApp_Stop();else enable_requested=0; }
+   if(velocity_active&&!echo_dirty&&!ping_active&&now-last_control_ms>=10) {
+    float l,r,w[4];uint8_t direct,dirty;
+    taskENTER_CRITICAL();l=target_left;r=target_right;direct=wheel_control;dirty=velocity_dirty;
+    memcpy(w,wheel_target,sizeof(w));velocity_dirty=0;taskEXIT_CRITICAL();
+    /* 新四轮接口只在目标变化时发一组；不再每10ms重复四条相同速度。 */
+    if((!direct||dirty)&&((direct?Chassis_SetWheelRPM(w,100):Chassis_SetDifferentialRPM(l,r,100))!=MOTOR_CAN_OK))VehicleApp_Stop();
+    if(direct&&lease_active)F103Link_SetVehicleMotion(0.01f,0,150);
     last_control_ms=now;
    }
   }
-  MotorCAN_Process();VehicleApp_Heartbeat(HB_MOTOR);vTaskDelayUntil(&wake,pdMS_TO_TICKS(1));
- }
+  MotorCAN_Process();VehicleApp_Heartbeat(HB_MOTOR);
+}
+static void motor_task(void *arg) {
+ TickType_t wake=xTaskGetTickCount();(void)arg;
+ for(;;){motor_step(HAL_GetTick());vTaskDelayUntil(&wake,pdMS_TO_TICKS(1));}
 }
 static void gateway_task(void *arg) {
  TickType_t wake=xTaskGetTickCount();(void)arg;
@@ -129,17 +172,17 @@ static void gateway_task(void *arg) {
 }
 static void arm_task(void *arg) {
  TickType_t wake=xTaskGetTickCount();(void)arg;
- for(;;) { ArmLink_Process();VehicleApp_Heartbeat(HB_ARM);vTaskDelayUntil(&wake,pdMS_TO_TICKS(1)); }
+ for(;;) { VehicleStorage_Status storage;VehicleStorage_GetStatus(&storage);if(APP_ARM_INTERFACE_ENABLED||storage.backend==3)ArmLink_Process();VehicleApp_Heartbeat(HB_ARM);vTaskDelayUntil(&wake,pdMS_TO_TICKS(mode==APP_DEBUG?1:10)); }
 }
 static void diagnostics(void *arg) {
  unsigned i;(void)arg;
  for(;;) {
   for(i=0;i<6;i++) if(handles[i]) stack_min[i]=(uint32_t)uxTaskGetStackHighWaterMark(handles[i]);
-  VehicleApp_Heartbeat(HB_DIAG);vTaskDelay(pdMS_TO_TICKS(250));
+  VehicleApp_Heartbeat(HB_DIAG);vTaskDelay(pdMS_TO_TICKS(mode==APP_DEBUG?250:500));
  }
 }
 void VehicleApp_Init(void) {
- unsigned i;VehicleTime_Init();PpsOutput_Init();F103Link_Init();previous_fault=RTC->BKP1R;RTC->BKP1R=0;
+ unsigned i;telemetry_mask=1;telemetry_period=20;VehicleTime_Init();PpsOutput_Init();F103Link_Init();previous_fault=RTC->BKP1R;RTC->BKP1R=0;
  replies=xQueueCreateStatic(8,sizeof(AppReply),replies_mem,&replies_cb);
  can_samples=xQueueCreateStatic(32,sizeof(CanSample),can_mem,&can_cb);configASSERT(replies&&can_samples);
  ArmLink_Init();VehicleStorage_Init();for(i=0;i<HB_COUNT;i++) beats[i]=HAL_GetTick();
@@ -164,19 +207,19 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,20261018);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101801);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x000000FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x000001FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
   VehicleStorage_GetStatus(&store);if(store.busy||reset_node||store.backend>1) { result=APP_BUSY;break; }
-  VehicleApp_Stop();mode=p[1];control_epoch++;last_token=0;telemetry_mask=0;telemetry_period=0;
+  VehicleApp_Stop();mode=p[1];control_epoch++;last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
   result=APP_OK;break;
  case 3:
   if(n!=1) break;VehicleApp_Stop();result=APP_OK;break;
@@ -200,17 +243,34 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0) break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid||stop_latch) { result=APP_LOCKED;break; }
   if(!VW_Differential(VW_F32(p+9),VW_F32(p+13),wheel_radius,track_width,gear_ratio,max_rpm,&l,&rr)) break;
-  taskENTER_CRITICAL();target_left=l;target_right=rr;velocity_active=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
+  taskENTER_CRITICAL();target_left=l;target_right=rr;wheel_control=0;velocity_active=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
   F103Link_SetVehicleMotion(VW_F32(p+9),VW_F32(p+13),150);result=APP_OK;break;
  case 0x12:
   if(n!=6||VW_U32(p+1)!=control_epoch||p[5]>1) break;
   if(!VehicleStorage_BootConfirmed()||mode==APP_MAINTENANCE||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
   enable_requested=p[5]?1:2;refresh_lease();result=APP_OK;break;
+ case 0x13: /* 一次USB事务、四个目标同批入CAN；不按四次串行ACK调度。 */
+  if(n!=25||VW_U32(p+1)!=control_epoch)break;
+  token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0)break;
+  if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||stop_latch||ping_active||echo_dirty||enable_requested||clear_requested){result=APP_LOCKED;break;}
+  for(i=0;i<4;i++){q[i]=VW_F32(p+9+i*4);if(!(q[i]>=-6000.0f&&q[i]<=6000.0f))break;}if(i!=4)break;
+  taskENTER_CRITICAL();memcpy(wheel_target,q,4*sizeof(float));wheel_control=1;velocity_active=1;velocity_dirty=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
+  F103Link_SetVehicleMotion(0.01f,0,150);result=APP_OK;break;
+ case 0x14: /* 仅停止时执行有界探测；NORMAL最后自动恢复回响关闭。 */
+  if(n!=1)break;if(lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit){result=APP_BUSY;break;}
+  memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_active=1;result=APP_OK;break;
+ case 0x15:
+  if(n!=1)break;memset(r,0,40);r[1]=0x15;r[2]=1;r[3]=mode;r[4]=(echo_dirty||ping_active)?2:(mode==APP_DEBUG?1:0);r[5]=ping_active;
+  for(i=0;i<4;i++){uint32_t age=motor_seen_valid[i]?(uint32_t)(HAL_GetTick()-motor_seen[i]):0xFFFFFFFFu;if(age<=5000u)r[6]|=(uint8_t)(1u<<i);VW_P32(r+8+i*8,age);r[12+i*8]=motor_version[i][0];r[13+i*8]=motor_version[i][1];}
+  rn=40;result=APP_OK;break;
+ case 0x16:
+  if(n!=5||VW_U32(p+1)!=control_epoch)break;if(lease_active||velocity_active||mode==APP_MAINTENANCE||fatal_reason){result=APP_LOCKED;break;}
+  clear_requested=1;result=APP_OK;break;
  case 0x20:
   if(n!=4||p[1]>7) break;
   telemetry_period=VW_U16(p+2);
   if(telemetry_period!=0&&(telemetry_period<(mode==APP_DEBUG?10:20)||telemetry_period>1000)) { telemetry_period=0;break; }
-  telemetry_mask=p[1];if(mode!=APP_DEBUG) telemetry_mask&=3;next_telemetry=0;result=APP_OK;break;
+  telemetry_mask=p[1];if(mode!=APP_DEBUG) telemetry_mask&=1;next_telemetry=0;result=APP_OK;break;
  case 0x21:
   if(n!=49||mode!=APP_DEBUG||lease_active) { result=APP_LOCKED;break; }
   for(i=0;i<6;i++) { lo[i]=VW_F32(p+1+i*4);hi[i]=VW_F32(p+25+i*4); }
@@ -280,7 +340,7 @@ void VehicleApp_GatewayTick(void) {
   }
   applied_config_generation=storage.generation;
  }
- if(usb_reset) { usb_reset=0;mode=APP_NORMAL;control_epoch++;last_token=0;telemetry_mask=0;telemetry_period=0;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
+ if(usb_reset) { usb_reset=0;mode=APP_NORMAL;control_epoch++;last_token=0;telemetry_mask=1;telemetry_period=20;echo_dirty=1;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
  ArmLink_SetDebug(mode==APP_DEBUG && (telemetry_mask&2) && telemetry_period);
  F103Link_SetDebugStream(mode==APP_DEBUG && (telemetry_mask&1) && telemetry_period);
  /* Responses outrank replaceable telemetry. Keep queue slots for command ACKs. */
@@ -294,7 +354,10 @@ void VehicleApp_GatewayTick(void) {
  if(!telemetry_period||now<next_telemetry) return;
  next_telemetry=now+(uint64_t)telemetry_period*1000;
  if(F103Link_UsbFree()<4) { telemetry_drops++;return; }
- if(telemetry_mask&1) {
+ if((telemetry_mask&1)&&mode==APP_NORMAL) {
+  uint16_t size=F103Link_CompactPose(p);if(!F103Link_QueueUsb(0xE0,0,p,size))telemetry_drops++;
+ }
+ if((telemetry_mask&1)&&mode==APP_DEBUG) {
   memset(p,0,96);p[0]=1;p[1]=1;p[2]=F103Link_GetPose(&pose);VW_P64(p+4,now);VW_P64(p+12,pose.f407_sample_time_us);
   VW_P32(p+20,pose.generation);VW_P32(p+24,pose.sample_count);
   for(i=0;i<4;i++) VW_PF32(p+28+i*4,pose.quat_wxyz[i]);

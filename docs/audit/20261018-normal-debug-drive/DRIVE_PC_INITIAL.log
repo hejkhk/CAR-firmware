@@ -1,0 +1,101 @@
+EEEEEEEEEEEE........
+======================================================================
+ERROR: test_calibration_normal_denied_debug_allowed (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_debug_tabs_not_dependent_on_advanced_and_expire (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_enable_and_drive_share_lease_domain (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_entry_marks_auto_probe_without_moving (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_leave_direction_change_and_escape_stop (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_maintenance_hides_debug_and_locks_drive (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_no_second_serial_and_debug_view_is_read_only (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_normal_default_four_tabs_and_advanced_only_wit (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_old_firmware_capability_refuses_drive (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_probe_gates_motion_and_tracks_queued_policy (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_single_batch_order_and_release_stop (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+======================================================================
+ERROR: test_unknown_direction_sends_nothing (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_drive_ui.py", line 110, in setUp
+    s.status=status();s.status_at=s.clock();self.v.firmware.flow.busy=False
+AttributeError: can't set attribute 'busy'
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.266s
+
+FAILED (errors=12)

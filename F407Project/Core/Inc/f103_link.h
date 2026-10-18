@@ -41,6 +41,7 @@ uint8_t F103Link_UsbFree(void);
 void F103Link_ResetUsb(void);
 void F103Link_SetDebugStream(uint8_t enabled);
 void F103Link_Init(void);
+uint16_t F103Link_CompactPose(uint8_t *p);
 void F103Link_Process(void);
 
 /* Called by the USB CDC receive/complete callbacks. */
