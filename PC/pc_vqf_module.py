@@ -1963,6 +1963,12 @@ class App(tk.Tk):
         now = time.perf_counter()
         quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
         tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
+        # 每次分配都观察全部已退役ID，不能等轮转再次选中它才开始隔离。
+        # 否则第256次之后会把早已完成的整池ID同时隔离，连续OTA在中途断链。
+        # 事务和实际TX都结束后才起算；仍须完整等待250ms，未完成ID绝不复用。
+        for retired, deadline in quarantine.items():
+            if deadline is None and retired not in self.pending and retired not in tx_pending:
+                quarantine[retired] = time.perf_counter() + .25
         for _ in range(256):
             seq = self.seq
             self.seq = (self.seq + 1) & 0xFF
@@ -1972,7 +1978,7 @@ class App(tk.Tk):
                 if quarantine[seq] is None:
                     # 首次观察到旧事务已结束且TX已交付后，再隔离完整250ms。
                     # 不从请求排队起算，否则长队列/长Flash事务结束时窗口早已过期。
-                    quarantine[seq] = now + .25
+                    quarantine[seq] = time.perf_counter() + .25
                 if now <= quarantine[seq]:
                     continue
             return seq

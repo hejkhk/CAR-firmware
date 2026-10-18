@@ -1,0 +1,188 @@
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index 0ca0503..087d7a5 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -1964,3 +1964,9 @@ class App(tk.Tk):
+-        quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
+-        tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
+-        for _ in range(256):
++        quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
++        tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
++        # 每次分配都观察全部已退役ID，不能等轮转再次选中它才开始隔离。
++        # 否则第256次之后会把早已完成的整池ID同时隔离，连续OTA在中途断链。
++        # 事务和实际TX都结束后才起算；仍须完整等待250ms，未完成ID绝不复用。
++        for retired, deadline in quarantine.items():
++            if deadline is None and retired not in self.pending and retired not in tx_pending:
++                quarantine[retired] = time.perf_counter() + .25
++        for _ in range(256):
+@@ -1975 +1981 @@ class App(tk.Tk):
+-                    quarantine[seq] = now + .25
++                    quarantine[seq] = time.perf_counter() + .25
+diff --git a/PC/test_ota_sequence.py b/PC/test_ota_sequence.py
+new file mode 100644
+index 0000000..dcc4072
+--- /dev/null
++++ b/PC/test_ota_sequence.py
+@@ -0,0 +1,98 @@
++"""Real allocator + VehicleSession full bundled OTA chain; simulated ACKs, no board IO."""
++from pathlib import Path
++import queue
++import struct
++from types import SimpleNamespace
++import unittest
++from unittest.mock import Mock, patch
++import pc_vqf_module as m
++from vehicle_session import VehicleSession
++from test_vehicle import status
++
++
++class OtaSequenceTests(unittest.TestCase):
++    def setUp(self):
++        self.now = 100.0
++        self.clock = patch.object(m.time, 'perf_counter', side_effect=lambda: self.now)
++        self.clock.start(); self.addCleanup(self.clock.stop)
++        self.a = m.App.__new__(m.App)
++        self.a.pending = {}; self.a._pending_since = {}; self.a.seq = 0
++        self.a.ser = SimpleNamespace(is_open=True)
++        self.a.serial_tx_queue = queue.Queue(128)
++        self.a.serial_tx_results = queue.Queue(); self.a.serial_open_token = 7
++        self.a.log = Mock(); self.a.lbl_conn = Mock()
++
++    def complete(self, seq):
++        self.a.serial_tx_queue.get_nowait()
++        self.a.pending.pop(seq, None)
++        self.a._seq_tx_pending.discard(seq)
++
++    def test_normal_rate_wrap_does_not_artificially_exhaust_all_ids(self):
++        for i in range(768):
++            seq = self.a.send_frame(1, b'x', ('echo',))
++            self.assertIsNotNone(seq, f'false pool exhaustion at request {i}, elapsed={self.now-100:.3f}s')
++            self.complete(seq); self.now += .020
++
++    def test_prior_background_traffic_does_not_block_upgrade_start(self):
++        for _ in range(256):
++            seq = self.a.send_frame(1, b'background', ('echo',))
++            self.assertIsNotNone(seq); self.complete(seq); self.now += .05
++        session = VehicleSession(self.a.send_frame, lambda seq: self.a.pending.pop(seq, None), Mock(), lambda: self.now)
++        try:
++            seq = session.request(b'\x03')
++        except RuntimeError as error:
++            self.fail('background wrap blocked next upgrade prepare request: '+str(error))
++        self.assertIsNotNone(seq)
++
++    def upload(self, target, filename):
++        image = (Path(m.__file__).resolve().parents[1]/'固件/OTA'/filename).read_bytes()
++        version = struct.unpack_from('<I', image, len(image)-4)[0]
++        events = []; s = VehicleSession(self.a.send_frame, lambda seq: self.a.pending.pop(seq, None),
++                                      lambda *args: events.append(args), lambda: self.now)
++        from vehicle_protocol import decode_status
++        s.status = decode_status(status(mode=2)); s.status_at = self.now
++        s.begin_stage(image, target, version)
++        chunks = []; offsets = []; requests = []; guard = 0
++        while s.stage is not None:
++            guard += 1; self.assertLess(guard, 2000)
++            self.assertFalse(self.a.serial_tx_queue.empty(), 'staging pending without queued request')
++            raw = self.a.serial_tx_queue.queue[0]; seq = raw[3]
++            payload = raw[6:-2]; requests.append(payload[0])
++            if payload[0] == 0x41:
++                offsets.append(struct.unpack_from('<I', payload, 1)[0]); chunks.append(payload[5:])
++            self.complete(seq); self.now += .020
++            self.assertTrue(s.receive(0xC0, seq, bytes([0, payload[0]]), received_at=self.now))
++        self.assertIsNotNone(s.verified_image, f'OTA failed after {len(chunks)} chunks: {events[-2:]}')
++        self.assertEqual(b''.join(chunks), image)
++        self.assertEqual(offsets, list(range(0, len(image), 192)))
++        self.assertEqual(requests.count(0x40), 1); self.assertEqual(requests.count(0x42), 1)
++        self.assertNotIn(0x43, requests, 'test must not activate firmware')
++        print(f'OTA_SEQ target={target} bytes={len(image)} chunks={len(chunks)} requests={len(requests)} verified=1 simulated_ACK=1 physical_IO=0')
++
++    def test_full_f407_ota_more_than_256_transactions(self):
++        self.upload(0, 'F407_OTA.bin')
++
++    def test_full_imu_ota_more_than_256_transactions(self):
++        self.upload(1, 'F103_IMU_OTA.bin')
++
++    def test_full_arm_ota(self):
++        self.upload(2, 'F103_ARM_OTA.bin')
++
++    def test_pending_or_tx_blocked_id_does_not_start_retirement_early(self):
++        seq = self.a.send_frame(1, b'x', ('echo',)); self.now += 10
++        self.a._allocate_seq()
++        self.assertIsNone(self.a._seq_quarantine_until[seq])
++        self.a.pending.pop(seq); self.a._allocate_seq()
++        self.assertIsNone(self.a._seq_quarantine_until[seq])
++        self.a.serial_tx_queue.get_nowait(); self.a._seq_tx_pending.discard(seq)
++        self.a._allocate_seq()
++        self.assertEqual(self.a._seq_quarantine_until[seq], self.now+.25)
++
++    def test_swept_guard_still_rejects_exact_boundary_and_accepts_after(self):
++        seq = self.a.send_frame(1, b'x', ('echo',)); self.complete(seq)
++        self.a._allocate_seq(); self.now += .25
++        self.a.seq = seq; self.assertNotEqual(self.a._allocate_seq(), seq)
++        self.now += .000001; self.a.seq = seq; self.assertEqual(self.a._allocate_seq(), seq)
++
++
++if __name__ == '__main__': unittest.main()
+diff --git a/README.md b/README.md
+index 1033a68..1bc8b3c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,0 +2,5 @@
++
++## PC升级中断修复（2026-10-18，原PR21追加）
++
++SEQ转满后原隔离计时启动过晚，会让升级报“命令未进入发送队列”；现改为全池观察退役，仍保留完整250ms和pending/TX门禁。修正版PC需关闭旧进程后重启；固件仍2026101802，不重编。用户设备只读核验仍20261017且候选未完成，不能把PC修复说成设备已更新。详见[唯一交接](交接文档.md)、[本批证据](docs/audit/20261018-pc-ota-seq/VERIFICATION.txt)。
++
+diff --git a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+index bd69f40..78fc933 100644
+--- a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
++++ b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+@@ -2 +2 @@
+-  "baseline_commit": "aadc15ce077e8dff295072679fd395375898e752",
++  "baseline_commit": "243881c00f361e122dac24bd4d1f5466d65a8c43",
+@@ -10 +10 @@
+-    "PC/pc_vqf_module.py": "0984ae19213668ba91ee06fb51be9f3c9bfec0a0c5a7d89e623793a5f7ecf692",
++    "PC/pc_vqf_module.py": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866",
+@@ -21,0 +22 @@
++    "PC/test_ota_sequence.py": "6808469fc707a37ff32971f9835a19db69eb44d2ad31459a631ab1c1df3314f0",
+@@ -865 +866 @@
+-  "note": "PC raw TX/RX log; firmware2026101802 unchanged; no physical IO"
++  "note": "PC all-pool SEQ retirement fixes OTA; actual read-only COM8 diagnosis, no firmware changes"
+diff --git a/docs/网页上位机制作交接.md b/docs/网页上位机制作交接.md
+index 0ccf74c..d282e00 100644
+--- a/docs/网页上位机制作交接.md
++++ b/docs/网页上位机制作交接.md
+@@ -2,0 +3,5 @@
++### 共享SEQ轮转与OTA大文件补充（2026-10-18）
++
++共享8位SEQ池要在每次分配时观察全部已退役ID，事务和实际TX都结束后开始完整250ms隔离，不能等轮转再次选中才起算；否则普通低速请求也会在256次后整池假繁忙，超过256事务的F407/IMU升级被中断。pending/TX、250ms等号、请求QPC窗口、CRC/语义匹配仍保留；真正池忙则未提交，不自动重发Flash写，不用UI排队时间冒充接收或设备采样时间。此为PC/桥接分配器修正，固件版本仍1802，实际安装成功必须另核设备版本/Boot状态。
++
++
+diff --git a/交接文档.md b/交接文档.md
+index f285384..d3b5f29 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -2,0 +3,10 @@
++## OTA中途“命令未进入发送队列”：全池SEQ隔离起算修正（2026-10-18）
++
++- 用户实测从20261017升级F407到2026101802时报发送未入队。本轮经用户关闭上位机后，仅发送COM8只读CMD40子命令01/45/27/30：实际构建20261017、维护模式2、fatal=0/lease=0；候选目标2026101802，暂存27648/64588B、verified=0、busy=0、Flash errors=0。设备未安装新版本。本轮初次诊断把0x45误传给0x30解码器的工具错误已修正，不当作板卡错误。
++- 根因在 `PC/pc_vqf_module.py:App._allocate_seq`：旧逻辑只在轮转选中某个已完成ID时开始它的250ms隔离。即使之前已完成数秒，第一次转满256个ID后也可能同时把全池标为新隔离；背景查询消耗同一全局ID池，升级不必恰在第256块才失败。三份真实包离线经实际App.send_frame+VehicleSession处理，F407/IMU均在第255块后失败，复现相同文字；20ms/请求的普通流第257次失败。实机部分暂存量与模型起点不同，不将模拟次数冒充实机根因位置。
++- 修正为每次分配先扫描全部已用ID，只有请求pending和实际TX预留都结束才从观察时刻启动完整250ms隔离。循环选中期间若TX恰退出，仍保留二次检查并用当时QPC起算。没有缩短/跳过隔离，没有复用未完成ID，没有改8位SEQ/事务关联或自动重试Flash写；真正全池占用/隔离、队列满、断线依然明确未提交。
++- 本问题修复只需重启修正版PC，不需要重编固件。待安装仍为已发布2026101802（F407 64588B、IMU50572B、ARM19348B），原固件和清单保持原字节。此前固件未升级成功不能说“只更新PC就已有新NORMAL/DEBUG功能”；PC修复后仍需完成对应板卡OTA。
++- 新增 `PC/test_ota_sequence.py` 7项：真实三包完整分块+END模拟ACK校验（不发送激活）、768次轮转、背景请求后启动、pending/TX结束边界、250ms等号及过界。修正版F407337块/339事务、IMU264块/266事务、ARM101块/103事务全部校验完成。全PC400项普通通过；-OO/回退/网页最终结果及准确命令见 `docs/audit/20261018-pc-ota-seq/VERIFICATION.txt`。这些是离线完整上传链测试，不冒充板卡实际写入/Bootloader安装验收。
++- 本轮没有自动提交安装；实际OTA在用户明确同意并通过测试后另行记录。没有运动、复位引脚或ST-Link操作，用户Keil本地配置保持未提交。继续原PR21，不另开堆积PR、不自动合并。
++
++
+diff --git a/修改.md b/修改.md
+index 01fb74f..7bd8429 100644
+--- a/修改.md
++++ b/修改.md
+@@ -722,0 +723,9 @@ DEBUG自动巡检的参数缓存不覆盖编辑框；只有显式读取才在500
++## 2026-10-18T21:16:12+08:00 — 修复全局SEQ首轮回绕导致OTA发送中断
++
++- 状态/版本：基线243881c，原codex/pc-raw-frame-log-20261018 / PR21内追加。修PC+测试+文档；三板程序/引脚/版本/固件字节均不改。
++- 原因/作用：旧App._allocate_seq仅选中旧ID才观察退役，低至20ms/请求也会第257次全池假耗尽，F407/IMU超过256事务的实际OTA文件离线复现中断。现在每次分配全池扫描退役，pending及TX都退出后从真实观察QPC起完整250ms，仍禁止在等号边界/未完成事务复用；不会靠取消隔离或重发Flash写绕过问题。
++- 实机只读：用户关闭上位机后COM8读01/45/27/30，F407构建20261017、mode2、fatal/lease0；暂存27648/64588B、verified0、Flash errors0；此前升级未完成。0x45诊断器误用decode_flash的初次工具异常修正，不当板卡缺陷。本轮写入/激活需用户单独同意，未把模拟完成当安装成功。
++- 新测试：test_ota_sequence.py共7项，旧版6失败（同一缺陷不同边界），修复全部通过；F407337块/339事务、IMU264/266、ARM101/103的真实BIN全部逐字节重建并收到模拟END ACK，不发送安装。768次轮转和背景请求后OTA，以及TX/pending/250ms精确边界保留。
++- 验证：全PC400普通通过；-OO/网页/独立副本回退精确命令、字面输出和退出见docs/audit/20261018-pc-ota-seq/VERIFICATION.txt；旧文件哈希/ZIP保留，唯一交接、README、网页迁移/34份PC指纹同步。不更改旧固件manifest掩盖PC源码变化。
++- 需要用户：修复PC后仍需把实际20261017板卡更新至1802以获得之前NORMAL/DEBUG/驾驶功能；本批固件没有重建、没有新版本号。
++

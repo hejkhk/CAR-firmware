@@ -1,0 +1,75 @@
+test_full_arm_ota (ota_seq_test.OtaSequenceTests) ... ok
+test_full_f407_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests) ... FAIL
+test_full_imu_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests) ... FAIL
+test_normal_rate_wrap_does_not_artificially_exhaust_all_ids (ota_seq_test.OtaSequenceTests) ... FAIL
+test_pending_or_tx_blocked_id_does_not_start_retirement_early (ota_seq_test.OtaSequenceTests) ... FAIL
+test_prior_background_traffic_does_not_block_upgrade_start (ota_seq_test.OtaSequenceTests) ... FAIL
+test_swept_guard_still_rejects_exact_boundary_and_accepts_after (ota_seq_test.OtaSequenceTests) ... FAIL
+
+======================================================================
+FAIL: test_full_f407_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 73, in test_full_f407_ota_more_than_256_transactions
+    self.upload(0, 'F407_OTA.bin')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 65, in upload
+    self.assertIsNotNone(s.verified_image, f'OTA failed after {len(chunks)} chunks: {events[-2:]}')
+AssertionError: unexpectedly None : OTA failed after 255 chunks: [('stage', '命令未进入发送队列'), ('response', (65, b'\x00A', None))]
+
+======================================================================
+FAIL: test_full_imu_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 76, in test_full_imu_ota_more_than_256_transactions
+    self.upload(1, 'F103_IMU_OTA.bin')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 65, in upload
+    self.assertIsNotNone(s.verified_image, f'OTA failed after {len(chunks)} chunks: {events[-2:]}')
+AssertionError: unexpectedly None : OTA failed after 255 chunks: [('stage', '命令未进入发送队列'), ('response', (65, b'\x00A', None))]
+
+======================================================================
+FAIL: test_normal_rate_wrap_does_not_artificially_exhaust_all_ids (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 33, in test_normal_rate_wrap_does_not_artificially_exhaust_all_ids
+    self.assertIsNotNone(seq, f'false pool exhaustion at request {i}, elapsed={self.now-100:.3f}s')
+AssertionError: unexpectedly None : false pool exhaustion at request 256, elapsed=5.120s
+
+======================================================================
+FAIL: test_pending_or_tx_blocked_id_does_not_start_retirement_early (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 89, in test_pending_or_tx_blocked_id_does_not_start_retirement_early
+    self.assertEqual(self.a._seq_quarantine_until[seq], self.now+.25)
+AssertionError: None != 110.25
+
+======================================================================
+FAIL: test_prior_background_traffic_does_not_block_upgrade_start (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 42, in test_prior_background_traffic_does_not_block_upgrade_start
+    seq = session.request(b'\x03')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\baseline\PC\vehicle_session.py", line 36, in request
+    if seq is None: raise RuntimeError('命令未进入发送队列')
+RuntimeError: 命令未进入发送队列
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 44, in test_prior_background_traffic_does_not_block_upgrade_start
+    self.fail('background wrap blocked next upgrade prepare request: '+str(error))
+AssertionError: background wrap blocked next upgrade prepare request: 命令未进入发送队列
+
+======================================================================
+FAIL: test_swept_guard_still_rejects_exact_boundary_and_accepts_after (ota_seq_test.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_ota_seq_20261018\candidate\PC\test_ota_sequence.py", line 95, in test_swept_guard_still_rejects_exact_boundary_and_accepts_after
+    self.now += .000001; self.a.seq = seq; self.assertEqual(self.a._allocate_seq(), seq)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.243s
+
+FAILED (failures=6)
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQUENCE tests=7 failures=6 errors=0 physical_IO=0

@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "aadc15ce077e8dff295072679fd395375898e752",
+  "baseline_commit": "243881c00f361e122dac24bd4d1f5466d65a8c43",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
@@ -7,7 +7,7 @@
     "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "bdda7bf8502822d7821727a9b4a408145c0a2fbd324834738954da83c2b5ad13",
-    "PC/pc_vqf_module.py": "0984ae19213668ba91ee06fb51be9f3c9bfec0a0c5a7d89e623793a5f7ecf692",
+    "PC/pc_vqf_module.py": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4",
     "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
@@ -19,6 +19,7 @@
     "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
     "PC/test_optimization_fixes.py": "428f12e4f87e0aab8ec88649527f7c09ebe0f71fe83b6ebc906f1f5e6f8e9f49",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
+    "PC/test_ota_sequence.py": "6808469fc707a37ff32971f9835a19db69eb44d2ad31459a631ab1c1df3314f0",
     "PC/test_ota_transport.py": "f65534bd7c0c1fa6ac28e8114ede89567db4359cbcb65b788d42721a9fa7d48b",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
     "PC/test_pr20_review.py": "88b5a3de8783717a5659ffe4d9be04ad71486ad2b1731acad57f8d437eb8c6b0",
@@ -862,5 +863,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "PC raw TX/RX log; firmware2026101802 unchanged; no physical IO"
+  "note": "PC all-pool SEQ retirement fixes OTA; actual read-only COM8 diagnosis, no firmware changes"
 }
