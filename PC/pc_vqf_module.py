@@ -17,6 +17,7 @@ from jy_calibration import AccelCalibrationDialog, MagCalibrationWindow
 from vehicle_ui import VehicleUI
 from device_versions import f407_protocol_compatible
 from simple_ui import SimpleHome
+from raw_traffic import TrafficBuffer, TrafficPanel
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -584,6 +585,7 @@ class App(tk.Tk):
         self.minsize(1050, 760)
 
         self.ser = None
+        self.traffic_log = TrafficBuffer()
         self.serial_opening = False
         self.serial_open_token = 0
         self.serial_open_deadline = 0.0
@@ -756,6 +758,9 @@ class App(tk.Tk):
         self.home = SimpleHome(self, self.t_home)
         nb.select(self.t_home)
 
+        # 底部独立TX/RX栏始终可见；优先分配底栏空间，主页面使用剩余空间。
+        self.traffic_panel = TrafficPanel(self, self.traffic_log)
+        self.traffic_panel.pack(side="bottom", fill="x", before=nb, padx=10, pady=(0, 4))
         lf = self.communication_log = ttk.LabelFrame(self, text="通信日志（排查问题时展开）")
         lf.pack(fill="both", expand=False, padx=10, pady=(5, 10))
         self.logbox = ScrolledText(lf, height=5, font=("Consolas", 9))
@@ -813,7 +818,7 @@ class App(tk.Tk):
 
     def set_log_visible(self):
         if self.show_logs.get():
-            self.communication_log.pack(fill="x", padx=10, pady=(5, 10))
+            self.communication_log.pack(side="bottom", fill="x", before=self.main_tabs, padx=10, pady=(0, 4))
         else:
             self.communication_log.pack_forget()
 
@@ -1673,6 +1678,8 @@ class App(tk.Tk):
     def _serial_open_worker(self, token, port_name):
         candidate = None
         error = None
+        traffic = self.__dict__.get("traffic_log")
+        probe_frame = None
         try:
             # Windows上的蓝牙/异常虚拟COM可能在CreateFile阶段长时间阻塞，
             # 因此整个打开和设备握手都只能放在后台线程。
@@ -1688,14 +1695,25 @@ class App(tk.Tk):
             # GPS、蓝牙或其他串口时不会被误报为“已连接”。
             probe_seq = 0xFE
             probe_payload = b"STM32-GW?"
-            candidate.write(build_frame(CMD_ECHO, probe_seq, probe_payload))
+            probe_frame = build_frame(CMD_ECHO, probe_seq, probe_payload)
+            try:
+                count = candidate.write(probe_frame)
+            except Exception as exc:
+                if traffic is not None:
+                    traffic.record("TX", token, probe_frame, "write_error", str(exc))
+                raise
+            if traffic is not None:
+                traffic.written(token, probe_frame, count)
             probe_parser = FrameParser()
             handshake_deadline = time.monotonic() + 2.0
             matched = False
             while time.monotonic() < handshake_deadline:
                 waiting = min(int(candidate.in_waiting), 512)
                 if waiting:
-                    for cmd, seq, payload in probe_parser.feed(candidate.read(waiting)):
+                    data = candidate.read(waiting)
+                    if traffic is not None:
+                        traffic.record("RX", token, data)
+                    for cmd, seq, payload in probe_parser.feed(data):
                         if cmd == RSP_ECHO and seq == probe_seq and payload == probe_payload:
                             matched = True
                             break
@@ -1769,6 +1787,7 @@ class App(tk.Tk):
         # 每个连接独立保存；旧线程结束不能释放新连接同SEQ的预留。
         tx_pending = self.__dict__.get("_seq_tx_pending", set())
         flash_deadline = 0.0
+        traffic = self.__dict__.get("traffic_log")
         while True:
             try:
                 frame = tx_queue.get(timeout=0.1)
@@ -1785,8 +1804,12 @@ class App(tk.Tk):
                 if len(frame) == 22 and frame[2] == 0x40 and frame[4:8] == b"\x0e\x00\x40\x00":
                     flash_deadline = now + 5.0
                 serial_port.write_timeout = max(0.5, flash_deadline - now)
-                serial_port.write(frame)
+                count = serial_port.write(frame)
+                if traffic is not None:
+                    traffic.written(token, frame, count)
             except Exception as exc:
+                if traffic is not None:
+                    traffic.record("TX", token, frame, "write_error", str(exc))
                 self.serial_tx_results.put((token, exc))
                 return
             finally:
@@ -1799,18 +1822,23 @@ class App(tk.Tk):
         of the PC/F407 clock-offset estimate.
         """
         parser = FrameParser()
+        traffic = self.__dict__.get("traffic_log")
         try:
             while token == self.serial_open_token and serial_port.is_open:
                 # 无缓存时等首字节；有缓存时批量读，read不进入Tk线程。
                 # 保留CRC分帧、真实read完成时间和旧连接token隔离。
                 waiting = max(1, min(int(serial_port.in_waiting), 4096))
                 data = serial_port.read(waiting)
+                # 先保留原链路的read完成时戳，日志开销不得计入时钟同步接收时刻。
+                rx_pc_us = time.perf_counter_ns() // 1000
+                # 原始块在CRC解析/遥测合并前记录，包含半帧、连帧和错误字节。
+                if traffic is not None:
+                    traffic.record("RX", token, data)
                 if token != self.serial_open_token:
                     return  # read等待期间可能已断开/重连，不让旧帧覆盖新连接缓存。
                 if not data:
                     continue
-                # 这里记录串口读取完成的主机时间，不是硬件采样时刻；同批解析帧共享该时间。
-                rx_pc_us = time.perf_counter_ns() // 1000
+                # 同批解析帧共享上面的read完成时戳，不是硬件采样时刻。
                 for cmd, seq, payload in parser.feed(data):
                     if cmd == 0xE0:
                         self.vehicle.inbox.offer(token, rx_pc_us, payload)
@@ -1935,6 +1963,12 @@ class App(tk.Tk):
         now = time.perf_counter()
         quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
         tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
+        # 每次分配都观察全部已退役ID，不能等轮转再次选中它才开始隔离。
+        # 否则第256次之后会把早已完成的整池ID同时隔离，连续OTA在中途断链。
+        # 事务和实际TX都结束后才起算；仍须完整等待250ms，未完成ID绝不复用。
+        for retired, deadline in quarantine.items():
+            if deadline is None and retired not in self.pending and retired not in tx_pending:
+                quarantine[retired] = time.perf_counter() + .25
         for _ in range(256):
             seq = self.seq
             self.seq = (self.seq + 1) & 0xFF
@@ -1944,7 +1978,7 @@ class App(tk.Tk):
                 if quarantine[seq] is None:
                     # 首次观察到旧事务已结束且TX已交付后，再隔离完整250ms。
                     # 不从请求排队起算，否则长队列/长Flash事务结束时窗口早已过期。
-                    quarantine[seq] = now + .25
+                    quarantine[seq] = time.perf_counter() + .25
                 if now <= quarantine[seq]:
                     continue
             return seq

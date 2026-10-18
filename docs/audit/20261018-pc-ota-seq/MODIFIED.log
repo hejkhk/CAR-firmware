@@ -1,0 +1,16 @@
+test_full_arm_ota (ota_seq_test.OtaSequenceTests) ... ok
+test_full_f407_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests) ... ok
+test_full_imu_ota_more_than_256_transactions (ota_seq_test.OtaSequenceTests) ... ok
+test_normal_rate_wrap_does_not_artificially_exhaust_all_ids (ota_seq_test.OtaSequenceTests) ... ok
+test_pending_or_tx_blocked_id_does_not_start_retirement_early (ota_seq_test.OtaSequenceTests) ... ok
+test_prior_background_traffic_does_not_block_upgrade_start (ota_seq_test.OtaSequenceTests) ... ok
+test_swept_guard_still_rejects_exact_boundary_and_accepts_after (ota_seq_test.OtaSequenceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.331s
+
+OK
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=64588 chunks=337 requests=339 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQUENCE tests=7 failures=0 errors=0 physical_IO=0

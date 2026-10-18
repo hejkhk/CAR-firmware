@@ -1,0 +1,230 @@
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+...................E.E....F.E..........................................F......E.....................E....E.......................E.........................E....F...........E.......................................................................................E.......E..........................................invalid command name "2677402114816poll"
+    while executing
+"2677402114816poll"
+    ("after" script)
+invalid command name "2677402114752tick"
+    while executing
+"2677402114752tick"
+    ("after" script)
+invalid command name "2677402112192tick"
+    while executing
+"2677402112192tick"
+    ("after" script)
+invalid command name "2677402112384refresh"
+    while executing
+"2677402112384refresh"
+    ("after" script)
+invalid command name "2677402114112refresh"
+    while executing
+"2677402114112refresh"
+    ("after" script)
+invalid command name "2677402114304refresh"
+    while executing
+"2677402114304refresh"
+    ("after" script)
+invalid command name "2677402113600refresh"
+    while executing
+"2677402113600refresh"
+    ("after" script)
+....E.................E....................................................................
+======================================================================
+ERROR: tearDownClass (test_device_versions.GatewayInstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_device_versions.py", line 195, in tearDownClass
+    cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: tearDownClass (test_device_versions.InstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_device_versions.py", line 195, in tearDownClass
+    cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: tearDownClass (test_device_versions.IntegrationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_device_versions.py", line 195, in tearDownClass
+    cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: tearDownClass (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_drive_ui.py", line 107, in tearDownClass
+    cls.a.destroy();cls.ports.stop();cls.serial.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: tearDownClass (test_firmware_update.ConsolidatedPanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 283, in tearDownClass
+    cls.a.destroy();cls.ports.stop();cls.serial.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 47, in test_real_bundled_files_are_valid_not_just_named_bin
+    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\firmware_update.py", line 24, in read_image
+    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')
+ValueError: 请选择存在的 OTA.bin 文件，不是文件夹。
+
+======================================================================
+ERROR: tearDownClass (test_firmware_update.FreshBaselineControllerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 283, in tearDownClass
+    cls.a.destroy();cls.ports.stop();cls.serial.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: test_bundled_manifest_contains_only_three_ota_files (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 358, in test_bundled_manifest_contains_only_three_ota_files
+    manifest=json.loads((RELEASE/'SHA256.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_raw_log_20261018\\candidate\\固件\\OTA\\SHA256.json'
+
+======================================================================
+ERROR: tearDownClass (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 283, in tearDownClass
+    cls.a.destroy();cls.ports.stop();cls.serial.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: test_cancel_and_failed_export_do_not_close_connection (test_raw_traffic.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 184, in test_cancel_and_failed_export_do_not_close_connection
+    self.serial.assert_not_called()
+AttributeError: '_patch' object has no attribute 'assert_not_called'
+
+======================================================================
+ERROR: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_review2.py", line 104, in test_delivered_package_has_new_identity
+    manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_raw_log_20261018\\candidate\\固件\\BUILD_MANIFEST.json'
+
+======================================================================
+ERROR: tearDownClass (test_serial_latency.ViewTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_serial_latency.py", line 143, in tearDownClass
+    cls.a.destroy(); cls.serial.stop(); cls.ports.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+ERROR: tearDownClass (test_simple_ui.MotorLeaseBoundaryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_simple_ui.py", line 183, in tearDownClass
+    cls.a.ser=None;cls.a.destroy();cls.ports.stop();cls.serial.stop()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2340, in destroy
+    for c in list(self.children.values()): c.destroy()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2612, in destroy
+    Misc.destroy(self)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 665, in destroy
+    self.tk.deletecommand(name)
+_tkinter.TclError: can't delete Tcl command
+
+======================================================================
+FAIL: test_home_actions_visible_at_minimum_size (test_device_versions.IntegrationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_device_versions.py", line 244, in test_home_actions_visible_at_minimum_size
+    self.assertTrue(button.winfo_ismapped())
+AssertionError: 0 is not true
+
+======================================================================
+FAIL: test_minimum_window_keeps_driving_stop_controls_visible (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_drive_ui.py", line 206, in test_minimum_window_keeps_driving_stop_controls_visible
+    self.assertGreater(self.d.frame.winfo_width(),900)
+AssertionError: 1 not greater than 900
+
+======================================================================
+FAIL: test_confirm_once_auto_detects_target_and_version (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_firmware_update.py", line 369, in test_confirm_once_auto_detects_target_and_version
+    ask.assert_called_once();begin.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 908, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'askyesno' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 393 tests in 17.466s
+
+FAILED (failures=3, errors=13)

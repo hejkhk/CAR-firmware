@@ -1,0 +1,49 @@
+{
+  "base_commit": "243881c00f361e122dac24bd4d1f5466d65a8c43",
+  "branch": "codex/pc-raw-frame-log-20261018",
+  "fields": [
+    "App._allocate_seq all-pool retirement observation",
+    "250ms guard preserved",
+    "full bundled OTA regression"
+  ],
+  "files": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before_sha256": "0984ae19213668ba91ee06fb51be9f3c9bfec0a0c5a7d89e623793a5f7ecf692",
+      "after_sha256": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866"
+    },
+    {
+      "path": "PC/test_ota_sequence.py",
+      "before_sha256": null,
+      "after_sha256": "6808469fc707a37ff32971f9835a19db69eb44d2ad31459a631ab1c1df3314f0"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "c9b38d9d952c88e3d7b4986064345ba617ea00b236aa09eb799003b070a385d5",
+      "after_sha256": "c5c4aa1f5fda045a7cb35bd291d44c87f01e7c48ca2f7b7f01175145982eeb19"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "e1a3760b20a7de290bd4e3ceebd1d73a7f2653fcd7b451428e54289a3634d99a",
+      "after_sha256": "cfd9686f1ec37d9fee96b914c4f2d47e0ee94617de8750c86399df7fba474cd8"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "e6a18d520bbe92d787d2ce01a297924484a82c66382d6f07a388b078f3a40fae",
+      "after_sha256": "63fcc1625641a16547244342f39656ce264731994e9a22f63d9b00f5f93a68f5"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "239c72f1030e9dccf7f38f6fa60692557c60a8135791a62946b812f2e6095293",
+      "after_sha256": "c5a2510cd7f38c27787dbc7d30a37046d249666c43ed1485abd4fc80e995be3a"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "7a07334c4f1b9ea8f751787b0027c8af144c882030b2a2b4aca57791ee24856d",
+      "after_sha256": "37ad8d37c149bf62a896af16781d57d9ecf229431056f117407c024c09172218"
+    }
+  ],
+  "added": [
+    "PC/test_ota_sequence.py"
+  ]
+}

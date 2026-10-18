@@ -1,0 +1,29 @@
+{
+  "result": {
+    "ready": 1,
+    "busy": 0,
+    "verified": 0,
+    "backend": 1,
+    "backend_name": "F407 内部 Flash",
+    "jedec": 0,
+    "capacity": 524288,
+    "errors": 0,
+    "generation": 0,
+    "staged": 27648,
+    "image_size": 64588
+  },
+  "bytes": [
+    {
+      "direction": "TX",
+      "hex": "aa 55 40 e4 01 00 30 1c 4f"
+    },
+    {
+      "direction": "RX",
+      "hex": "aa"
+    },
+    {
+      "direction": "RX",
+      "hex": "55 c0 e4 1e 00 00 30 01 00 00 01 00 00 00 00 00 00 08 00 00 00 00 00 00 00 00 00 00 6c 00 00 4c fc 00 00 47 7b"
+    }
+  ]
+}

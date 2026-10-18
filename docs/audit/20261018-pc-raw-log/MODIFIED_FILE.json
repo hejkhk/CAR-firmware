@@ -1,0 +1,62 @@
+{
+  "base_commit": "aadc15ce077e8dff295072679fd395375898e752",
+  "branch": "codex/pc-raw-frame-log-20261018",
+  "fields": [
+    "raw TX/RX footer",
+    "actual read/write/handshake capture",
+    "bounded buffer/export",
+    "read timestamp before log",
+    "compact home spacing"
+  ],
+  "files": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before_sha256": "34f147173bdbe189c27498871bfdad5cbd28284738204cad6470daa1a5efa5ad",
+      "after_sha256": "0984ae19213668ba91ee06fb51be9f3c9bfec0a0c5a7d89e623793a5f7ecf692"
+    },
+    {
+      "path": "PC/simple_ui.py",
+      "before_sha256": "535ad0dc3d45dff2e1a75024804ceb601daf132ceec7f2f1c70fe9c8baa6c32f",
+      "after_sha256": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e"
+    },
+    {
+      "path": "PC/raw_traffic.py",
+      "before_sha256": null,
+      "after_sha256": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4"
+    },
+    {
+      "path": "PC/test_raw_traffic.py",
+      "before_sha256": null,
+      "after_sha256": "3f0f4c35f15eea80d7519e054c87018614ed228b586879a198b16d963217fb78"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "cb6b5ef50ffb319f27c9e9733ec057d40dd2c017b1e7186ea4a2e15cb68946a3",
+      "after_sha256": "c9b38d9d952c88e3d7b4986064345ba617ea00b236aa09eb799003b070a385d5"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "a0fe8f4e52a18e18dc2f639a59df2ea4452e903734f13c0ed1426de9df6c988d",
+      "after_sha256": "e1a3760b20a7de290bd4e3ceebd1d73a7f2653fcd7b451428e54289a3634d99a"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "cd1c32e3ebc7ecc4e0c3fcc7788b0b01585423d6221556b6c12b8eeb7cc5c3d4",
+      "after_sha256": "e6a18d520bbe92d787d2ce01a297924484a82c66382d6f07a388b078f3a40fae"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "750abd61c8d805503e6e120e016d3d4e819ffc16e3a521390e546e9f724ceb31",
+      "after_sha256": "239c72f1030e9dccf7f38f6fa60692557c60a8135791a62946b812f2e6095293"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "a925cbf7eb9ab61f001bfcc8fc0b806ddf594def6bfc973053c611f53032efe1",
+      "after_sha256": "7a07334c4f1b9ea8f751787b0027c8af144c882030b2a2b4aca57791ee24856d"
+    }
+  ],
+  "added": [
+    "PC/raw_traffic.py",
+    "PC/test_raw_traffic.py"
+  ]
+}

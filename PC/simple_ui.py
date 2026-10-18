@@ -35,13 +35,13 @@ class SimpleHome:
     def __init__(self, app, parent):
         self.app = app
         self.values = [tk.StringVar() for _ in range(4)]
-        ttk.Label(parent, text='CAR 设备控制台', font=('Microsoft YaHei UI', 20, 'bold')).pack(anchor='w', padx=24, pady=(20, 6))
+        ttk.Label(parent, text='CAR 设备控制台', font=('Microsoft YaHei UI', 20, 'bold')).pack(anchor='w', padx=24, pady=(12, 6))
         ttk.Label(parent, text='① 连接设备    →    ② 确认状态    →    ③ 查看数据 / 操作电机',
                   font=('Microsoft YaHei UI', 11)).pack(anchor='w', padx=24, pady=(0, 14))
         for title, var in zip(('连接', '设备', '时间同步', '下一步'), self.values):
             card = ttk.LabelFrame(parent, text=title)
             card.pack(fill='x', padx=24, pady=5)
-            ttk.Label(card, textvariable=var, wraplength=850, justify='left').pack(anchor='w', padx=12, pady=10)
+            ttk.Label(card, textvariable=var, wraplength=850, justify='left').pack(anchor='w', padx=12, pady=6)
         versions = ttk.LabelFrame(parent, text='当前设备固件（连接后自动读取）')
         versions.pack(fill='x', padx=24, pady=5)
         ttk.Label(versions, textvariable=app.vehicle.version_text, justify='left', wraplength=850).pack(anchor='w', padx=12, pady=8)
