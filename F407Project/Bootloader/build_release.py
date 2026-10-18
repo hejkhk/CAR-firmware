@@ -2,8 +2,14 @@ from pathlib import Path
 import subprocess,sys,zlib,struct,json,hashlib
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=20261017
+VERSION=20261018
 DIST=B/'release';DIST.mkdir(exist_ok=True)
+
+def require(condition, message):
+    # 发布校验在 -O/-OO 下也必须执行，不能使用会被移除的 assert。
+    if not condition:
+        raise AssertionError(message)
+
 
 # 生成前先核对 CubeMX/Keil 的正式配置，不能用旧 AXF 掩盖正式工程的缺源或分区错误。
 for guard in [ROOT/'103arm/check_cubemx_ota.py',ROOT/'103wit/check_cubemx_ota.py',ROOT/'F407Project/Tests/check_pps_config.py']:
@@ -20,8 +26,8 @@ def axf_inputs():
 if '--no-rebuild' in sys.argv:
  previous=json.loads((DIST/'BUILD_MANIFEST.json').read_text(encoding='utf-8'))
  # 仅用于同一源快照的重复打包。源或 AXF 变化都要求全量重建，不能给旧 AXF 贴新源指纹。
- assert previous['source_sha256']==source_inputs(ROOT),'Sources changed; perform full rebuild'
- assert previous['application_axf_sha256']==axf_inputs(),'AXF changed; perform full rebuild'
+ require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')
+ require(previous['application_axf_sha256']==axf_inputs(), 'AXF changed; perform full rebuild')
 def run(a):
  p=subprocess.run([str(x) for x in a],capture_output=True,text=True,errors='replace');print(p.stdout+p.stderr,end='')
  if p.returncode or 'warning:' in (p.stdout+p.stderr).lower():raise RuntimeError(str(a))
@@ -33,7 +39,7 @@ def hexfile(parts,path):
   for off in range(0,len(data),16):
    a=base+off;block=data[off:off+16]
    if a>>16!=upper:upper=a>>16;lines.append(record(0,4,struct.pack('>H',upper)))
-   assert not any(x in used for x in range(a,a+len(block)))
+   require(not any(x in used for x in range(a,a+len(block))), 'Release invariant failed')
    used.update(range(a,a+len(block)));lines.append(record(a&65535,0,block))
  lines.append(':00000001FF');path.write_text('\n'.join(lines)+'\n',encoding='ascii')
 apps={}
@@ -43,13 +49,13 @@ for node,folder in [(0,'F407Project'),(1,'103wit'),(2,'103arm')]:
   startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
   log=DIST/(folder+'_rebuild.log')
   p=subprocess.run([r'C:\Keil_v5\UV4\UV4.exe','-r',str(proj/'MDK-ARM'/(folder+'.uvprojx')),'-j0','-t',folder,'-o',str(log)],startupinfo=startup)
-  assert p.returncode==0 and '0 Error(s), 0 Warning(s)' in log.read_text(errors='replace')
+  require(p.returncode==0 and '0 Error(s), 0 Warning(s)' in log.read_text(errors='replace'), 'Release invariant failed')
  rawpath=proj/'MDK-ARM'/folder/'application.raw.bin'
  run([K/'fromelf.exe','--bin','--output',rawpath,proj/'MDK-ARM'/folder/(folder+'.axf')])
  raw=rawpath.read_bytes();base=0x08020000 if node==0 else 0x08002000
  image=raw+struct.pack('<4I',0x3241544F,node,base,VERSION)
- assert len(image)<=(0x20000 if node==0 else 0xDC00)
- sp,pc=struct.unpack_from('<II',image);assert base<pc<base+len(raw) and pc&1 and not sp&7
+ require(len(image)<=(0x20000 if node==0 else 0xDC00), 'Release invariant failed')
+ sp,pc=struct.unpack_from('<II',image);require(base<pc<base+len(raw) and pc&1 and not sp&7, 'Release invariant failed')
  apps[node]=image;(proj/'MDK-ARM'/folder/'application.bin').write_bytes(image)
  (DIST/(['F407','F103_IMU','F103_ARM'][node]+'_OTA.bin')).write_bytes(image)
 for node in [0,1,2]:
@@ -66,7 +72,7 @@ for node in [0,1,2]:
  size='0x8000' if node==0 else '0x2000';ram='0x20000' if node==0 else '0x5000'
  sct=out/'boot.sct';sct.write_text(f'LR_BOOT 0x08000000 {size} {{ ER_BOOT 0x08000000 {size} {{ startup.o (RESET, +First) *(InRoot$$Sections) .ANY (+RO) }} RW_IRAM 0x20000000 {ram} {{ .ANY (+RW +ZI) }} }}')
  axf=out/(name+'.axf');run([K/'armlink.exe',*objs,'--scatter',sct,'--entry=Reset_Handler','--map','--info=sizes','--list',out/'boot.map','-o',axf])
- binary=out/(name+'.bin');run([K/'fromelf.exe','--bin','--output',binary,axf]);boot=binary.read_bytes();assert len(boot)<=int(size,16)
+ binary=out/(name+'.bin');run([K/'fromelf.exe','--bin','--output',binary,axf]);boot=binary.read_bytes();require(len(boot)<=int(size,16), 'Release invariant failed')
  hexfile([(0x08000000,boot)],DIST/(name+'_BOOT.hex'))
  if node in apps:
   parts=[(0x08000000,boot),(0x08020000 if node==0 else 0x08002000,apps[node])]

@@ -1,0 +1,20 @@
+[
+  {
+    "stage": "HARDLINK_REJECT",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 61, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 46, in main\n    p=checked_target(dst/row['path'],dst)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\rollback_review.py\", line 15, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\hardlink\\修改.md\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": true
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\validation_runs\\review_own_rollback\\validation_runs\\ordinary",
+    "exit": 0,
+    "output": "REVIEW_ROLLBACK_PASS restored=10 removed=1 fixture_verified=1\n",
+    "external_victim_unchanged": true,
+    "fixture_unchanged": false
+  }
+]

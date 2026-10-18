@@ -67,7 +67,7 @@ extern TIM_HandleTypeDef htim5;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            20261017u
+#define F407_BUILD_ID            20261018u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
@@ -1703,6 +1703,7 @@ static uint8_t begin_transaction(TransactionKind kind, uint8_t cmd,
                                  uint64_t now)
 {
     uint16_t frame_len;
+    uint32_t key;
     uint8_t seq = ++g_bus_seq;
     if (g_uart_tx_busy)
     {
@@ -1710,15 +1711,22 @@ static uint8_t begin_transaction(TransactionKind kind, uint8_t cmd,
         return 0u;
     }
     frame_len = build_frame(g_uart_tx_buffer, cmd, seq, payload, len);
-    if (HAL_UART_Transmit_DMA(&huart3, g_uart_tx_buffer, frame_len) != HAL_OK)
-    {
-        g_diag.f103_tx_start_busy++;
-        return 0u;
-    }
+    key = __get_PRIMASK();
+    __disable_irq();
+    /* 必须在DMA可产生完成中断前发布上下文；失败不留下伪忙/伪事务。 */
     g_uart_tx_busy = 1u;
-    g_transaction = kind;
     g_transaction_seq = seq;
     g_transaction_start_us = now;
+    g_transaction = kind;
+    if (HAL_UART_Transmit_DMA(&huart3, g_uart_tx_buffer, frame_len) != HAL_OK)
+    {
+        g_uart_tx_busy = 0u;
+        g_transaction = TXN_NONE;
+        g_diag.f103_tx_start_busy++;
+        __set_PRIMASK(key);
+        return 0u;
+    }
+    __set_PRIMASK(key);
     return 1u;
 }
 

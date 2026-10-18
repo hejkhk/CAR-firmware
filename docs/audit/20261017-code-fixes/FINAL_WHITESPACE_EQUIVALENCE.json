@@ -1,0 +1,6 @@
+{
+  "file": "tools/fixtures/optimization_can.c",
+  "change": "remove one empty line at EOF",
+  "nontrailing_bytes_equal": true,
+  "all_nine_rebuilt_image_hashes_equal": true
+}

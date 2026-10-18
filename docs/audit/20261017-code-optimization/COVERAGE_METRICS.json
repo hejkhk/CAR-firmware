@@ -1,0 +1,704 @@
+{
+  "source_snapshot_count": 3171,
+  "category_counts": {
+    "tests_tools": {
+      "files": 45,
+      "lines": 4862
+    },
+    "application_generated_mixed": {
+      "files": 117,
+      "lines": 30635
+    },
+    "third_party": {
+      "files": 3009,
+      "lines": 2232455
+    }
+  },
+  "python_metrics": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "lines": 4559,
+      "functions": 133,
+      "classes": 3,
+      "largest_functions": [
+        {
+          "name": "handle_jy_response",
+          "line": 4203,
+          "lines": 240
+        },
+        {
+          "name": "_jy_quick_ui",
+          "line": 1341,
+          "lines": 195
+        },
+        {
+          "name": "handle_f407_system_response",
+          "line": 2747,
+          "lines": 184
+        },
+        {
+          "name": "_pose_ui",
+          "line": 897,
+          "lines": 179
+        }
+      ]
+    },
+    {
+      "path": "PC/vehicle_ui.py",
+      "lines": 593,
+      "functions": 44,
+      "classes": 2,
+      "largest_functions": [
+        {
+          "name": "build",
+          "line": 143,
+          "lines": 76
+        },
+        {
+          "name": "tick",
+          "line": 529,
+          "lines": 65
+        },
+        {
+          "name": "event",
+          "line": 442,
+          "lines": 47
+        },
+        {
+          "name": "__init__",
+          "line": 83,
+          "lines": 40
+        }
+      ]
+    },
+    {
+      "path": "PC/jy_calibration.py",
+      "lines": 558,
+      "functions": 23,
+      "classes": 2,
+      "largest_functions": [
+        {
+          "name": "_build_controls",
+          "line": 212,
+          "lines": 95
+        },
+        {
+          "name": "fit_current",
+          "line": 420,
+          "lines": 55
+        },
+        {
+          "name": "__init__",
+          "line": 28,
+          "lines": 48
+        },
+        {
+          "name": "_redraw",
+          "line": 379,
+          "lines": 40
+        }
+      ]
+    },
+    {
+      "path": "PC/motor_official_ui.py",
+      "lines": 556,
+      "functions": 52,
+      "classes": 1,
+      "largest_functions": [
+        {
+          "name": "_build_motion",
+          "line": 319,
+          "lines": 70
+        },
+        {
+          "name": "_build_system",
+          "line": 251,
+          "lines": 67
+        },
+        {
+          "name": "_decode",
+          "line": 495,
+          "lines": 57
+        },
+        {
+          "name": "_build",
+          "line": 106,
+          "lines": 43
+        }
+      ]
+    },
+    {
+      "path": "PC/firmware_update.py",
+      "lines": 531,
+      "functions": 50,
+      "classes": 4,
+      "largest_functions": [
+        {
+          "name": "event",
+          "line": 269,
+          "lines": 52
+        },
+        {
+          "name": "start_stage",
+          "line": 214,
+          "lines": 48
+        },
+        {
+          "name": "begin",
+          "line": 74,
+          "lines": 47
+        },
+        {
+          "name": "verify_install",
+          "line": 448,
+          "lines": 28
+        }
+      ]
+    },
+    {
+      "path": "PC/vehicle_session.py",
+      "lines": 251,
+      "functions": 20,
+      "classes": 1,
+      "largest_functions": [
+        {
+          "name": "receive",
+          "line": 38,
+          "lines": 48
+        },
+        {
+          "name": "activate",
+          "line": 226,
+          "lines": 26
+        },
+        {
+          "name": "_stage_next",
+          "line": 194,
+          "lines": 21
+        },
+        {
+          "name": "tick",
+          "line": 150,
+          "lines": 19
+        }
+      ]
+    },
+    {
+      "path": "PC/vehicle_protocol.py",
+      "lines": 168,
+      "functions": 13,
+      "classes": 0,
+      "largest_functions": [
+        {
+          "name": "decode_telemetry",
+          "line": 109,
+          "lines": 41
+        },
+        {
+          "name": "response_matches",
+          "line": 57,
+          "lines": 25
+        },
+        {
+          "name": "validate_image",
+          "line": 158,
+          "lines": 11
+        },
+        {
+          "name": "decode_status",
+          "line": 83,
+          "lines": 10
+        }
+      ]
+    },
+    {
+      "path": "PC/device_versions.py",
+      "lines": 117,
+      "functions": 9,
+      "classes": 1,
+      "largest_functions": [
+        {
+          "name": "receive",
+          "line": 53,
+          "lines": 29
+        },
+        {
+          "name": "text",
+          "line": 91,
+          "lines": 27
+        },
+        {
+          "name": "tick",
+          "line": 40,
+          "lines": 12
+        },
+        {
+          "name": "__init__",
+          "line": 17,
+          "lines": 9
+        }
+      ]
+    },
+    {
+      "path": "PC/simple_ui.py",
+      "lines": 77,
+      "functions": 5,
+      "classes": 1,
+      "largest_functions": [
+        {
+          "name": "overview",
+          "line": 7,
+          "lines": 25
+        },
+        {
+          "name": "__init__",
+          "line": 35,
+          "lines": 24
+        },
+        {
+          "name": "refresh",
+          "line": 71,
+          "lines": 7
+        },
+        {
+          "name": "show_pose",
+          "line": 60,
+          "lines": 5
+        }
+      ]
+    },
+    {
+      "path": "PC/arm_info.py",
+      "lines": 53,
+      "functions": 8,
+      "classes": 2,
+      "largest_functions": [
+        {
+          "name": "decode_record",
+          "line": 18,
+          "lines": 24
+        },
+        {
+          "name": "decode_diagnostics",
+          "line": 43,
+          "lines": 7
+        },
+        {
+          "name": "diagnostic_deadline",
+          "line": 51,
+          "lines": 3
+        },
+        {
+          "name": "__init__",
+          "line": 10,
+          "lines": 1
+        }
+      ]
+    },
+    {
+      "path": "PC/pps_diag.py",
+      "lines": 20,
+      "functions": 2,
+      "classes": 0,
+      "largest_functions": [
+        {
+          "name": "decode_pps",
+          "line": 4,
+          "lines": 10
+        },
+        {
+          "name": "format_pps",
+          "line": 15,
+          "lines": 6
+        }
+      ]
+    }
+  ],
+  "duplicates": [
+    {
+      "files": [
+        "103wit/Core/Src/pps_capture.c",
+        "103arm/Core/Src/pps_capture.c"
+      ],
+      "byte_identical": true
+    },
+    {
+      "files": [
+        "103wit/Core/Src/ota_health.c",
+        "103arm/Core/Src/ota_health.c"
+      ],
+      "byte_identical": true
+    }
+  ],
+  "anchors": {
+    "F01": {
+      "path": "tools/check_release.py",
+      "source_sha256": "6e1be078b94f5ddc90a0f6963188b5dfaa4dcb21e9ad955c64891f17f4e546d5",
+      "anchors": [
+        {
+          "needle": "assert set(current)",
+          "lines": [
+            61
+          ]
+        },
+        {
+          "needle": "assert current ==",
+          "lines": [
+            62
+          ]
+        },
+        {
+          "needle": "assert tail ==",
+          "lines": [
+            73
+          ]
+        }
+      ]
+    },
+    "F02": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "frame = bytes(self.buf[:total])",
+          "lines": [
+            444
+          ]
+        },
+        {
+          "needle": "del self.buf[:total]",
+          "lines": [
+            445
+          ]
+        },
+        {
+          "needle": "if recv == calc:",
+          "lines": [
+            449
+          ]
+        }
+      ]
+    },
+    "F03": {
+      "path": "PC/vehicle_session.py",
+      "source_sha256": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
+      "anchors": [
+        {
+          "needle": "self.jobs[seq] =",
+          "lines": [
+            32
+          ]
+        },
+        {
+          "needle": "if (not math.isfinite(received_at)",
+          "lines": [
+            45
+          ]
+        }
+      ]
+    },
+    "F04": {
+      "path": "103wit/Core/Src/module_config.c",
+      "source_sha256": "6a2caffd180e539432f008211d8f73a08d2ce4b0607843ee460ae8322bef2c8c",
+      "anchors": [
+        {
+          "needle": "uint8_t ModuleConfig_SetGyroScale",
+          "lines": [
+            117
+          ]
+        },
+        {
+          "needle": "if (!ImuVqf_SetGyroScale",
+          "lines": [
+            127
+          ]
+        },
+        {
+          "needle": "return save ? ModuleConfig_Save()",
+          "lines": [
+            130,
+            152,
+            164
+          ]
+        },
+        {
+          "needle": "uint8_t ModuleConfig_SetMagCalibration",
+          "lines": [
+            133
+          ]
+        }
+      ]
+    },
+    "F05": {
+      "path": "F407Project/Core/Src/motor_can.c",
+      "source_sha256": "8797a7656dd7d97a0cf3ed682c83e35ef353a9c2ec6bb315cf061a2e2518aa47",
+      "anchors": [
+        {
+          "needle": "static void MotorCAN_TryTransmit",
+          "lines": [
+            348
+          ]
+        },
+        {
+          "needle": "if (HAL_CAN_AddTxMessage",
+          "lines": [
+            386
+          ]
+        },
+        {
+          "needle": "g_tx_frame_in_flight = 1u;",
+          "lines": [
+            394
+          ]
+        },
+        {
+          "needle": "static void MotorCAN_TxComplete",
+          "lines": [
+            727
+          ]
+        }
+      ],
+      "related_locations": [
+        {
+          "path": "F407Project/Core/Src/f103_link.c",
+          "source_sha256": "d459b4a297ff1f9f59204a91a2432eaf949935b49a9b39b063e5e38082829fda",
+          "anchors": [
+            {
+              "needle": "if (HAL_UART_Transmit_DMA",
+              "lines": [
+                1713
+              ]
+            },
+            {
+              "needle": "g_uart_tx_busy = 1u;",
+              "lines": [
+                1718
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "O01": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "def crc16_ccitt",
+          "lines": [
+            367
+          ]
+        }
+      ]
+    },
+    "O02": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "def drain_serial_frames",
+          "lines": [
+            3872
+          ]
+        },
+        {
+          "needle": "def log(self, text)",
+          "lines": [
+            4526
+          ]
+        }
+      ],
+      "related_locations": [
+        {
+          "path": "PC/vehicle_ui.py",
+          "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
+          "anchors": [
+            {
+              "needle": "def tick(self)",
+              "lines": [
+                529
+              ]
+            },
+            {
+              "needle": "self.render_at=now+.1",
+              "lines": [
+                567
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "O03": {
+      "path": "PC/vehicle_ui.py",
+      "source_sha256": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08",
+      "anchors": [
+        {
+          "needle": "file = open(path, 'x'",
+          "lines": [
+            55
+          ]
+        },
+        {
+          "needle": "daemon=False",
+          "lines": [
+            75
+          ]
+        }
+      ]
+    },
+    "O04": {
+      "path": "103wit/Core/Src/module_gateway.c",
+      "source_sha256": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
+      "anchors": [
+        {
+          "needle": "HAL_Delay(200)",
+          "lines": [
+            561,
+            566,
+            586,
+            592,
+            599,
+            606,
+            622,
+            629
+          ]
+        },
+        {
+          "needle": "while (ring_pop(&b))",
+          "lines": [
+            1602
+          ]
+        }
+      ]
+    },
+    "O05": {
+      "path": "PC/jy_calibration.py",
+      "source_sha256": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
+      "anchors": [
+        {
+          "needle": "self.samples.append",
+          "lines": [
+            359
+          ]
+        },
+        {
+          "needle": "def _redraw",
+          "lines": [
+            379
+          ]
+        },
+        {
+          "needle": "def fit_current",
+          "lines": [
+            420
+          ]
+        }
+      ]
+    },
+    "O06": {
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "source_sha256": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
+      "anchors": [
+        {
+          "needle": "if(enable_requested)",
+          "lines": [
+            116
+          ]
+        },
+        {
+          "needle": "static StackType_t supervisor_stack",
+          "lines": [
+            38
+          ]
+        }
+      ]
+    },
+    "O07": {
+      "path": "F407Project/Bootloader/build_release.py",
+      "source_sha256": "aa778dafe3c684c8e26fcb89e089ae4205fb078d70cae85caa8adeff7bfc6413",
+      "anchors": [
+        {
+          "needle": "VERSION=20261017",
+          "lines": [
+            5
+          ]
+        },
+        {
+          "needle": "if '--no-rebuild' not in sys.argv",
+          "lines": [
+            42
+          ]
+        },
+        {
+          "needle": "assert p.returncode==0",
+          "lines": [
+            46
+          ]
+        }
+      ]
+    },
+    "O08": {
+      "path": "PC/pc_vqf_module.py",
+      "source_sha256": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+      "anchors": [
+        {
+          "needle": "class App",
+          "lines": [
+            570
+          ]
+        },
+        {
+          "needle": "def handle_jy_response",
+          "lines": [
+            4203
+          ]
+        }
+      ]
+    },
+    "O09": {
+      "path": "tools/run_regressions.py",
+      "source_sha256": "c10b87b81af801cca923f3e1b93a99f95a12a82850e97dc1c37a1bc8bd98ce11",
+      "anchors": [
+        {
+          "needle": "release_semantics",
+          "lines": [
+            21
+          ]
+        }
+      ],
+      "related_locations": [
+        {
+          "path": "tools/test_release.py",
+          "source_sha256": "435bfa28cf14fcaedf739ca023ad6136f73aa29a39568138b8776a91a7a4acc0",
+          "anchors": [
+            {
+              "needle": "sys.executable",
+              "lines": [
+                92
+              ]
+            }
+          ]
+        },
+        {
+          "path": "tools/test_publish_firmware.py",
+          "source_sha256": "c29056aa3b4464911cc51156a1ea275650b4a8a77e5546077e02f8c466f38c12",
+          "anchors": [
+            {
+              "needle": "check_release",
+              "lines": [
+                30,
+                71,
+                99
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "note": "inventory/hash/AST coverage is not a semantic line-by-line audit of third-party HAL/CMSIS/FreeRTOS/VQF",
+  "snapshot_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
+  "source_baseline": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
+  "anchor_scope": "historical snapshot; not current repaired firmware line numbers"
+}

@@ -1,0 +1,9 @@
+[
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................F....................................................................\n======================================================================\nFAIL: test_unacknowledged_heartbeat_stops_before_refresh (test_simple_ui.MotorLeaseBoundaryTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\PC\\test_simple_ui.py\", line 309, in test_unacknowledged_heartbeat_stops_before_refresh\n    self.a.motor_tick(generation);self.assertFalse(self.moving(self.drain()))\nAssertionError: [b'\\x06\\x0b\\x00\\x10\\x00\\x00\\xc5\\x01\\xf1\\x00dB\\xc8\\x00\\x00%\\\\'] is not false\n\n----------------------------------------------------------------------\nRan 324 tests in 16.498s\n\nFAILED (failures=1)\n",
+    "exit": 1
+  }
+]

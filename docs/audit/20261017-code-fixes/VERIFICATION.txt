@@ -1,0 +1,1017 @@
+CAR firmware: F01-F05 repair verification
+Branch: codex/code-optimization-audit-20261017
+Base commit: f5c2f054ed63648f387793a93cd4cdcb14870af9
+Changed fields: F01 explicit runtime require; F02 CRC consumption order; F03 request/QPC read window; F04 persist/readback-before-runtime calibration; F05 pre-submit busy/context publication.
+PR: https://github.com/hejkhk/CAR-firmware/pull/19 (same PR, not merged)
+Hardware: no COM/SWD/flash operation in this task; active files remain fixed, boards not updated.
+Original files: BASELINE_FILES.zip plus BASELINE_HASHES.json; 33 originals, 5 added sources.
+User Keil unchanged SHA256: cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344
+Build uses committed-config export; active source differs from release snapshot ONLY in that known user-owned Keil file.
+Artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\MODIFIED_FILE.json
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\ROLLBACK.sh
+
+LIVE BASELINE / MODIFIED / ROLLBACK (exact commands, input paths, literal output, exits):
+
+STAGE baseline
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\probe_result.py baseline
+INPUT C:\Users\Administrator\Desktop\407
+EXPECTED_EXIT 1
+EXIT 1
+OUTPUT:
+BASELINE parser_recovered=0 stale_rejected=0
+
+
+STAGE modified
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\probe_result.py modified
+INPUT C:\Users\Administrator\Desktop\407
+EXPECTED_EXIT 0
+EXIT 0
+OUTPUT:
+MODIFIED parser_recovered=1 stale_rejected=1
+
+
+STAGE rollback
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261017-code-fixes\probe_result.py rollback
+INPUT C:\Users\Administrator\Desktop\407
+EXPECTED_EXIT 0
+EXIT 0
+OUTPUT:
+ROLLBACK parser_recovered=0 stale_rejected=0 restored=1
+
+
+STAGE modified_ARM_final
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_optimization_tests.py C:\Users\Administrator\Desktop\407 C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\arm_live_final
+INPUT C:\Users\Administrator\Desktop\407
+EXPECTED_EXIT 0
+EXIT 0
+OUTPUT:
+config ASSERTIONS 303 RESULT 0 RETURNED True
+can ASSERTIONS 33 RESULT 0 RETURNED True
+uart ASSERTIONS 21 RESULT 0 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0
+
+
+STAGE modified_release_OO
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\candidate\tools\check_release.py
+INPUT C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\candidate
+EXPECTED_EXIT 0
+EXIT 0
+OUTPUT:
+F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+
+STAGE modified_delivery_OO
+COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\candidate\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\candidate --check
+INPUT C:\Users\Administrator\Desktop\407\validation_runs\code_fixes_20261017\candidate
+EXPECTED_EXIT 0
+EXIT 0
+OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6
+
+
+Restore status: rollback copy restored all 33 original hashes, removed 5 added sources, old PC312 and old strict release check passed; old parser/session behavior independently re-observed. Active workspace remains fixed.
+Remaining identity boundary: IMU same-build completion currently checks new boot/build, not current image CRC; independent readback is needed. This was documented, not falsely marked fixed.
+Whitespace: Git 2.54.0.windows.1; explicit core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol. DIFF_FILE.patch uses --unified=0; apply with --unidiff-zero.
+Last fixture-only whitespace cleanup removed one empty trailing line; normalized C tokens unchanged; full build repeated, 9 image hashes equal; live ARM357 and strict -OO release/delivery rechecked.
+
+===== RELEASE_BASELINE.json (raw captured record) =====
+[
+  {
+    "stage": "BASELINE",
+    "mode": "normal",
+    "tool": "check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 95, in <module>\n    check_release()\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py\", line 61, in check_release\n    assert set(current) == set(build['source_sha256']), 'Source snapshot path set differs'\nAssertionError: Source snapshot path set differs\n",
+    "exit": 1
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "normal",
+    "tool": "publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "FIRMWARE_FOLDER_FAIL: Source snapshot path set differs\n",
+    "exit": 1
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "-O",
+    "tool": "check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "exit": 0
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "-O",
+    "tool": "publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "exit": 0
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "-OO",
+    "tool": "check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "exit": 0
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "-OO",
+    "tool": "publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "exit": 0
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "PYTHONOPTIMIZE=2",
+    "tool": "check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\check_release.py",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+    "exit": 0
+  },
+  {
+    "stage": "BASELINE",
+    "mode": "PYTHONOPTIMIZE=2",
+    "tool": "publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "input": "extra unlisted C in isolated baseline export",
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+    "exit": 0
+  }
+]
+
+===== PC_INITIAL.json (raw captured record) =====
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\PC",
+    "output": "test_all_payload_sizes_fragmented (__main__.ParserResyncTests) ... ok\ntest_bad_candidate_enclosing_valid_frame (__main__.ParserResyncTests) ... FAIL\ntest_bad_candidate_every_split (__main__.ParserResyncTests) ... test_corrupt_crc_then_good_and_split_head (__main__.ParserResyncTests) ... ok\ntest_good_payload_can_include_frame_header (__main__.ParserResyncTests) ... ok\ntest_invalid_length_and_garbage_bounded (__main__.ParserResyncTests) ... ok\ntest_exact_start_and_deadline_accepted (__main__.RequestStartTests) ... ok\ntest_reply_read_before_request_rejected (__main__.RequestStartTests) ... FAIL\ntest_same_connection_seq_rollover_queue_dispatch (__main__.RequestStartTests) ... FAIL\ntest_send_delay_does_not_reset_start (__main__.RequestStartTests) ... FAIL\n\n======================================================================\nFAIL: test_bad_candidate_enclosing_valid_frame (__main__.ParserResyncTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 16, in test_bad_candidate_enclosing_valid_frame\n    self.assertEqual(FrameParser().feed(data), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=0)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=4)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=5)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=6)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=9)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=10)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=11)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=12)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=13)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=14)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=15)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_bad_candidate_every_split (__main__.ParserResyncTests) (split=16)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 24, in test_bad_candidate_every_split\n    self.assertEqual(p.feed(data[:n])+p.feed(data[n:]), [(0xc0, 23, b'\\0\\3')])\nAssertionError: Lists differ: [] != [(192, 23, b'\\x00\\x03')]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n(192, 23, b'\\x00\\x03')\n\n- []\n+ [(192, 23, b'\\x00\\x03')]\n\n======================================================================\nFAIL: test_reply_read_before_request_rejected (__main__.RequestStartTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 63, in test_reply_read_before_request_rejected\n    self.assertFalse(self.s.receive(0xc0, seq, status(), received_at=99.9))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_same_connection_seq_rollover_queue_dispatch (__main__.RequestStartTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 101, in test_same_connection_seq_rollover_queue_dispatch\n    self.assertIsNone(self.s.status)\nAssertionError: {'build': 20261003, 'time_us': 1000000, 'epoch': 1, 'fatal': 0, 'previous_fatal': 0, 'reply_drops': 0, 'telemetry_drops': 0, 'free_heap': 0, 'mode': 0, 'stack_words': (0, 0, 0, 0, 0, 0), 'geometry_valid': 1, 'lease': 0, 'motion_flags': 0, 'arm_online': 0, 'arm_synced': 0, 'arm_homed': 0, 'flash_ready': 0, 'image_verified': 0, 'token': 0, 'caps': 255} is not None\n\n======================================================================\nFAIL: test_send_delay_does_not_reset_start (__main__.RequestStartTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py\", line 77, in test_send_delay_does_not_reset_start\n    self.assertFalse(self.s.receive(0xc0, seq, status(), received_at=99.99))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 10 tests in 0.147s\n\nFAILED (failures=21)\n",
+    "exit": 1
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\test_optimization_fixes.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\PC",
+    "output": "test_all_payload_sizes_fragmented (__main__.ParserResyncTests) ... ok\ntest_bad_candidate_enclosing_valid_frame (__main__.ParserResyncTests) ... ok\ntest_bad_candidate_every_split (__main__.ParserResyncTests) ... ok\ntest_corrupt_crc_then_good_and_split_head (__main__.ParserResyncTests) ... ok\ntest_good_payload_can_include_frame_header (__main__.ParserResyncTests) ... ok\ntest_invalid_length_and_garbage_bounded (__main__.ParserResyncTests) ... ok\ntest_exact_start_and_deadline_accepted (__main__.RequestStartTests) ... ok\ntest_reply_read_before_request_rejected (__main__.RequestStartTests) ... ok\ntest_same_connection_seq_rollover_queue_dispatch (__main__.RequestStartTests) ... ok\ntest_send_delay_does_not_reset_start (__main__.RequestStartTests) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.146s\n\nOK\n",
+    "exit": 0
+  }
+]
+
+===== ARM_BASELINE.json (raw captured record) =====
+[
+  {
+    "test": "config",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M3 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F103xB -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\103wit\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\103wit\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\config.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\config.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 33,
+    "returned": true,
+    "assertions": 2
+  },
+  {
+    "test": "can",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\can.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\can.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 15,
+    "returned": true,
+    "assertions": 3
+  },
+  {
+    "test": "uart",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\uart.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_baseline\\uart.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 44,
+    "returned": true,
+    "assertions": 2
+  }
+]
+
+===== PREVIOUS_BASELINE_REGRESSIONS.json (raw captured record) =====
+[
+  {
+    "test": "pc",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 312 tests in 21.069s\n\nOK\n"
+  },
+  {
+    "test": "pc_layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_pc_layout.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.303s\n\nOK\n"
+  },
+  {
+    "test": "arm_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n"
+  },
+  {
+    "test": "imu_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103wit/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "test": "pps_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/check_pps_config.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "test": "pps",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_pps_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n"
+  },
+  {
+    "test": "sync",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_sync_test.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n"
+  },
+  {
+    "test": "bridge",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n"
+  },
+  {
+    "test": "node",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/Tests/run_node_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "\nARM_NODE production ARM_ASSERTIONS 356 RESULT 0\n"
+  },
+  {
+    "test": "node_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_node.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\regressions\\node_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0\nCURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0\nLATE_CAN lateness_us=4500 timeouts=1 status=7\nREPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2\nINVALID_REQUEST last_host=123 host_lost=1\nON_TIME_LATE_DISPATCH status=0 timeouts=0\nREVIEW_NODE failures 0\n"
+  },
+  {
+    "test": "scanner",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_scanner.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\regressions\\scanner",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "SCANNER ARM_ASSERTIONS 56 RESULT 0\n"
+  },
+  {
+    "test": "release_semantics",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_release.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "test_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok\ntest_boot_hole (__main__.ReleaseSemanticTests) ... ok\ntest_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_source (__main__.ReleaseSemanticTests) ... ok\ntest_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f103_address (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok\ntest_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok\ntest_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok\ntest_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok\ntest_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_renamed_source (__main__.ReleaseSemanticTests) ... ok\ntest_valid_current_package (__main__.ReleaseSemanticTests) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 90.591s\n\nOK\n"
+  },
+  {
+    "test": "link_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_boundaries.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\regressions\\link_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]\nbridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]\nimu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]\nREVIEW_BOUNDARIES failures 0\n"
+  },
+  {
+    "test": "stability",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline 20261008",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.007s\n\nOK\n\nREVIEW 20261008 DETECTED_FAILURES 0\n"
+  },
+  {
+    "test": "flash_wait",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\regressions\\flash_wait",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO\n"
+  },
+  {
+    "test": "boot",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n"
+  },
+  {
+    "test": "storage",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n"
+  }
+]
+
+===== BUILD.json (raw captured record) =====
+{
+  "stage": "MODIFIED_FULL_BUILD",
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Bootloader\\build_release.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+  "input": "three applications plus three Bootloaders; original committed Keil configuration",
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3420 APP_BYTES 62240 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50444 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n",
+  "exit": 0
+}
+
+===== REGRESSIONS.json (raw captured record) =====
+[
+  {
+    "test": "pc",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 16.645s\n\nOK\n"
+  },
+  {
+    "test": "pc_layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_pc_layout.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.990s\n\nOK\n"
+  },
+  {
+    "test": "arm_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n"
+  },
+  {
+    "test": "imu_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103wit/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "test": "pps_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/check_pps_config.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "test": "pps",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_pps_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n"
+  },
+  {
+    "test": "sync",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_sync_test.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n"
+  },
+  {
+    "test": "bridge",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n"
+  },
+  {
+    "test": "node",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/Tests/run_node_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "\nARM_NODE production ARM_ASSERTIONS 356 RESULT 0\n"
+  },
+  {
+    "test": "node_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_node.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\node_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0\nCURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0\nLATE_CAN lateness_us=4500 timeouts=1 status=7\nREPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2\nINVALID_REQUEST last_host=123 host_lost=1\nON_TIME_LATE_DISPATCH status=0 timeouts=0\nREVIEW_NODE failures 0\n"
+  },
+  {
+    "test": "scanner",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_scanner.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\scanner",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "SCANNER ARM_ASSERTIONS 56 RESULT 0\n"
+  },
+  {
+    "test": "release_semantics",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_release.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok\ntest_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok\ntest_boot_hole (__main__.ReleaseSemanticTests) ... ok\ntest_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_source (__main__.ReleaseSemanticTests) ... ok\ntest_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f103_address (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok\ntest_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_empty (__main__.ReleaseSemanticTests) ... ok\ntest_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok\ntest_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok\ntest_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok\ntest_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok\ntest_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_renamed_source (__main__.ReleaseSemanticTests) ... ok\ntest_valid_current_package (__main__.ReleaseSemanticTests) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 215.300s\n\nOK\n"
+  },
+  {
+    "test": "publisher",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_publish_firmware.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n............\n----------------------------------------------------------------------\nRan 12 tests in 1.314s\n\nOK\n"
+  },
+  {
+    "test": "optimization_fixes",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 33 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "link_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_boundaries.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\link_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]\nbridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]\nimu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]\nREVIEW_BOUNDARIES failures 0\n"
+  },
+  {
+    "test": "stability",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate 20261008",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.006s\n\nOK\n\nREVIEW 20261008 DETECTED_FAILURES 0\n"
+  },
+  {
+    "test": "flash_wait",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\flash_wait",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO\n"
+  },
+  {
+    "test": "boot",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n"
+  },
+  {
+    "test": "storage",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n"
+  }
+]
+
+===== FOCUSED.json (raw captured record) =====
+[
+  {
+    "test": "modified_arm",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_modified",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 33 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "pc_normal",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 24.364s\n\nOK\n"
+  },
+  {
+    "test": "pc_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 19.756s\n\nOK\n"
+  }
+]
+
+===== ARM_MODIFIED.json (raw captured record) =====
+[
+  {
+    "test": "config",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M3 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F103xB -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\config.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\config.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 303
+  },
+  {
+    "test": "can",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\can.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\can.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 33
+  },
+  {
+    "test": "uart",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\uart.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\uart.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 21
+  }
+]
+
+===== EXTRA_CHECKS.json (raw captured record) =====
+[
+  {
+    "test": "production_assert_guard",
+    "exit": 0,
+    "output": "PRODUCTION_ASSERTS_REMOVED files=2 remaining_asserts=0"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.154s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 6.984s\n\nOK\n"
+  }
+]
+
+===== FINAL_EXTRA.json (raw captured record) =====
+[
+  {
+    "stage": "MODIFIED",
+    "test": "pc_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 16.456s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "LAYOUT FAIL: unorganized root objects: arm_bridge_test.o, baseline_node_test.o, boot_engine.o, boot_test.o, current_node_repro.o, node_test.o, scanner_test.o, storage_bridge_test.o, vehicle_wire.o\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace_tests",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/test_layout.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\F407Project\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_8g1__tzz\\103arm\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_4n1694vr\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_4n1694vr\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_0a8cb_os_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_i2crxex__alias\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.058s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "workspace_tests_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO docs/audit/20261011-workspace-tidy/test_layout.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\docs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\PC\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\103arm\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\固件\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\tools\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\103wit\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_in8eosb4\\F407Project\nLAYOUT PASS: 14 root entries; active projects and root documents present; no scattered legacy objects\nLAYOUT FAIL: missing active directory: PC\nLAYOUT FAIL: unorganized root objects: old.zip\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_g4owwlbi\\archive\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_g4owwlbi\\validation_runs\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_5rqaacsu_alias\nLAYOUT FAIL: reparse point: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\validation_runs\\tidy_case_ave76hpk_alias\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.272s\n\nOK\n"
+  }
+]
+
+===== DOCUMENT_FINAL.json (raw captured record) =====
+[
+  {
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.604s\n\nOK\n"
+  },
+  {
+    "test": "docs/audit/20261011-workspace-tidy/check_layout.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-workspace-tidy\\check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.692s\n\nOK\n"
+  },
+  {
+    "test": "docs/audit/20261011-workspace-tidy/check_layout.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-workspace-tidy\\check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  }
+]
+
+===== ROLLBACK_RESULTS.json (raw captured record) =====
+[
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261017-code-fixes\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy",
+    "exit": 0,
+    "output": "ROLLBACK_PASS originals=33 removed_added_sources=5 restored_status=baseline_files_verified hardware_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 312 tests in 18.895s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  }
+]
+
+===== RESTORED_BEHAVIOR.json (raw captured record) =====
+{
+  "stage": "ROLLBACK_OLD_BEHAVIOR",
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -c \"import sys;sys.path.insert(0,sys.argv[1]);from pc_vqf_module import FrameParser,build_frame;from vehicle_session import VehicleSession;from test_vehicle import status;s=VehicleSession(lambda *a:7,lambda *a:None,lambda *a:None,lambda:100.0);seq=s.request(b'\\1');lost=not FrameParser().feed(bytes.fromhex('aa5599010600')+build_frame(0xc0,23,b'\\0\\3'));accepted=s.receive(0xc0,seq,status(),received_at=99.9);print('RESTORED_BEHAVIOR old_parser_loses_good='+str(lost)+' old_session_accepts_pre_request='+str(accepted));sys.exit(not(lost and accepted))\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy\\PC",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\rollback_copy\\PC",
+  "exit": 0,
+  "output": "RESTORED_BEHAVIOR old_parser_loses_good=True old_session_accepts_pre_request=True\n"
+}
+
+===== PC_FULL_COARSE_CLOCK_FAILURE.json (raw captured record) =====
+[
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................F....................................................................\n======================================================================\nFAIL: test_unacknowledged_heartbeat_stops_before_refresh (test_simple_ui.MotorLeaseBoundaryTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\PC\\test_simple_ui.py\", line 309, in test_unacknowledged_heartbeat_stops_before_refresh\n    self.a.motor_tick(generation);self.assertFalse(self.moving(self.drain()))\nAssertionError: [b'\\x06\\x0b\\x00\\x10\\x00\\x00\\xc5\\x01\\xf1\\x00dB\\xc8\\x00\\x00%\\\\'] is not false\n\n----------------------------------------------------------------------\nRan 324 tests in 16.498s\n\nFAILED (failures=1)\n",
+    "exit": 1
+  }
+]
+
+===== PC_FULL_INITIAL.json (raw captured record) =====
+[
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................F....................................................................\n======================================================================\nFAIL: test_unacknowledged_heartbeat_stops_before_refresh (test_simple_ui.MotorLeaseBoundaryTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\PC\\test_simple_ui.py\", line 309, in test_unacknowledged_heartbeat_stops_before_refresh\n    self.a.motor_tick(generation);self.assertFalse(self.moving(self.drain()))\nAssertionError: [b'\\x06\\x0b\\x00\\x10\\x00\\x00\\xc5\\x01\\xf1\\x00dB\\xc8\\x00\\x00%\\\\'] is not false\n\n----------------------------------------------------------------------\nRan 324 tests in 16.498s\n\nFAILED (failures=1)\n",
+    "exit": 1
+  }
+]
+
+===== INITIAL_EXTRA_CHECKS.json (raw captured record) =====
+[
+  {
+    "test": "production_assert_guard",
+    "exit": 0,
+    "output": "PRODUCTION_ASSERTS_REMOVED files=2 remaining_asserts=0"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "normal",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-O",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -O -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "-OO",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/check_release.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\check_release.py",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "tools/publish_firmware.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy",
+    "input": "unmutated exact final source/package copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "mode": "PYTHONOPTIMIZE=2",
+    "test": "build_no_rebuild_stale",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py --no-rebuild",
+    "input": "extra source in isolated copy, no AXF needed before rejection",
+    "exit": 1,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 29, in <module>\n    require(previous['source_sha256']==source_inputs(ROOT), 'Sources changed; perform full rebuild')\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\guard_copy\\F407Project\\Bootloader\\build_release.py\", line 11, in require\n    raise AssertionError(message)\nAssertionError: Sources changed; perform full rebuild\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "WEB HANDOFF CHECK FAIL: broken local link: audit/20261017-code-fixes/README.md\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "EEEEEEEEEE\n======================================================================\nERROR: test_added_source_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_broken_link_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_history_byte_drift_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_missing_controller_boundary_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_modified_source_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_valid (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_wrong_golden_crc_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_wrong_motor_length_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_generated_directories_excluded (__main__.RecursiveHandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_nested_source_detected (__main__.RecursiveHandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.479s\n\nFAILED (errors=10)\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/check_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "WEB HANDOFF CHECK FAIL: broken local link: audit/20261017-code-fixes/README.md\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "test": "docs/audit/20261011-web-handoff/test_handoff.py",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "exit": 1,
+    "output": "EEEEEEEEEE\n======================================================================\nERROR: test_added_source_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_broken_link_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_history_byte_drift_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_missing_controller_boundary_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_modified_source_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_valid (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_wrong_golden_crc_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_wrong_motor_length_detected (__main__.HandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_generated_directories_excluded (__main__.RecursiveHandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n======================================================================\nERROR: test_nested_source_detected (__main__.RecursiveHandoffTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py\", line 32, in setUp\n    shutil.copyfile(ROOT / file, target)\n  File \"C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\shutil.py\", line 254, in copyfile\n    with open(src, 'rb') as fsrc:\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\Administrator\\\\Desktop\\\\407\\\\validation_runs\\\\code_fixes_20261017\\\\candidate\\\\docs\\\\audit\\\\20261017-code-fixes\\\\README.md'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.351s\n\nFAILED (errors=10)\n"
+  }
+]
+
+===== FINAL_WHITESPACE_EQUIVALENCE.json (raw captured record) =====
+{
+  "file": "tools/fixtures/optimization_can.c",
+  "change": "remove one empty line at EOF",
+  "nontrailing_bytes_equal": true,
+  "all_nine_rebuilt_image_hashes_equal": true
+}
+
+===== FINAL_CHECKS.json =====
+{
+  "checks": [
+    {
+      "command": "git --version",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "git version 2.54.0.windows.1\n"
+    },
+    {
+      "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check 3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git ls-files --stage -- docs/audit/20261017-code-fixes/ROLLBACK.sh",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "100755 c0792efdbc201c4472c7fc11e8469d0477ff367a 0\tdocs/audit/20261017-code-fixes/ROLLBACK.sh\n"
+    },
+    {
+      "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-fixes\\check_repair.py",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "exit": 0,
+      "output": "REOPENED MODIFIED_FILE.json BYTES 13951 SHA256 6f2d33c3824a7b074fa0f3f130cecc9f07563faa0c8a3a148eea18ed0fb32e87\nREOPENED DIFF_FILE.patch BYTES 999943 SHA256 c8394489583c6726c20e7c3fecb40056927972672aac6bd85f83bac76756d62a\nREOPENED VERIFICATION.txt BYTES 129314 SHA256 c50c33964ec6d56f5d703189487f991f8bb92bf073e195661be4f4e3655c56b9\nREOPENED ROLLBACK.sh BYTES 229 SHA256 1a5320a3eb3c2551f3b52a9f3a1e00a58f6f3dfafa8377527e59d0629f3ecf38\nREPAIR_CHECK_PASS findings=5 files=38 regressions=19/19 ARM_checks=357 user_keil_preserved=1 active_source_exception=known_Keil_only hardware_IO=0\n"
+    }
+  ],
+  "history_original_bytes_preserved": true,
+  "known_unstaged_only": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "main_before": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5"
+}

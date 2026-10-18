@@ -1,31 +1,33 @@
 {
-  "baseline_commit": "02fc5076956cf7c782cb130f3f10cea4899f639d",
+  "baseline_commit": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
-    "PC/firmware_update.py": "6ed92463142bca3759c7fbeba7ec984b9954952f51826ae5b1bf2f34db5afb3d",
+    "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "1accaca02dee8ccd463afc68ceecb9f06387e35ec0bef5684c1b9a0c35a919dc",
-    "PC/pc_vqf_module.py": "9cbb0de52e2fcc2efd085689ac4d31d67826b3fa4ae7952bd5c72a03be41fb2a",
+    "PC/pc_vqf_module.py": "2ac89b7460ab8b9d80a692f4a8c013f0da3928158c77414758454c0be1124cf9",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/simple_ui.py": "33f257fe5fb41a5c7cc4b69c5edd640cbe045d17fd07d49c8d4834be0acef575",
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
-    "PC/test_device_versions.py": "2b064ee71192a07a44b003debe120e2348d849d34164fe0566992c1b017301b3",
+    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
-    "PC/test_firmware_update.py": "a51a455b0f0d902b36925a9fb610b1f1c56039c03e48c4a74cc0bd675d147f04",
+    "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
+    "PC/test_optimization_fixes.py": "428f12e4f87e0aab8ec88649527f7c09ebe0f71fe83b6ebc906f1f5e6f8e9f49",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
     "PC/test_ota_transport.py": "f65534bd7c0c1fa6ac28e8114ede89567db4359cbcb65b788d42721a9fa7d48b",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
+    "PC/test_review2.py": "e032f9453c813f55fb66dccd49519902d870d67ba660ba4061649dabf3c19138",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
-    "PC/test_simple_ui.py": "470a73d79b8d18dd07e3c3c9ece00777f83eeb00b84ae4148fe77a3de186bcf8",
+    "PC/test_simple_ui.py": "a1dd97ade7efe3cb8befa4d1266d48609ab5fbc58acf3c3be9b9d49e2f089e3e",
     "PC/test_sync_lifetime.py": "c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4",
-    "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
+    "PC/test_vehicle.py": "6f4f55a8f8d33f0525a0ed67f32fda84905b86fefeafc99a3962b29f0ee2124f",
     "PC/vehicle_protocol.py": "0e25ea8dcfc49bb36d879131795a9c44c55788396b2e9bd9ee8eab4b7140a853",
-    "PC/vehicle_session.py": "aa85bc41fa5ec04433954149d0a377cc75f66f9b1bcff5d6df9ea047e9866cc8",
+    "PC/vehicle_session.py": "93105462bb48d73f385494e8762cc25c44f881459ccbea138016836f36647d2f",
     "PC/vehicle_ui.py": "41129427932daa1d0cee3cb8c26b39d3d86a57e01366bf3a0ad8a277ddf24e08"
   },
   "motor_functions": {
@@ -854,5 +856,6 @@
     "env",
     "node_modules",
     "venv"
-  ]
+  ],
+  "note": "20261018: global SEQ quarantine, IMU distinct-build verification, 342 PC regressions; no hardware IO"
 }

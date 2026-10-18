@@ -1,0 +1,191 @@
+{
+  "status": "review_only_no_production_fixes",
+  "baseline": "3ca1663d83ac1f41bb8b1342057b0712689d8bb5",
+  "branch": "codex/code-optimization-audit-20261017",
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "P1",
+      "kind": "发布正确性/非默认运行模式",
+      "file": "tools/check_release.py",
+      "lines": [
+        61,
+        62,
+        73
+      ],
+      "title": "-OO移除assert后，来源不一致的包仍被检查器和实际发布器放行",
+      "evidence": [
+        "PYTHON_PROBES.json",
+        "PUBLISHER_PROBE.json"
+      ],
+      "observed": "夹具新增未入清单C文件；普通检查/发布均exit1；-OO两者exit0并报PASS。实际交付包未改且去掉夹具后严格检查通过。",
+      "trigger": "以-O/-OO或PYTHONOPTIMIZE运行时；本轮直接复现-OO，不代表默认命令也失效。",
+      "fix": "生产门禁改显式require/异常；build_release编译结果/分区/HEX语义的assert一并检查；子进程普通/-O/-OO/PYTHONOPTIMIZE真实入口负例，不只mock。",
+      "status": "已复现，正式代码未修"
+    },
+    {
+      "id": "F05",
+      "priority": "P1",
+      "kind": "并发时序风险，ARM抢占模型",
+      "file": "F407Project/Core/Src/motor_can.c",
+      "lines": [
+        386,
+        394,
+        727
+      ],
+      "title": "完成中断先清忙标记，随后前台又置忙，发送链路可停滞",
+      "evidence": [
+        "ARM_PROBES.json"
+      ],
+      "observed": "HAL提交后/返回前注入一次真实完成回调，completed1但in_flight1；第二帧仍在队列，空闲邮箱3却submitted仍1。",
+      "trigger": "提交之后恰好被中断/调度延迟到发送已完成；不是每帧发生，实机触发频率未测。",
+      "fix": "将提交、忙状态发布与失败撤销按原PRIMASK做原子状态转换；用邮箱/完成代次识别旧回调；F407 f103_link.c::begin_transaction 1713-1718同模式需配套检查，arm_link和USB提交前发布可作对照。",
+      "status": "生产C已在ARM模拟中复现该交错，未实机复现/未修"
+    },
+    {
+      "id": "F03",
+      "priority": "P2",
+      "kind": "事务时间戳/旧队列边界",
+      "file": "PC/vehicle_session.py",
+      "lines": [
+        32,
+        45
+      ],
+      "title": "接收时刻没有请求起点下界，SEQ复用时可能接受请求之前已读取的旧包",
+      "evidence": [
+        "PYTHON_PROBES.json"
+      ],
+      "observed": "请求100.0s创建；相同SEQ7/sub01旧回复99.9s已读取，100.0s分派仍accepted=true/status_at99.9。DeviceVersions已有pending起点校验。",
+      "trigger": "旧队列与同8位SEQ/同子命令上下文复用组合；普通顺序事务不必然触发，测试未证明真实线路发生过。",
+      "fix": "请求中保留起点；要求started<=received_at<=deadline且独立队列龄<=250ms，失败闭合；补全App队列/SEQ环回集成测试。这个下界不能识别请求开始之后才收到的无事务ID旧线路回包。",
+      "status": "生产Python函数条件复现，正式代码未修"
+    },
+    {
+      "id": "F02",
+      "priority": "P2",
+      "kind": "坏帧恢复/通信韧性",
+      "file": "PC/pc_vqf_module.py",
+      "lines": [
+        444,
+        445,
+        449
+      ],
+      "title": "CRC未通过前删除整段候选帧，可能吞掉嵌套在坏头后面的完整好帧",
+      "evidence": [
+        "PYTHON_PROBES.json"
+      ],
+      "observed": "aa5599010600 + 完整有效aa55c01702000003a50e，单独好帧可解析，合流后输出为空。",
+      "trigger": "串口噪声/丢字节后误帧头与合法长度，后续好帧落在坏候选区间；不是CRC算法错误。",
+      "fix": "校验成功才消费整帧；失败滑动一字节重新找头；维护最大缓存与分帧超时；复测AA55拆分/坏长度/连续坏CRC。嵌入式状态机另测，不声称本轮都已改。",
+      "status": "生产分帧器已复现，正式代码未修"
+    },
+    {
+      "id": "F04",
+      "priority": "P2",
+      "kind": "配置应用/持久化状态一致性",
+      "file": "103wit/Core/Src/module_config.c",
+      "lines": [
+        117,
+        127,
+        130,
+        133,
+        152
+      ],
+      "title": "校准保存失败时运行值已改变，PC的“失败/未应用”描述与实际不一致",
+      "evidence": [
+        "ARM_PROBES.json"
+      ],
+      "observed": "真实module_config.c，HAL擦除故障；gyro_return/mag_return均0，但活动比例/磁偏移和RAM缓存均已更新。",
+      "trigger": "有效校准参数已应用后，Unlock/Erase/Program等保存步骤失败；本轮注入Erase失败，未对实物制造Flash故障。",
+      "fix": "明确applied/persisted两个结果或采用先提交后应用/失败恢复旧RAM；PC准确提示未保存不等于未应用；单页掉电原子性另做NOR双槽/迁移设计，不能只改提示当作持久化修好。",
+      "status": "真实生产C + HAL失败模型复现，正式代码未修"
+    }
+  ],
+  "optimizations": [
+    {
+      "id": "O01",
+      "priority": "P2",
+      "topic": "PC CRC热点",
+      "location": "PC/pc_vqf_module.py::crc16_ccitt",
+      "proposal": "用binascii.crc_hqx(data,0xFFFF)候选替代位循环；先守住黄金帧/空包/全长度向量。",
+      "evidence": "1288向量等价；本机256字节3000次×3中位391.88us→0.780us/次，约503倍仅限CRC微基准，未改正式实现。",
+      "acceptance": "端到端P50/P95/P99/最大显示年龄、CPU、错包/吞吐对比；不把503倍写成界面或USB快503倍。"
+    },
+    {
+      "id": "O02",
+      "priority": "P2",
+      "topic": "Tk分派与隐藏页绘制/日志",
+      "location": "PC/pc_vqf_module.py::drain_serial_frames/log; PC/vehicle_ui.py::tick",
+      "proposal": "事务语义快速分派，视觉采用最新值+10~30Hz/活动页渲染；日志批量且隐藏时不做昂贵格式化；不要简单缩小512预算再提前清事务期限。",
+      "evidence": "当前单次可分派512帧；渲染/文本重建仍与事务同Tk线程；本轮静态审查，未在实物压测复现卡死。",
+      "acceptance": "正常姿态/记录/故障流量下事件循环P99预算、控制ACK及时入队与250ms门禁不退化。"
+    },
+    {
+      "id": "O03",
+      "priority": "P2",
+      "topic": "记录文件开启与退出",
+      "location": "PC/vehicle_ui.py:55-76",
+      "proposal": "文件open仍在调用线程，应异步开启并反馈；非daemon写线程有结束状态/有界界面等待/错误落盘报告，避免慢盘造成启动录制或退出卡顿；不直接daemon化丢文件。",
+      "evidence": "记录内容已在后台，不能说整套记录都同步阻塞；这里是open/收尾边界。",
+      "acceptance": "慢盘/拒绝访问/写错误/退出仍在落盘的注入测试，界面可响应、丢弃有账。"
+    },
+    {
+      "id": "O04",
+      "priority": "P2",
+      "topic": "103-1调试/校准长操作",
+      "location": "103wit/Core/Src/module_gateway.c:561-566,1602",
+      "proposal": "将HAL_Delay(200)/扫描/校准等待变为前台状态机，保存时明确短暂停采样；不要打乱维特要求的等待顺序。",
+      "evidence": "主采样已是异步I2C；长等待位于调试/校准命令，不等于正常采样总阻塞400ms。",
+      "acceptance": "正常10ms采样不退化，校准期间持续处理UART/PPS/看门狗、迟到结果无效，掉线后不续旧命令。"
+    },
+    {
+      "id": "O05",
+      "priority": "P2",
+      "topic": "磁校准数据和绘图",
+      "location": "PC/jy_calibration.py:359-418,420",
+      "proposal": "限制内存样本/按覆盖度或蓄水池抽样；绘图降采样；拟合与CSV导出用后台不可变快照并绑定样本代次。",
+      "evidence": "samples无上限，每次min/max全量遍历，每4次清轴重绘全量散点；本轮无长期图形压力测试。",
+      "acceptance": "一小时采集内存/绘图耗时有界，清空/重采后旧拟合结果不覆盖新结果。"
+    },
+    {
+      "id": "O06",
+      "priority": "P2",
+      "topic": "CAN背压和任务资源",
+      "location": "F407Project/Core/Src/vehicle_app.c:116; motor_can.c; 103arm/Core/Src/arm_node.c",
+      "proposal": "对Chassis_Enable返回QUEUE_FULL/HAL错误保留明确失败结果或有界重试，不能静默清enable_requested；缩短/定额RX回调；记录任务CPU/栈/队列峰值后再调。",
+      "evidence": "Enable当前返回值被丢弃，静态观察，未本轮独立复现；103-2已有RX预算3/后台扫描预算6，不应重复声称未有界。",
+      "acceptance": "拥塞/bus-off/STOP优先与完整分片顺序测试；不能按空闲高水位直接砍栈。"
+    },
+    {
+      "id": "O07",
+      "priority": "P2",
+      "topic": "版本源与构建可信性",
+      "location": "F407Project/Bootloader/build_release.py:5,42-46; f103_link.c; vehicle_app.c; module_gateway.c",
+      "proposal": "一个版本源生成各端构建字段/尾标，记录每目标源码→AXF→BIN关联；--no-rebuild显式记录未重编并检查AXF来源，不把新源码hash误当已编进镜像。",
+      "evidence": "目前日期多处硬编码；本轮正式包来自上轮全量构建，正常严格验包通过，不是已证明当前包来自旧AXF。",
+      "acceptance": "故意不同构建号/旧AXF/失败UV4必须失败，普通/-O/-OO门禁一致。"
+    },
+    {
+      "id": "O08",
+      "priority": "P3",
+      "topic": "模块化与共享实现",
+      "location": "PC/pc_vqf_module.py; two pps_capture.c and ota_health.c adapters",
+      "proposal": "4559行/133函数主文件按传输、协议、姿态、电机与视图拆分；两个F103字节相同适配器共源或加一致性守卫；不格式化HAL/FreeRTOS/VQF，不一次大改UI。",
+      "evidence": "AST/哈希清单；简单固件页两个按钮保留，新能力放已有高级区。",
+      "acceptance": "旧import入口/PC312/黄金帧/三工程构建不变；小批提交，界面不再新增一堆操作。"
+    },
+    {
+      "id": "O09",
+      "priority": "P2",
+      "topic": "完整回归入口与OTA可诊断性",
+      "location": "tools/run_regressions.py; tools/test_publish_firmware.py; ota_node.c",
+      "proposal": "把真实检查/发布入口的优化模式负例、发布器、布局与本轮五项边界加入一键门禁；OTA记录失败阶段/最后状态，避免只剩IO_ERROR，保持旧协议长度兼容和普通两按钮。",
+      "evidence": "17组本轮全过仍漏五类边界；发布器单测mock严格检查，test_release子进程不继承父进程-OO参数；BOOT握手/复位/擦除/分块阶段目前对外笼统。",
+      "acceptance": "单命令覆盖新边界、每组有时限/明确SKIP，故障阶段可追踪，不用增加硬件引脚或元件。"
+    }
+  ],
+  "unimplemented_features_not_bugs": [
+    "103-2运动/回零/轨迹尚未实现且保持机械参数门禁"
+  ],
+  "hardware_io_this_audit": false
+}

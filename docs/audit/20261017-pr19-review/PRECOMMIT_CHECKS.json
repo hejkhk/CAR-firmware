@@ -1,0 +1,8 @@
+{
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\check_review.py",
+  "exit": 0,
+  "output": "REOPENED C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\MODIFIED_FILE.json BYTES 3083 SHA256 957198b8388f3461fc25717c95cc710389759e29be89528622724e3111656aef\nREOPENED C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\DIFF_FILE.patch BYTES 61946 SHA256 6c7e1eaace9f4fab7d34e1a58cccd163ba0b08e89c5d262d7f4e8dbf926b8411\nREOPENED C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\VERIFICATION.txt BYTES 141262 SHA256 011e925974632232792cd77b37282e4d85f450a059e489627713eb41d847826c\nREOPENED C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-pr19-review\\ROLLBACK.sh BYTES 222 SHA256 2de6e35776249016f3cfa9d33b59a5dff0b479c785d240a46c1eb5247745b05e\nREVIEW_CHECK_PASS comments=4 tests=18 normal_and_OO=PASS production_sources=3176 firmware_files=25 production_changed=0 hardware_IO=0\n",
+  "history_preserved": true,
+  "user_keil_not_staged": true,
+  "normal_and_OO_live_checks": true
+}

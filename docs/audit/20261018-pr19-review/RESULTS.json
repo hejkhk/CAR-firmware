@@ -1,0 +1,19 @@
+{
+  "base": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
+  "comments": [
+    4305124975,
+    4305124979
+  ],
+  "changed_files": 40,
+  "originals": 39,
+  "added": 1,
+  "package_version": 20261018,
+  "targeted_tests": 17,
+  "baseline_failures": 11,
+  "modified_failures": 0,
+  "pc_tests": 342,
+  "regression_suites": 19,
+  "regression_failures": 0,
+  "rollback": "restored39_removed1_verified",
+  "hardware_IO": 0
+}

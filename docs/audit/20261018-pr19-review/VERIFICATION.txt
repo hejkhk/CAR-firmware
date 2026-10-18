@@ -1,0 +1,750 @@
+PR19 second manual review fixes; base d13f0e826a9cdb4d621af8d1baa34849bf40dc43
+BRANCH codex/code-optimization-audit-20261017
+FIELDS: App._allocate_seq/_seq_quarantine_until/_seq_tx_pending; FirmwareController.verify_install baseline.imu_build; package_version/GW_BUILD_ID/F407_BUILD_ID/vehicle status build=20261018.
+MODIFIED FILES: active workspace remains changed; separate marked copy was restored, no hardware IO.
+FOUR ARTIFACTS:
+C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr19-review\MODIFIED_FILE.json
+C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr19-review\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr19-review\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr19-review\ROLLBACK.sh
+EXACT BASELINE/MODIFIED/ROLLBACK commands, input roots, literal stdout/stderr, exit statuses:
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\baseline --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\BASELINE_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "REVIEW2_REGRESSION tests=17 failures=11 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... FAIL\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n======================================================================\nFAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap\n    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')\nAssertionError: [(b'\\x00\\x03', None)] is not false : old ACK completed a new command after fast wrap\n\n======================================================================\nFAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 41, in test_exact_250ms_boundary_still_blocked\n    self.assertIsNone(self.a.send_frame(0x40,b'\\3'))\nAssertionError: 1 is not None\n\n======================================================================\nFAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 36, in test_fast_wrap_cannot_reuse_completed_id\n    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\\3',('vehicle',b'\\3')))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 38, in test_no_context_traffic_has_same_quarantine\n    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 49, in test_queued_frame_is_not_reused_even_after_seconds\n    self.assertIsNone(self.a.send_frame(1,b'y'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 45, in test_reuse_after_guard_preserves_new_context\n    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\\3'))\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 58, in test_tx_worker_releases_reservation_only_after_write\n    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a.__dict__.get(\"_seq_tx_pending\",set()))\nAssertionError: Lists differ: [False] != [True]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False]\n+ [True]\n\n======================================================================\nFAIL: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 64, in test_write_failure_releases_reservation_but_not_quarantine\n    self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)\nAssertionError: 0 == 0\n\n======================================================================\nFAIL: test_delivered_package_has_new_identity (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 107, in test_delivered_package_has_new_identity\n    self.assertEqual(manifest['package_version'],20261018)\nAssertionError: 20261017 != 20261018\n\n======================================================================\nFAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 94, in test_missing_baseline_build_never_completes\n    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n======================================================================\nFAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 92, in test_rollback_same_build_new_boot_never_completes\n    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n----------------------------------------------------------------------\nRan 17 tests in 0.052s\n\nFAILED (failures=11)\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\MODIFIED_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_REGRESSION tests=17 failures=0 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... ok\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... ok\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... ok\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... ok\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... ok\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... ok\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... ok\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ok\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... ok\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... ok\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... ok\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.095s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\MODIFIED_OO_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_REGRESSION tests=17 failures=0 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... ok\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... ok\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... ok\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... ok\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... ok\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... ok\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... ok\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ok\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... ok\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... ok\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... ok\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.073s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_ROLLBACK_PASS restored=39 removed=1 fixture_verified=1\n"
+  },
+  {
+    "stage": "ROLLBACK_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\RESTORED_BEHAVIOR.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "REVIEW2_REGRESSION tests=17 failures=11 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... FAIL\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n======================================================================\nFAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap\n    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')\nAssertionError: [(b'\\x00\\x03', None)] is not false : old ACK completed a new command after fast wrap\n\n======================================================================\nFAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 41, in test_exact_250ms_boundary_still_blocked\n    self.assertIsNone(self.a.send_frame(0x40,b'\\3'))\nAssertionError: 1 is not None\n\n======================================================================\nFAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 36, in test_fast_wrap_cannot_reuse_completed_id\n    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\\3',('vehicle',b'\\3')))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 38, in test_no_context_traffic_has_same_quarantine\n    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 49, in test_queued_frame_is_not_reused_even_after_seconds\n    self.assertIsNone(self.a.send_frame(1,b'y'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 45, in test_reuse_after_guard_preserves_new_context\n    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\\3'))\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 58, in test_tx_worker_releases_reservation_only_after_write\n    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a.__dict__.get(\"_seq_tx_pending\",set()))\nAssertionError: Lists differ: [False] != [True]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False]\n+ [True]\n\n======================================================================\nFAIL: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 64, in test_write_failure_releases_reservation_but_not_quarantine\n    self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)\nAssertionError: 0 == 0\n\n======================================================================\nFAIL: test_delivered_package_has_new_identity (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 107, in test_delivered_package_has_new_identity\n    self.assertEqual(manifest['package_version'],20261018)\nAssertionError: 20261017 != 20261018\n\n======================================================================\nFAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 94, in test_missing_baseline_build_never_completes\n    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n======================================================================\nFAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 92, in test_rollback_same_build_new_boot_never_completes\n    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n----------------------------------------------------------------------\nRan 17 tests in 0.052s\n\nFAILED (failures=11)\n"
+  },
+  {
+    "stage": "ROLLBACK_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_HARDLINK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\hardlink_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 61, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 46, in main\n    p=checked_target(dst/row['path'],dst)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 15, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\hardlink_copy\\修改.md\n"
+  },
+  {
+    "stage": "WEB",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 28, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "WEB_TESTS",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.208s\n\nOK\n"
+  },
+  {
+    "stage": "WEB_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 28, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 15.618s\n\nOK\n"
+  }
+]
+RESTORED_STATUS:39 original SHA restored; PC/test_review2.py removed; old release strict PASS; old defect behavior returned (17 tests / 11 failures / 0 errors, expected exit1). Hardlink rejected exit1 before changes; external fake document unchanged. Live workspace retains all repairs.
+REGRESSION ENV: PYTHONPATH=C:\Users\Administrator\Desktop\407\validation_runs\pc_relocation_20261010\test_deps;C:\Users\Administrator\Desktop\407\validation_runs\f407_usb_diag_20261014\runtime ; Unicorn2.1.4, pyelftools0.32. First run missing these search paths failed12/19; rerun19/19 pass. No packages installed.
+FULL REGRESSION COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\regressions_final
+FULL REGRESSION LITERAL RESULT: REGRESSION_SUITE 19 FAILURES 0; exit=0
+BUILD COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Bootloader\build_release.py; exit=0
+BUILD INPUT: Git-exported d13f0e8 canonical configuration plus changed source/tests; user Keil local file never modified/copied/submitted. No --no-rebuild used.
+BASELINE INITIAL fixture errors2 caused missing new attribute on App.__new__; corrected test uses __dict__.get; immutable implementation unchanged. Canonical baseline exit1 failures11/errors0. PC_INITIAL four failures due two missing baseline-build fixtures, cross-test pool state and pre-build package; fixed explicit fixtures, no assertions removed.
+CURRENT ROOT STRICT RELEASE NOTE: user Keil cff137b3... differs from committed formal input; do not claim unmodified-root check_release PASS. Formal candidate check and restored copy strict check pass. check_delivery.py allows only this exact known hash, no arbitrary config drift.
+RAW FINAL REGRESSIONS:
+[
+  {
+    "test": "pc",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 16.234s\n\nOK\n"
+  },
+  {
+    "test": "pc_layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_pc_layout.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 2.054s\n\nOK\n"
+  },
+  {
+    "test": "arm_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n"
+  },
+  {
+    "test": "imu_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103wit/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "test": "pps_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/check_pps_config.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "test": "pps",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_pps_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n"
+  },
+  {
+    "test": "sync",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_sync_test.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n"
+  },
+  {
+    "test": "bridge",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n"
+  },
+  {
+    "test": "node",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/Tests/run_node_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "\nARM_NODE production ARM_ASSERTIONS 356 RESULT 0\n"
+  },
+  {
+    "test": "node_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_node.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions_final\\node_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0\nCURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0\nLATE_CAN lateness_us=4500 timeouts=1 status=7\nREPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2\nINVALID_REQUEST last_host=123 host_lost=1\nON_TIME_LATE_DISPATCH status=0 timeouts=0\nREVIEW_NODE failures 0\n"
+  },
+  {
+    "test": "scanner",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_scanner.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions_final\\scanner",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "SCANNER ARM_ASSERTIONS 56 RESULT 0\n"
+  },
+  {
+    "test": "release_semantics",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_release.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok\ntest_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok\ntest_boot_hole (__main__.ReleaseSemanticTests) ... ok\ntest_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_source (__main__.ReleaseSemanticTests) ... ok\ntest_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f103_address (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok\ntest_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_empty (__main__.ReleaseSemanticTests) ... ok\ntest_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok\ntest_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok\ntest_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok\ntest_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok\ntest_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_renamed_source (__main__.ReleaseSemanticTests) ... ok\ntest_valid_current_package (__main__.ReleaseSemanticTests) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 196.552s\n\nOK\n"
+  },
+  {
+    "test": "publisher",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_publish_firmware.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.698s\n\nOK\n"
+  },
+  {
+    "test": "optimization_fixes",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions_final\\optimization_fixes",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 33 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "link_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_boundaries.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions_final\\link_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]\nbridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]\nimu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]\nREVIEW_BOUNDARIES failures 0\n"
+  },
+  {
+    "test": "stability",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate 20261008",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.009s\n\nOK\n\nREVIEW 20261008 DETECTED_FAILURES 0\n"
+  },
+  {
+    "test": "flash_wait",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions_final\\flash_wait",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO\n"
+  },
+  {
+    "test": "boot",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n"
+  },
+  {
+    "test": "storage",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n"
+  }
+]
+
+===== BUILD_FINAL.log =====
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3420 APP_BYTES 62240 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50444 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 20261018 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS
+F103_IMU VERSION 20261018 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 20261018 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6
+
+
+===== F407Project_rebuild.log =====
+*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
+Rebuild target 'F407Project'
+assembling startup_stm32f407xx.s...
+compiling usbd_cdc_if.c...
+compiling freertos.c...
+compiling motor_can.c...
+compiling chassis.c...
+compiling stm32f4xx_it.c...
+compiling usb_device.c...
+compiling main.c...
+compiling stm32f4xx_hal_msp.c...
+compiling stm32f4xx_hal_timebase_tim.c...
+compiling f103_link.c...
+compiling usbd_desc.c...
+compiling stm32f4xx_hal_tim_ex.c...
+compiling stm32f4xx_hal_pcd.c...
+compiling stm32f4xx_hal_tim.c...
+compiling stm32f4xx_hal_rcc_ex.c...
+compiling stm32f4xx_hal_flash_ex.c...
+compiling stm32f4xx_ll_usb.c...
+compiling stm32f4xx_hal_rcc.c...
+compiling usbd_conf.c...
+compiling stm32f4xx_hal_pcd_ex.c...
+compiling stm32f4xx_hal_flash_ramfunc.c...
+compiling stm32f4xx_hal_flash.c...
+compiling stm32f4xx_hal.c...
+compiling stm32f4xx_hal_pwr.c...
+compiling stm32f4xx_hal_gpio.c...
+compiling stm32f4xx_hal_cortex.c...
+compiling stm32f4xx_hal_dma.c...
+compiling stm32f4xx_hal_pwr_ex.c...
+compiling croutine.c...
+compiling event_groups.c...
+compiling list.c...
+compiling stm32f4xx_hal_dma_ex.c...
+compiling stream_buffer.c...
+compiling queue.c...
+compiling timers.c...
+compiling stm32f4xx_hal_uart.c...
+compiling tasks.c...
+compiling heap_4.c...
+compiling stm32f4xx_hal_exti.c...
+compiling vehicle_wire.c...
+compiling port.c...
+compiling stm32f4xx_hal_iwdg.c...
+compiling stm32f4xx_hal_can.c...
+compiling ota_engine.c...
+compiling system_stm32f4xx.c...
+compiling usbd_cdc.c...
+compiling usbd_ioreq.c...
+compiling pps_core.c...
+compiling usbd_ctlreq.c...
+compiling vehicle_time.c...
+compiling usbd_core.c...
+compiling cmsis_os2.c...
+compiling arm_link.c...
+compiling vehicle_storage.c...
+compiling ota_port.c...
+compiling pps_output.c...
+compiling ota_node.c...
+compiling vehicle_app.c...
+linking...
+Program Size: Code=61470 RO-data=550 RW-data=984 ZI-data=75272
+FromELF: creating hex file...
+"F407Project\F407Project.axf" - 0 Error(s), 0 Warning(s).
+Build Time Elapsed:  00:00:46
+
+
+===== 103wit_rebuild.log =====
+*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
+Rebuild target '103wit'
+assembling startup_stm32f103xb.s...
+compiling vqf.cpp...
+compiling main.c...
+compiling stm32f1xx_it.c...
+compiling stm32f1xx_hal.c...
+compiling stm32f1xx_hal_msp.c...
+compiling stm32f1xx_hal_gpio_ex.c...
+compiling imu_vqf.cpp...
+compiling module_gateway.c...
+compiling module_config.c...
+compiling stm32f1xx_hal_rcc_ex.c...
+compiling stm32f1xx_hal_i2c.c...
+compiling stm32f1xx_hal_rcc.c...
+compiling stm32f1xx_hal_pwr.c...
+compiling stm32f1xx_hal_cortex.c...
+compiling stm32f1xx_hal_exti.c...
+compiling stm32f1xx_hal_flash_ex.c...
+compiling stm32f1xx_hal_gpio.c...
+compiling stm32f1xx_hal_flash.c...
+compiling stm32f1xx_hal_spi.c...
+compiling stm32f1xx_hal_uart.c...
+compiling stm32f1xx_hal_dma.c...
+compiling ota_engine.c...
+compiling pps_core.c...
+compiling stm32f1xx_hal_tim_ex.c...
+compiling stm32f1xx_hal_tim.c...
+compiling ota_health.c...
+compiling system_stm32f1xx.c...
+compiling pps_capture.c...
+compiling ota_port.c...
+linking...
+Program Size: Code=49364 RO-data=768 RW-data=296 ZI-data=7472
+FromELF: creating hex file...
+"103wit\103wit.axf" - 0 Error(s), 0 Warning(s).
+Build Time Elapsed:  00:00:11
+
+
+===== 103arm_rebuild.log =====
+*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
+Rebuild target '103arm'
+assembling startup_stm32f103xb.s...
+compiling stm32f1xx_hal_cortex.c...
+compiling stm32f1xx_hal_gpio.c...
+compiling main.c...
+compiling stm32f1xx_it.c...
+compiling stm32f1xx_hal_gpio_ex.c...
+compiling stm32f1xx_hal_can.c...
+compiling stm32f1xx_hal_rcc_ex.c...
+compiling stm32f1xx_hal.c...
+compiling stm32f1xx_hal_msp.c...
+compiling stm32f1xx_hal_rcc.c...
+compiling stm32f1xx_hal_dma.c...
+compiling stm32f1xx_hal_iwdg.c...
+compiling stm32f1xx_hal_flash.c...
+compiling stm32f1xx_hal_exti.c...
+compiling system_stm32f1xx.c...
+compiling arm_motor.c...
+compiling stm32f1xx_hal_uart.c...
+compiling ota_engine.c...
+compiling stm32f1xx_hal_flash_ex.c...
+compiling stm32f1xx_hal_pwr.c...
+compiling stm32f1xx_hal_tim_ex.c...
+compiling arm_node.c...
+compiling vehicle_wire.c...
+compiling pps_core.c...
+compiling stm32f1xx_hal_spi.c...
+compiling stm32f1xx_hal_tim.c...
+compiling ota_health.c...
+compiling pps_capture.c...
+compiling ota_port.c...
+linking...
+Program Size: Code=18736 RO-data=400 RW-data=196 ZI-data=10180
+FromELF: creating hex file...
+"103arm\103arm.axf" - 0 Error(s), 0 Warning(s).
+Build Time Elapsed:  00:00:11
+
+
+===== REGRESSIONS.log =====
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Tests\run_pps_tests.py", line 4, in <module>
+    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+sync EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Tests\run_sync_test.py", line 3, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+bridge EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Tests\run_bridge_tests.py", line 3, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+node EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\103arm\Tests\run_node_tests.py", line 3, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+node_boundaries EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\tools\run_review_node.py", line 5, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+scanner EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\tools\run_review_scanner.py", line 7, in <module>
+    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+release_semantics EXIT 0
+publisher EXIT 0
+optimization_fixes EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\tools\run_optimization_tests.py", line 3, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+link_boundaries EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\tools\run_review_boundaries.py", line 5, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+stability EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Tests\run_stability_review.py", line 3, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+flash_wait EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Bootloader\tests\run_flash_wait_test.py", line 4, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE
+ModuleNotFoundError: No module named 'unicorn'
+
+boot EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Bootloader\tests\run.py", line 5, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+storage EXIT 1
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\F407Project\Bootloader\tests\run.py", line 5, in <module>
+    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS
+ModuleNotFoundError: No module named 'unicorn'
+
+REGRESSION_SUITE 19 FAILURES 12
+
+
+===== BASELINE_INITIAL.log =====
+test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL
+test_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL
+test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL
+test_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL
+test_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok
+test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL
+test_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL
+test_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ERROR
+test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL
+test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ERROR
+test_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL
+test_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok
+test_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok
+test_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL
+test_old_boot_never_completes (__main__.InstallTests) ... ok
+test_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL
+test_wrong_reported_build_never_completes (__main__.InstallTests) ... ok
+
+======================================================================
+ERROR: test_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 69, in test_stop_purges_queued_work_without_reusing_canceled_id
+    self.assertNotIn(first,self.a._seq_tx_pending)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  [Previous line repeated 984 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 63, in test_write_failure_releases_reservation_but_not_quarantine
+    self.assertNotIn(seq,self.a._seq_tx_pending);self.assertFalse(self.a.serial_tx_results.empty())
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  [Previous line repeated 984 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+FAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap
+    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')
+AssertionError: [(b'\x00\x03', None)] is not false : old ACK completed a new command after fast wrap
+
+======================================================================
+FAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 41, in test_exact_250ms_boundary_still_blocked
+    self.assertIsNone(self.a.send_frame(0x40,b'\3'))
+AssertionError: 1 is not None
+
+======================================================================
+FAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 36, in test_fast_wrap_cannot_reuse_completed_id
+    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\3',('vehicle',b'\3')))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 38, in test_no_context_traffic_has_same_quarantine
+    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 49, in test_queued_frame_is_not_reused_even_after_seconds
+    self.assertIsNone(self.a.send_frame(1,b'y'))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 45, in test_reuse_after_guard_preserves_new_context
+    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\3'))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 58, in test_tx_worker_releases_reservation_only_after_write
+    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a._seq_tx_pending)
+AssertionError: Lists differ: [False] != [True]
+
+First differing element 0:
+False
+True
+
+- [False]
++ [True]
+
+======================================================================
+FAIL: test_delivered_package_has_new_identity (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 107, in test_delivered_package_has_new_identity
+    self.assertEqual(manifest['package_version'],20261018)
+AssertionError: 20261017 != 20261018
+
+======================================================================
+FAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 94, in test_missing_baseline_build_never_completes
+    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
+AssertionError: 'complete' == 'complete'
+
+======================================================================
+FAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 92, in test_rollback_same_build_new_boot_never_completes
+    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
+AssertionError: 'complete' == 'complete'
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.078s
+
+FAILED (failures=10, errors=2)
+REVIEW2_REGRESSION tests=17 failures=10 errors=2 hardware_IO=0
+
+
+===== PC_INITIAL.log =====
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+.............F.....F..............................................................................................................................................................................................F.............................................................................................................F.....................
+======================================================================
+FAIL: test_incompatible_gateway_cannot_confirm_imu_install (test_device_versions.GatewayInstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_device_versions.py", line 376, in test_incompatible_gateway_cannot_confirm_imu_install
+    self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
+AssertionError: 'unknown' != 'complete'
+- unknown
++ complete
+
+
+======================================================================
+FAIL: test_real_report_parser_keeps_burn_lock_until_compatible_report (test_device_versions.InstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_device_versions.py", line 283, in test_real_report_parser_keeps_burn_lock_until_compatible_report
+    self.assertEqual(c.flow.phase == 'complete', expected)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_review2.py", line 106, in test_delivered_package_has_new_identity
+    self.assertEqual(manifest['package_version'],20261018)
+AssertionError: 20261017 != 20261018
+
+======================================================================
+FAIL: test_seq_wrap_skips_live_context (test_vehicle.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_vehicle.py", line 227, in test_seq_wrap_skips_live_context
+    seq=self.a.send_frame(0x40,b'\x24',('vehicle',b'\x24'));self.assertEqual(seq,1)
+AssertionError: 9 != 1
+
+----------------------------------------------------------------------
+Ran 342 tests in 26.635s
+
+FAILED (failures=4)
+
+
+POST-DOCUMENT-UPDATE: repeat exact baseline/active/rollback/guard tests against final metadata. Independent copy restored39/removed1; old behavior and strict release restored; active fixed.
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\baseline --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\BASELINE_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "REVIEW2_REGRESSION tests=17 failures=11 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... FAIL\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n======================================================================\nFAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap\n    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')\nAssertionError: [(b'\\x00\\x03', None)] is not false : old ACK completed a new command after fast wrap\n\n======================================================================\nFAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 41, in test_exact_250ms_boundary_still_blocked\n    self.assertIsNone(self.a.send_frame(0x40,b'\\3'))\nAssertionError: 1 is not None\n\n======================================================================\nFAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 36, in test_fast_wrap_cannot_reuse_completed_id\n    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\\3',('vehicle',b'\\3')))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 38, in test_no_context_traffic_has_same_quarantine\n    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 49, in test_queued_frame_is_not_reused_even_after_seconds\n    self.assertIsNone(self.a.send_frame(1,b'y'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 45, in test_reuse_after_guard_preserves_new_context\n    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\\3'))\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 58, in test_tx_worker_releases_reservation_only_after_write\n    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a.__dict__.get(\"_seq_tx_pending\",set()))\nAssertionError: Lists differ: [False] != [True]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False]\n+ [True]\n\n======================================================================\nFAIL: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 64, in test_write_failure_releases_reservation_but_not_quarantine\n    self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)\nAssertionError: 0 == 0\n\n======================================================================\nFAIL: test_delivered_package_has_new_identity (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 107, in test_delivered_package_has_new_identity\n    self.assertEqual(manifest['package_version'],20261018)\nAssertionError: 20261017 != 20261018\n\n======================================================================\nFAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 94, in test_missing_baseline_build_never_completes\n    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n======================================================================\nFAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 92, in test_rollback_same_build_new_boot_never_completes\n    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n----------------------------------------------------------------------\nRan 17 tests in 0.053s\n\nFAILED (failures=11)\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\MODIFIED_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_REGRESSION tests=17 failures=0 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... ok\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... ok\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... ok\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... ok\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... ok\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... ok\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... ok\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ok\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... ok\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... ok\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... ok\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.078s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\MODIFIED_OO_REPLAY.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_REGRESSION tests=17 failures=0 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... ok\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... ok\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... ok\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... ok\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... ok\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... ok\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... ok\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ok\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... ok\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... ok\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... ok\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.081s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "REVIEW2_ROLLBACK_PASS restored=39 removed=1 fixture_verified=1\n"
+  },
+  {
+    "stage": "ROLLBACK_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\RESTORED_BEHAVIOR.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "REVIEW2_REGRESSION tests=17 failures=11 errors=0 hardware_IO=0\ntest_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL\ntest_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL\ntest_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL\ntest_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL\ntest_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok\ntest_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL\ntest_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL\ntest_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok\ntest_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL\ntest_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... FAIL\ntest_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL\ntest_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok\ntest_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok\ntest_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL\ntest_old_boot_never_completes (__main__.InstallTests) ... ok\ntest_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL\ntest_wrong_reported_build_never_completes (__main__.InstallTests) ... ok\n\n======================================================================\nFAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap\n    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')\nAssertionError: [(b'\\x00\\x03', None)] is not false : old ACK completed a new command after fast wrap\n\n======================================================================\nFAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 41, in test_exact_250ms_boundary_still_blocked\n    self.assertIsNone(self.a.send_frame(0x40,b'\\3'))\nAssertionError: 1 is not None\n\n======================================================================\nFAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 36, in test_fast_wrap_cannot_reuse_completed_id\n    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\\3',('vehicle',b'\\3')))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 38, in test_no_context_traffic_has_same_quarantine\n    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 49, in test_queued_frame_is_not_reused_even_after_seconds\n    self.assertIsNone(self.a.send_frame(1,b'y'))\nAssertionError: 0 is not None\n\n======================================================================\nFAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 45, in test_reuse_after_guard_preserves_new_context\n    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\\3'))\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 58, in test_tx_worker_releases_reservation_only_after_write\n    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a.__dict__.get(\"_seq_tx_pending\",set()))\nAssertionError: Lists differ: [False] != [True]\n\nFirst differing element 0:\nFalse\nTrue\n\n- [False]\n+ [True]\n\n======================================================================\nFAIL: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 64, in test_write_failure_releases_reservation_but_not_quarantine\n    self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)\nAssertionError: 0 == 0\n\n======================================================================\nFAIL: test_delivered_package_has_new_identity (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 107, in test_delivered_package_has_new_identity\n    self.assertEqual(manifest['package_version'],20261018)\nAssertionError: 20261017 != 20261018\n\n======================================================================\nFAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 94, in test_missing_baseline_build_never_completes\n    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n======================================================================\nFAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\test_review2.py\", line 92, in test_rollback_same_build_new_boot_never_completes\n    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')\nAssertionError: 'complete' == 'complete'\n\n----------------------------------------------------------------------\nRan 17 tests in 0.061s\n\nFAILED (failures=11)\n"
+  },
+  {
+    "stage": "ROLLBACK_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\rollback_copy",
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_HARDLINK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\hardlink_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 61, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 46, in main\n    p=checked_target(dst/row['path'],dst)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-pr19-review\\rollback_review.py\", line 15, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\hardlink_copy\\修改.md\n"
+  },
+  {
+    "stage": "WEB",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 28, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "WEB_TESTS",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.675s\n\nOK\n"
+  },
+  {
+    "stage": "WEB_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 28, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 15.896s\n\nOK\n"
+  }
+]

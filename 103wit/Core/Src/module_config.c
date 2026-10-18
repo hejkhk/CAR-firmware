@@ -70,7 +70,7 @@ const ModuleCalibration *ModuleConfig_Get(void)
     return &g_calibration;
 }
 
-uint8_t ModuleConfig_Save(void)
+static uint8_t save_calibration(const ModuleCalibration *calibration)
 {
     ModuleConfigImage image;
     FLASH_EraseInitTypeDef erase;
@@ -83,7 +83,7 @@ uint8_t ModuleConfig_Save(void)
     image.magic = MODULE_CONFIG_MAGIC;
     image.version = MODULE_CONFIG_VERSION;
     image.size = sizeof(ModuleConfigImage);
-    image.calibration = g_calibration;
+    image.calibration = *calibration;
     image.checksum = checksum32((const uint8_t *)&image,
                                 (uint32_t)offsetof(ModuleConfigImage, checksum));
 
@@ -110,12 +110,23 @@ uint8_t ModuleConfig_Save(void)
             }
         }
     }
-    (void)HAL_FLASH_Lock();
+    if (HAL_FLASH_Lock() != HAL_OK)
+        status = HAL_ERROR;
+    /* HAL返回成功仍逐字节回读；失败时只报告保存失败，不先改运行校准。 */
+    if (status == HAL_OK &&
+        memcmp((const void *)MODULE_CONFIG_FLASH_ADDR, &image, sizeof(image)) != 0)
+        status = HAL_ERROR;
     return (status == HAL_OK) ? 1u : 0u;
+}
+
+uint8_t ModuleConfig_Save(void)
+{
+    return save_calibration(&g_calibration);
 }
 
 uint8_t ModuleConfig_SetGyroScale(const float scale[3], uint8_t save)
 {
+    ModuleCalibration next = g_calibration;
     uint8_t i;
     if (scale == 0)
         return 0u;
@@ -124,15 +135,20 @@ uint8_t ModuleConfig_SetGyroScale(const float scale[3], uint8_t save)
         if (!finite_in_range(scale[i], 0.8f, 1.2f))
             return 0u;
     }
-    if (!ImuVqf_SetGyroScale(scale))
+    memcpy(next.gyro_scale, scale, sizeof(next.gyro_scale));
+    if (save && !save_calibration(&next))
         return 0u;
-    memcpy(g_calibration.gyro_scale, scale, sizeof(g_calibration.gyro_scale));
-    return save ? ModuleConfig_Save() : 1u;
+    /* 与ImuVqf_SetGyroScale使用相同有限范围，校验通过后该调用不会失败。
+     * 先保存再应用，避免失败后反复缩放bias造成运行状态与ACK不一致。 */
+    (void)ImuVqf_SetGyroScale(next.gyro_scale);
+    g_calibration = next;
+    return 1u;
 }
 
 uint8_t ModuleConfig_SetMagCalibration(const float offset[3],
                                        const float matrix[9], uint8_t save)
 {
+    ModuleCalibration next = g_calibration;
     uint8_t i;
     if (offset == 0 || matrix == 0)
         return 0u;
@@ -146,20 +162,19 @@ uint8_t ModuleConfig_SetMagCalibration(const float offset[3],
         if (!finite_in_range(matrix[i], -10.0f, 10.0f))
             return 0u;
     }
-    memcpy(g_calibration.mag_offset, offset, sizeof(g_calibration.mag_offset));
-    memcpy(g_calibration.mag_matrix, matrix, sizeof(g_calibration.mag_matrix));
-    ImuVqf_SetMagCalibration(offset, matrix);
-    return save ? ModuleConfig_Save() : 1u;
+    memcpy(next.mag_offset, offset, sizeof(next.mag_offset));
+    memcpy(next.mag_matrix, matrix, sizeof(next.mag_matrix));
+    if (save && !save_calibration(&next))
+        return 0u;
+    ImuVqf_SetMagCalibration(next.mag_offset, next.mag_matrix);
+    g_calibration = next;
+    return 1u;
 }
 
 uint8_t ModuleConfig_ResetMagCalibration(uint8_t save)
 {
-    uint8_t i;
-    memset(g_calibration.mag_offset, 0, sizeof(g_calibration.mag_offset));
-    memset(g_calibration.mag_matrix, 0, sizeof(g_calibration.mag_matrix));
-    for (i = 0u; i < 3u; ++i)
-        g_calibration.mag_matrix[i * 3u + i] = 1.0f;
-    ImuVqf_SetMagCalibration(g_calibration.mag_offset,
-                             g_calibration.mag_matrix);
-    return save ? ModuleConfig_Save() : 1u;
+    const float offset[3] = {0.0f, 0.0f, 0.0f};
+    const float matrix[9] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                             0.0f, 0.0f, 0.0f, 1.0f};
+    return ModuleConfig_SetMagCalibration(offset, matrix, save);
 }

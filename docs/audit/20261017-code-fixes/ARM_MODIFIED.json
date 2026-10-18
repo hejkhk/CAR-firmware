@@ -1,0 +1,32 @@
+[
+  {
+    "test": "config",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M3 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F103xB -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\103wit\\Drivers\\STM32F1xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\config.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\config.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 303
+  },
+  {
+    "test": "can",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\can.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\can.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 33
+  },
+  {
+    "test": "uart",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\uart.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\regressions_eol_final\\optimization_fixes\\uart.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "compile_exit": 0,
+    "compile_output": "",
+    "result": 0,
+    "returned": true,
+    "assertions": 21
+  }
+]

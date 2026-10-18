@@ -1,0 +1,50 @@
+[
+  {
+    "stage": "baseline",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-fixes\\probe_result.py baseline",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "expected_exit": 1,
+    "exit": 1,
+    "output": "BASELINE parser_recovered=0 stale_rejected=0\n"
+  },
+  {
+    "stage": "modified",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-fixes\\probe_result.py modified",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "expected_exit": 0,
+    "exit": 0,
+    "output": "MODIFIED parser_recovered=1 stale_rejected=1\n"
+  },
+  {
+    "stage": "rollback",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-fixes\\probe_result.py rollback",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "expected_exit": 0,
+    "exit": 0,
+    "output": "ROLLBACK parser_recovered=0 stale_rejected=0 restored=1\n"
+  },
+  {
+    "stage": "modified_ARM_final",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\arm_live_final",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "expected_exit": 0,
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 33 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "stage": "modified_release_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "expected_exit": 0,
+    "exit": 0,
+    "output": "F407 VERSION 20261017 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261017 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "modified_delivery_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate --check",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_fixes_20261017\\candidate",
+    "expected_exit": 0,
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\n"
+  }
+]

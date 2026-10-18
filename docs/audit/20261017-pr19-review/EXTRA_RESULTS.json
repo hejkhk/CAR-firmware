@@ -1,0 +1,51 @@
+[
+  {
+    "test": "PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 14.330s\n\nOK\n"
+  },
+  {
+    "test": "PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.....................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 325 tests in 14.318s\n\nOK\n"
+  },
+  {
+    "test": "web",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-web-handoff/check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 27, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "test": "web_tests",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-web-handoff/test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 4.334s\n\nOK\n"
+  },
+  {
+    "test": "layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 docs/audit/20261011-workspace-tidy/check_layout.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate",
+    "exit": 0,
+    "output": "LAYOUT PASS: 15 root entries; active projects and root documents present; no scattered legacy objects\n"
+  },
+  {
+    "test": "metrics_regeneration",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\probes\\metrics.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\metrics_normal",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+    "exit": 0,
+    "output": "METRICS_PASS source_snapshot=3171 findings=5 optimizations=9 all_anchors_nonempty=1 historical_snapshot=1\n"
+  },
+  {
+    "test": "metrics_regeneration",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\candidate\\docs\\audit\\20261017-code-optimization\\probes\\metrics.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\metrics_OO",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review_20261017\\snapshot_f5c",
+    "exit": 0,
+    "output": "METRICS_PASS source_snapshot=3171 findings=5 optimizations=9 all_anchors_nonempty=1 historical_snapshot=1\n"
+  }
+]

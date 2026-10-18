@@ -1,0 +1,33 @@
+[
+  {
+    "mode": "normal",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "FIRMWARE_FOLDER_FAIL: Source snapshot path set differs\r\n"
+  },
+  {
+    "mode": "optimized",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline\\tools\\publish_firmware.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline"
+    ],
+    "exit": 0,
+    "stdout": "F407 VERSION 20261017 APP_BYTES 62228 VECTOR 0x200129e0 0x8020329 HEX PASS\r\nF103_IMU VERSION 20261017 APP_BYTES 50364 VECTOR 0x20001e58 0x800218d HEX PASS\r\nF103_ARM VERSION 20261017 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\r\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\r\nFIRMWARE_FOLDER_CHECK_PASS 20261017 OTA=3 STLink=6\r\n",
+    "stderr": ""
+  }
+]

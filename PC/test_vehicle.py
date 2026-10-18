@@ -202,6 +202,7 @@ class GuiTests(unittest.TestCase):
     def setUp(self):
         self.a.vehicle.session.disconnect();self.a.vehicle.online=False
         self.a.pending.clear();self.a._closing=False
+        self.a._seq_quarantine_until={};self.a._seq_tx_pending=set()
         self.a.ser=type('FakeSerial',(),{'is_open':True})()
         self.a.serial_tx_queue=queue.Queue(maxsize=128)
         self.a.motor_armed.set(False);self.a.vehicle.unlocked.set(False)

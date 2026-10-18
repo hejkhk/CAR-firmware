@@ -1,38 +1,38 @@
 {
   "F103_ARM_BOOT.hex": {
     "size": 14864,
-    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
+    "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556"
   },
   "F103_ARM_FIRST_INSTALL.hex": {
     "size": 69290,
-    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
+    "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377"
   },
   "F103_ARM_OTA.bin": {
     "size": 19348,
-    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
+    "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2"
   },
   "F103_IMU_BOOT.hex": {
     "size": 14864,
-    "sha256": "0c1f14ff600ec72465df528e22073571129cef4decf5e55898eab07bc6add4ed"
+    "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6"
   },
   "F103_IMU_FIRST_INSTALL.hex": {
-    "size": 156516,
-    "sha256": "ff50cc11c891526c96388bb221d136bd7cf70ac2927957e908789da13e87aae3"
+    "size": 156741,
+    "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31"
   },
   "F103_IMU_OTA.bin": {
-    "size": 50364,
-    "sha256": "fad61aa0297164dcb3ea71886615ec3ec7cab860c2cb9fdd704f111a2d2b982f"
+    "size": 50444,
+    "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f"
   },
   "F407_BOOT.hex": {
     "size": 9652,
-    "sha256": "43475db7dd1318b37eb19b9099529142fc64c8db0645a89f6f2c899a96253d95"
+    "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283"
   },
   "F407_FIRST_INSTALL.hex": {
-    "size": 276855,
-    "sha256": "e56a5179fa0c676d4c146d00877ea4534363d2022e3334ff67b62016352afbb3"
+    "size": 276879,
+    "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270"
   },
   "F407_OTA.bin": {
-    "size": 62228,
-    "sha256": "2c384b22374b437a12f3a3ddf70a1e3662dfb18c973f4c50ee531f7784f97c96"
+    "size": 62240,
+    "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2"
   }
 }

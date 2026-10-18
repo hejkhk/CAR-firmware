@@ -1,0 +1,143 @@
+[
+  {
+    "name": "BASELINE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline_docs",
+      "--expect",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "BASELINE_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\r\n",
+    "exit": 0
+  },
+  {
+    "name": "MODIFIED",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "--expect",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\r\n",
+    "exit": 0
+  },
+  {
+    "name": "MODIFIED_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "--expect",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\r\n",
+    "exit": 0
+  },
+  {
+    "name": "ROLLBACK",
+    "argv": [
+      "C:\\Program Files\\Git\\bin\\bash.exe",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\ROLLBACK.sh",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\rollback_copy",
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "ROLLBACK_AUDIT_PASS documents=3 restored=pre_audit source_and_hardware_untouched\r\n",
+    "exit": 0
+  },
+  {
+    "name": "ROLLBACK_BASELINE",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\rollback_copy",
+      "--expect",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "BASELINE_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\r\n",
+    "exit": 0
+  },
+  {
+    "name": "ACTIVE_REPORT_REMAINS",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261017-code-optimization\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407",
+      "--expect",
+      "modified"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "MODIFIED_AUDIT_PASS findings=5 optimizations=9 regressions=17/17 production_fixes=0 hardware_IO=0\r\n",
+    "exit": 0
+  },
+  {
+    "name": "NEGATIVE_SCOPE_NORMAL",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline_docs",
+      "--expect",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "Traceback (most recent call last):\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 39, in <module>\r\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root.resolve(),a.expect)\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 14, in check\r\n    report=read('MODIFIED_FILE.json');require(report['status']=='review_only_no_production_fixes' and report['hardware_io_this_audit'] is False,'review scope')\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 7, in require\r\n    if not ok:raise RuntimeError(message)\r\nRuntimeError: review scope\r\n",
+    "exit": 1
+  },
+  {
+    "name": "NEGATIVE_SCOPE_OO",
+    "argv": [
+      "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe",
+      "-B",
+      "-OO",
+      "-X",
+      "utf8",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py",
+      "--root",
+      "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\baseline_docs",
+      "--expect",
+      "baseline"
+    ],
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "offline audit evidence and document fixtures",
+    "output": "Traceback (most recent call last):\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 39, in <module>\r\n    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--expect',choices=['baseline','modified'],required=True);a=p.parse_args();check(a.root.resolve(),a.expect)\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 14, in check\r\n    report=read('MODIFIED_FILE.json');require(report['status']=='review_only_no_production_fixes' and report['hardware_io_this_audit'] is False,'review scope')\r\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\code_optimization_20261017\\negative_audit\\check_audit.py\", line 7, in require\r\n    if not ok:raise RuntimeError(message)\r\nRuntimeError: review scope\r\n",
+    "exit": 1
+  }
+]

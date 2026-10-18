@@ -271,7 +271,7 @@ class InstallCompatibilityTests(unittest.TestCase):
             for compatible in (0, 2, 255, 1):
                 c.flow = OneClickUpgrade(a.vehicle.session, c.render, c.clear_motion)
                 c.flow.phase = 'submitted'; c.flow.package = dict(target=1, version=20261009)
-                c.flow.install_baseline = dict(imu_boot=13); c.flow.wait_started = 100.
+                c.flow.install_baseline = dict(imu_boot=13,imu_build=20261008); c.flow.wait_started = 100.
                 with patch.object(v, 'send', return_value=199):
                     v.reset(True); v.tick(True)
                 self.assertTrue(v.receive(0xA1, 199, protocol(imu_boot=14, compatible=compatible),
@@ -304,7 +304,7 @@ class GatewayInstallCompatibilityTests(unittest.TestCase):
         self.c.flow=OneClickUpgrade(self.a.vehicle.session,self.c.render,self.c.clear_motion)
         from test_vehicle import ota_image
         self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009,image=ota_image(0,20261009))
-        self.c.flow.install_baseline=dict(boot=12,imu_boot=13);self.c.flow.wait_started=100.
+        self.c.flow.install_baseline=dict(boot=12,imu_boot=13,imu_build=20261008);self.c.flow.wait_started=100.
         self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
 
     def tearDown(self):
