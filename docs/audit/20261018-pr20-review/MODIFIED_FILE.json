@@ -1,0 +1,260 @@
+{
+  "base_commit": "7dc13028647898472978d59fd5dbfc0f48594df6",
+  "branch": "codex/normal-debug-drive-20261018",
+  "fields": [
+    "CAN stream budget and receive credit",
+    "TelemetryInbox CAN FIFO/continuity",
+    "DriveUI synchronous submission lease revoke",
+    "F103Pose.compact_only/full output gate",
+    "probe 1500ms deadline/result byte7",
+    "CMD40 caps 0x3FF / topic3 seq byte3"
+  ],
+  "package_version": 2026101802,
+  "user_keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "files": [
+    {
+      "path": "103wit/Core/Src/module_gateway.c",
+      "before_sha256": "b185b627763711a0e779eb15bde6489c5066f2be2273c2c6b1f32145b51483cf",
+      "after_sha256": "9d0befb3dbdbfa6c1e8e52de25ec5b54629c8c607af240d03e2646eb93b96e94"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "before_sha256": "b41730c14d727861ccf6eb11d1dd6f5ff0eba2e191d2a7dd5c63fb6ee1dfa0e5",
+      "after_sha256": "9cd9155ed6f947cd96df30d3ac720f7dcc234b823216ac5171ddf069c3d4e7f9"
+    },
+    {
+      "path": "F407Project/Bootloader/build_release.py",
+      "before_sha256": "3a18fbcd7da23fb8fa8b3d8c3b38be75f71e710a796879194470a318125553f7",
+      "after_sha256": "7bc1b7e4e84643a8f49e640952804b58874f3eddc20d458398bd9308661dcc89"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "292967174ae083eba28edabbdd7c0d3e030361b1a1afa779ad95cb07113c2306",
+      "after_sha256": "007e3169e3070b1ac3d60b8cc11ec1237853cf562fd86788906c126827474048"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "before_sha256": "0b974d7b618effbfb57cd0bc257193153d181487d14c1f1abef718dabc41ca35",
+      "after_sha256": "acba457d1c3a7abfab2a499c91cf24314766dd2a6cff7fecee7740025997c128"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "before_sha256": "bcb9d5b357f20c5017f794b80e754225183cb97d8631028feeebf6cdf908b6fd",
+      "after_sha256": "39aedc419d66827819d58ad8f08bb690b31f53c21dd673fdef59bf607e02b4d5"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "before_sha256": "438eec60bb25213dce0d692630c59b2ba93e9759c8e02d7a16a909b50acbf391",
+      "after_sha256": "6ea401099f037523a733b9f008a298166c70f6092818414e9c6e66f78fbf4677"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "before_sha256": "fc8ac5eafdfdef244ee1093e6d217286dff2fc78ab72635a0d6e6dc2d84daf24",
+      "after_sha256": "09380d1c99b176d30a16bc491e7edd5572db6be53b9a77acdf3e5d549b6dd567"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "before_sha256": "84f5c800e442add6103f956e97b2656d673ed6002ab097a903a33d5247603a74",
+      "after_sha256": "c39fc0ffc8dde0878e1e5b9fe80d86a30449b0bfb66efeaa8110d90af8f0e150"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "before_sha256": "abc010c675a101df9a38ed06f3e26f8349a0ec6e2cbd3fe959942502cc3c2c98",
+      "after_sha256": "1b3bb047b830cda0a3cbed6edcfe1147cacd5e2a00dcec8945397cd6ecf4097d"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "before_sha256": "fca1d68846aba4e0afc6eb9e15bf82e56f3d4441227131a90152ca13b06298b1",
+      "after_sha256": "d25663548678e4fef150726ab2f06a1f7e5fb5fcb591e48dfe4e0a45c6473380"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "before_sha256": "bc1e20a4aa878003334a6b600d58b462b62c8cc05ffb84c20d7eb0a03e91c25f",
+      "after_sha256": "2efa5da500f31957a3e6eae73a32aa243064ff12f0c4f12211acc720884fd803"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "before_sha256": "bd9b58ee5127ed0d58211783588012a807c2f74c4df43765c288b7219668ff21",
+      "after_sha256": "6e4cc8e5a21742dccba140f24a9fcd2c1d1768a0b60df03ca7f23bc244d0936c"
+    },
+    {
+      "path": "F407Project/Bootloader/release/SHA256.json",
+      "before_sha256": "26ec79a886a90e9f14836123be63a458f0036c7d9141f1e4c099f6818e1fd1a1",
+      "after_sha256": "29469bcc2dab1b2537d7b65c9a9534116be69c1f6c50011c8a470c8bf4a93f98"
+    },
+    {
+      "path": "F407Project/Core/Inc/f103_link.h",
+      "before_sha256": "038faa98a24e323197eb79c5296464ee640061391e56c3b2c6d0f61b26094b61",
+      "after_sha256": "3803e0cf4967e9fd98087ffdbc53f4e45af1ba685b5f4ba5d01108ec138ea8b4"
+    },
+    {
+      "path": "F407Project/Core/Src/f103_link.c",
+      "before_sha256": "8d601516d8b7f71ef66082ada29b12756077b92f12cb8331caa1b8a6737a60d9",
+      "after_sha256": "e64020584ea4021a8719d5b704bc2e1128818abe5d0ccbdc41e54edbf06d17bf"
+    },
+    {
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "before_sha256": "ca75e62112f78f89909995b4680120d1fc8197142604fa159155495c67a208c1",
+      "after_sha256": "33d25d53833ecd48a500178b7b92938e91a88b7100b072e4bbcf15a93b628f30"
+    },
+    {
+      "path": "F407Project/Tests/drive_profile_test.c",
+      "before_sha256": "2d2e5eb46a9e3f614dd65329eb2cbbf1e9145e06bb3d4f9b1daa751d9a457342",
+      "after_sha256": "b976ebfbd34613431fdf0f63ebd6d1bf1fbe19d922bf150c0ceff0dff5395fdc"
+    },
+    {
+      "path": "PC/drive_ui.py",
+      "before_sha256": "3bfaf59867c84409e7d4ae563dd614ee43b0b244a6735c8e76ca01f724f81508",
+      "after_sha256": "2cf71174cbc38cb8adb44f40d4d56519e7ffd36c040b96ee8c0b79b58aef74f6"
+    },
+    {
+      "path": "PC/test_drive_ui.py",
+      "before_sha256": "1c1174ba65f63589786ca6c5d0d55f99b2ce21bf26c252302458990fd29df3d5",
+      "after_sha256": "0bf828883a11d918e77d6809de27ab05833fa2efdd8b4a3ef156f19f2f6c5607"
+    },
+    {
+      "path": "PC/test_pr20_review.py",
+      "before_sha256": null,
+      "after_sha256": "88b5a3de8783717a5659ffe4d9be04ad71486ad2b1731acad57f8d437eb8c6b0"
+    },
+    {
+      "path": "PC/test_review2.py",
+      "before_sha256": "27e420d428c4a6986c009cd6f08df1ebd3af3dca620558a6696f8b1867314db2",
+      "after_sha256": "db89a62364930a73a9fda221ebea435a864db6483178d27fdec36d0be36ae9c8"
+    },
+    {
+      "path": "PC/vehicle_ui.py",
+      "before_sha256": "852f926ac8a0144b73dea5544a59a2b21ac4c5124831d5534c7183e77f77709a",
+      "after_sha256": "4412981f55c39c93b52f8a57d6bf195c1ff61fd9b2ce00d21eac2209ed1c0525"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "f98cbe983c8bc627e1cd0a6f117f527e345b2137c19190e247c92b97b4417eee",
+      "after_sha256": "cb6b5ef50ffb319f27c9e9733ec057d40dd2c017b1e7186ea4a2e15cb68946a3"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "19be3aabcb93d62466c4bd22329ab9b34cc0382d8e0fb17a338bd303e41a2e9e",
+      "after_sha256": "a925cbf7eb9ab61f001bfcc8fc0b806ddf594def6bfc973053c611f53032efe1"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "92d3fc61a447e4a272615821fd27ba2d324adef702a08c7b4540e6a6ad58ebf2",
+      "after_sha256": "750abd61c8d805503e6e120e016d3d4e819ffc16e3a521390e546e9f724ceb31"
+    },
+    {
+      "path": "tools/fixtures/pr20_cache.c",
+      "before_sha256": null,
+      "after_sha256": "4c763335d3c2e5652ba2ee2cfbf65a96a0d702ad2843d319edb4a9b595d067ee"
+    },
+    {
+      "path": "tools/fixtures/pr20_flow.c",
+      "before_sha256": null,
+      "after_sha256": "54f3e3efd31b50d26255db5ead9abff6829865ed59798b980ea8d9675013292f"
+    },
+    {
+      "path": "tools/fixtures/pr20_probe.c",
+      "before_sha256": null,
+      "after_sha256": "fbdb9ed0bcdcff138bf6c644d23c0f6a854b385c282fd8a52c5033a3e1c09dc6"
+    },
+    {
+      "path": "tools/run_pr20_tests.py",
+      "before_sha256": null,
+      "after_sha256": "4a9423dabefe0644e468c6d6e6a796bd18630e80ca39d859d59a3185f32900a3"
+    },
+    {
+      "path": "tools/run_regressions.py",
+      "before_sha256": "ee71011602340c3e87e12b51193c49c4e8a28fad00f9965fdb27c099a947451d",
+      "after_sha256": "e8efaedf9e7b505a9187f96a50e54861adfdae0fa2c74cc8a864925dc1c3b24c"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "e962731b9100c3eb1dc8eb12d271794259fab5d6f4347baef7bc085f73195f52",
+      "after_sha256": "a0fe8f4e52a18e18dc2f639a59df2ea4452e903734f13c0ed1426de9df6c988d"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "102621046b99fbebfa5516b7e524bcfb18189b21c773d8f49e74541f3c045d89",
+      "after_sha256": "cd1c32e3ebc7ecc4e0c3fcc7788b0b01585423d6221556b6c12b8eeb7cc5c3d4"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "292967174ae083eba28edabbdd7c0d3e030361b1a1afa779ad95cb07113c2306",
+      "after_sha256": "007e3169e3070b1ac3d60b8cc11ec1237853cf562fd86788906c126827474048"
+    },
+    {
+      "path": "固件/OTA/F103_ARM_OTA.bin",
+      "before_sha256": "438eec60bb25213dce0d692630c59b2ba93e9759c8e02d7a16a909b50acbf391",
+      "after_sha256": "6ea401099f037523a733b9f008a298166c70f6092818414e9c6e66f78fbf4677"
+    },
+    {
+      "path": "固件/OTA/F103_IMU_OTA.bin",
+      "before_sha256": "abc010c675a101df9a38ed06f3e26f8349a0ec6e2cbd3fe959942502cc3c2c98",
+      "after_sha256": "1b3bb047b830cda0a3cbed6edcfe1147cacd5e2a00dcec8945397cd6ecf4097d"
+    },
+    {
+      "path": "固件/OTA/F407_OTA.bin",
+      "before_sha256": "bd9b58ee5127ed0d58211783588012a807c2f74c4df43765c288b7219668ff21",
+      "after_sha256": "6e4cc8e5a21742dccba140f24a9fcd2c1d1768a0b60df03ca7f23bc244d0936c"
+    },
+    {
+      "path": "固件/OTA/SHA256.json",
+      "before_sha256": "0f0d7f83deaac581cac7b592083e124895fd9b6af08a8e0fb09c62ae93daa3ad",
+      "after_sha256": "833b9907ede0295ab27df7d3bdcdf99927bf0ad004905a0353ecdb52b1bcc5c7"
+    },
+    {
+      "path": "固件/README.md",
+      "before_sha256": "8441c2f1109557530564a52dfe803da6e8abfcd1509a522ac0507c36b896e8d0",
+      "after_sha256": "6d7f4344930109579b3b30d5713adf9a4d72632d4f884d6b83d2c30ef1fefef6"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "f79154497bd2cb76d33d58c8ccc2c352fb896dbd734fcb8cc5e151e114591ea8",
+      "after_sha256": "86bb13901117e482a635312e7c42614b07fc3ccf6a9ba8859826ee80dd38e4c7"
+    },
+    {
+      "path": "固件/STLink/F103_ARM_BOOT.hex",
+      "before_sha256": "0b974d7b618effbfb57cd0bc257193153d181487d14c1f1abef718dabc41ca35",
+      "after_sha256": "acba457d1c3a7abfab2a499c91cf24314766dd2a6cff7fecee7740025997c128"
+    },
+    {
+      "path": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before_sha256": "bcb9d5b357f20c5017f794b80e754225183cb97d8631028feeebf6cdf908b6fd",
+      "after_sha256": "39aedc419d66827819d58ad8f08bb690b31f53c21dd673fdef59bf607e02b4d5"
+    },
+    {
+      "path": "固件/STLink/F103_IMU_BOOT.hex",
+      "before_sha256": "fc8ac5eafdfdef244ee1093e6d217286dff2fc78ab72635a0d6e6dc2d84daf24",
+      "after_sha256": "09380d1c99b176d30a16bc491e7edd5572db6be53b9a77acdf3e5d549b6dd567"
+    },
+    {
+      "path": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before_sha256": "84f5c800e442add6103f956e97b2656d673ed6002ab097a903a33d5247603a74",
+      "after_sha256": "c39fc0ffc8dde0878e1e5b9fe80d86a30449b0bfb66efeaa8110d90af8f0e150"
+    },
+    {
+      "path": "固件/STLink/F407_BOOT.hex",
+      "before_sha256": "fca1d68846aba4e0afc6eb9e15bf82e56f3d4441227131a90152ca13b06298b1",
+      "after_sha256": "d25663548678e4fef150726ab2f06a1f7e5fb5fcb591e48dfe4e0a45c6473380"
+    },
+    {
+      "path": "固件/STLink/F407_FIRST_INSTALL.hex",
+      "before_sha256": "bc1e20a4aa878003334a6b600d58b462b62c8cc05ffb84c20d7eb0a03e91c25f",
+      "after_sha256": "2efa5da500f31957a3e6eae73a32aa243064ff12f0c4f12211acc720884fd803"
+    },
+    {
+      "path": "固件/STLink/SHA256.json",
+      "before_sha256": "d86d7199dd27f82ffbcf9cd7e46e40dbaaf9562d6409df25d1f3a0285f8ca62e",
+      "after_sha256": "bef5c9d3222e0cbd695538fbb9f940c6383b0238023e679e2d07ad70f3645814"
+    }
+  ],
+  "added": [
+    "PC/test_pr20_review.py",
+    "tools/fixtures/pr20_cache.c",
+    "tools/fixtures/pr20_flow.c",
+    "tools/fixtures/pr20_probe.c",
+    "tools/run_pr20_tests.py"
+  ],
+  "status": "candidate_tested_pending_review_not_flashed",
+  "payload_scope": "47 production/config/test/protocol/document/firmware payloads; this self-describing audit directory excluded"
+}

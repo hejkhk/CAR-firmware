@@ -3,7 +3,7 @@
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
-    "PC/drive_ui.py": "3bfaf59867c84409e7d4ae563dd614ee43b0b244a6735c8e76ca01f724f81508",
+    "PC/drive_ui.py": "2cf71174cbc38cb8adb44f40d4d56519e7ffd36c040b96ee8c0b79b58aef74f6",
     "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "bdda7bf8502822d7821727a9b4a408145c0a2fbd324834738954da83c2b5ad13",
@@ -14,15 +14,16 @@
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
     "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
-    "PC/test_drive_ui.py": "1c1174ba65f63589786ca6c5d0d55f99b2ce21bf26c252302458990fd29df3d5",
+    "PC/test_drive_ui.py": "0bf828883a11d918e77d6809de27ab05833fa2efdd8b4a3ef156f19f2f6c5607",
     "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
     "PC/test_optimization_fixes.py": "428f12e4f87e0aab8ec88649527f7c09ebe0f71fe83b6ebc906f1f5e6f8e9f49",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
     "PC/test_ota_transport.py": "f65534bd7c0c1fa6ac28e8114ede89567db4359cbcb65b788d42721a9fa7d48b",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
+    "PC/test_pr20_review.py": "88b5a3de8783717a5659ffe4d9be04ad71486ad2b1731acad57f8d437eb8c6b0",
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
-    "PC/test_review2.py": "27e420d428c4a6986c009cd6f08df1ebd3af3dca620558a6696f8b1867314db2",
+    "PC/test_review2.py": "db89a62364930a73a9fda221ebea435a864db6483178d27fdec36d0be36ae9c8",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
     "PC/test_simple_ui.py": "c73b40620d7230f168fad01d21632dadb8e2410c218c78fdcd02aa924c6d2887",
@@ -30,7 +31,7 @@
     "PC/test_vehicle.py": "291ea670d614905287e5b615b023675a0939deceb71a09ba49f27fc9d7e790d7",
     "PC/vehicle_protocol.py": "e8e0cf81352385297775e4cb63a573eee4201df417d61200e5dfef0dcc24d165",
     "PC/vehicle_session.py": "bb79a7bc2f8c247665a4e80f3b99b2154b89cb990f862f1015af6c7c0a472f77",
-    "PC/vehicle_ui.py": "852f926ac8a0144b73dea5544a59a2b21ac4c5124831d5534c7183e77f77709a"
+    "PC/vehicle_ui.py": "4412981f55c39c93b52f8a57d6bf195c1ff61fd9b2ce00d21eac2209ed1c0525"
   },
   "motor_functions": {
     "01": {
@@ -859,5 +860,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "20261018 NORMAL/DEBUG drive candidate, source set exact; no hardware validation"
+  "note": "PR20 review fixes 2026101802; no physical IO"
 }

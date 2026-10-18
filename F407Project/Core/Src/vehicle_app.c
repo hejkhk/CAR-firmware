@@ -28,7 +28,8 @@ static float target_left,target_right,wheel_target[4];
 static uint8_t wheel_control,velocity_dirty,clear_requested,echo_dirty=1;
 static volatile uint8_t ping_active;
 static uint8_t ping_node,ping_phase,scan_node,scan_fn=0x20u,scan_fast,scan_fast_node;
-static uint32_t ping_next,scan_next;
+static uint32_t ping_next,scan_next,ping_deadline;
+static uint8_t ping_result,can_packet_seq,can_gap;
 static uint32_t motor_seen[4];static uint8_t motor_version[4][2],motor_seen_valid[4];
 static uint8_t drive_native(uint8_t address,uint8_t fn,uint8_t has_param,uint8_t value) {
  uint8_t b[6]={0xC5u,0,0,0,0,0x5Cu},sum;uint8_t size=has_param?6u:5u;
@@ -90,7 +91,10 @@ void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp) {
  }
  if(!(telemetry_mask&4)||mode!=APP_DEBUG) return;
  s.us=stamp;s.id=id;s.n=n>8?8:n;memset(s.p,0,8);memcpy(s.p,p,s.n);
- if(xQueueSend(can_samples,&s,0)!=pdPASS) telemetry_drops++;
+ if(xQueueSend(can_samples,&s,0)!=pdPASS){
+  /* 丢弃断流前尚未发送的前缀，确保序号跳变正好位于新数据之前。 */
+  taskENTER_CRITICAL();telemetry_drops+=(uint32_t)uxQueueMessagesWaiting(can_samples)+1u;xQueueReset(can_samples);can_gap=1;taskEXIT_CRITICAL();
+ }
 }
 static void refresh_lease(void) { lease_ms=HAL_GetTick();lease_active=1; }
 uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
@@ -132,13 +136,17 @@ static void motor_step(uint32_t now) {
   } else if(!fatal_reason&&!motion_inhibit) {
    if(echo_dirty) {if(Chassis_SetCommandEcho(mode==APP_DEBUG)==MOTOR_CAN_OK)echo_dirty=0;}
    if(clear_requested&&!echo_dirty) {if(Chassis_ClearFaults()==MOTOR_CAN_OK)clear_requested=0;}
+   if(ping_active&&(!can.initialized||!can.listening||(int32_t)(now-ping_deadline)>=0)) {
+    ping_result=(!can.initialized||!can.listening)?APP_NOT_READY:APP_IO_ERROR;
+    ping_active=0;echo_dirty=1; /* 终止探测，持续尝试恢复模式回响；不自动重开探测。 */
+   }
    if(ping_active) {
     if((int32_t)(now-ping_next)>=0) {
      uint8_t ok=drive_native((uint8_t)(ping_node+1u),ping_phase==1?0x20u:0x6Fu,ping_phase!=1,ping_phase==0?0u:(mode==APP_DEBUG?0u:1u));
      if(ok){ping_next=now+60u;if(++ping_phase==3u){ping_phase=0;if(++ping_node==4u){ping_active=0;echo_dirty=1;}}}
     }
    }
-   if(mode==APP_DEBUG&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u) {
+   if(mode==APP_DEBUG&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
     /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
     uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
     if(drive_native(address,fn,0,0)) {
@@ -207,18 +215,19 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101801);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101802);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x000001FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x000003FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
   VehicleStorage_GetStatus(&store);if(store.busy||reset_node||store.backend>1) { result=APP_BUSY;break; }
+  xQueueReset(can_samples);can_gap=1;
   VehicleApp_Stop();mode=p[1];control_epoch++;last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
   result=APP_OK;break;
  case 3:
@@ -258,9 +267,10 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   F103Link_SetVehicleMotion(0.01f,0,150);result=APP_OK;break;
  case 0x14: /* 仅停止时执行有界探测；NORMAL最后自动恢复回响关闭。 */
   if(n!=1)break;if(lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit){result=APP_BUSY;break;}
-  memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_active=1;result=APP_OK;break;
+  {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}}
+  memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;break;
  case 0x15:
-  if(n!=1)break;memset(r,0,40);r[1]=0x15;r[2]=1;r[3]=mode;r[4]=(echo_dirty||ping_active)?2:(mode==APP_DEBUG?1:0);r[5]=ping_active;
+  if(n!=1)break;memset(r,0,40);r[1]=0x15;r[2]=1;r[3]=mode;r[4]=(echo_dirty||ping_active)?2:(mode==APP_DEBUG?1:0);r[5]=ping_active;r[7]=ping_result;
   for(i=0;i<4;i++){uint32_t age=motor_seen_valid[i]?(uint32_t)(HAL_GetTick()-motor_seen[i]):0xFFFFFFFFu;if(age<=5000u)r[6]|=(uint8_t)(1u<<i);VW_P32(r+8+i*8,age);r[12+i*8]=motor_version[i][0];r[13+i*8]=motor_version[i][1];}
   rn=40;result=APP_OK;break;
  case 0x16:
@@ -351,6 +361,24 @@ void VehicleApp_GatewayTick(void) {
   unsigned budget=4;uint16_t size;
   while(budget--&&F103Link_UsbFree()>=4){size=ArmLink_ReadTelemetry(p);if(!size)break;if(!F103Link_QueueUsb(0xE0,0,p,size))telemetry_drops++;}
  }else {unsigned budget=4;while(budget--&&ArmLink_ReadTelemetry(p))telemetry_drops++;}
+ /* 原始分片独立于可替换姿态周期，每1ms最多两包/八帧；保留USB回复槽。 */
+ if(telemetry_period&&(telemetry_mask&4)&&mode==APP_DEBUG) {
+  unsigned packets=2;
+  while(packets--&&F103Link_UsbFree()>=4u) {
+   uint8_t gap;
+   p[0]=3;p[1]=1;p[2]=0;
+   /* 与溢出清队列互斥，不能把断流前后的记录装进同一USB包。 */
+   taskENTER_CRITICAL();
+   for(i=0;i<4&&xQueueReceive(can_samples,&c,0)==pdPASS;i++) {
+    VW_P64(p+4+i*24,c.us);VW_P32(p+12+i*24,c.id);p[16+i*24]=c.n;memcpy(p+17+i*24,c.p,8);memset(p+25+i*24,0,3);p[2]++;
+   }
+   gap=can_gap;if(p[2])can_gap=0;taskEXIT_CRITICAL();
+   if(!p[2])break;
+   if(gap)can_packet_seq++;p[3]=can_packet_seq++;
+   if(!F103Link_QueueUsb(0xE0,0,p,(uint16_t)(4+p[2]*24)))telemetry_drops+=p[2];
+  }
+ }
+ else {unsigned budget=8;while(budget--&&xQueueReceive(can_samples,&c,0)==pdPASS){telemetry_drops++;can_gap=1;}}
  if(!telemetry_period||now<next_telemetry) return;
  next_telemetry=now+(uint64_t)telemetry_period*1000;
  if(F103Link_UsbFree()<4) { telemetry_drops++;return; }
@@ -358,23 +386,18 @@ void VehicleApp_GatewayTick(void) {
   uint16_t size=F103Link_CompactPose(p);if(!F103Link_QueueUsb(0xE0,0,p,size))telemetry_drops++;
  }
  if((telemetry_mask&1)&&mode==APP_DEBUG) {
-  memset(p,0,96);p[0]=1;p[1]=1;p[2]=F103Link_GetPose(&pose);VW_P64(p+4,now);VW_P64(p+12,pose.f407_sample_time_us);
+  if(F103Link_GetPose(&pose)&&!pose.compact_only) {
+  memset(p,0,96);p[0]=1;p[1]=1;p[2]=1;VW_P64(p+4,now);VW_P64(p+12,pose.f407_sample_time_us);
   VW_P32(p+20,pose.generation);VW_P32(p+24,pose.sample_count);
   for(i=0;i<4;i++) VW_PF32(p+28+i*4,pose.quat_wxyz[i]);
   for(i=0;i<3;i++) VW_PF32(p+44+i*4,pose.gyro_rads[i]);
   if(!F103Link_QueueUsb(0xE0,0,p,56)) telemetry_drops++;
+  }
  }
  if(telemetry_mask&2) {
   ArmLink_GetStatus(&arm);memset(p,0,80);p[0]=2;p[1]=1;p[2]=arm.online;p[3]=arm.synced;p[4]=arm.homed;p[5]=arm.faults;
   VW_P64(p+8,arm.sample_us);VW_P64(p+16,arm.received_us);
   for(i=0;i<6;i++) { VW_PF32(p+24+i*4,arm.q[i]);VW_PF32(p+48+i*4,arm.dq[i]); }
   if(!F103Link_QueueUsb(0xE0,0,p,72)) telemetry_drops++;
- }
- if((telemetry_mask&4)&&mode==APP_DEBUG) {
-  p[0]=3;p[1]=1;p[2]=0;p[3]=0;
-  for(i=0;i<4&&xQueueReceive(can_samples,&c,0)==pdPASS;i++) {
-   VW_P64(p+4+i*24,c.us);VW_P32(p+12+i*24,c.id);p[16+i*24]=c.n;memcpy(p+17+i*24,c.p,8);memset(p+25+i*24,0,3);p[2]++;
-  }
-  if(p[2]&&!F103Link_QueueUsb(0xE0,0,p,(uint16_t)(4+p[2]*24))) telemetry_drops+=p[2];
  }
 }

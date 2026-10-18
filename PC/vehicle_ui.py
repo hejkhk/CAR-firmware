@@ -1,4 +1,5 @@
 """Vehicle GUI using App's existing serial queue; never opens another COM port."""
+from collections import deque
 import json
 import math
 import queue
@@ -20,6 +21,7 @@ class TelemetryInbox:
     def __init__(self):
         self.lock = threading.Lock()
         self.latest = {}
+        self.can_packets=deque();self.can_drops=0;self.can_loss_generation=0;self.drained_can_generation=0
         self.received = self.replaced = self.record_drops = 0
         self.record_queue = None
         self.writer = None
@@ -33,12 +35,17 @@ class TelemetryInbox:
         if topic == 6:
             if len(p)<58 or p[1]!=1 or not 1<=p[4]<=6 or p[5] not in READ_FUNCTIONS+(0x6F,): return
             key=(6,p[4],p[5])
+        if topic==3 and (len(p)<4 or p[1]!=1 or p[2]>4 or len(p)!=4+p[2]*24):return
         with self.lock:
             self.received += 1
-            if key in self.latest: self.replaced += 1
-            # 覆盖须重新插入，让 drain 保持最后一次接收顺序，不按 boot_id 数值排序。
-            self.latest.pop(key, None)
-            self.latest[key] = (connection, stamp, bytes(p))
+            if topic==3:
+                if len(self.can_packets)>=128:
+                    # 溢出是原始字节流断裂：丢弃旧待组包队列并计数，消费者先清半包。
+                    self.can_drops+=len(self.can_packets);self.can_packets.clear();self.can_loss_generation+=1
+                self.can_packets.append((connection,stamp,bytes(p)))
+            else:
+                if key in self.latest:self.replaced+=1
+                self.latest.pop(key,None);self.latest[key]=(connection,stamp,bytes(p))
             q = self.record_queue
             if q is not None:
                 try: q.put_nowait((connection, stamp, bytes(p)))
@@ -46,8 +53,9 @@ class TelemetryInbox:
 
     def drain(self):
         with self.lock:
-            values = list(self.latest.values()); self.latest.clear()
-        return values
+            values=list(self.can_packets)+list(self.latest.values())
+            self.can_packets.clear();self.latest.clear();self.drained_can_generation=self.can_loss_generation
+        return sorted(values,key=lambda row:row[1])
 
     def start_record(self, path):
         if self.writer is not None and self.writer.is_alive():
@@ -372,6 +380,7 @@ class VehicleUI:
         self.arm_diag_until=0;self.arm_diag.set('等待新的103-2诊断')
         # 重连先清显示缓存；连接代次与下位机 boot_id 是两个不同的失效边界。
         self.inbox.drain();self.snapshots.clear()
+        self.can_packet_seq=None;self.can_loss_seen=self.inbox.drained_can_generation;self.app.__dict__.get('motor_rx_streams',{}).clear()
         self.arm_record_boot=None;self.arm_retired_boots=set();self.arm_record_stamp=0
         self.arm=None;self.arm_at=0;self.sync_good_at=0
         self.poll_at=time.monotonic()+.5
@@ -387,6 +396,7 @@ class VehicleUI:
         self.put(self.arm_data,'连接已断开；电机数据已失效')
         self.session.disconnect();self.inbox.stop_record();self.inbox.drain()
         self.snapshots.clear();self.arm=None;self.sync_good_at=0
+        self.can_packet_seq=None;self.app.__dict__.get('motor_rx_streams',{}).clear()
         self.unlocked.set(False);self.state.set('连接已断开；数据已失效')
 
     def legacy_motion_guard(self, repeating=False):
@@ -501,6 +511,11 @@ class VehicleUI:
     def put(widget,text):
         widget.configure(state='normal');widget.delete('1.0','end');widget.insert('end',text);widget.configure(state='disabled')
 
+    def invalidate_can_stream(self,reason):
+        self.app.__dict__.get('motor_rx_streams',{}).clear();self.can_stream_losses=getattr(self,'can_stream_losses',0)+1
+        self.app.motor_ui.__dict__.setdefault('debug_cache',{}).clear()
+        for v in self.app.motor_ui.outputs.values():v.set('--')
+        self.app.motor_ui.status_var.set(reason)
     def telemetry(self, stamp, p):
         if p and p[0]==7:
             from drive_ui import render_compact
@@ -510,7 +525,15 @@ class VehicleUI:
         try:d=vp.decode_telemetry(p)
         except (ValueError,struct.error) as exc:
             self.result.set(str(exc));return
-        if d['topic']==3 and self.session.status and self.session.status['mode']==1 and 0<=time.perf_counter_ns()//1000-stamp<=250000:
+        if d['topic']==3:
+            age=time.perf_counter_ns()//1000-stamp
+            if not self.session.status or self.session.status['mode']!=1 or not 0<=age<=250000:
+                self.invalidate_can_stream('CAN分片过期/模式改变，等待完整新回复');return
+            previous=getattr(self,'can_packet_seq',None)
+            if self.session.status['caps']&0x200:
+                if previous is not None and p[3]!=(previous+1)&255:
+                    self.invalidate_can_stream('CAN包序号不连续，已清除半包')
+                self.can_packet_seq=p[3]
             for record in d['records']:self.app.motor_feed_protocol_bytes(bytes.fromhex(record['data']),record['can_id'])
         topic=d['topic'];key=(topic,d.get('register',0)) if topic!=6 else (6,d['node'],d['function'])
         d['pc_rx_us']=stamp
@@ -581,7 +604,11 @@ class VehicleUI:
                     self.app.f407_pc_sync_valid=False
             if now>=self.render_at:
                 self.render_at=now+.033
-                for token,stamp,p in self.inbox.drain():
+                batch=self.inbox.drain()
+                generation=self.inbox.drained_can_generation
+                if generation!=getattr(self,'can_loss_seen',0):
+                    self.can_loss_seen=generation;self.invalidate_can_stream('CAN接收FIFO溢出，已清除半包')
+                for token,stamp,p in batch:
                     # 连接 token 仅过滤断开前的帧，不保证同一连接内的 boot 代次顺序。
                     if token==self.app.serial_open_token:self.telemetry(stamp,p)
                 if (self.snapshots or self.inbox.record_error) and self.app.main_tabs.select()==str(self.frame):

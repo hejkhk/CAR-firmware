@@ -1,0 +1,178 @@
+FEF..FFF
+======================================================================
+ERROR: test_fifo_is_bounded_and_loss_accounted (__main__.CanFIFOTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 84, in test_fifo_is_bounded_and_loss_accounted
+    self.assertEqual(len(data)+q.can_drops,1000);self.assertGreater(q.can_loss_generation,0)
+AttributeError: 'TelemetryInbox' object has no attribute 'can_drops'
+
+======================================================================
+FAIL: test_can_not_coalesced_but_pose_still_coalesced (__main__.CanFIFOTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 88, in test_can_not_coalesced_but_pose_still_coalesced
+    data=q.drain();self.assertEqual(sum(x[2][0]==3 for x in data),20)
+AssertionError: 1 != 20
+
+======================================================================
+FAIL: test_gap_resets_partial_reassembly (__main__.CanFIFOTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 95, in test_gap_resets_partial_reassembly
+    p.app.motor_ui.on_protocol_frame.assert_not_called();self.assertGreater(p.can_stream_losses,0)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 890, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call(b'\xc5\x011\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xf8\\', 1)].
+
+======================================================================
+FAIL: test_two_packets_reassemble_full_snapshot (__main__.CanFIFOTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 79, in test_two_packets_reassemble_full_snapshot
+    p.app.motor_ui.on_protocol_frame.assert_called_once_with(raw,1)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 940, in assert_called_once_with
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to be called once. Called 0 times.
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='none', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='none', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='os', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='os', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='value', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_enable_queue_fail_all_paths (__main__.LeaseTests) (fail='value', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 47, in test_enable_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.enable(1),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='none', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='none', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='os', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='os', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='value', active=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_press_queue_fail_all_paths (__main__.LeaseTests) (fail='value', active=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 43, in test_press_queue_fail_all_paths
+    with self.subTest(fail=fail,active=active):self.check_failed(lambda d:d.press('N'),fail,active)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 36, in check_failed
+    self.assertEqual(s.lease_until,0,'failed queue retained heartbeat lease')
+AssertionError: 20.0 != 0 : failed queue retained heartbeat lease
+
+======================================================================
+FAIL: test_stop_queue_failure_still_revokes (__main__.LeaseTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 51, in test_stop_queue_failure_still_revokes
+    self.assertFalse(s.lease_until);self.assertFalse(d.active)
+AssertionError: 20.0 is not false
+
+======================================================================
+FAIL: test_token_failure_cancels_existing_target (__main__.LeaseTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_pr20_review.py", line 55, in test_token_failure_cancels_existing_target
+    self.assertFalse(s.lease_until);self.assertFalse(d.active)
+AssertionError: 20.0 is not false
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.010s
+
+FAILED (failures=17, errors=1)

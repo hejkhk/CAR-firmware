@@ -59,7 +59,7 @@ class DriveMathTests(unittest.TestCase):
     def test_drive_status_schema_cannot_consume_bad_reply(self):
         p=bytearray(40);p[1:3]=b'\x15\1'
         self.assertTrue(response_matches(0xc0,p,b'\x15'));self.assertEqual(drive_status(p)['mode'],0)
-        for off,value in ((2,2),(3,3),(4,3),(5,2),(6,16),(7,1)):
+        for off,value in ((2,2),(3,3),(4,3),(5,2),(6,16),(7,8)):
             bad=p[:];bad[off]=value
             self.assertFalse(response_matches(0xc0,bad,b'\x15'))
         self.assertFalse(response_matches(0xc0,p+b'\0',b'\x15'))

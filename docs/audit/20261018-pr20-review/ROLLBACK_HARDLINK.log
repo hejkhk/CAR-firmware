@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr20-review\rollback_review.py", line 61, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr20-review\rollback_review.py", line 46, in main
+    p=checked_target(dst/row['path'],dst)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261018-pr20-review\rollback_review.py", line 15, in checked_target
+    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))
+RuntimeError: hard-linked rollback target rejected: C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\hardlink_fixture_final\PC\drive_ui.py

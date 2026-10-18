@@ -1,0 +1,16 @@
+test_can_not_coalesced_but_pose_still_coalesced (review_tests.CanFIFOTests) ... ok
+test_fifo_is_bounded_and_loss_accounted (review_tests.CanFIFOTests) ... ok
+test_gap_resets_partial_reassembly (review_tests.CanFIFOTests) ... ok
+test_sequence_wrap_preserves_continuity (review_tests.CanFIFOTests) ... ok
+test_stale_packet_discards_partial_state (review_tests.CanFIFOTests) ... ok
+test_two_packets_reassemble_full_snapshot (review_tests.CanFIFOTests) ... ok
+test_enable_queue_fail_all_paths (review_tests.LeaseTests) ... ok
+test_press_queue_fail_all_paths (review_tests.LeaseTests) ... ok
+test_stop_queue_failure_still_revokes (review_tests.LeaseTests) ... ok
+test_token_failure_cancels_existing_target (review_tests.LeaseTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.017s
+
+OK
+PR20_PC_REVIEW tests=10 failures=0 errors=0

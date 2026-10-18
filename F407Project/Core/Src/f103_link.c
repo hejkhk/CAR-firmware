@@ -69,7 +69,7 @@ static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            2026101801u
+#define F407_BUILD_ID            2026101802u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
@@ -587,9 +587,10 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     uint32_t sample_count;
     uint64_t sample_time_us;
     uint8_t expanded[232];
+    uint8_t compact=0u,upgrade=0u;
     if(len==48u&&p[0]==0u&&p[1]==0x11u) {
         /* 只在本地规范化缓存接口；串口上从未传输补零的原始传感器字段。 */
-        memset(expanded,0,sizeof(expanded));expanded[1]=SUB_VQF_GET;
+        compact=1u;memset(expanded,0,sizeof(expanded));expanded[1]=SUB_VQF_GET;
         expanded[2]=p[2];expanded[3]=p[3];
         memcpy(expanded+8,p+4,4);memcpy(expanded+120,p+8,8);
         memcpy(expanded+32,p+16,32);expanded[94]=(p[2]&0x80u)?9u:6u;
@@ -612,8 +613,10 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
             return;
         }
         if (sample_count == g_last_f103_sample_count &&
-            sample_time_us == g_last_f103_sample_time_us)
-            return;
+            sample_time_us == g_last_f103_sample_time_us) {
+            upgrade=g_pose_payload_valid&&g_pose.compact_only&&!compact;
+            if(!upgrade)return; /* 同一源样本允许从compact升级为真正的full，不伪造新采样时刻。 */
+        }
     }
     g_last_f103_sample_count = sample_count;
     g_last_f103_sample_time_us = sample_time_us;
@@ -621,6 +624,7 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     if (!g_sync_valid) return;
 
     memset(&pose, 0, sizeof(pose));
+    pose.compact_only=compact;
     flags = p[2];
     pose.enabled = (flags & 0x01u) != 0u;
     pose.valid = (flags & 0x02u) != 0u;
@@ -662,7 +666,8 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     }
     pose.f407_sample_time_us = (uint64_t)mapped;
     if (g_pose_payload_valid &&
-        pose.f407_sample_time_us <= g_pose.f407_sample_time_us)
+        (pose.f407_sample_time_us < g_pose.f407_sample_time_us ||
+         (pose.f407_sample_time_us == g_pose.f407_sample_time_us && !upgrade)))
     {
         invalidate_sync(now);
         return;
@@ -1097,7 +1102,7 @@ static void send_f407_pose(uint8_t seq)
         (void)queue_usb_frame(RSP_F407_DEBUG, seq, response, 16u);
         return;
     }
-    if (g_pose_payload_valid)
+    if (g_pose_payload_valid && !g_pose.compact_only)
     {
         sample_time = g_pose.f407_sample_time_us;
         age = now >= sample_time ? now - sample_time : 0u;
@@ -2167,6 +2172,7 @@ uint8_t F103Link_GetPose(F103Pose *out)
         now < g_last_sync_sample_us ||
         now-g_last_sync_sample_us >= F103_TIME_SYNC_MAX_AGE_US ||
         (g_pps_used && !PpsFit_Locked(&g_pps,now))) out->valid=0u;
+    if(out->compact_only&&VehicleApp_Mode()==APP_DEBUG)out->valid=0u;
     if (!key) __enable_irq();
     return out->valid;
 }

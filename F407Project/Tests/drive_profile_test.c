@@ -104,3 +104,6 @@ TaskHandle_t xTaskCreateStatic(TaskFunction_t f,const char *const n,const uint32
 QueueHandle_t xQueueGenericCreateStatic(const UBaseType_t n,const UBaseType_t s,uint8_t *p,StaticQueue_t *q,const uint8_t t){(void)n;(void)s;(void)p;(void)q;(void)t;return (QueueHandle_t)1;}
 BaseType_t xQueuePeek(QueueHandle_t q,void *p,TickType_t n){(void)q;(void)p;(void)n;return pdFALSE;}
 BaseType_t xQueueReceive(QueueHandle_t q,void *p,TickType_t n){(void)q;(void)p;(void)n;return pdFALSE;}
+
+UBaseType_t uxQueueSpacesAvailable(const QueueHandle_t q){(void)q;return 32;}
+UBaseType_t uxQueueMessagesWaiting(const QueueHandle_t q){(void)q;return 0;}

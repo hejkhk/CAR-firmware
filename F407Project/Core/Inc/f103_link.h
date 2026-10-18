@@ -17,7 +17,7 @@ typedef struct
     uint8_t rest_detected;
     uint8_t timing_overrun;
     uint8_t i2c_fault;
-    uint8_t reserved;
+    uint8_t compact_only; /* 1=只含精简姿态，禁止发布为完整DEBUG缓存 */
     uint32_t sample_count;
     uint32_t read_fail_count;
     uint32_t overrun_count;

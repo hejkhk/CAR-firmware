@@ -21,9 +21,9 @@ def wheel_rpm(direction, speed, forward_dirs, diameter=.065, ratio=1):
     return tuple(v*rpm*(1 if d==0 else -1) for v,d in zip((l,l,r,r),forward_dirs))
 
 def drive_status(p):
-    if len(p)!=40 or p[:3]!=b'\0\x15\1' or p[3]>2 or p[4]>2 or p[5]>1 or p[6]>15 or p[7]!=0:
+    if len(p)!=40 or p[:3]!=b'\0\x15\1' or p[3]>2 or p[4]>2 or p[5]>1 or p[6]>15 or p[7]>7:
         raise ValueError('驾驶状态格式错误')
-    return dict(mode=p[3],echo=p[4],ping=bool(p[5]),mask=p[6],
+    return dict(mode=p[3],echo=p[4],ping=bool(p[5]),mask=p[6],probe_result=p[7],
                 wheels=[(struct.unpack_from('<I',p,8+i*8)[0],p[12+i*8],p[13+i*8]) for i in range(4)])
 
 def compact_pose(p):
@@ -102,15 +102,28 @@ class DriveUI:
     def invalidate_direction(self):
         self.confirmed.set(False);self.action(self.stop)
     def press(self,key):
-        s=self.ready()
-        if self.probing:raise ValueError('正在探测四轮，等待回响关闭后再驾驶')
-        if not self.confirmed.get():raise ValueError('尚未架空确认四轮方向，未发送运动')
-        if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
-        rpm=wheel_rpm(key,self.speed.get(),[v.get() for v in self.dirs])
-        self.vehicle.movement(s['mode'],source='drive')
-        self.vehicle.session.request(b'\x13'+struct.pack('<II4f',s['epoch'],self.vehicle.session.next_token(),*rpm),
-                                     lambda p,e:self.failed(e),timeout=.22)
-        self.active=True;self.feedback.set('目标已提交；按住运行，松开停止。ACK不是车轮已执行确认。')
+        try:
+            s=self.ready()
+            if self.probing:raise ValueError('正在探测四轮，等待回响关闭后再驾驶')
+            if not self.confirmed.get():raise ValueError('尚未架空确认四轮方向，未发送运动')
+            if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
+            rpm=wheel_rpm(key,self.speed.get(),[v.get() for v in self.dirs])
+            self.vehicle.movement(s['mode'],source='drive')
+            self.vehicle.session.request(b'\x13'+struct.pack('<II4f',s['epoch'],self.vehicle.session.next_token(),*rpm),
+                                         lambda p,e:self.failed(e),timeout=.22)
+            self.active=True;self.feedback.set('目标已提交；按住运行，松开停止。ACK不是车轮已执行确认。')
+        except (ValueError,RuntimeError,OSError) as exc:
+            self.submission_failed(exc);raise
+    def submission_failed(self,error):
+        # 失败前可能已建立/延长授权；先撤销再尝试STOP，绝不保留孤立心跳。
+        session=self.vehicle.session
+        had_control=bool(self.active or session.lease_until or any(session.has(s) for s in (5,0x11,0x12,0x13,0x22,0x23,0x25)))
+        self.active=False;self.vehicle.unlocked.set(False)
+        try:
+            if had_control:session.stop()
+            else:session.halt('未授予运动授权；提交被门禁拒绝')
+        except (ValueError,RuntimeError,OSError):pass
+        self.feedback.set(f'提交失败，本次授权已撤销：{error}')
     def failed(self,error):
         if error:self.active=False;self.feedback.set(str(error))
     def release(self):
@@ -119,15 +132,18 @@ class DriveUI:
     def stop(self):
         self.active=False;self.vehicle.stop();self.feedback.set('已提交停止请求，等待设备反馈；不会自动恢复驾驶')
     def enable(self,on):
-        s=self.ready()
-        if on and self.probing:raise ValueError('正在探测，等待完成后再使能')
-        if on and not self.confirmed.get():raise ValueError('先架空确认四轮方向')
-        if on:
-            if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
-            self.vehicle.movement(s['mode'],source='drive')
-        else:
-            self.active=False;self.vehicle.session.halt('四轮失能',send_stop=True)
-        self.vehicle.session.request(b'\x12'+struct.pack('<IB',s['epoch'],on),timeout=.22)
+        try:
+            s=self.ready()
+            if on and self.probing:raise ValueError('正在探测，等待完成后再使能')
+            if on and not self.confirmed.get():raise ValueError('先架空确认四轮方向')
+            if on:
+                if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
+                self.vehicle.movement(s['mode'],source='drive')
+            else:
+                self.active=False;self.vehicle.session.halt('四轮失能',send_stop=True)
+            self.vehicle.session.request(b'\x12'+struct.pack('<IB',s['epoch'],on),timeout=.22)
+        except (ValueError,RuntimeError,OSError) as exc:
+            self.submission_failed(exc);raise
     def clear(self):
         s=self.ready()
         if self.vehicle.session.lease_until:raise ValueError('先停止，再清除电机状态')
@@ -152,7 +168,8 @@ class DriveUI:
         if error:self.feedback.set(str(error));return
         try:data=drive_status(p)
         except ValueError as exc:self.feedback.set(str(exc));return
-        self.probing=data['ping'] or data['echo']==2
+        self.probing=data['ping']
+        if data['probe_result']:self.feedback.set('四轮探测终止：'+{6:'CAN入队超时/错误',7:'CAN未就绪'}.get(data['probe_result'],str(data['probe_result']))+'；未自动重试')
         self.policy.set(('NORMAL：回响关闭策略已入CAN队列' if data['echo']==0 else 'DEBUG：回响开启策略已入CAN队列' if data['echo']==1 else '正在应用回响策略')+
                         ('；探测中' if data['ping'] else '；不是驱动器回读确认'))
         for var,(age,major,minor) in zip(self.labels,data['wheels']):
@@ -167,6 +184,7 @@ class DriveUI:
         for key,d in sorted(self.vehicle.snapshots.items()):
             lines.append(f'模块缓存 {key}；PC接收后年龄 {(time.perf_counter_ns()//1000-d["pc_rx_us"])/1000:.1f}ms\n'+json.dumps(d,ensure_ascii=False,indent=2))
         lines.append('四电机完整只读巡检 0x20~0x32；系统快照约40ms/轮、完整参数约760ms/轮（无背压目标值），不等于同时采样；无回包项保持未知。')
+        lines.append(f'CAN FIFO丢弃 {self.vehicle.inbox.can_drops}包；重组中断 {getattr(self.vehicle,"can_stream_losses",0)}次')
         cache=self.app.motor_ui.__dict__.get('debug_cache',{})
         for addr in range(1,5):
             lines.append(f'电机ID{addr}')
