@@ -1,0 +1,84 @@
+RAW_TRAFFIC tests=15 failures=5 errors=2 physical_IO=0
+test_bounded_history_pending_and_drain (test_raw_traffic.BufferTests) ... ok
+test_bytes_direction_and_mutable_input_copy (test_raw_traffic.BufferTests) ... ok
+test_concurrent_capture_snapshot_and_clear (test_raw_traffic.BufferTests) ... ok
+test_export_exact_bytes_and_error_metadata (test_raw_traffic.BufferTests) ... ok
+test_large_block_exact_reconstruction (test_raw_traffic.BufferTests) ... ok
+test_pause_clear_resume_and_empty (test_raw_traffic.BufferTests) ... ok
+test_unknown_or_zero_write_not_claimed_sent (test_raw_traffic.BufferTests) ... ok
+test_cancel_and_failed_export_do_not_close_connection (test_raw_traffic.GuiTests) ... FAIL
+test_footer_visible_two_directions_and_clear (test_raw_traffic.GuiTests) ... FAIL
+test_minimum_layout_keeps_footer_and_stop_visible (test_raw_traffic.GuiTests) ... FAIL
+test_handshake_records_tx_rx_without_opening_com (test_raw_traffic.WorkerTests) ... FAIL
+test_read_timestamp_precedes_log_capture (test_raw_traffic.WorkerTests) ... ok
+test_rx_all_bytes_before_parser_and_telemetry_coalescing (test_raw_traffic.WorkerTests) ... FAIL
+test_tx_failure_is_explicit_attempt_not_success (test_raw_traffic.WorkerTests) ... ERROR
+test_tx_records_only_actual_writes_not_cancelled_queue (test_raw_traffic.WorkerTests) ... ERROR
+
+======================================================================
+ERROR: test_tx_failure_is_explicit_attempt_not_success (test_raw_traffic.WorkerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 99, in test_tx_failure_is_explicit_attempt_not_success
+    row = a.traffic_log.snapshot()['rows'][0]
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_tx_records_only_actual_writes_not_cancelled_queue (test_raw_traffic.WorkerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 89, in test_tx_records_only_actual_writes_not_cancelled_queue
+    self.assertEqual(a.traffic_log.snapshot()['rows'][0]['data'], f)
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_cancel_and_failed_export_do_not_close_connection (test_raw_traffic.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 175, in test_cancel_and_failed_export_do_not_close_connection
+    a = self.a; self.assertTrue(hasattr(a, 'traffic_panel'))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_footer_visible_two_directions_and_clear (test_raw_traffic.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 156, in test_footer_visible_two_directions_and_clear
+    self.assertTrue(hasattr(a, 'traffic_panel'), 'missing permanent TX/RX footer')
+AssertionError: False is not true : missing permanent TX/RX footer
+
+======================================================================
+FAIL: test_minimum_layout_keeps_footer_and_stop_visible (test_raw_traffic.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 165, in test_minimum_layout_keeps_footer_and_stop_visible
+    a = self.a; self.assertTrue(hasattr(a, 'traffic_panel'))
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_handshake_records_tx_rx_without_opening_com (test_raw_traffic.WorkerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 138, in test_handshake_records_tx_rx_without_opening_com
+    self.assertEqual([r['direction'] for r in rows], ['TX', 'RX'])
+AssertionError: Lists differ: [] != ['TX', 'RX']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'TX'
+
+- []
++ ['TX', 'RX']
+
+======================================================================
+FAIL: test_rx_all_bytes_before_parser_and_telemetry_coalescing (test_raw_traffic.WorkerTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_raw_log_20261018\candidate\PC\test_raw_traffic.py", line 115, in test_rx_all_bytes_before_parser_and_telemetry_coalescing
+    self.assertEqual(b''.join(r['data'] for r in a.traffic_log.snapshot()['rows']), data)
+AssertionError: b'' != b'\x00\xaaU\x81\t\x02\x00ok]\x1d\xaaU\x81\t[42 chars]01PK'
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.808s
+
+FAILED (failures=5, errors=2)

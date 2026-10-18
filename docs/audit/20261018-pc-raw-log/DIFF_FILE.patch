@@ -1,0 +1,552 @@
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index 812b719..0ca0503 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -19,0 +20 @@ from simple_ui import SimpleHome
++from raw_traffic import TrafficBuffer, TrafficPanel
+@@ -586,0 +588 @@ class App(tk.Tk):
++        self.traffic_log = TrafficBuffer()
+@@ -758,0 +761,3 @@ class App(tk.Tk):
++        # 底部独立TX/RX栏始终可见；优先分配底栏空间，主页面使用剩余空间。
++        self.traffic_panel = TrafficPanel(self, self.traffic_log)
++        self.traffic_panel.pack(side="bottom", fill="x", before=nb, padx=10, pady=(0, 4))
+@@ -816 +821 @@ class App(tk.Tk):
+-            self.communication_log.pack(fill="x", padx=10, pady=(5, 10))
++            self.communication_log.pack(side="bottom", fill="x", before=self.main_tabs, padx=10, pady=(0, 4))
+@@ -1675,0 +1681,2 @@ class App(tk.Tk):
++        traffic = self.__dict__.get("traffic_log")
++        probe_frame = None
+@@ -1691 +1698,9 @@ class App(tk.Tk):
+-            candidate.write(build_frame(CMD_ECHO, probe_seq, probe_payload))
++            probe_frame = build_frame(CMD_ECHO, probe_seq, probe_payload)
++            try:
++                count = candidate.write(probe_frame)
++            except Exception as exc:
++                if traffic is not None:
++                    traffic.record("TX", token, probe_frame, "write_error", str(exc))
++                raise
++            if traffic is not None:
++                traffic.written(token, probe_frame, count)
+@@ -1698 +1713,4 @@ class App(tk.Tk):
+-                    for cmd, seq, payload in probe_parser.feed(candidate.read(waiting)):
++                    data = candidate.read(waiting)
++                    if traffic is not None:
++                        traffic.record("RX", token, data)
++                    for cmd, seq, payload in probe_parser.feed(data):
+@@ -1771,0 +1790 @@ class App(tk.Tk):
++        traffic = self.__dict__.get("traffic_log")
+@@ -1788 +1807,3 @@ class App(tk.Tk):
+-                serial_port.write(frame)
++                count = serial_port.write(frame)
++                if traffic is not None:
++                    traffic.written(token, frame, count)
+@@ -1789,0 +1811,2 @@ class App(tk.Tk):
++                if traffic is not None:
++                    traffic.record("TX", token, frame, "write_error", str(exc))
+@@ -1801,0 +1825 @@ class App(tk.Tk):
++        traffic = self.__dict__.get("traffic_log")
+@@ -1807,0 +1832,5 @@ class App(tk.Tk):
++                # 先保留原链路的read完成时戳，日志开销不得计入时钟同步接收时刻。
++                rx_pc_us = time.perf_counter_ns() // 1000
++                # 原始块在CRC解析/遥测合并前记录，包含半帧、连帧和错误字节。
++                if traffic is not None:
++                    traffic.record("RX", token, data)
+@@ -1812,2 +1841 @@ class App(tk.Tk):
+-                # 这里记录串口读取完成的主机时间，不是硬件采样时刻；同批解析帧共享该时间。
+-                rx_pc_us = time.perf_counter_ns() // 1000
++                # 同批解析帧共享上面的read完成时戳，不是硬件采样时刻。
+diff --git a/PC/raw_traffic.py b/PC/raw_traffic.py
+new file mode 100644
+index 0000000..3cf9dbf
+--- /dev/null
++++ b/PC/raw_traffic.py
+@@ -0,0 +1,204 @@
++"""有界串口原始字节日志；独立于协议解析和控制队列，不操作真实串口。"""
++from collections import deque
++from datetime import datetime
++import json
++import queue
++import threading
++import time
++from tkinter import ttk, filedialog
++import tkinter as tk
++
++
++class TrafficBuffer:
++    BLOCK = 256
++    LIMIT = 512  # 每个方向最多保存128KiB原始字节；不是无限记录器。
++    PENDING = 1024
++
++    def __init__(self):
++        self.lock = threading.Lock()
++        self.enabled = True
++        self.history = {'TX': deque(maxlen=self.LIMIT), 'RX': deque(maxlen=self.LIMIT)}
++        self.pending = deque(maxlen=self.PENDING)
++        self.dropped = {'TX': 0, 'RX': 0}
++        self.display_drops = 0
++        self.next_id = 0
++        self.generation = 0
++
++    def set_enabled(self, enabled):
++        with self.lock:
++            self.enabled = bool(enabled)
++
++    def record(self, direction, connection, data, status='bytes', detail=''):
++        # I/O线程只复制和入有界缓存；不调用Tk、不格式化HEX、不等待磁盘。
++        with self.lock:
++            if not self.enabled or not data:
++                return
++            wall = time.time_ns()
++            mono = time.perf_counter_ns()
++            for offset in range(0, len(data), self.BLOCK):
++                self.next_id += 1
++                row = dict(id=self.next_id, direction=direction, connection=connection,
++                           wall_ns=wall, pc_monotonic_ns=mono, status=status,
++                           offset=offset, chunk_length=len(data), detail=str(detail)[:200],
++                           data=bytes(data[offset:offset+self.BLOCK]))
++                history = self.history[direction]
++                if len(history) == self.LIMIT:
++                    self.dropped[direction] += 1
++                if len(self.pending) == self.PENDING:
++                    self.display_drops += 1
++                history.append(row)
++                self.pending.append(row)
++
++    def written(self, connection, data, count):
++        # 仅把write明确返回的字节数称为已写入；入队不等于发送，驱动接收不等于设备ACK。
++        if isinstance(count, int) and 0 < count <= len(data):
++            self.record('TX', connection, data[:count], 'written')
++
++    def clear(self):
++        with self.lock:
++            for rows in self.history.values():
++                rows.clear()
++            self.pending.clear()
++            self.dropped = {'TX': 0, 'RX': 0}
++            self.display_drops = 0
++            self.generation += 1
++
++    def drain(self, limit=32):
++        with self.lock:
++            rows = [self.pending.popleft() for _ in range(min(limit, len(self.pending)))]
++            stats = dict(dropped=dict(self.dropped), display_drops=self.display_drops,
++                         pending=len(self.pending), generation=self.generation)
++            return rows, stats
++
++    def snapshot(self):
++        with self.lock:
++            rows = sorted([*self.history['TX'], *self.history['RX']], key=lambda r: r['id'])
++            return dict(schema='CAR-raw-serial-v1', enabled=self.enabled,
++                        dropped=dict(self.dropped), display_drops=self.display_drops,
++                        note='RX=read块，可含分片/多帧/坏CRC；TX written=驱动接受，非设备ACK；write_error=尝试帧，已发送字节数未知。',
++                        rows=rows)
++
++
++def export_snapshot(path, snapshot):
++    """仅在后台线程写有界快照；写失败保留错误，不改变通信/升级状态。"""
++    metadata = {k: v for k, v in snapshot.items() if k != 'rows'}
++    with open(path, 'w', encoding='utf-8', newline='\n') as output:
++        output.write(json.dumps(metadata, ensure_ascii=False)+'\n')
++        for row in snapshot['rows']:
++            row = dict(row)
++            row['hex'] = row.pop('data').hex(' ').upper()
++            output.write(json.dumps(row, ensure_ascii=False)+'\n')
++
++
++def format_row(row):
++    stamp = datetime.fromtimestamp(row['wall_ns']/1e9).strftime('%H:%M:%S.%f')[:-3]
++    kind = {'written': '已写入', 'write_error': '发送异常/尝试帧', 'bytes': '读取块'}[row['status']]
++    detail = (' '+row['detail'].replace('\n', ' ').replace('\r', ' ')) if row['detail'] else ''
++    return (f"[{stamp}] C{row['connection']} #{row['id']} {kind} "
++            f"{row['offset']}+{len(row['data'])}/{row['chunk_length']}B "
++            f"{row['data'].hex(' ').upper()}{detail}\n")
++
++
++class TrafficPanel(ttk.LabelFrame):
++    def __init__(self, parent, buffer):
++        super().__init__(parent, text='原始收发日志（PC ↔ 当前串口设备）')
++        self.buffer = buffer
++        self.enabled = tk.BooleanVar(value=True)
++        self.export_results = queue.Queue(maxsize=1)
++        self.export_busy = False
++        tools = ttk.Frame(self)
++        tools.pack(fill='x', padx=5)
++        ttk.Checkbutton(tools, text='记录收发', variable=self.enabled,
++                        command=lambda: buffer.set_enabled(self.enabled.get())).pack(side='left')
++        ttk.Button(tools, text='清空', command=self.clear).pack(side='left', padx=4)
++        self.export_button = ttk.Button(tools, text='导出日志', command=self.export)
++        self.export_button.pack(side='left')
++        self.status = tk.StringVar(value='每方向保留512条；接收按实际读取块显示，可能分片/连帧')
++        ttk.Label(tools, textvariable=self.status).pack(side='left', padx=8)
++        panes = ttk.Frame(self)
++        panes.pack(fill='both', expand=True)
++        self.boxes = {}
++        for column, (direction, label) in enumerate((('TX', '发送 TX'), ('RX', '接收 RX'))):
++            pane = ttk.Frame(panes)
++            pane.grid(row=0, column=column, sticky='nsew', padx=4, pady=0)
++            panes.columnconfigure(column, weight=1, uniform='traffic')
++            ttk.Label(pane, text=label).pack(side='left', anchor='n', padx=(0, 4))
++            body = ttk.Frame(pane)
++            body.pack(fill='both', expand=True)
++            # 不使用有最小高度的垂直滚动条，避免小窗口把驾驶控件挤出；滚轮可查看历史。
++            box = tk.Text(body, height=1, width=32, wrap='none', font=('Consolas', 9), state='disabled')
++            box.pack(fill='both', expand=True)
++            scroll = ttk.Scrollbar(body, orient='horizontal', command=box.xview)
++            scroll.pack(fill='x')
++            box.configure(xscrollcommand=scroll.set)
++            self.boxes[direction] = box
++        panes.rowconfigure(0, weight=1)
++        self._lines = 1
++        self.winfo_toplevel().bind('<Configure>', self.resize, add='+')
++        self.winfo_toplevel().after(100, self.refresh)
++
++    def resize(self, event):
++        # 小窗口保留驾驶/停止控件，大窗口增加可见行数；不改变缓存容量。
++        if event.widget is not self.winfo_toplevel():
++            return
++        lines = 4 if event.height >= 820 else 1
++        if lines != self._lines:
++            self._lines = lines
++            for box in self.boxes.values():
++                box.configure(height=lines)
++
++    def clear(self):
++        self.buffer.clear()
++        for box in self.boxes.values():
++            box.configure(state='normal')
++            box.delete('1.0', 'end')
++            box.configure(state='disabled')
++        self.status.set('已清空；记录开关保持不变')
++
++    def refresh(self):
++        rows, stats = self.buffer.drain()
++        for direction, box in self.boxes.items():
++            text = ''.join(format_row(row) for row in rows if row['direction'] == direction)
++            if not text:
++                continue
++            follow = box.yview()[1] >= .999
++            box.configure(state='normal')
++            box.insert('end', text)
++            lines = int(box.index('end-1c').split('.')[0])-1
++            if lines > 200:
++                box.delete('1.0', f'{lines-200+1}.0')
++            if follow:
++                box.see('end')
++            box.configure(state='disabled')
++        try:
++            message = self.export_results.get_nowait()
++        except queue.Empty:
++            message = None
++        if message is not None:
++            self.export_busy = False
++            self.export_button.configure(state='normal')
++            self.status.set(message)
++        elif not self.export_busy and rows:
++            self.status.set(f"保留淘汰 TX/RX={stats['dropped']['TX']}/{stats['dropped']['RX']}；"
++                            f"显示队列丢弃={stats['display_drops']}；待显示={stats['pending']}")
++        self.winfo_toplevel().after(100, self.refresh)
++
++    def export(self):
++        if self.export_busy:
++            return
++        path = filedialog.asksaveasfilename(parent=self, defaultextension='.jsonl',
++                                          filetypes=[('原始收发日志', '*.jsonl')])
++        if not path:
++            return
++        snapshot = self.buffer.snapshot()
++        self.export_busy = True
++        self.export_button.configure(state='disabled')
++        self.status.set('正在导出当前保留快照；通信不暂停')
++        def work():
++            try:
++                export_snapshot(path, snapshot)
++                message = f"已导出 {len(snapshot['rows'])} 条：{path}"
++            except Exception as error:
++                message = f'日志导出失败：{error}'
++            self.export_results.put_nowait(message)
++        threading.Thread(target=work, name='raw-log-export', daemon=False).start()
+diff --git a/PC/simple_ui.py b/PC/simple_ui.py
+index ccfb8a2..9b5e1f2 100644
+--- a/PC/simple_ui.py
++++ b/PC/simple_ui.py
+@@ -38 +38 @@ class SimpleHome:
+-        ttk.Label(parent, text='CAR 设备控制台', font=('Microsoft YaHei UI', 20, 'bold')).pack(anchor='w', padx=24, pady=(20, 6))
++        ttk.Label(parent, text='CAR 设备控制台', font=('Microsoft YaHei UI', 20, 'bold')).pack(anchor='w', padx=24, pady=(12, 6))
+@@ -44 +44 @@ class SimpleHome:
+-            ttk.Label(card, textvariable=var, wraplength=850, justify='left').pack(anchor='w', padx=12, pady=10)
++            ttk.Label(card, textvariable=var, wraplength=850, justify='left').pack(anchor='w', padx=12, pady=6)
+diff --git a/PC/test_raw_traffic.py b/PC/test_raw_traffic.py
+new file mode 100644
+index 0000000..6c87617
+--- /dev/null
++++ b/PC/test_raw_traffic.py
+@@ -0,0 +1,188 @@
++"""原始日志离线验收；真实COM/电机/烧录均禁止。"""
++import json
++from pathlib import Path
++import queue
++import tempfile
++import threading
++import time
++from types import SimpleNamespace
++import unittest
++from unittest.mock import Mock, patch
++import pc_vqf_module as m
++from raw_traffic import TrafficBuffer, export_snapshot, format_row
++
++
++class BufferTests(unittest.TestCase):
++    def test_bytes_direction_and_mutable_input_copy(self):
++        b = TrafficBuffer(); data = bytearray(b'\xaa\x55\x00')
++        b.record('RX', 7, data); data[0] = 0
++        b.written(8, b'\x01\x02\x03', 2)
++        rows = b.snapshot()['rows']
++        self.assertEqual([(r['direction'], r['connection'], r['data']) for r in rows],
++                         [('RX', 7, b'\xaa\x55\x00'), ('TX', 8, b'\x01\x02')])
++        self.assertIn('AA 55 00', format_row(rows[0]))
++
++    def test_pause_clear_resume_and_empty(self):
++        b = TrafficBuffer(); b.record('RX', 1, b'old'); b.set_enabled(False)
++        b.record('TX', 1, b'ignored'); b.record('RX', 1, b'')
++        self.assertEqual(len(b.snapshot()['rows']), 1)
++        b.clear(); self.assertFalse(b.snapshot()['rows']); self.assertFalse(b.drain()[0])
++        b.record('RX', 2, b'off'); self.assertFalse(b.snapshot()['rows'])
++        b.set_enabled(True); b.record('RX', 2, b'new')
++        self.assertEqual([r['data'] for r in b.snapshot()['rows']], [b'new'])
++
++    def test_large_block_exact_reconstruction(self):
++        b = TrafficBuffer(); data = bytes(range(256))*16; b.record('RX', 1, data)
++        rows = b.snapshot()['rows']
++        self.assertEqual(len(rows), 16); self.assertEqual(b''.join(r['data'] for r in rows), data)
++        self.assertEqual([r['offset'] for r in rows], list(range(0, 4096, 256)))
++
++    def test_bounded_history_pending_and_drain(self):
++        b = TrafficBuffer()
++        for i in range(2000): b.record(('TX', 'RX')[i%2], 1, b'x')
++        snap = b.snapshot(); self.assertEqual(len(snap['rows']), 1024)
++        self.assertEqual(snap['dropped'], {'TX': 488, 'RX': 488})
++        self.assertEqual(snap['display_drops'], 976)
++        rows, stats = b.drain(); self.assertEqual(len(rows), 32); self.assertEqual(stats['pending'], 992)
++
++    def test_concurrent_capture_snapshot_and_clear(self):
++        b = TrafficBuffer()
++        def produce(direction):
++            for i in range(2000): b.record(direction, 1, bytes([i%256]))
++        workers = [threading.Thread(target=produce, args=(d,)) for d in ('TX', 'RX')]
++        for worker in workers: worker.start()
++        for _ in range(30):
++            snap = b.snapshot(); self.assertLessEqual(len(snap['rows']), 1024); b.clear()
++        for worker in workers: worker.join()
++        ids = [r['id'] for r in b.snapshot()['rows']]
++        self.assertEqual(ids, sorted(set(ids)))
++
++    def test_export_exact_bytes_and_error_metadata(self):
++        b = TrafficBuffer(); b.record('TX', 3, b'\0\xff', 'write_error', 'timeout')
++        b.record('RX', 3, b'\xaa\x55')
++        snap = b.snapshot()
++        with tempfile.TemporaryDirectory() as directory:
++            p = Path(directory)/'log.jsonl'; export_snapshot(p, snap)
++            rows = [json.loads(line) for line in p.read_text('utf-8').splitlines()]
++            self.assertEqual(rows[0]['schema'], 'CAR-raw-serial-v1')
++            self.assertEqual(rows[1]['hex'], '00 FF'); self.assertEqual(rows[1]['status'], 'write_error')
++            self.assertEqual(rows[2]['hex'], 'AA 55')
++            with self.assertRaises(OSError): export_snapshot(directory, snap)
++        self.assertIsInstance(snap['rows'][0]['data'], bytes)
++
++    def test_unknown_or_zero_write_not_claimed_sent(self):
++        b = TrafficBuffer()
++        for n in (None, 0, -1, 10): b.written(1, b'xx', n)
++        self.assertEqual(b.snapshot()['rows'], [])
++
++
++class WorkerTests(unittest.TestCase):
++    def app(self):
++        return SimpleNamespace(serial_open_token=7, traffic_log=TrafficBuffer(),
++            serial_rx_frames=queue.Queue(512), serial_rx_results=queue.Queue(),
++            serial_tx_results=queue.Queue(), vehicle=SimpleNamespace(inbox=SimpleNamespace(offer=Mock())))
++
++    def test_tx_records_only_actual_writes_not_cancelled_queue(self):
++        a = self.app(); q = queue.Queue(); f = m.build_frame(1, 4, b'ab'); q.put(f); q.put(None)
++        port = SimpleNamespace(is_open=True, write=Mock(return_value=len(f)))
++        m.App._serial_tx_worker(a, 7, port, q)
++        self.assertEqual(a.traffic_log.snapshot()['rows'][0]['data'], f)
++        self.assertEqual(a.traffic_log.snapshot()['rows'][0]['status'], 'written')
++        a.traffic_log.clear(); q.put(f); q.put(None); a.serial_open_token = 8
++        m.App._serial_tx_worker(a, 7, port, q)
++        self.assertEqual(a.traffic_log.snapshot()['rows'], [])
++
++    def test_tx_failure_is_explicit_attempt_not_success(self):
++        a = self.app(); q = queue.Queue(); f = m.build_frame(1, 5, b'test'); q.put(f)
++        port = SimpleNamespace(is_open=True, write=Mock(side_effect=OSError('timeout')))
++        m.App._serial_tx_worker(a, 7, port, q)
++        row = a.traffic_log.snapshot()['rows'][0]
++        self.assertEqual((row['status'], row['data']), ('write_error', f))
++        self.assertFalse(a.serial_tx_results.empty())
++
++    def test_rx_all_bytes_before_parser_and_telemetry_coalescing(self):
++        a = self.app(); frame = m.build_frame(0x81, 9, b'ok')
++        bad = bytearray(frame); bad[-1] ^= 1
++        data = b'\0'+bad+frame+m.build_frame(0xE0, 0, b'\1\1')
++        parts = [data[:3], data[3:]]
++        port = SimpleNamespace(is_open=True, in_waiting=4096)
++        def read(_):
++            result = parts.pop(0)
++            if not parts: port.is_open = False
++            return result
++        port.read = read
++        m.App._serial_rx_worker(a, 7, port)
++        self.assertEqual(b''.join(r['data'] for r in a.traffic_log.snapshot()['rows']), data)
++        self.assertEqual(a.serial_rx_frames.qsize(), 1); a.vehicle.inbox.offer.assert_called_once()
++
++    def test_read_timestamp_precedes_log_capture(self):
++        a = self.app(); port = SimpleNamespace(is_open=True, in_waiting=100)
++        def read(_): port.is_open = False; return m.build_frame(0x81, 1, b'x')
++        port.read = read
++        original = a.traffic_log.record
++        with patch.object(m.time, 'perf_counter_ns', return_value=1000000) as clock:
++            def log(*args):
++                self.assertTrue(clock.called); clock.return_value = 9000000; original(*args)
++            a.traffic_log.record = log
++            m.App._serial_rx_worker(a, 7, port)
++        self.assertEqual(a.serial_rx_frames.get_nowait()[1], 1000)
++
++    def test_handshake_records_tx_rx_without_opening_com(self):
++        a = self.app(); a.serial_open_results = queue.Queue()
++        raw = m.build_frame(m.RSP_ECHO, 0xFE, b'STM32-GW?')
++        port = SimpleNamespace(is_open=True, in_waiting=len(raw), reset_input_buffer=Mock(),
++                               write=Mock(side_effect=len), read=Mock(return_value=raw), close=Mock())
++        with patch.object(m.serial, 'Serial', return_value=port):
++            m.App._serial_open_worker(a, 7, 'FAKE')
++        rows = a.traffic_log.snapshot()['rows']
++        self.assertEqual([r['direction'] for r in rows], ['TX', 'RX'])
++        self.assertEqual(rows[0]['data'], m.build_frame(1, 0xFE, b'STM32-GW?'))
++        self.assertEqual(rows[1]['data'], raw); self.assertIsNone(a.serial_open_results.get_nowait()[3])
++
++
++class GuiTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.serial = patch.object(m.serial, 'Serial', side_effect=AssertionError('real COM forbidden'))
++        cls.ports = patch.object(m.list_ports, 'comports', return_value=[])
++        cls.serial_mock = cls.serial.start(); cls.ports.start(); cls.a = m.App(); cls.a.withdraw()
++
++    @classmethod
++    def tearDownClass(cls):
++        for timer in cls.a.tk.call('after', 'info'): cls.a.after_cancel(timer)
++        cls.a.destroy(); cls.ports.stop(); cls.serial.stop()
++
++    def test_footer_visible_two_directions_and_clear(self):
++        a = self.a
++        self.assertTrue(hasattr(a, 'traffic_panel'), 'missing permanent TX/RX footer')
++        a.traffic_panel.clear(); a.traffic_log.record('TX', 7, b'\x01\xff', 'written')
++        a.traffic_log.record('RX', 7, b'\xaa\x55'); a.traffic_panel.refresh()
++        self.assertIn('01 FF', a.traffic_panel.boxes['TX'].get('1.0', 'end'))
++        self.assertNotIn('AA 55', a.traffic_panel.boxes['TX'].get('1.0', 'end'))
++        self.assertIn('AA 55', a.traffic_panel.boxes['RX'].get('1.0', 'end'))
++        a.traffic_panel.clear(); self.assertEqual(a.traffic_panel.boxes['TX'].get('1.0', 'end'), '\n')
++
++    def test_minimum_layout_keeps_footer_and_stop_visible(self):
++        a = self.a; self.assertTrue(hasattr(a, 'traffic_panel'))
++        try:
++            a.deiconify(); a.geometry('1050x760'); a.update()
++            for widget in (a.traffic_panel, a.stop_button, *a.traffic_panel.boxes.values()):
++                self.assertTrue(widget.winfo_ismapped())
++                self.assertLessEqual(widget.winfo_rooty()+widget.winfo_height(), a.winfo_rooty()+a.winfo_height())
++                self.assertLessEqual(widget.winfo_rootx()+widget.winfo_width(), a.winfo_rootx()+a.winfo_width())
++        finally: a.withdraw()
++
++    def test_cancel_and_failed_export_do_not_close_connection(self):
++        a = self.a; self.assertTrue(hasattr(a, 'traffic_panel'))
++        p = a.traffic_panel
++        with patch('raw_traffic.filedialog.asksaveasfilename', return_value=''):
++            p.export(); self.assertFalse(p.export_busy)
++        with tempfile.TemporaryDirectory() as directory:
++            with patch('raw_traffic.filedialog.asksaveasfilename', return_value=directory): p.export()
++            deadline = time.monotonic()+2
++            while p.export_results.empty() and time.monotonic()<deadline: time.sleep(.01)
++            p.refresh(); self.assertFalse(p.export_busy); self.assertIn('导出失败', p.status.get())
++        self.serial_mock.assert_not_called()
++
++
++if __name__ == '__main__': unittest.main()
+diff --git a/README.md b/README.md
+index 73789ae..1033a68 100644
+--- a/README.md
++++ b/README.md
+@@ -1,0 +2,8 @@
++
++
++## PC底部新增原始发送/接收日志（开发分支）
++
++左TX/右RX独立常驻，支持记录开关、清空、JSONL快照导出；显示实际字节块及时间/连接代次，接收含半帧/连帧/坏CRC，发送区分驱动已接受和失败尝试。缓存/刷新量有界，独立于NORMAL/DEBUG和文字诊断开关。使用与边界见[唯一交接](交接文档.md)及[本批验证](docs/audit/20261018-pc-raw-log/VERIFICATION.txt)。
++
++PR20已合并main，固件仍2026101802；以下PR20“候选/尚未合并”文字属于当时历史状态。本轮只改PC与文档，不重建/烧录固件。
++
+diff --git a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+index 41ac191..bd69f40 100644
+--- a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
++++ b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+@@ -2 +2 @@
+-  "baseline_commit": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
++  "baseline_commit": "aadc15ce077e8dff295072679fd395375898e752",
+@@ -10 +10 @@
+-    "PC/pc_vqf_module.py": "34f147173bdbe189c27498871bfdad5cbd28284738204cad6470daa1a5efa5ad",
++    "PC/pc_vqf_module.py": "0984ae19213668ba91ee06fb51be9f3c9bfec0a0c5a7d89e623793a5f7ecf692",
+@@ -12 +12,2 @@
+-    "PC/simple_ui.py": "535ad0dc3d45dff2e1a75024804ceb601daf132ceec7f2f1c70fe9c8baa6c32f",
++    "PC/raw_traffic.py": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4",
++    "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
+@@ -25,0 +27 @@
++    "PC/test_raw_traffic.py": "3f0f4c35f15eea80d7519e054c87018614ed228b586879a198b16d963217fb78",
+@@ -863 +865 @@
+-  "note": "PR20 review fixes 2026101802; no physical IO"
++  "note": "PC raw TX/RX log; firmware2026101802 unchanged; no physical IO"
+diff --git a/docs/网页上位机制作交接.md b/docs/网页上位机制作交接.md
+index 4898762..0ccf74c 100644
+--- a/docs/网页上位机制作交接.md
++++ b/docs/网页上位机制作交接.md
+@@ -2,0 +3,9 @@
++### PC原始收发日志迁移补充（2026-10-18）
++
++PC新增raw_traffic.py底部独立TX/RX栏，默认记录。网页桥接应在实际read/write边界旁路复制原始字节，不能仅从CRC成功解包或latest遥测恢复原始流；RX块含半帧/多帧/坏CRC，TX记录明确written字节数，write_error只是尝试帧不能声称发送成功。包含连接代次、主机显示墙钟和同域单调时刻，不把日志开销计入原read接收时间，不在UI直接开第二串口。
++
++缓存与刷新有界（每方向512块/每块256B、待显示1024块、显示每方向200行/100ms最多32块），明确旧历史淘汰和显示队列丢弃；暂停/清空不发控制，后台JSONL导出当前快照含方向、hex、偏移/原块长度、时间和丢弃统计。记录开关独立于DEBUG。不得将日志导出错误当串口故障、不得改动STOP/租约/OTA门禁。小屏保留控制与停止，折叠/少行显示但仍可查看记录。
++
++本批没有新固件/网页实装，版本仍2026101802；完整原PC行为和测试边界以根交接新增节为准，当前PC源码指纹同步更新。
++
++
+diff --git a/交接文档.md b/交接文档.md
+index 7421ed9..f285384 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -2,0 +3,14 @@
++## PC底部独立原始TX/RX日志（2026-10-18，本批开发分支）
++
++PR20已按用户批准合并到main，基线aadc15ce077e8dff295072679fd395375898e752；以下是其后的PC日志新增，不改三板程序或2026101802固件字节。
++
++- 启动 `PC\run_pc.bat`，底部常驻左侧 **发送TX**、右侧 **接收RX**。与NORMAL/DEBUG和“展开高级调试”无关；原“显示通信日志”仍仅控制文字诊断栏。默认记录，取消“记录收发”停止新增；“清空”清缓存及显示，不发命令、不切模式、不停止设备。
++- `PC/raw_traffic.py`的TrafficBuffer在线程锁内复制原字节、连接代次、主机墙钟与QPC单调时间；256B一块，显示包含块内偏移和原read长度。RX在CRC解析和遥测合并之前记录，保留半帧、多个连帧、噪声/坏CRC；**日志行不保证等于一条协议帧**，不能称为电机CAN总线抓包或下位机内部采样时间。
++- `App._serial_open_worker`包括ECHO握手收发；正常TX在write返回后只记录明确返回的字节，入队/被取消的帧不冒充已发。write异常显示“发送异常/尝试帧”，该帧已发送多少未知；驱动接受不是设备应答。RX先保存原来的read完成QPC，再进行日志复制，既有同步、CRC、SEQ/连接隔离、租约/STOP和升级门禁不变。
++- 每方向保留最近512块（最多128KiB原字节），旧记录淘汰数独立统计；待显示队列最多1024块，满时淘汰旧块并统计。每100ms最多刷新32块、每方向显示最近200行。显示队列丢弃与历史淘汰是两种不同计数，不承诺无限/无损记录；看历史可用滚轮和横向滚动条。
++- 小窗口高度低于820时每栏1行，高窗口4行；首页压缩卡片空白，1050×760下首页动作、驾驶控件、顶栏停止和日志仍可见。高流量时只丢日志，不阻塞通信等待Tk或写文件。
++- “导出日志”选择JSONL保存当前保留快照（TX/RX按事件ID合并，direction字段区分），首行为schema/记录状态/淘汰数，随后每条包含hex、wall_ns、pc_monotonic_ns、connection、status、offset/chunk_length。导出在独立线程完成，不打开另一COM，不向板卡发送；导出失败只显示日志错误，保持原通信/升级状态。导出不是固件、不是完整历史，也不把wallclock用于协议超时。清空不取消已提交的导出快照。
++- 验证：新增15项离线测试覆盖原字节重建、发送失败/取消、坏CRC/半帧/遥测、握手、收时先于日志、容量/丢弃、并发清空/快照、暂停/导出错误/布局；PC全量393项通过。普通/-OO、基线/修正版/独立副本回退的精确命令输出见 `docs/audit/20261018-pc-raw-log/VERIFICATION.txt`。本轮未打开真实COM、未烧录或运行电机，实体负载影响待验。
++- 固件包不重建、不修改其原始源码清单。该历史清单包含PC源码，所以使用旧2026101802清单对当前新增PC的整树校验应报告PC源码漂移；不能伪造新快照来宣称旧固件重建。固件文件、分区、引脚及版本号均保持；当前PC网页迁移指纹另同步更新。
++
++
+diff --git a/修改.md b/修改.md
+index 307cb28..01fb74f 100644
+--- a/修改.md
++++ b/修改.md
+@@ -711,0 +712,11 @@ DEBUG自动巡检的参数缓存不覆盖编辑框；只有显式读取才在500
++## 2026-10-18T20:33:20+08:00 — PC底部独立原始收发日志
++
++- 类型/状态：PC功能与布局、离线测试、交接/网页指纹更新；基线main aadc15c（PR20已合并），本批codex/pc-raw-frame-log-20261018待审，不自动合并。
++- 原因：旧底部为可折叠混合文字诊断，部分轮询/遥测被省略，TX入队日志不等于真实write；用户要求底部独立显示原始发送/接收。
++- 文件/入口：PC/raw_traffic.py新增TrafficBuffer/TrafficPanel/export_snapshot；pc_vqf_module.py在握手、TX write、RX read接入，先保存原QPC接收时刻；simple_ui.py仅压缩首页卡片空白。新增test_raw_traffic.py的15项边界测试。
++- 修改前后/作用：混合描述→常驻双栏原字节，包含CRC前实际RX读取块、明确written与write_error尝试帧；不会把排队、写驱动当设备ACK。256B分块、每方向512历史/200显示行、1024待显示、100ms最多32块；计淘汰/显示丢弃，不无限占用或等磁盘。记录开关/清空不发设备命令，JSONL后台导出有界快照，错误不关闭连接。
++- 布局：小于820高度显示1行/栏，大窗口4行/栏，可滚动历史；1050×760首页四动作和驾驶/停止仍可见。原文字通信日志保持独立开关。
++- 范围：没有三板源代码、固件、引脚、协议、运动授权/租约/升级门禁变化；用户Keil配置原字节保留不提交。旧固件包仍1802且清单不改，因清单覆盖PC，整树旧快照会明确检出本批PC漂移，不将其当固件新缺陷或隐去。
++- 验证：普通PC393通过（原378+新15）；-OO/基线/回退准确命令和最终结果见docs/audit/20261018-pc-raw-log/VERIFICATION.txt；保留初轮测试夹具/布局失败记录。网页迁移指纹同步。
++- 待验收：未打开真实COM、未烧录/移动实体电机；实际持续高吞吐下的延迟和日志丢弃待设备测试。RX行是块而非必定完整帧，日志不是电机总线抓包。
++
