@@ -156,7 +156,7 @@ class MotorOfficialUI:
                                           ("电压", "voltage"), ("使能", "enabled"))):
             ttk.Label(read, text=title).grid(row=1, column=i, pady=3)
             ttk.Label(read, textvariable=self.outputs[key], relief="sunken", width=18).grid(row=2, column=i, padx=6, pady=5)
-        ttk.Label(read, text="手动查询快照，不是实时读数；切换电机会清空。Ping 会打开电机指令回传。",
+        ttk.Label(read, text="DEBUG后台更新只读状态；编辑参数仅显式读取时导入一次近期值。Ping 会打开电机指令回传。",
                   wraplength=850).grid(row=3, column=0, columnspan=4, sticky="w", padx=8, pady=5)
         self.lease_panel = self._section(parent, "2. 需要转动时才操作（先架空车轮）")
         ttk.Button(self.lease_panel, text="进入电机调试（先停止）", command=self.enter_debug).grid(row=0, column=0, columnspan=2, sticky="w", padx=8, pady=6)
@@ -420,6 +420,8 @@ class MotorOfficialUI:
         if motion or repeat:
             self.app.vehicle.legacy_motion_guard()
         self.app.motor_send_raw(raw,repeat_continuous=repeat,can_id=can_id)
+        if code in (0x26,0x27,0x2E,0x32):
+            self.__dict__.setdefault('manual_read_until',{})[(address,code)]=time.monotonic()+.5
         self.append(f"TX {self.slot_var.get()} CAN=0x{can_id:X}(固定命令ID) addr={address} cmd=0x{code:02X} {FUNCTION_NAMES.get(code,'')} [{raw.hex(' ').upper()}]")
 
     def run_sequence(self, tasks, index=0):
@@ -472,6 +474,9 @@ class MotorOfficialUI:
     def on_protocol_frame(self, frame, can_id):
         if len(frame)<5: return
         addr,code,data=frame[1],frame[2],frame[3:-2]
+        if 1<=addr<=4 and 0x20<=code<=0x32:
+            cache=self.__dict__.setdefault('debug_cache',{})
+            cache[(addr,code)]=(time.monotonic(),bytes(data))
         name=FUNCTION_NAMES.get(code,"未知功能")
         result=ERROR_NAMES.get(data[0],f"0x{data[0]:02X}") if data else "无状态字节"
         self.append(f"RX CAN=0x{can_id:X} addr={addr} cmd=0x{code:02X} {name} result={result} [{frame.hex(' ').upper()}]")
@@ -486,6 +491,12 @@ class MotorOfficialUI:
         if not data or data[0]!=1: return
         # 其他电机的后台回复仍更新各自 Ping 状态，但不能污染当前选中电机的读数/参数。
         if addr != self.address(): return
+        # 周期全量巡检不能覆盖用户正在编辑的参数；显式读取才导入一次近期读数。
+        vehicle=getattr(self.app,'vehicle',None)
+        s=vehicle.session.status if vehicle is not None else None
+        if s and s['caps']&0x100 and code in (0x26,0x27,0x2E,0x32):
+            until=self.__dict__.setdefault('manual_read_until',{}).pop((addr,code),0)
+            if time.monotonic()>until:return
         try: self._decode(code,data)
         except (IndexError,struct.error,ValueError) as e: self.append(f"解码失败 cmd=0x{code:02X}: {e}")
 

@@ -27,7 +27,7 @@ def overview(app, now):
     elif session.lease_until:
         hint = '本次控制正在运行；需要结束时点击顶部“全车停止 / 撤销解锁”'
     else:
-        hint = '先查看姿态或读取电机状态；运动须显式进入调试并解锁，不会连接即启动'
+        hint = '小车移动页按住驾驶；先架空确认方向并解锁，不会连接即启动'
     return ('协议握手已通过', 'F407 状态新鲜 · '+mode, sync, hint)
 
 
@@ -48,9 +48,9 @@ class SimpleHome:
         actions = ttk.Frame(parent); actions.pack(fill='x', padx=24, pady=12)
         self.pose_button = ttk.Button(actions, text='查看 F407 姿态', command=self.show_pose)
         self.pose_button.pack(side='left', padx=(0, 12))
-        ttk.Button(actions, text='四电机常用操作', command=lambda: app.main_tabs.select(app.t_motor)).pack(side='left', padx=12)
+        ttk.Button(actions, text='小车移动', command=lambda: app.main_tabs.select(app.t_drive)).pack(side='left', padx=12)
         ttk.Button(actions, text='固件（读取 / 烧录）', command=app.vehicle.open_upgrade).pack(side='left', padx=12)
-        ttk.Button(actions, text='机械臂 / 详细诊断', command=self.show_vehicle).pack(side='left', padx=12)
+        ttk.Button(actions, text='DEBUG 调试', command=self.show_vehicle).pack(side='left', padx=12)
         ttk.Label(parent, text='没有 COM 口：检查 F407 板载 USB 数据线；ST-Link 只负责下载。\n'
                   '103-2 未到货时不影响先验证 F407 与 103-1；机械臂运动仍保持锁定。\n'
                   '顶部停止按钮是软件请求，是否真正停机需要设备反馈确认。',
@@ -64,9 +64,7 @@ class SimpleHome:
             self.app.f407_toggle()
 
     def show_vehicle(self):
-        self.app.advanced_ui.set(True)
-        self.app.set_advanced_ui()
-        self.app.main_tabs.select(self.app.vehicle.frame)
+        self.app.run_mode.set('DEBUG');self.app.select_run_mode()
 
     def refresh(self):
         for var, text in zip(self.values, overview(self.app, time.monotonic())):

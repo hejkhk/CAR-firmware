@@ -1,0 +1,3 @@
+
+ARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000
+PASS: boot actual ARM code; includes 270 torn-operation reset scenarios

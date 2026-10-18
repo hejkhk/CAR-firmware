@@ -1,0 +1,156 @@
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\docs\\audit\\20261018-normal-debug-drive\\profile_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\baseline legacy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "PROFILE_CONTRACT legacy mode_selector=0 advanced_extra=3 drive_page=0 six_axis_visible=1 hardware_IO=0\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\docs\\audit\\20261018-normal-debug-drive\\profile_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate new",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "PROFILE_CONTRACT new mode_selector=1 advanced_extra=1 drive_page=1 six_axis_visible=0 hardware_IO=0\n"
+  },
+  {
+    "stage": "BASELINE_POLARITY",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\baseline C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\baseline_can",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 1,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 38 RESULT 46 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "MODIFIED_POLARITY",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\modified_can",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 53 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "stage": "PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 367 tests in 18.673s\n\nOK\n"
+  },
+  {
+    "stage": "WEB",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 30, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "WEB_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 30, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "WEB_TESTS",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\docs\\audit\\20261011-web-handoff\\test_handoff.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate",
+    "exit": 0,
+    "output": "..........\n----------------------------------------------------------------------\nRan 10 tests in 5.219s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK_HARDLINK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261018-normal-debug-drive/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/normal_debug_drive_20261018/hardlink_fixture",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\rollback_review.py\", line 61, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\rollback_review.py\", line 46, in main\n    p=checked_target(dst/row['path'],dst)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\rollback_review.py\", line 15, in checked_target\n    raise RuntimeError('hard-linked rollback target rejected: ' + str(path))\nRuntimeError: hard-linked rollback target rejected: C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\hardlink_fixture\\PC\\pc_vqf_module.py\n"
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261018-normal-debug-drive/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/normal_debug_drive_20261018/rollback_fixture",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "DRIVE_ROLLBACK_PASS restored=51 removed=5 fixture_verified=1\n"
+  },
+  {
+    "stage": "ROLLBACK_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\profile_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture legacy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "PROFILE_CONTRACT legacy mode_selector=0 advanced_extra=3 drive_page=0 six_axis_visible=1 hardware_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_POLARITY",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_can",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 38 RESULT 46 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=3 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture\\tools\\check_release.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "F407 VERSION 20261018 APP_BYTES 62240 VECTOR 0x200129e0 0x8020329 HEX PASS\nF103_IMU VERSION 20261018 APP_BYTES 50444 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 20261018 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture\\PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\rollback_fixture",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 18.322s\n\nOK\n"
+  },
+  {
+    "stage": "ACTIVE_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 367 tests in 19.726s\n\nOK\n"
+  },
+  {
+    "stage": "ACTIVE_PC_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n...............................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 367 tests in 19.625s\n\nOK\n"
+  },
+  {
+    "stage": "WEB_FINAL",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 30, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "WEB_FINAL_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -OO C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 30, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\profile_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\baseline legacy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "PROFILE_CONTRACT legacy mode_selector=0 advanced_extra=3 drive_page=0 six_axis_visible=1 hardware_IO=0\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261018-normal-debug-drive\\profile_probe.py C:\\Users\\Administrator\\Desktop\\407 new",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "PROFILE_CONTRACT new mode_selector=1 advanced_extra=1 drive_page=1 six_axis_visible=0 hardware_IO=0\n"
+  },
+  {
+    "stage": "BUILD",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\candidate\\F407Project\\Bootloader\\build_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3420 APP_BYTES 64160 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026101801 APP_BYTES 64160 VECTOR 0x20012a28 0x8020329 HEX PASS\nF103_IMU VERSION 2026101801 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101801 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026101801 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "BASELINE_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\normal_debug_drive_20261018\\baseline\\PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 15.113s\n\nOK\n"
+  }
+]

@@ -1,0 +1,56 @@
+pc EXIT 1
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+....................................................................................invalid command name "2889987387008poll"
+    while executing
+"2889987387008poll"
+    ("after" script)
+invalid command name "2889987387136tick"
+    while executing
+"2889987387136tick"
+    ("after" script)
+invalid command name "2889987386624tick"
+    while executing
+"2889987386624tick"
+    ("after" script)
+invalid command name "2889987387200refresh"
+    while executing
+"2889987387200refresh"
+    ("after" script)
+...............................................................................................................................................................................E..........................................................................................................
+======================================================================
+ERROR: test_reconnect_resets_boot_generation_guard (test_review_boundaries.AdditionalBoundaryChecks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_review_boundaries.py", line 127, in test_reconnect_resets_boot_generation_guard
+    ui.VehicleUI.connected(panel)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\vehicle_ui.py", line 370, in connected
+    self.app.motor_ui.__dict__.setdefault("debug_cache",{}).clear()
+AttributeError: 'types.SimpleNamespace' object has no attribute 'motor_ui'
+
+----------------------------------------------------------------------
+Ran 366 tests in 17.528s
+
+FAILED (errors=1)
+
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 20 FAILURES 1

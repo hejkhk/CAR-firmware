@@ -17,7 +17,7 @@ typedef struct
     uint8_t rest_detected;
     uint8_t timing_overrun;
     uint8_t i2c_fault;
-    uint8_t reserved;
+    uint8_t compact_only; /* 1=只含精简姿态，禁止发布为完整DEBUG缓存 */
     uint32_t sample_count;
     uint32_t read_fail_count;
     uint32_t overrun_count;
@@ -41,6 +41,7 @@ uint8_t F103Link_UsbFree(void);
 void F103Link_ResetUsb(void);
 void F103Link_SetDebugStream(uint8_t enabled);
 void F103Link_Init(void);
+uint16_t F103Link_CompactPose(uint8_t *p);
 void F103Link_Process(void);
 
 /* Called by the USB CDC receive/complete callbacks. */

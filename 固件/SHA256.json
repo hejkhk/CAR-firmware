@@ -1,54 +1,54 @@
 {
   "BUILD_MANIFEST.json": {
-    "sha256": "4074f0b60bae15b027da76c30ac18ec3d523cab79bf20f201dc74d0ed3896cc8",
-    "size": 473338
+    "sha256": "007e3169e3070b1ac3d60b8cc11ec1237853cf562fd86788906c126827474048",
+    "size": 474367
   },
   "OTA/F103_ARM_OTA.bin": {
-    "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2",
+    "sha256": "6ea401099f037523a733b9f008a298166c70f6092818414e9c6e66f78fbf4677",
     "size": 19348
   },
   "OTA/F103_IMU_OTA.bin": {
-    "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f",
-    "size": 50444
+    "sha256": "1b3bb047b830cda0a3cbed6edcfe1147cacd5e2a00dcec8945397cd6ecf4097d",
+    "size": 50572
   },
   "OTA/F407_OTA.bin": {
-    "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2",
-    "size": 62240
+    "sha256": "6e4cc8e5a21742dccba140f24a9fcd2c1d1768a0b60df03ca7f23bc244d0936c",
+    "size": 64588
   },
   "OTA/SHA256.json": {
-    "sha256": "233753470ca4b90931dca3986f3add01489c67b84f7ae1e387bbf90b22f9c53f",
+    "sha256": "833b9907ede0295ab27df7d3bdcdf99927bf0ad004905a0353ecdb52b1bcc5c7",
     "size": 386
   },
   "README.md": {
-    "sha256": "3a505b3307d069154317b270c619d48f4edad03203443aa5f75eaaf30082e877",
-    "size": 803
+    "sha256": "6d7f4344930109579b3b30d5713adf9a4d72632d4f884d6b83d2c30ef1fefef6",
+    "size": 805
   },
   "STLink/F103_ARM_BOOT.hex": {
-    "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556",
+    "sha256": "acba457d1c3a7abfab2a499c91cf24314766dd2a6cff7fecee7740025997c128",
     "size": 14864
   },
   "STLink/F103_ARM_FIRST_INSTALL.hex": {
-    "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377",
+    "sha256": "39aedc419d66827819d58ad8f08bb690b31f53c21dd673fdef59bf607e02b4d5",
     "size": 69290
   },
   "STLink/F103_IMU_BOOT.hex": {
-    "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6",
+    "sha256": "09380d1c99b176d30a16bc491e7edd5572db6be53b9a77acdf3e5d549b6dd567",
     "size": 14864
   },
   "STLink/F103_IMU_FIRST_INSTALL.hex": {
-    "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31",
-    "size": 156741
+    "sha256": "c39fc0ffc8dde0878e1e5b9fe80d86a30449b0bfb66efeaa8110d90af8f0e150",
+    "size": 157101
   },
   "STLink/F407_BOOT.hex": {
-    "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283",
+    "sha256": "d25663548678e4fef150726ab2f06a1f7e5fb5fcb591e48dfe4e0a45c6473380",
     "size": 9652
   },
   "STLink/F407_FIRST_INSTALL.hex": {
-    "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270",
-    "size": 276879
+    "sha256": "2efa5da500f31957a3e6eae73a32aa243064ff12f0c4f12211acc720884fd803",
+    "size": 283486
   },
   "STLink/SHA256.json": {
-    "sha256": "6c7170432a39ebc76d0be2eb2b9c377b62c01c70b40186e93eb0c1e0e8f7e09a",
+    "sha256": "bef5c9d3222e0cbd695538fbb9f940c6383b0238023e679e2d07ad70f3645814",
     "size": 803
   }
 }

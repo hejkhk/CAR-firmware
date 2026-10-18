@@ -1,0 +1,71 @@
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+........................................................................F.F.........................E................................................E....F..........................................................................................E...................................................................................................................................
+======================================================================
+ERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_firmware_update.py", line 47, in test_real_bundled_files_are_valid_not_just_named_bin
+    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\firmware_update.py", line 24, in read_image
+    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')
+ValueError: 请选择存在的 OTA.bin 文件，不是文件夹。
+
+======================================================================
+ERROR: test_bundled_manifest_contains_only_three_ota_files (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_firmware_update.py", line 358, in test_bundled_manifest_contains_only_three_ota_files
+    manifest=json.loads((RELEASE/'SHA256.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr20_review_20261018\\candidate\\固件\\OTA\\SHA256.json'
+
+======================================================================
+ERROR: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_review2.py", line 104, in test_delivered_package_has_new_identity
+    manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr20_review_20261018\\candidate\\固件\\BUILD_MANIFEST.json'
+
+======================================================================
+FAIL: test_probe_gates_motion_and_tracks_queued_policy (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_drive_ui.py", line 160, in test_probe_gates_motion_and_tracks_queued_policy
+    self.assertEqual(send.call_count,1)
+AssertionError: 3 != 1
+
+======================================================================
+FAIL: test_unknown_direction_sends_nothing (test_drive_ui.DriveGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_drive_ui.py", line 140, in test_unknown_direction_sends_nothing
+    send.assert_not_called()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 890, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'request' to not have been called. Called 2 times.
+Calls: [call(b'\x03'), call(b'\x03')].
+
+======================================================================
+FAIL: test_confirm_once_auto_detects_target_and_version (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr20_review_20261018\candidate\PC\test_firmware_update.py", line 369, in test_confirm_once_auto_detects_target_and_version
+    ask.assert_called_once();begin.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 908, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'askyesno' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 377 tests in 16.203s
+
+FAILED (failures=3, errors=3)

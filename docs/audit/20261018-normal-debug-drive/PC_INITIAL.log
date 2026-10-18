@@ -1,0 +1,43 @@
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..................................................................................................................................................................................................................F......................................................................F...............................F............F...............
+======================================================================
+FAIL: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_review2.py", line 106, in test_delivered_package_has_new_identity
+    self.assertEqual(manifest['package_version'],2026101801)
+AssertionError: 20261018 != 2026101801
+
+======================================================================
+FAIL: test_advanced_round_trip_no_commands_or_state_loss (test_simple_ui.SimpleGuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_simple_ui.py", line 90, in test_advanced_round_trip_no_commands_or_state_loss
+    self.assertEqual(app.main_tabs.tab(app.vehicle.frame, 'state'), 'normal')
+AssertionError: 'hidden' != 'normal'
+- hidden
++ normal
+
+
+======================================================================
+FAIL: test_direct_f103_does_not_gain_vehicle_gate (test_vehicle.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_vehicle.py", line 247, in test_direct_f103_does_not_gain_vehicle_gate
+    self.assertIsNotNone(self.a.send_frame(0x10,b'\x05\x50',('jy_ping',)))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_unknown_topics_cannot_grow_render_cache (test_vehicle.InboxTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\normal_debug_drive_20261018\candidate\PC\test_vehicle.py", line 179, in test_unknown_topics_cannot_grow_render_cache
+    self.assertLessEqual(len(inbox.latest),8)
+AssertionError: 9 not less than or equal to 8
+
+----------------------------------------------------------------------
+Ran 342 tests in 15.063s
+
+FAILED (failures=4)

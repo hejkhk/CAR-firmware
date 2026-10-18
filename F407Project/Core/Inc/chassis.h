@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 void Chassis_Init(void);
+MotorCAN_Result_t Chassis_SetWheelRPM(const float rpm[4],uint8_t acceleration);
 MotorCAN_Result_t Chassis_SetDifferentialRPM(float left_rpm,
                                               float right_rpm,
                                               uint8_t acceleration);

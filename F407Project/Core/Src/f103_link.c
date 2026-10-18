@@ -29,6 +29,8 @@ extern TIM_HandleTypeDef htim5;
 #define RSP_ERROR                0xFFu
 #define SUB_VQF_CONTROL          0x08u
 #define SUB_VQF_GET              0x09u
+#define CAP_COMPACT_POSE          0x00000400u
+static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define SUB_VQF_MOTION           0x0Au
 #define SUB_PPS_CAPTURE          0x10u
 #define CAP_PPS_SYNC              0x00000200u
@@ -67,11 +69,11 @@ extern TIM_HandleTypeDef htim5;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            20261018u
+#define F407_BUILD_ID            2026101802u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
-                                  F407_CAP_MOTOR_GATEWAY | CAP_PPS_SYNC)
+                                  F407_CAP_MOTOR_GATEWAY | CAP_PPS_SYNC | CAP_COMPACT_POSE)
 #define F407_UART_RECOVERY_SCHEMA_VERSION 1u
 #define F103_UART_RECOVERY_PAYLOAD_LENGTH 48u
 #define F103_UART_RECOVERY_PERIOD_US 1000000u
@@ -584,6 +586,16 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     int64_t mapped;
     uint32_t sample_count;
     uint64_t sample_time_us;
+    uint8_t expanded[232];
+    uint8_t compact=0u,upgrade=0u;
+    if(len==48u&&p[0]==0u&&p[1]==0x11u) {
+        /* 只在本地规范化缓存接口；串口上从未传输补零的原始传感器字段。 */
+        compact=1u;memset(expanded,0,sizeof(expanded));expanded[1]=SUB_VQF_GET;
+        expanded[2]=p[2];expanded[3]=p[3];
+        memcpy(expanded+8,p+4,4);memcpy(expanded+120,p+8,8);
+        memcpy(expanded+32,p+16,32);expanded[94]=(p[2]&0x80u)?9u:6u;
+        p=expanded;len=sizeof(expanded);
+    }
     if (!g_f103_compatible || len != sizeof(g_pose_payload) ||
         p[0] != 0u || p[1] != SUB_VQF_GET) return;
 
@@ -601,8 +613,10 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
             return;
         }
         if (sample_count == g_last_f103_sample_count &&
-            sample_time_us == g_last_f103_sample_time_us)
-            return;
+            sample_time_us == g_last_f103_sample_time_us) {
+            upgrade=g_pose_payload_valid&&g_pose.compact_only&&!compact;
+            if(!upgrade)return; /* 同一源样本允许从compact升级为真正的full，不伪造新采样时刻。 */
+        }
     }
     g_last_f103_sample_count = sample_count;
     g_last_f103_sample_time_us = sample_time_us;
@@ -610,6 +624,7 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     if (!g_sync_valid) return;
 
     memset(&pose, 0, sizeof(pose));
+    pose.compact_only=compact;
     flags = p[2];
     pose.enabled = (flags & 0x01u) != 0u;
     pose.valid = (flags & 0x02u) != 0u;
@@ -651,7 +666,8 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     }
     pose.f407_sample_time_us = (uint64_t)mapped;
     if (g_pose_payload_valid &&
-        pose.f407_sample_time_us <= g_pose.f407_sample_time_us)
+        (pose.f407_sample_time_us < g_pose.f407_sample_time_us ||
+         (pose.f407_sample_time_us == g_pose.f407_sample_time_us && !upgrade)))
     {
         invalidate_sync(now);
         return;
@@ -868,9 +884,9 @@ static uint8_t uart_message_matches_transaction(TransactionKind transaction,
                m->len == 2u && m->payload[0] == CMD_JY901B;
     if (m->cmd != RSP_JY901B) return 0u;
     if (transaction == TXN_POSE)
-        return m->len == sizeof(g_pose_payload) &&
+        return m->len == (g_pose_query_sub==0x11u?48u:sizeof(g_pose_payload)) &&
                m->payload[0] == STATUS_OK &&
-               m->payload[1] == SUB_VQF_GET;
+               m->payload[1] == g_pose_query_sub;
     if (transaction == TXN_PPS_CAPTURE)
         return m->len==44u && m->payload[0]==STATUS_OK &&
             m->payload[1]==SUB_PPS_CAPTURE && m->payload[2]==1u &&
@@ -971,7 +987,7 @@ static void on_uart_message(const ProtocolMessage *m)
         if (m->cmd == RSP_JY901B)
         {
             update_pose(m->payload, m->len, now);
-            if (g_debug_stream && F103Link_UsbFree() >= 4u)
+            if (g_debug_stream && m->len == 232u && F103Link_UsbFree() >= 4u)
             {
                 uint8_t raw[244];
                 raw[0] = 5u; raw[1] = 1u; raw[2] = 0u; raw[3] = g_sync_valid;
@@ -1086,7 +1102,7 @@ static void send_f407_pose(uint8_t seq)
         (void)queue_usb_frame(RSP_F407_DEBUG, seq, response, 16u);
         return;
     }
-    if (g_pose_payload_valid)
+    if (g_pose_payload_valid && !g_pose.compact_only)
     {
         sample_time = g_pose.f407_sample_time_us;
         age = now >= sample_time ? now - sample_time : 0u;
@@ -1594,10 +1610,10 @@ static void on_usb_message(const ProtocolMessage *m)
         if (m->payload[0] == F407_SUB_GET && m->len == 1u)
             send_f407_pose(m->seq);
         else if (m->payload[0] == F407_SUB_SET_MODE && m->len == 2u &&
-                 m->payload[1] <= 1u)
+                 m->payload[1] <= 1u && VehicleApp_Mode()==APP_DEBUG)
             request_f407_control(m->seq, F407_SUB_SET_MODE,
                                  m->payload[1] ? 4u : 3u);
-        else if (m->payload[0] == F407_SUB_CONTROL && m->len == 2u &&
+        else if (m->payload[0] == F407_SUB_CONTROL && m->len == 2u && VehicleApp_Mode()==APP_DEBUG &&
                  (m->payload[1] == 0u || m->payload[1] == 1u ||
                   m->payload[1] == 2u || m->payload[1] == 5u))
             request_f407_control(m->seq, F407_SUB_CONTROL, m->payload[1]);
@@ -2114,7 +2130,8 @@ void F103Link_Process(void)
 
     if (now >= g_next_pose_us)
     {
-        payload[0] = SUB_VQF_GET;
+        payload[0] = ((g_f103_capabilities&CAP_COMPACT_POSE)&&VehicleApp_Mode()!=APP_DEBUG)?0x11u:SUB_VQF_GET;
+        g_pose_query_sub=payload[0];
         if (begin_transaction(TXN_POSE, CMD_JY901B, payload, 1u, now))
         {
             g_diag.pose_queries_started++;
@@ -2155,6 +2172,7 @@ uint8_t F103Link_GetPose(F103Pose *out)
         now < g_last_sync_sample_us ||
         now-g_last_sync_sample_us >= F103_TIME_SYNC_MAX_AGE_US ||
         (g_pps_used && !PpsFit_Locked(&g_pps,now))) out->valid=0u;
+    if(out->compact_only&&VehicleApp_Mode()==APP_DEBUG)out->valid=0u;
     if (!key) __enable_irq();
     return out->valid;
 }
@@ -2277,3 +2295,17 @@ void F103Link_ResetUsb(void)
 }
 void F103Link_SetDebugStream(uint8_t enabled)
 { g_debug_stream = enabled && VehicleApp_Mode() == APP_DEBUG; }
+
+/* NORMAL USB topic7: 80B，保留新鲜度、时钟域、boot身份与姿态，不带加速度/角速度。 */
+uint16_t F103Link_CompactPose(uint8_t *p)
+{
+ F103Pose s;uint64_t now=F103Link_NowUs(),age;unsigned i;uint8_t valid=F103Link_GetPose(&s);
+ memset(p,0,80);p[0]=7;p[1]=1;p[2]=valid;p[3]=VehicleApp_Mode();
+ p[4]=s.fusion_mode;p[5]=g_sync_valid;p[6]=s.enabled;p[7]=g_f103_compatible;
+ age=now>=s.f407_sample_time_us?now-s.f407_sample_time_us:0xFFFFFFFFu;
+ wr_u32(p+8,age>0xFFFFFFFFu?0xFFFFFFFFu:(uint32_t)age);wr_u32(p+12,s.sync_rtt_us);
+ wr_u64(p+16,s.f407_sample_time_us);wr_u32(p+24,s.generation);wr_u32(p+28,s.sample_count);
+ for(i=0;i<4;i++)wr_f32(p+32+i*4,s.quat_wxyz[i]);
+ wr_f32(p+48,s.roll_rad);wr_f32(p+52,s.pitch_rad);wr_f32(p+56,s.yaw_rad);wr_f32(p+60,s.yaw_unwrapped_rad);
+ wr_u64(p+64,s.f103_sample_time_us);wr_u64(p+72,g_f103_boot_id);return 80;
+}
