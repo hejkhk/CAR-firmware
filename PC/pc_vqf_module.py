@@ -1698,6 +1698,8 @@ class App(tk.Tk):
         self.parser = FrameParser()
         self.pending.clear()
         self.serial_tx_queue = queue.Queue(maxsize=128)
+        self._seq_quarantine_until = {}
+        self._seq_tx_pending = set()
         threading.Thread(
             target=self._serial_tx_worker,
             args=(token, candidate, self.serial_tx_queue),
@@ -1716,6 +1718,8 @@ class App(tk.Tk):
         self.vehicle.connected()
 
     def _serial_tx_worker(self, token, serial_port, tx_queue):
+        # 每个连接独立保存；旧线程结束不能释放新连接同SEQ的预留。
+        tx_pending = self.__dict__.get("_seq_tx_pending", set())
         flash_deadline = 0.0
         while True:
             try:
@@ -1737,6 +1741,8 @@ class App(tk.Tk):
             except Exception as exc:
                 self.serial_tx_results.put((token, exc))
                 return
+            finally:
+                tx_pending.discard(frame[3])
 
     def _serial_rx_worker(self, token, serial_port):
         """Parse frames off the Tk thread and timestamp receipt immediately.
@@ -1877,6 +1883,25 @@ class App(tk.Tk):
         self.btn_conn.config(text="连接")
         self.lbl_conn.config(text="未连接")
 
+    def _allocate_seq(self):
+        now = time.perf_counter()
+        quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
+        tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
+        for _ in range(256):
+            seq = self.seq
+            self.seq = (self.seq + 1) & 0xFF
+            if seq in self.pending or seq in tx_pending:
+                continue
+            if seq in quarantine:
+                if quarantine[seq] is None:
+                    # 首次观察到旧事务已结束且TX已交付后，再隔离完整250ms。
+                    # 不从请求排队起算，否则长队列/长Flash事务结束时窗口早已过期。
+                    quarantine[seq] = now + .25
+                if now <= quarantine[seq]:
+                    continue
+            return seq
+        return None
+
     def send_frame(self, cmd, payload, context=None):
         vehicle = self.__dict__.get("vehicle")
         if self.__dict__.get("_closing", False):
@@ -1900,6 +1925,7 @@ class App(tk.Tk):
                     stale = self.serial_tx_queue.get_nowait()
                     if stale is not None and len(stale) >= 4:
                         self.pending.pop(stale[3], None)
+                        self.__dict__.get("_seq_tx_pending", set()).discard(stale[3])
                         if vehicle:
                             job = vehicle.session.jobs.pop(stale[3], None)
                             if job and job[2]:
@@ -1910,18 +1936,18 @@ class App(tk.Tk):
             messagebox.showwarning("提示", "请先打开F103 USB-TTL或F407 USB CDC串口")
             return None
 
-        for _ in range(256):
-            seq = self.seq
-            self.seq = (self.seq + 1) & 0xFF
-            if seq not in self.pending:
-                break
-        else:
-            self.log("全部 SEQ 仍有待处理事务；未覆盖旧上下文")
+        seq = self._allocate_seq()
+        if seq is None:
+            self.log("SEQ仍在发送/事务/250ms隔离窗口；命令未发送，未覆盖旧上下文")
             return None
         frame = build_frame(cmd, seq, payload)
+        # 必须先预留再入队；否则TX线程可能已结束，前台却随后留下永久预留。
+        self._seq_quarantine_until[seq] = None
+        self._seq_tx_pending.add(seq)
         try:
             self.serial_tx_queue.put_nowait(frame)
         except queue.Full:
+            self._seq_tx_pending.discard(seq)
             self.log("TX队列已满，命令未发送")
             self.lbl_conn.config(text="发送拥塞")
             return None

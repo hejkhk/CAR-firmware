@@ -1,0 +1,135 @@
+[
+  {
+    "test": "pc",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n......................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 342 tests in 15.902s\n\nOK\n"
+  },
+  {
+    "test": "pc_layout",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_pc_layout.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.909s\n\nOK\n"
+  },
+  {
+    "test": "arm_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n"
+  },
+  {
+    "test": "imu_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103wit/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "test": "pps_config",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/check_pps_config.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "test": "pps",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_pps_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Tests\\run_pps_tests.py\", line 4, in <module>\n    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "sync",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_sync_test.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Tests\\run_sync_test.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "bridge",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Tests\\run_bridge_tests.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "node",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 103arm/Tests/run_node_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\103arm\\Tests\\run_node_tests.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "node_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_node.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions\\node_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\tools\\run_review_node.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "scanner",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_scanner.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions\\scanner",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\tools\\run_review_scanner.py\", line 7, in <module>\n    from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "release_semantics",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_release.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok\ntest_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok\ntest_boot_hole (__main__.ReleaseSemanticTests) ... ok\ntest_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_source (__main__.ReleaseSemanticTests) ... ok\ntest_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f103_address (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok\ntest_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_empty (__main__.ReleaseSemanticTests) ... ok\ntest_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok\ntest_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok\ntest_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok\ntest_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok\ntest_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_renamed_source (__main__.ReleaseSemanticTests) ... ok\ntest_valid_current_package (__main__.ReleaseSemanticTests) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 192.805s\n\nOK\n"
+  },
+  {
+    "test": "publisher",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/test_publish_firmware.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 20261018 OTA=3 STLink=6\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.777s\n\nOK\n"
+  },
+  {
+    "test": "optimization_fixes",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions\\optimization_fixes",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\tools\\run_optimization_tests.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "link_boundaries",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 tools/run_review_boundaries.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions\\link_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\tools\\run_review_boundaries.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "stability",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate 20261008",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Tests\\run_stability_review.py\", line 3, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "flash_wait",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\regressions\\flash_wait",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Bootloader\\tests\\run_flash_wait_test.py\", line 4, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "boot",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Bootloader\\tests\\run.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  },
+  {
+    "test": "storage",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pr19_review2_20261018\\candidate\\F407Project\\Bootloader\\tests\\run.py\", line 5, in <module>\n    from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_MODE_MCLASS\nModuleNotFoundError: No module named 'unicorn'\n"
+  }
+]

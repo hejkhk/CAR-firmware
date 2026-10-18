@@ -1,0 +1,758 @@
+diff --git a/103wit/Core/Src/module_gateway.c b/103wit/Core/Src/module_gateway.c
+index b403957..1ac29ea 100644
+--- a/103wit/Core/Src/module_gateway.c
++++ b/103wit/Core/Src/module_gateway.c
+@@ -79 +79 @@ extern UART_HandleTypeDef huart1;
+-#define GW_BUILD_ID             20261017u
++#define GW_BUILD_ID             20261018u
+diff --git a/F407Project/Bootloader/build_release.py b/F407Project/Bootloader/build_release.py
+index 8cc5900..473746e 100644
+--- a/F407Project/Bootloader/build_release.py
++++ b/F407Project/Bootloader/build_release.py
+@@ -5 +5 @@ B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
+-VERSION=20261017
++VERSION=20261018
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index ad44523..9ee8203 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -2,2 +2,2 @@
+-  "package_version": 20261017,
+-  "git_base_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
++  "package_version": 20261018,
++  "git_base_commit": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
+@@ -11 +11 @@
+-    "F407Project/Bootloader/build_release.py": "d3f8e2fde5a776cb497c23f3700c3a5ebff1adc7125dd884c43e3fe15d9ee01f",
++    "F407Project/Bootloader/build_release.py": "95deafaf4f1bf0a861375fbb5e9bf0335ecc4f93d4eb3a69316f264ebbfc4767",
+@@ -36 +36 @@
+-    "F407Project/Core/Src/f103_link.c": "cd11728d8403d36f90c615fc703633f462de99a92db90eac3f26491e9c8fa0df",
++    "F407Project/Core/Src/f103_link.c": "b30da2fe984659fd5eb583110698a92d32e031127d5eb60df37660ace8a41040",
+@@ -48 +48 @@
+-    "F407Project/Core/Src/vehicle_app.c": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
++    "F407Project/Core/Src/vehicle_app.c": "b356b01a322ae5faa29220527cfe11ab8742b26c978b35d08f0ec2c7674ad864",
+@@ -1420 +1420 @@
+-    "103wit/Core/Src/module_gateway.c": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
++    "103wit/Core/Src/module_gateway.c": "a48dc71ece72dd8d0ad78e89a142580ebf4511867f9eaacd732f18d963699a48",
+@@ -3143 +3143 @@
+-    "PC/firmware_update.py": "6ed92463142bca3759c7fbeba7ec984b9954952f51826ae5b1bf2f34db5afb3d",
++    "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
+@@ -3146 +3146 @@
+-    "PC/pc_vqf_module.py": "b2bc074ab7d2c7f6beed99f1fbc0e4ab1ab16f835c93835333b3af5ec9b200bd",
++    "PC/pc_vqf_module.py": "2ac89b7460ab8b9d80a692f4a8c013f0da3928158c77414758454c0be1124cf9",
+@@ -3151 +3151 @@
+-    "PC/test_device_versions.py": "2b064ee71192a07a44b003debe120e2348d849d34164fe0566992c1b017301b3",
++    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+@@ -3153 +3153 @@
+-    "PC/test_firmware_update.py": "a51a455b0f0d902b36925a9fb610b1f1c56039c03e48c4a74cc0bd675d147f04",
++    "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
+@@ -3159,0 +3160 @@
++    "PC/test_review2.py": "e032f9453c813f55fb66dccd49519902d870d67ba660ba4061649dabf3c19138",
+@@ -3164 +3165 @@
+-    "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
++    "PC/test_vehicle.py": "6f4f55a8f8d33f0525a0ed67f32fda84905b86fefeafc99a3962b29f0ee2124f",
+@@ -3184,3 +3185,3 @@
+-    "F407Project": "4ac3a8295f3b75f5b6cb99c1eba45b752ab6c2e716ea4c71bd709ee055428318",
+-    "103wit": "2a79316b9ea4cdda146b4f28551a52b2d628fa9ac3f799deca83494f134a7665",
+-    "103arm": "c678e72d24c8b5be366de6c4a81fc03a15fb664852dacd83dda1704212a9bf12"
++    "F407Project": "5fe4c4d5eb440fff9b77b375878265369aa8f1a8522759bc2d7d21cd8da7c31a",
++    "103wit": "f07037f57c3510ca87ffdc8fef778463bfb1554cc992d4d7b582a8909d9fb8af",
++    "103arm": "67602af4f5b89386720ca047f83afd96d8fede80e9a5cc40a500f83c8a08e6bc"
+@@ -3191 +3192 @@
+-      "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
++      "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556"
+@@ -3195 +3196 @@
+-      "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
++      "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377"
+@@ -3199 +3200 @@
+-      "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
++      "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2"
+@@ -3203 +3204 @@
+-      "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064"
++      "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6"
+@@ -3207 +3208 @@
+-      "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23"
++      "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31"
+@@ -3211 +3212 @@
+-      "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db"
++      "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f"
+@@ -3215 +3216 @@
+-      "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1"
++      "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283"
+@@ -3219 +3220 @@
+-      "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa"
++      "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270"
+@@ -3223 +3224 @@
+-      "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654"
++      "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2"
+diff --git a/F407Project/Bootloader/release/F103_ARM_BOOT.hex b/F407Project/Bootloader/release/F103_ARM_BOOT.hex
+index 4711315..aa172ce 100644
+--- a/F407Project/Bootloader/release/F103_ARM_BOOT.hex
++++ b/F407Project/Bootloader/release/F103_ARM_BOOT.hex
+@@ -254 +254 @@
+-:100FC00099283501C33760C100100240003000404D
++:100FC0009A2835012D98D5D30010024000300040FA
+diff --git a/F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex b/F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex
+index 3fd56c0..55200f7 100644
+--- a/F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex
++++ b/F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex
+@@ -254 +254 @@
+-:100FC00099283501C33760C100100240003000404D
++:100FC0009A2835012D98D5D30010024000300040FA
+@@ -1541 +1541 @@
+-:046B9000992835010A
++:046B90009A28350109
+diff --git a/F407Project/Bootloader/release/F103_ARM_OTA.bin b/F407Project/Bootloader/release/F103_ARM_OTA.bin
+index 450754481750508fd406ab30a2d2ad59761d6984..8a455a58b4e7959e56d6667d7b811bc7bc6d0a33 100644
+GIT binary patch
+delta 14
+WcmbO-opH)^#tjp^S!QXNG6Dc9xdh+<
+
+delta 14
+WcmbO-opH)^#tjp^S!QaOG6Dc9wFKV)
+
+diff --git a/F407Project/Bootloader/release/F103_IMU_BOOT.hex b/F407Project/Bootloader/release/F103_IMU_BOOT.hex
+index 44571a9..16e8124 100644
+--- a/F407Project/Bootloader/release/F103_IMU_BOOT.hex
++++ b/F407Project/Bootloader/release/F103_IMU_BOOT.hex
+@@ -254 +254 @@
+-:100FC00099283501C488F5F1001002400030004036
++:100FC0009A28350172CCC71300100240003000404F
+diff --git a/F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex b/F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex
+index 7fd2eef..d36f40e 100644
+--- a/F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex
++++ b/F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex
+@@ -254 +254 @@
+-:100FC00099283501C488F5F1001002400030004036
++:100FC0009A28350172CCC71300100240003000404F
+@@ -2919 +2919 @@
+-:10C1B0009928350110B504460D2963D2DFE801F056
++:10C1B0009A28350110B504460D2963D2DFE801F055
+@@ -3484 +3484 @@
+-:0CE50000010000000020000899283501EF
++:0CE5000001000000002000089A283501EE
+diff --git a/F407Project/Bootloader/release/F103_IMU_OTA.bin b/F407Project/Bootloader/release/F103_IMU_OTA.bin
+index b2e08da8dae1b99d02eaa6f1d7307f6f5ab2f5cc..7b861de9144a8cf22ccbe74d081ad1f95a3a1546 100644
+GIT binary patch
+delta 21
+dcmeC_V(#f;-mqaI<E+ga7ltdd%+fGr1OR1R2uc6|
+
+delta 21
+dcmeC_V(#f;-mqaI<IK$)7ltdd%+xSt1OR1C2uJ_`
+
+diff --git a/F407Project/Bootloader/release/F407_BOOT.hex b/F407Project/Bootloader/release/F407_BOOT.hex
+index aad53e0..a91ed88 100644
+--- a/F407Project/Bootloader/release/F407_BOOT.hex
++++ b/F407Project/Bootloader/release/F407_BOOT.hex
+@@ -188 +188 @@
+-:100BA0001400002099283501E5F30421743802402F
++:100BA000140000209A283501F8805F9C74380240B8
+diff --git a/F407Project/Bootloader/release/F407_FIRST_INSTALL.hex b/F407Project/Bootloader/release/F407_FIRST_INSTALL.hex
+index b353787..24034b5 100644
+--- a/F407Project/Bootloader/release/F407_FIRST_INSTALL.hex
++++ b/F407Project/Bootloader/release/F407_FIRST_INSTALL.hex
+@@ -188 +188 @@
+-:100BA0001400002099283501E5F30421743802402F
++:100BA000140000209A283501F8805F9C74380240B8
+@@ -4596 +4596 @@
+-:1091B00050B1012009E00000A802002099283501E3
++:1091B00050B1012009E00000A80200209A283501E2
+@@ -5706 +5706 @@
+-:10D7100099283501800000202DE9F04F99B083460B
++:10D710009A283501800000202DE9F04F99B083460A
+@@ -6154 +6154 @@
+-:10F310004F544132000000000000020899283501D6
++:10F310004F54413200000000000002089A283501D5
+diff --git a/F407Project/Bootloader/release/F407_OTA.bin b/F407Project/Bootloader/release/F407_OTA.bin
+index 2bd00b2419103e4d304ba62eefa4e3d359be0311..07096cc90dea316f637b460739e03d095d806be3 100644
+GIT binary patch
+delta 28
+jcmZ4RjCsK`<_&u$GS1q(cVe(BkP^JkEyFTP!;}#K#qtZC
+
+delta 28
+jcmZ4RjCsK`<_&u$GS1w*cVe(BkP^JkEyFTX!;}#K#nB6z
+
+diff --git a/F407Project/Bootloader/release/SHA256.json b/F407Project/Bootloader/release/SHA256.json
+index f05d648..72c50de 100644
+--- a/F407Project/Bootloader/release/SHA256.json
++++ b/F407Project/Bootloader/release/SHA256.json
+@@ -4 +4 @@
+-    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
++    "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556"
+@@ -8 +8 @@
+-    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
++    "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377"
+@@ -12 +12 @@
+-    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
++    "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2"
+@@ -16 +16 @@
+-    "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064"
++    "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6"
+@@ -20 +20 @@
+-    "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23"
++    "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31"
+@@ -24 +24 @@
+-    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db"
++    "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f"
+@@ -28 +28 @@
+-    "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1"
++    "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283"
+@@ -32 +32 @@
+-    "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa"
++    "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270"
+@@ -36 +36 @@
+-    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654"
++    "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2"
+diff --git a/F407Project/Core/Src/f103_link.c b/F407Project/Core/Src/f103_link.c
+index 5d6be2a..421417f 100644
+--- a/F407Project/Core/Src/f103_link.c
++++ b/F407Project/Core/Src/f103_link.c
+@@ -70 +70 @@ extern TIM_HandleTypeDef htim5;
+-#define F407_BUILD_ID            20261017u
++#define F407_BUILD_ID            20261018u
+diff --git a/F407Project/Core/Src/vehicle_app.c b/F407Project/Core/Src/vehicle_app.c
+index da80312..ae55af4 100644
+--- a/F407Project/Core/Src/vehicle_app.c
++++ b/F407Project/Core/Src/vehicle_app.c
+@@ -167 +167 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n)
+-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,20261017);VW_P64(r+8,VehicleTime_NowUs());
++  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,20261018);VW_P64(r+8,VehicleTime_NowUs());
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index 08d9889..e7078e8 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -458 +458,4 @@ class FirmwareController:
+-            valid = (info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
++            # 节点回滚旧镜像也会生成新boot；同构建号不能证明新字节已安装。
++            # 在协议未提供IMU当前size/CRC前，同版本重装保持等待，绝不自动成功。
++            distinct = (baseline.get('imu_build', 0) > 0 and baseline['imu_build'] != version)
++            valid = (distinct and info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
+@@ -459,0 +463,2 @@ class FirmwareController:
++            if (not distinct and flow.phase != 'unknown'):
++                flow.show('unknown', '103-1安装前后构建号相同或基线构建号缺失；新启动身份不能排除回退旧镜像。保持等待，请独立核验镜像，未判定成功。')
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index 78579ce..1a929ec 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -1700,0 +1701,2 @@ class App(tk.Tk):
++        self._seq_quarantine_until = {}
++        self._seq_tx_pending = set()
+@@ -1718,0 +1721,2 @@ class App(tk.Tk):
++        # 每个连接独立保存；旧线程结束不能释放新连接同SEQ的预留。
++        tx_pending = self.__dict__.get("_seq_tx_pending", set())
+@@ -1739,0 +1744,2 @@ class App(tk.Tk):
++            finally:
++                tx_pending.discard(frame[3])
+@@ -1879,0 +1886,19 @@ class App(tk.Tk):
++    def _allocate_seq(self):
++        now = time.perf_counter()
++        quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
++        tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
++        for _ in range(256):
++            seq = self.seq
++            self.seq = (self.seq + 1) & 0xFF
++            if seq in self.pending or seq in tx_pending:
++                continue
++            if seq in quarantine:
++                if quarantine[seq] is None:
++                    # 首次观察到旧事务已结束且TX已交付后，再隔离完整250ms。
++                    # 不从请求排队起算，否则长队列/长Flash事务结束时窗口早已过期。
++                    quarantine[seq] = now + .25
++                if now <= quarantine[seq]:
++                    continue
++            return seq
++        return None
++
+@@ -1902,0 +1928 @@ class App(tk.Tk):
++                        self.__dict__.get("_seq_tx_pending", set()).discard(stale[3])
+@@ -1913,7 +1939,3 @@ class App(tk.Tk):
+-        for _ in range(256):
+-            seq = self.seq
+-            self.seq = (self.seq + 1) & 0xFF
+-            if seq not in self.pending:
+-                break
+-        else:
+-            self.log("全部 SEQ 仍有待处理事务；未覆盖旧上下文")
++        seq = self._allocate_seq()
++        if seq is None:
++            self.log("SEQ仍在发送/事务/250ms隔离窗口；命令未发送，未覆盖旧上下文")
+@@ -1921,0 +1944,3 @@ class App(tk.Tk):
++        # 必须先预留再入队；否则TX线程可能已结束，前台却随后留下永久预留。
++        self._seq_quarantine_until[seq] = None
++        self._seq_tx_pending.add(seq)
+@@ -1924,0 +1950 @@ class App(tk.Tk):
++            self._seq_tx_pending.discard(seq)
+diff --git a/PC/test_device_versions.py b/PC/test_device_versions.py
+index add36e8..9be196b 100644
+--- a/PC/test_device_versions.py
++++ b/PC/test_device_versions.py
+@@ -274 +274 @@ class InstallCompatibilityTests(unittest.TestCase):
+-                c.flow.install_baseline = dict(imu_boot=13); c.flow.wait_started = 100.
++                c.flow.install_baseline = dict(imu_boot=13,imu_build=20261008); c.flow.wait_started = 100.
+@@ -307 +307 @@ class GatewayInstallCompatibilityTests(unittest.TestCase):
+-        self.c.flow.install_baseline=dict(boot=12,imu_boot=13);self.c.flow.wait_started=100.
++        self.c.flow.install_baseline=dict(boot=12,imu_boot=13,imu_build=20261008);self.c.flow.wait_started=100.
+diff --git a/PC/test_firmware_update.py b/PC/test_firmware_update.py
+index e378751..a706b01 100644
+--- a/PC/test_firmware_update.py
++++ b/PC/test_firmware_update.py
+@@ -458 +458 @@ class ConsolidatedPanelTests(unittest.TestCase):
+-        self.c.flow.install_baseline=dict(boot=11,imu_boot=21)
++        self.c.flow.install_baseline=dict(boot=11,imu_boot=21,imu_build=6)
+diff --git a/PC/test_review2.py b/PC/test_review2.py
+new file mode 100644
+index 0000000..7aa67f4
+--- /dev/null
++++ b/PC/test_review2.py
+@@ -0,0 +1,109 @@
++"""PR19 second review: real App allocator/session and firmware controller, no hardware."""
++import argparse
++import json
++import queue
++import struct
++import sys
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++args=SimpleNamespace(root=Path(__file__).resolve().parents[1])
++import pc_vqf_module as m
++import firmware_update as f
++from vehicle_session import VehicleSession
++from test_vehicle import status, ota_image
++
++class SequenceTests(unittest.TestCase):
++    def setUp(self):
++        self.now=100.0
++        self.patch=patch.object(m.time,'perf_counter',side_effect=lambda:self.now);self.patch.start();self.addCleanup(self.patch.stop)
++        a=self.a=m.App.__new__(m.App);a.pending={};a._pending_since={};a.seq=0
++        a.ser=SimpleNamespace(is_open=True);a.serial_tx_queue=queue.Queue(1024);a.serial_tx_results=queue.Queue()
++        a.serial_open_token=7;a.log=Mock();a.lbl_conn=Mock()
++    def cycle(self,context=True):
++        ids=[]
++        for _ in range(256):
++            seq=self.a.send_frame(0x40,b'\3',('vehicle',b'\3') if context else None)
++            ids.append(seq)
++            if seq is not None:
++                self.a.serial_tx_queue.get_nowait();self.a.pending.pop(seq,None)
++                self.a.__dict__.get('_seq_tx_pending',set()).discard(seq)
++        self.assertEqual(ids,list(range(256)))
++    def test_fast_wrap_cannot_reuse_completed_id(self):
++        self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\3',('vehicle',b'\3')))
++    def test_no_context_traffic_has_same_quarantine(self):
++        self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))
++    def test_exact_250ms_boundary_still_blocked(self):
++        self.cycle();self.a.send_frame(0x40,b'\3');self.now+=.25
++        self.assertIsNone(self.a.send_frame(0x40,b'\3'))
++    def test_reuse_after_guard_preserves_new_context(self):
++        self.cycle();self.a.send_frame(0x40,b'\3');self.now+=.251
++        seq=self.a.send_frame(0x40,b'\3',('vehicle',b'\3'))
++        self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\3'))
++    def test_queued_frame_is_not_reused_even_after_seconds(self):
++        for _ in range(256):self.a.send_frame(1,b'x')
++        self.now+=5
++        self.assertIsNone(self.a.send_frame(1,b'y'))
++    def test_pending_transactions_are_never_overwritten(self):
++        self.a.pending={i:('vehicle',b'\3') for i in range(256)}
++        self.assertIsNone(self.a.send_frame(1,b'x'));self.assertEqual(len(self.a.pending),256)
++    def test_tx_worker_releases_reservation_only_after_write(self):
++        seq=self.a.send_frame(1,b'x');seen=[];self.a.serial_tx_queue.put(None)
++        port=SimpleNamespace(is_open=True)
++        def write(frame):seen.append(seq in self.a.__dict__.get('_seq_tx_pending',set()));return len(frame)
++        port.write=write;self.a._serial_tx_worker(7,port,self.a.serial_tx_queue)
++        self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a.__dict__.get("_seq_tx_pending",set()))
++    def test_write_failure_releases_reservation_but_not_quarantine(self):
++        seq=self.a.send_frame(1,b'x');self.a.serial_tx_queue.put(None)
++        port=SimpleNamespace(is_open=True,write=Mock(side_effect=OSError('injected')))
++        self.a._serial_tx_worker(7,port,self.a.serial_tx_queue)
++        self.assertNotIn(seq,self.a.__dict__.get("_seq_tx_pending",set()));self.assertFalse(self.a.serial_tx_results.empty())
++        self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)
++    def test_stop_purges_queued_work_without_reusing_canceled_id(self):
++        first=self.a.send_frame(1,b'x',('echo',))
++        stop=self.a.send_frame(0x40,b'\3',('vehicle',b'\3'))
++        self.assertNotEqual(stop,first);self.assertNotIn(first,self.a.pending)
++        self.assertNotIn(first,self.a.__dict__.get("_seq_tx_pending",set()))
++        self.assertEqual(self.a.serial_tx_queue.qsize(),1)
++    def test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap(self):
++        self.cycle();callbacks=[];s=VehicleSession(self.a.send_frame,lambda seq:self.a.pending.pop(seq,None),lambda *a:None,lambda:self.now)
++        try:seq=s.request(b'\3',lambda *a:callbacks.append(a))
++        except RuntimeError:seq=None
++        if seq is not None:
++            self.now+=.0001;s.receive(0xc0,seq,b'\0\3',received_at=self.now)
++        self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')
++        self.assertIsNone(seq,'new request must wait rather than queue a reused ID')
++
++class InstallTests(unittest.TestCase):
++    def controller(self,old=7,new=7,baseline_build=True):
++        flow=SimpleNamespace(awaiting_install=True,package=dict(target=1,version=7,image=ota_image(1,7)),
++                             wait_started=100,install_baseline=dict(boot=11,imu_boot=21),phase='submitted')
++        if baseline_build:flow.install_baseline['imu_build']=old
++        flow.show=lambda phase,text:(setattr(flow,'phase',phase),setattr(flow,'text',text))
++        c=f.FirmwareController.__new__(f.FirmwareController);c.flow=flow;c.connected=lambda:True
++        c.vehicle=SimpleNamespace(versions=SimpleNamespace(info=dict(at=101,imu_valid=True,imu_boot=22,imu_build=new)))
++        return c
++    def verify(self,c):
++        with patch.object(f.time,'perf_counter',return_value=102):c.verify_install()
++    def test_rollback_same_build_new_boot_never_completes(self):
++        c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
++    def test_missing_baseline_build_never_completes(self):
++        c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
++    def test_different_old_build_and_target_new_build_can_complete(self):
++        c=self.controller(old=6);self.verify(c);self.assertEqual(c.flow.phase,'complete')
++    def test_wrong_reported_build_never_completes(self):
++        c=self.controller(old=6,new=6);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
++    def test_old_boot_never_completes(self):
++        c=self.controller(old=6);c.vehicle.versions.info['imu_boot']=21;self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
++    def test_invalid_or_stale_identity_never_completes(self):
++        for key,value in [('imu_valid',False),('at',99),('at',90),('at',103)]:
++            c=self.controller(old=6);c.vehicle.versions.info[key]=value;self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
++    def test_delivered_package_has_new_identity(self):
++        manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
++        image=(args.root/'固件/OTA/F103_IMU_OTA.bin').read_bytes()
++        self.assertEqual(manifest['package_version'],20261018)
++        self.assertEqual(struct.unpack_from('<I',image,len(image)-4)[0],20261018)
++
++if __name__ == '__main__': unittest.main(verbosity=2)
+diff --git a/PC/test_vehicle.py b/PC/test_vehicle.py
+index 45a32f9..0823e83 100644
+--- a/PC/test_vehicle.py
++++ b/PC/test_vehicle.py
+@@ -204,0 +205 @@ class GuiTests(unittest.TestCase):
++        self.a._seq_quarantine_until={};self.a._seq_tx_pending=set()
+diff --git a/README.md b/README.md
+index 37a5388..e803813 100644
+--- a/README.md
++++ b/README.md
+@@ -1,0 +2,12 @@
++
++## PR19第二次复审补修：SEQ复用隔离与IMU镜像身份（2026-10-18）
++
++本节是当前候选行为，覆盖下方历史“同构建号仍可能误报/尚未修”的说明，但保留旧记录字节。最新复审针对d13f0e8，新增两条均已复现；前一次自动审查未发现问题不等于后续手动复审没有问题。同一PR19继续，未经批准不合并，本批不操作COM/SWD、不烧录。
++
++1. **全局8位SEQ隔离（PC）**：原先只跳过pending，快速转满256个ID后，旧回复可在新请求起点之后、真正TX之前到达，仍完成新控制/固件事务。现在所有CMD共用App._allocate_seq：未完成事务和仍排队/写出的SEQ不复用；首次观察旧事务结束且TX退出后，再隔离完整250ms，等号边界仍拒绝；全部占用/隔离时不提交、不覆盖，不阻塞Tk、不自动重发。STOP清理被取消的队列预留但不豁免隔离；队列满和写失败释放TX预留，旧连接线程只操作自己捕获的集合。既有QPC请求/接收窗口、250ms接收队列龄和运动绝对租约仍保留。
++2. **真实边界**：这不是把8位SEQ扩成全局唯一事务ID；协议没有请求nonce，任意长、在隔离结束后才重新到达线路的旧包仍没有完备区分手段，不能声称解决所有物理链路重放。隔离覆盖本次复现的250ms快速复用窗。高于ID池可承受的并发速率明确返回未提交，不静默排队无限等待；未实现优先级专用SEQ或新协议。
++3. **IMU固件身份与成功判断**：发布包统一升为20261018，103-1的GW_BUILD_ID、F407两处报告构建号与镜像尾版本同步；三应用/三Boot重新构建并刷新根固件目录。旧20261017恢复后即使新boot，也不等于装上20261018。PC另要求安装前IMU构建号明确且不同于目标，新的有效boot+目标构建号才可自动完成；同版本重装或缺少基线构建号保持unknown/等待，提示独立核验，不再自动完成，不自动恢复运动。
++4. **没有扩展IMU当前CRC协议**：F407仍核对当前size/CRC；IMU是“不同版本+新boot+兼容/新鲜报告”的升级结果确认，不是逐字节回读。更换20261018后可区分恢复的20261017；人为制造同版本不同字节不通过自动完成。103-2旧诊断缺少绑定boot的版本证据，仍不自动确认安装，运动/回零/轨迹锁不变；其应用尾/工厂描述使用新包版本，不意味着新增关节功能。
++5. **测试与发布**：新增17项定向测试覆盖快速复用误回调、250ms等号/过界、未带context帧、排队超过数秒、TX完成/失败、STOP清队列、同版本IMU回退/缺失基线/正常跨版本/坏身份与发布尾标。旧工具基线17项有11项失败（含多条同类边界，不是11个独立缺陷）；最终全量与构建日志见本批证据，区分初轮失败和最终通过。用户Keil本地cff137b3…差异不改不提交；在已提交配置导出的独立副本编译，正式发布清单对应已提交配置，不拿用户差异冒充构建输入。
++6. **交付/回退**：根固件/OTA是日常PC升级三BIN，固件/STLink保留六HEX；同一PR内更新唯一交接、修改日志与网页迁移要求。原件SHA、差异、准确BASELINE/MODIFIED/ROLLBACK命令与原始输出在[第二次复审证据](docs/audit/20261018-pr19-review/README.md)。回退只操作validation_runs标记独立副本，硬链接/重解析点/文件漂移先整批拒绝；每文件原子替换不冒充多文件掉电事务。历史审计器只认证其历史快照，不能拿旧3176指纹检查器给本批变化背书。
++
+@@ -2,0 +15,2 @@
++
++本批最终结果：17项定向回归普通/-OO全部通过；PC342项普通/-OO通过，19组完整离线回归全退出0；三应用/三Boot全量重建，三个Keil日志均0错误0警告。回退副本恢复39份原件、移除1份新增测试，恢复后的旧包严格验包通过，旧SEQ/同版本误判行为重新复现；硬链接负例退出1且所有目标/外部模拟文档不变。F407_OTA SHA256 528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2，IMU_OTA c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f。全量初轮缺少Unicorn导入路径的12组失败记录保留，指定既有本机测试依赖后重跑19组通过；不是新增板卡缺陷，不隐去环境失败。
+diff --git a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+index 37a935f..07c7385 100644
+--- a/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
++++ b/docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json
+@@ -2 +2 @@
+-  "baseline_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
++  "baseline_commit": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
+@@ -6 +6 @@
+-    "PC/firmware_update.py": "6ed92463142bca3759c7fbeba7ec984b9954952f51826ae5b1bf2f34db5afb3d",
++    "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
+@@ -9 +9 @@
+-    "PC/pc_vqf_module.py": "b2bc074ab7d2c7f6beed99f1fbc0e4ab1ab16f835c93835333b3af5ec9b200bd",
++    "PC/pc_vqf_module.py": "2ac89b7460ab8b9d80a692f4a8c013f0da3928158c77414758454c0be1124cf9",
+@@ -14 +14 @@
+-    "PC/test_device_versions.py": "2b064ee71192a07a44b003debe120e2348d849d34164fe0566992c1b017301b3",
++    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+@@ -16 +16 @@
+-    "PC/test_firmware_update.py": "a51a455b0f0d902b36925a9fb610b1f1c56039c03e48c4a74cc0bd675d147f04",
++    "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
+@@ -22,0 +23 @@
++    "PC/test_review2.py": "e032f9453c813f55fb66dccd49519902d870d67ba660ba4061649dabf3c19138",
+@@ -27 +28 @@
+-    "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
++    "PC/test_vehicle.py": "6f4f55a8f8d33f0525a0ed67f32fda84905b86fefeafc99a3962b29f0ee2124f",
+@@ -858 +859,2 @@
+-  ]
++  ],
++  "note": "20261018: global SEQ quarantine, IMU distinct-build verification, 342 PC regressions; no hardware IO"
+diff --git a/docs/网页上位机制作交接.md b/docs/网页上位机制作交接.md
+index 01a17ab..06ce0f6 100644
+--- a/docs/网页上位机制作交接.md
++++ b/docs/网页上位机制作交接.md
+@@ -1,0 +2,2 @@
++
++> 2026-10-18 PR19复审补修：网页桥接共享8位SEQ必须同时跳过未完成事务和仍在TX队列/写出的ID，旧事务与TX都退出后再隔离完整250ms（等号仍拒绝），不能只以排队请求起点过滤旧ACK。全池繁忙则明确未提交，不自动重发控制/升级命令。新候选包20261018；IMU自动安装完成要求独立安装前imu_build明确且不同于目标、新boot及有效新鲜目标构建号，同版本/缺基线保持结果未知，不能凭重启或同日期判成功。没有新增IMU当前CRC字段；同版本重装需独立核验，F407仍核size/CRC，两按钮流程不变。
+diff --git a/交接文档.md b/交接文档.md
+index b0a62c9..9ae0cff 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -1,0 +2,12 @@
++
++## PR19第二次复审补修：SEQ复用隔离与IMU镜像身份（2026-10-18）
++
++本节是当前候选行为，覆盖下方历史“同构建号仍可能误报/尚未修”的说明，但保留旧记录字节。最新复审针对d13f0e8，新增两条均已复现；前一次自动审查未发现问题不等于后续手动复审没有问题。同一PR19继续，未经批准不合并，本批不操作COM/SWD、不烧录。
++
++1. **全局8位SEQ隔离（PC）**：原先只跳过pending，快速转满256个ID后，旧回复可在新请求起点之后、真正TX之前到达，仍完成新控制/固件事务。现在所有CMD共用App._allocate_seq：未完成事务和仍排队/写出的SEQ不复用；首次观察旧事务结束且TX退出后，再隔离完整250ms，等号边界仍拒绝；全部占用/隔离时不提交、不覆盖，不阻塞Tk、不自动重发。STOP清理被取消的队列预留但不豁免隔离；队列满和写失败释放TX预留，旧连接线程只操作自己捕获的集合。既有QPC请求/接收窗口、250ms接收队列龄和运动绝对租约仍保留。
++2. **真实边界**：这不是把8位SEQ扩成全局唯一事务ID；协议没有请求nonce，任意长、在隔离结束后才重新到达线路的旧包仍没有完备区分手段，不能声称解决所有物理链路重放。隔离覆盖本次复现的250ms快速复用窗。高于ID池可承受的并发速率明确返回未提交，不静默排队无限等待；未实现优先级专用SEQ或新协议。
++3. **IMU固件身份与成功判断**：发布包统一升为20261018，103-1的GW_BUILD_ID、F407两处报告构建号与镜像尾版本同步；三应用/三Boot重新构建并刷新根固件目录。旧20261017恢复后即使新boot，也不等于装上20261018。PC另要求安装前IMU构建号明确且不同于目标，新的有效boot+目标构建号才可自动完成；同版本重装或缺少基线构建号保持unknown/等待，提示独立核验，不再自动完成，不自动恢复运动。
++4. **没有扩展IMU当前CRC协议**：F407仍核对当前size/CRC；IMU是“不同版本+新boot+兼容/新鲜报告”的升级结果确认，不是逐字节回读。更换20261018后可区分恢复的20261017；人为制造同版本不同字节不通过自动完成。103-2旧诊断缺少绑定boot的版本证据，仍不自动确认安装，运动/回零/轨迹锁不变；其应用尾/工厂描述使用新包版本，不意味着新增关节功能。
++5. **测试与发布**：新增17项定向测试覆盖快速复用误回调、250ms等号/过界、未带context帧、排队超过数秒、TX完成/失败、STOP清队列、同版本IMU回退/缺失基线/正常跨版本/坏身份与发布尾标。旧工具基线17项有11项失败（含多条同类边界，不是11个独立缺陷）；最终全量与构建日志见本批证据，区分初轮失败和最终通过。用户Keil本地cff137b3…差异不改不提交；在已提交配置导出的独立副本编译，正式发布清单对应已提交配置，不拿用户差异冒充构建输入。
++6. **交付/回退**：根固件/OTA是日常PC升级三BIN，固件/STLink保留六HEX；同一PR内更新唯一交接、修改日志与网页迁移要求。原件SHA、差异、准确BASELINE/MODIFIED/ROLLBACK命令与原始输出在[第二次复审证据](docs/audit/20261018-pr19-review/README.md)。回退只操作validation_runs标记独立副本，硬链接/重解析点/文件漂移先整批拒绝；每文件原子替换不冒充多文件掉电事务。历史审计器只认证其历史快照，不能拿旧3176指纹检查器给本批变化背书。
++
+@@ -2,0 +15,2 @@
++
++本批最终结果：17项定向回归普通/-OO全部通过；PC342项普通/-OO通过，19组完整离线回归全退出0；三应用/三Boot全量重建，三个Keil日志均0错误0警告。回退副本恢复39份原件、移除1份新增测试，恢复后的旧包严格验包通过，旧SEQ/同版本误判行为重新复现；硬链接负例退出1且所有目标/外部模拟文档不变。F407_OTA SHA256 528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2，IMU_OTA c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f。全量初轮缺少Unicorn导入路径的12组失败记录保留，指定既有本机测试依赖后重跑19组通过；不是新增板卡缺陷，不隐去环境失败。
+diff --git a/修改.md b/修改.md
+index e1f6e87..6fcf9b4 100644
+--- a/修改.md
++++ b/修改.md
+@@ -670,0 +671,11 @@ C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -OO -m
++## 2026-10-18T08:56:50+08:00 — PR19第二次复审两条修复与20261018候选包
++
++- 基线/范围：d13f0e826a9cdb4d621af8d1baa34849bf40dc43。GitHub手动复审评论4305124975/4305124979；两条均复现，同PR19继续，未合并、未烧录，机械锁/引脚/协议分区不改。
++- SEQ：PC/pc_vqf_module.py新增_allocate_seq及连接独立_seq_tx_pending/_seq_quarantine_until。旧pending结束后快速绕回可误认旧ACK → 事务与TX都退出后首次观察再隔离250ms（等号拒绝），全CMD/无context帧一致；预留先于入队，finally释放TX，STOP撤销排队预留，ID耗尽拒绝而不重试。QPC/期限/租约保持；任意长线路重放不冒充已解决。
++- IMU：PC/firmware_update.py::verify_install增加安装前imu_build明确且与目标不同的门禁；同版本或缺基线保持unknown，避免旧镜像回退新boot被当成功。新包20261018与旧20261017不同；三应用/三Boot全量重建，F407两个报告构建号、103-1 GW_BUILD_ID、build_release.VERSION/三尾标/工厂描述一致。没有给IMU增加CRC协议，同版本重装需独立核验；103-2仍不自动确认。
++- 测试：新增PC/test_review2.py定向17项；兼容性测试补明确旧imu_build，GUI每例重置新连接SEQ池，不把前一例预留误当真实新连接。初轮PC342有4个失败（旧夹具缺基线2项、SEQ池跨例残留1项、尚未重建的包1项）保留原始日志，修正后按最终证据记录，不删失败报全绿。
++- 交付：唯一根交接/README前置当前行为，保留原文；网页迁移同步隔离和同版本等待要求，PC源码指纹更新。原件SHA/归档、逐文件差异、可执行回退、全部命令与输出见docs/audit/20261018-pr19-review。用户本机Keil SHA不变且不提交；独立副本回退后活动源码保留修复；不反刷硬件。
++- 未验收：本轮无实机OTA、长时性能/实体电机、掉电回退；同版本IMU不同字节仍不自动签收，F407当前CRC核验不变。等待最新提交复审和用户批准合并。
++
++
++本批最终结果：17项定向回归普通/-OO全部通过；PC342项普通/-OO通过，19组完整离线回归全退出0；三应用/三Boot全量重建，三个Keil日志均0错误0警告。回退副本恢复39份原件、移除1份新增测试，恢复后的旧包严格验包通过，旧SEQ/同版本误判行为重新复现；硬链接负例退出1且所有目标/外部模拟文档不变。F407_OTA SHA256 528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2，IMU_OTA c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f。全量初轮缺少Unicorn导入路径的12组失败记录保留，指定既有本机测试依赖后重跑19组通过；不是新增板卡缺陷，不隐去环境失败。
+diff --git a/固件/BUILD_MANIFEST.json b/固件/BUILD_MANIFEST.json
+index ad44523..9ee8203 100644
+--- a/固件/BUILD_MANIFEST.json
++++ b/固件/BUILD_MANIFEST.json
+@@ -2,2 +2,2 @@
+-  "package_version": 20261017,
+-  "git_base_commit": "f5c2f054ed63648f387793a93cd4cdcb14870af9",
++  "package_version": 20261018,
++  "git_base_commit": "d13f0e826a9cdb4d621af8d1baa34849bf40dc43",
+@@ -11 +11 @@
+-    "F407Project/Bootloader/build_release.py": "d3f8e2fde5a776cb497c23f3700c3a5ebff1adc7125dd884c43e3fe15d9ee01f",
++    "F407Project/Bootloader/build_release.py": "95deafaf4f1bf0a861375fbb5e9bf0335ecc4f93d4eb3a69316f264ebbfc4767",
+@@ -36 +36 @@
+-    "F407Project/Core/Src/f103_link.c": "cd11728d8403d36f90c615fc703633f462de99a92db90eac3f26491e9c8fa0df",
++    "F407Project/Core/Src/f103_link.c": "b30da2fe984659fd5eb583110698a92d32e031127d5eb60df37660ace8a41040",
+@@ -48 +48 @@
+-    "F407Project/Core/Src/vehicle_app.c": "3a7bf038fbabb9f7fb5f95b2e7845a00673769353c3a2883b395859409621694",
++    "F407Project/Core/Src/vehicle_app.c": "b356b01a322ae5faa29220527cfe11ab8742b26c978b35d08f0ec2c7674ad864",
+@@ -1420 +1420 @@
+-    "103wit/Core/Src/module_gateway.c": "043d97107f11092a9fee1471ff3048fefc65932bbe9da83bb70232d45a697ccf",
++    "103wit/Core/Src/module_gateway.c": "a48dc71ece72dd8d0ad78e89a142580ebf4511867f9eaacd732f18d963699a48",
+@@ -3143 +3143 @@
+-    "PC/firmware_update.py": "6ed92463142bca3759c7fbeba7ec984b9954952f51826ae5b1bf2f34db5afb3d",
++    "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
+@@ -3146 +3146 @@
+-    "PC/pc_vqf_module.py": "b2bc074ab7d2c7f6beed99f1fbc0e4ab1ab16f835c93835333b3af5ec9b200bd",
++    "PC/pc_vqf_module.py": "2ac89b7460ab8b9d80a692f4a8c013f0da3928158c77414758454c0be1124cf9",
+@@ -3151 +3151 @@
+-    "PC/test_device_versions.py": "2b064ee71192a07a44b003debe120e2348d849d34164fe0566992c1b017301b3",
++    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+@@ -3153 +3153 @@
+-    "PC/test_firmware_update.py": "a51a455b0f0d902b36925a9fb610b1f1c56039c03e48c4a74cc0bd675d147f04",
++    "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
+@@ -3159,0 +3160 @@
++    "PC/test_review2.py": "e032f9453c813f55fb66dccd49519902d870d67ba660ba4061649dabf3c19138",
+@@ -3164 +3165 @@
+-    "PC/test_vehicle.py": "5e0a15d02237b8efc3b108dc6e6aceeaf101eccdaa734791c43d7ee0bffff441",
++    "PC/test_vehicle.py": "6f4f55a8f8d33f0525a0ed67f32fda84905b86fefeafc99a3962b29f0ee2124f",
+@@ -3184,3 +3185,3 @@
+-    "F407Project": "4ac3a8295f3b75f5b6cb99c1eba45b752ab6c2e716ea4c71bd709ee055428318",
+-    "103wit": "2a79316b9ea4cdda146b4f28551a52b2d628fa9ac3f799deca83494f134a7665",
+-    "103arm": "c678e72d24c8b5be366de6c4a81fc03a15fb664852dacd83dda1704212a9bf12"
++    "F407Project": "5fe4c4d5eb440fff9b77b375878265369aa8f1a8522759bc2d7d21cd8da7c31a",
++    "103wit": "f07037f57c3510ca87ffdc8fef778463bfb1554cc992d4d7b582a8909d9fb8af",
++    "103arm": "67602af4f5b89386720ca047f83afd96d8fede80e9a5cc40a500f83c8a08e6bc"
+@@ -3191 +3192 @@
+-      "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0"
++      "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556"
+@@ -3195 +3196 @@
+-      "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6"
++      "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377"
+@@ -3199 +3200 @@
+-      "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3"
++      "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2"
+@@ -3203 +3204 @@
+-      "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064"
++      "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6"
+@@ -3207 +3208 @@
+-      "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23"
++      "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31"
+@@ -3211 +3212 @@
+-      "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db"
++      "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f"
+@@ -3215 +3216 @@
+-      "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1"
++      "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283"
+@@ -3219 +3220 @@
+-      "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa"
++      "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270"
+@@ -3223 +3224 @@
+-      "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654"
++      "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2"
+diff --git a/固件/OTA/F103_ARM_OTA.bin b/固件/OTA/F103_ARM_OTA.bin
+index 450754481750508fd406ab30a2d2ad59761d6984..8a455a58b4e7959e56d6667d7b811bc7bc6d0a33 100644
+GIT binary patch
+delta 14
+WcmbO-opH)^#tjp^S!QXNG6Dc9xdh+<
+
+delta 14
+WcmbO-opH)^#tjp^S!QaOG6Dc9wFKV)
+
+diff --git a/固件/OTA/F103_IMU_OTA.bin b/固件/OTA/F103_IMU_OTA.bin
+index b2e08da8dae1b99d02eaa6f1d7307f6f5ab2f5cc..7b861de9144a8cf22ccbe74d081ad1f95a3a1546 100644
+GIT binary patch
+delta 21
+dcmeC_V(#f;-mqaI<E+ga7ltdd%+fGr1OR1R2uc6|
+
+delta 21
+dcmeC_V(#f;-mqaI<IK$)7ltdd%+xSt1OR1C2uJ_`
+
+diff --git a/固件/OTA/F407_OTA.bin b/固件/OTA/F407_OTA.bin
+index 2bd00b2419103e4d304ba62eefa4e3d359be0311..07096cc90dea316f637b460739e03d095d806be3 100644
+GIT binary patch
+delta 28
+jcmZ4RjCsK`<_&u$GS1q(cVe(BkP^JkEyFTP!;}#K#qtZC
+
+delta 28
+jcmZ4RjCsK`<_&u$GS1w*cVe(BkP^JkEyFTX!;}#K#nB6z
+
+diff --git a/固件/OTA/SHA256.json b/固件/OTA/SHA256.json
+index 6906267..8322972 100644
+--- a/固件/OTA/SHA256.json
++++ b/固件/OTA/SHA256.json
+@@ -3 +3 @@
+-    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
++    "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2",
+@@ -7 +7 @@
+-    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db",
++    "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f",
+@@ -11 +11 @@
+-    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654",
++    "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2",
+diff --git a/固件/README.md b/固件/README.md
+index d0beb58..0086253 100644
+--- a/固件/README.md
++++ b/固件/README.md
+@@ -3 +3 @@
+-当前候选包版本：**20261017**；尚未实机验收。
++当前候选包版本：**20261018**；尚未实机验收。
+diff --git a/固件/SHA256.json b/固件/SHA256.json
+index 13da0ce..f2b5c19 100644
+--- a/固件/SHA256.json
++++ b/固件/SHA256.json
+@@ -3,2 +3,2 @@
+-    "sha256": "44b6a0ed6628bf9db83d6e1fbd12a3ba021aa9f56dd194db5dc09743073278f9",
+-    "size": 473243
++    "sha256": "4074f0b60bae15b027da76c30ac18ec3d523cab79bf20f201dc74d0ed3896cc8",
++    "size": 473338
+@@ -7 +7 @@
+-    "sha256": "3eedcce99073e187b8d8ed1674832edca1a4bdd569ccf64c7eb104d8a38a8ef3",
++    "sha256": "829da13abcad57b2bf28cbf276d9254746d403b8141107d17f7f5266c44eb6a2",
+@@ -11 +11 @@
+-    "sha256": "9d5590eac58349cdb7baca9bf307f1d8676253e52c0e043f7609d53565abd5db",
++    "sha256": "c32c5142201f2562cbf592f890b85d6ed95c43dd37dbba30d0ccac772bced76f",
+@@ -15 +15 @@
+-    "sha256": "2803bd9f786ffb65b4990ed65d65316f057a494273336cf93318e5fd1ed0f654",
++    "sha256": "528d721756042af8752ba9c9862c433c984ddeb993ebb19f4c62e343cc0863f2",
+@@ -19 +19 @@
+-    "sha256": "a792dd40ba73acba9f1b89f014ae89fa755a6a437b9fcf6c6b5c71f9b52c2f8d",
++    "sha256": "233753470ca4b90931dca3986f3add01489c67b84f7ae1e387bbf90b22f9c53f",
+@@ -23 +23 @@
+-    "sha256": "3c6d9cb8adc99fb5b666a9520f615304b1fa1a8ffc87ba312c81b18168267bdf",
++    "sha256": "3a505b3307d069154317b270c619d48f4edad03203443aa5f75eaaf30082e877",
+@@ -27 +27 @@
+-    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
++    "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556",
+@@ -31 +31 @@
+-    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
++    "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377",
+@@ -35 +35 @@
+-    "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064",
++    "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6",
+@@ -39 +39 @@
+-    "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23",
++    "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31",
+@@ -43 +43 @@
+-    "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1",
++    "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283",
+@@ -47 +47 @@
+-    "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa",
++    "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270",
+@@ -51 +51 @@
+-    "sha256": "d40e402a3ed46d1920e6734aab9a0f88cbd45909aadf34f7445929c104a7cc09",
++    "sha256": "6c7170432a39ebc76d0be2eb2b9c377b62c01c70b40186e93eb0c1e0e8f7e09a",
+diff --git a/固件/STLink/F103_ARM_BOOT.hex b/固件/STLink/F103_ARM_BOOT.hex
+index 4711315..aa172ce 100644
+--- a/固件/STLink/F103_ARM_BOOT.hex
++++ b/固件/STLink/F103_ARM_BOOT.hex
+@@ -254 +254 @@
+-:100FC00099283501C33760C100100240003000404D
++:100FC0009A2835012D98D5D30010024000300040FA
+diff --git a/固件/STLink/F103_ARM_FIRST_INSTALL.hex b/固件/STLink/F103_ARM_FIRST_INSTALL.hex
+index 3fd56c0..55200f7 100644
+--- a/固件/STLink/F103_ARM_FIRST_INSTALL.hex
++++ b/固件/STLink/F103_ARM_FIRST_INSTALL.hex
+@@ -254 +254 @@
+-:100FC00099283501C33760C100100240003000404D
++:100FC0009A2835012D98D5D30010024000300040FA
+@@ -1541 +1541 @@
+-:046B9000992835010A
++:046B90009A28350109
+diff --git a/固件/STLink/F103_IMU_BOOT.hex b/固件/STLink/F103_IMU_BOOT.hex
+index 44571a9..16e8124 100644
+--- a/固件/STLink/F103_IMU_BOOT.hex
++++ b/固件/STLink/F103_IMU_BOOT.hex
+@@ -254 +254 @@
+-:100FC00099283501C488F5F1001002400030004036
++:100FC0009A28350172CCC71300100240003000404F
+diff --git a/固件/STLink/F103_IMU_FIRST_INSTALL.hex b/固件/STLink/F103_IMU_FIRST_INSTALL.hex
+index 7fd2eef..d36f40e 100644
+--- a/固件/STLink/F103_IMU_FIRST_INSTALL.hex
++++ b/固件/STLink/F103_IMU_FIRST_INSTALL.hex
+@@ -254 +254 @@
+-:100FC00099283501C488F5F1001002400030004036
++:100FC0009A28350172CCC71300100240003000404F
+@@ -2919 +2919 @@
+-:10C1B0009928350110B504460D2963D2DFE801F056
++:10C1B0009A28350110B504460D2963D2DFE801F055
+@@ -3484 +3484 @@
+-:0CE50000010000000020000899283501EF
++:0CE5000001000000002000089A283501EE
+diff --git a/固件/STLink/F407_BOOT.hex b/固件/STLink/F407_BOOT.hex
+index aad53e0..a91ed88 100644
+--- a/固件/STLink/F407_BOOT.hex
++++ b/固件/STLink/F407_BOOT.hex
+@@ -188 +188 @@
+-:100BA0001400002099283501E5F30421743802402F
++:100BA000140000209A283501F8805F9C74380240B8
+diff --git a/固件/STLink/F407_FIRST_INSTALL.hex b/固件/STLink/F407_FIRST_INSTALL.hex
+index b353787..24034b5 100644
+--- a/固件/STLink/F407_FIRST_INSTALL.hex
++++ b/固件/STLink/F407_FIRST_INSTALL.hex
+@@ -188 +188 @@
+-:100BA0001400002099283501E5F30421743802402F
++:100BA000140000209A283501F8805F9C74380240B8
+@@ -4596 +4596 @@
+-:1091B00050B1012009E00000A802002099283501E3
++:1091B00050B1012009E00000A80200209A283501E2
+@@ -5706 +5706 @@
+-:10D7100099283501800000202DE9F04F99B083460B
++:10D710009A283501800000202DE9F04F99B083460A
+@@ -6154 +6154 @@
+-:10F310004F544132000000000000020899283501D6
++:10F310004F54413200000000000002089A283501D5
+diff --git a/固件/STLink/SHA256.json b/固件/STLink/SHA256.json
+index 3ac4364..16ed310 100644
+--- a/固件/STLink/SHA256.json
++++ b/固件/STLink/SHA256.json
+@@ -3 +3 @@
+-    "sha256": "49136150f3da7e5533419c2b858967faab2079a8c160a08c177dcb9cb67b36c0",
++    "sha256": "3e70e3602ce6f7af28b09399baaa8d4bda785842da16c6967cba7bc1eefc4556",
+@@ -7 +7 @@
+-    "sha256": "57691bd7fe982c7a0f95d6970f60838f0b70d663529e2e4b8edc579ece7479f6",
++    "sha256": "131ad503c671900407975b44769beaa99e69c6613c288404ac394722147fc377",
+@@ -11 +11 @@
+-    "sha256": "151e856c45eb0b8c6305aec5ef15a97de84df7150031395acd0207b3def24064",
++    "sha256": "5f52900fd9dd3792b4905682dfa782133ae599a73d26589fbe212f9ca9c6e7c6",
+@@ -15 +15 @@
+-    "sha256": "d8fc982a38a0b31a07730b320bb918aff8d70457e0b76c264e7b8f0bc79f3e23",
++    "sha256": "477844ce21c444aa2587190da2ab6bd58dc6f00bd89e60c835455d52095f0a31",
+@@ -19 +19 @@
+-    "sha256": "493e9f7625624f8a59b75556571aaf4959d4b7cd6df334dcbaec5d2bc8feadd1",
++    "sha256": "f1a87578a99ee3d5b708e497193710fa79837192d47cb3e1f7e976924ebab283",
+@@ -23 +23 @@
+-    "sha256": "e4ad0aa389984bf0a385ddc1ad4b4ad144f6185e2c5faf2f523983f6a45520fa",
++    "sha256": "a1dab4eb68b899a560dc7c76445cf0a170337204bc5221507a8ba22255527270",

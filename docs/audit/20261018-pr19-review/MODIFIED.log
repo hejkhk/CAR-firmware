@@ -1,0 +1,23 @@
+REVIEW2_REGRESSION tests=17 failures=0 errors=0 hardware_IO=0
+test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... ok
+test_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... ok
+test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... ok
+test_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... ok
+test_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok
+test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... ok
+test_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... ok
+test_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ok
+test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... ok
+test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ok
+test_delivered_package_has_new_identity (__main__.InstallTests) ... ok
+test_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok
+test_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok
+test_missing_baseline_build_never_completes (__main__.InstallTests) ... ok
+test_old_boot_never_completes (__main__.InstallTests) ... ok
+test_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... ok
+test_wrong_reported_build_never_completes (__main__.InstallTests) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.078s
+
+OK

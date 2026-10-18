@@ -455,8 +455,13 @@ class FirmwareController:
                 now-info['at'] > 6): return
         target, version = flow.package['target'], flow.package['version']
         if target == 1:
-            valid = (info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
+            # 节点回滚旧镜像也会生成新boot；同构建号不能证明新字节已安装。
+            # 在协议未提供IMU当前size/CRC前，同版本重装保持等待，绝不自动成功。
+            distinct = (baseline.get('imu_build', 0) > 0 and baseline['imu_build'] != version)
+            valid = (distinct and info['imu_valid'] and baseline.get('imu_boot', 0) and info['imu_boot'] and
                      info['imu_boot'] != baseline['imu_boot'] and info['imu_build'] == version)
+            if (not distinct and flow.phase != 'unknown'):
+                flow.show('unknown', '103-1安装前后构建号相同或基线构建号缺失；新启动身份不能排除回退旧镜像。保持等待，请独立核验镜像，未判定成功。')
         elif target == 0:
             boot = self.boot_status
             # 目标构建号/新boot不能替代协议兼容；不兼容时继续保持烧录等待锁。

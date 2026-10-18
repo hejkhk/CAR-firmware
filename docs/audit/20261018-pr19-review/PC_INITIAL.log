@@ -1,0 +1,43 @@
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+.............F.....F..............................................................................................................................................................................................F.............................................................................................................F.....................
+======================================================================
+FAIL: test_incompatible_gateway_cannot_confirm_imu_install (test_device_versions.GatewayInstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_device_versions.py", line 376, in test_incompatible_gateway_cannot_confirm_imu_install
+    self.report();self.verify();self.assertEqual(self.c.flow.phase,'complete')
+AssertionError: 'unknown' != 'complete'
+- unknown
++ complete
+
+
+======================================================================
+FAIL: test_real_report_parser_keeps_burn_lock_until_compatible_report (test_device_versions.InstallCompatibilityTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_device_versions.py", line 283, in test_real_report_parser_keeps_burn_lock_until_compatible_report
+    self.assertEqual(c.flow.phase == 'complete', expected)
+AssertionError: False != True
+
+======================================================================
+FAIL: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_review2.py", line 106, in test_delivered_package_has_new_identity
+    self.assertEqual(manifest['package_version'],20261018)
+AssertionError: 20261017 != 20261018
+
+======================================================================
+FAIL: test_seq_wrap_skips_live_context (test_vehicle.GuiTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\candidate\PC\test_vehicle.py", line 227, in test_seq_wrap_skips_live_context
+    seq=self.a.send_frame(0x40,b'\x24',('vehicle',b'\x24'));self.assertEqual(seq,1)
+AssertionError: 9 != 1
+
+----------------------------------------------------------------------
+Ran 342 tests in 26.635s
+
+FAILED (failures=4)

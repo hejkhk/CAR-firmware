@@ -1,0 +1,140 @@
+test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests) ... FAIL
+test_exact_250ms_boundary_still_blocked (__main__.SequenceTests) ... FAIL
+test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests) ... FAIL
+test_no_context_traffic_has_same_quarantine (__main__.SequenceTests) ... FAIL
+test_pending_transactions_are_never_overwritten (__main__.SequenceTests) ... ok
+test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests) ... FAIL
+test_reuse_after_guard_preserves_new_context (__main__.SequenceTests) ... FAIL
+test_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests) ... ERROR
+test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests) ... FAIL
+test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests) ... ERROR
+test_delivered_package_has_new_identity (__main__.InstallTests) ... FAIL
+test_different_old_build_and_target_new_build_can_complete (__main__.InstallTests) ... ok
+test_invalid_or_stale_identity_never_completes (__main__.InstallTests) ... ok
+test_missing_baseline_build_never_completes (__main__.InstallTests) ... FAIL
+test_old_boot_never_completes (__main__.InstallTests) ... ok
+test_rollback_same_build_new_boot_never_completes (__main__.InstallTests) ... FAIL
+test_wrong_reported_build_never_completes (__main__.InstallTests) ... ok
+
+======================================================================
+ERROR: test_stop_purges_queued_work_without_reusing_canceled_id (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 69, in test_stop_purges_queued_work_without_reusing_canceled_id
+    self.assertNotIn(first,self.a._seq_tx_pending)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  [Previous line repeated 984 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+ERROR: test_write_failure_releases_reservation_but_not_quarantine (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 63, in test_write_failure_releases_reservation_but_not_quarantine
+    self.assertNotIn(seq,self.a._seq_tx_pending);self.assertFalse(self.a.serial_tx_results.empty())
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\tkinter\__init__.py", line 2383, in __getattr__
+    return getattr(self.tk, attr)
+  [Previous line repeated 984 more times]
+RecursionError: maximum recursion depth exceeded
+
+======================================================================
+FAIL: test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 77, in test_delayed_reply_between_schedule_and_enqueue_cannot_complete_wrap
+    self.assertFalse(callbacks,'old ACK completed a new command after fast wrap')
+AssertionError: [(b'\x00\x03', None)] is not false : old ACK completed a new command after fast wrap
+
+======================================================================
+FAIL: test_exact_250ms_boundary_still_blocked (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 41, in test_exact_250ms_boundary_still_blocked
+    self.assertIsNone(self.a.send_frame(0x40,b'\3'))
+AssertionError: 1 is not None
+
+======================================================================
+FAIL: test_fast_wrap_cannot_reuse_completed_id (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 36, in test_fast_wrap_cannot_reuse_completed_id
+    self.cycle();self.assertIsNone(self.a.send_frame(0x40,b'\3',('vehicle',b'\3')))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_no_context_traffic_has_same_quarantine (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 38, in test_no_context_traffic_has_same_quarantine
+    self.cycle(False);self.assertIsNone(self.a.send_frame(1,b'echo'))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_queued_frame_is_not_reused_even_after_seconds (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 49, in test_queued_frame_is_not_reused_even_after_seconds
+    self.assertIsNone(self.a.send_frame(1,b'y'))
+AssertionError: 0 is not None
+
+======================================================================
+FAIL: test_reuse_after_guard_preserves_new_context (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 45, in test_reuse_after_guard_preserves_new_context
+    self.assertEqual(seq,0);self.assertEqual(self.a.pending[seq],('vehicle',b'\3'))
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_tx_worker_releases_reservation_only_after_write (__main__.SequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 58, in test_tx_worker_releases_reservation_only_after_write
+    self.assertEqual(seen,[True]);self.assertNotIn(seq,self.a._seq_tx_pending)
+AssertionError: Lists differ: [False] != [True]
+
+First differing element 0:
+False
+True
+
+- [False]
++ [True]
+
+======================================================================
+FAIL: test_delivered_package_has_new_identity (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 107, in test_delivered_package_has_new_identity
+    self.assertEqual(manifest['package_version'],20261018)
+AssertionError: 20261017 != 20261018
+
+======================================================================
+FAIL: test_missing_baseline_build_never_completes (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 94, in test_missing_baseline_build_never_completes
+    c=self.controller(baseline_build=False);self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
+AssertionError: 'complete' == 'complete'
+
+======================================================================
+FAIL: test_rollback_same_build_new_boot_never_completes (__main__.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pr19_review2_20261018\test_review2.py", line 92, in test_rollback_same_build_new_boot_never_completes
+    c=self.controller();self.verify(c);self.assertNotEqual(c.flow.phase,'complete')
+AssertionError: 'complete' == 'complete'
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.078s
+
+FAILED (failures=10, errors=2)
+REVIEW2_REGRESSION tests=17 failures=10 errors=2 hardware_IO=0

@@ -455,7 +455,7 @@ class ConsolidatedPanelTests(unittest.TestCase):
         from types import SimpleNamespace
         self.a.ser=SimpleNamespace(is_open=True)
         self.c.flow.package=dict(target=target,version=7,image=ota_image(target,7))
-        self.c.flow.install_baseline=dict(boot=11,imu_boot=21)
+        self.c.flow.install_baseline=dict(boot=11,imu_boot=21,imu_build=6)
         self.c.flow.wait_started=100
         self.c.flow.phase='submitted'
         self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7,f407_compatible=True)
