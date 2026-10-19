@@ -17,6 +17,7 @@ class VehicleSession:
         self.status = None
         self.status_at = 0
         self.status_request_at = None
+        self.status_query_generation = 0
         self.response_received_at = 0
         self.last_tick = self.clock()
         self.lease_until = 0
@@ -32,6 +33,13 @@ class VehicleSession:
         payload = bytes(payload)
         if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
         readonly=payload[0] in READ_SUBS
+        # 查询发起即推进水位；即使满队列/未提交/错误回复，也不能复活切换前的旧状态。
+        # 代次不依赖QPC分辨率：同一时刻发起的两次查询仍有严格先后。
+        status_generation = None
+        if payload == b'\x01':
+            self.status_query_generation += 1
+            status_generation = self.status_query_generation
+            self.status_request_at = self.receipt_clock()
         if not readonly and len(self.jobs)>=12:
             # 控制抢占未完成的只读事务，不取消任何写/升级；遗留回包不再完成新事务。
             for seq,job in list(self.jobs.items()):
@@ -54,7 +62,7 @@ class VehicleSession:
             raise RuntimeError(detail or '命令未进入发送队列')
         # 事务截止时间属于 PC 单调时钟域，不可与下位机启动时间直接相减。
         self.jobs[seq] = (payload, started_at+timeout, callback, started_at,
-                          receipt_start, receipt_start+timeout)
+                          receipt_start, receipt_start+timeout, status_generation)
         return seq
 
     def has(self, sub):
@@ -88,9 +96,8 @@ class VehicleSession:
             self.event('timeout', job[0][0])
             return False
         # 多个状态查询可能交叉：旧请求晚到不能把已确认DEBUG/纪元覆盖回NORMAL。
-        # 按PC请求起点排序，不屏蔽新请求观察到的真实主控重启/时钟回退。
-        if (job[0][0] == 1 and self.status_request_at is not None and
-                job[4] < self.status_request_at):
+        # 按发起代次排序，不屏蔽最新请求观察到的真实主控重启/时钟回退。
+        if job[0][0] == 1 and job[6] != self.status_query_generation:
             del self.jobs[seq]
             self.forget(seq)
             if job[2]: job[2](None, '较旧状态查询已被新查询取代')
@@ -119,7 +126,6 @@ class VehicleSession:
                 self.token = max(self.token, status['token'])
             else:
                 self.token = status['token']
-            self.status_request_at = job[4]
             self.status, self.status_at = status, received_at
             if status['fatal'] or status['motion_flags'] & 2:
                 self.halt('F407 故障/运动锁定', send_stop=True)
@@ -181,6 +187,7 @@ class VehicleSession:
         self.jobs.clear()
         self.status = None
         self.status_request_at = None
+        self.status_query_generation = 0
         self.token = 0
         self.transition = False
         self.cancel_stage()

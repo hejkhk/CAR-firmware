@@ -61,8 +61,8 @@ class SequenceTests(unittest.TestCase):
         self.a._serial_tx_worker(7,port,self.a.serial_tx_queue)
         self.assertNotIn(seq,self.a.__dict__.get("_seq_tx_pending",set()));self.assertFalse(self.a.serial_tx_results.empty())
         self.a.seq=seq;self.assertNotEqual(self.a.send_frame(1,b'y'),seq)
-    def test_stop_purges_queued_work_without_reusing_canceled_id(self):
-        first=self.a.send_frame(1,b'x',('echo',))
+    def test_stop_purges_queued_read_without_reusing_canceled_id(self):
+        first=self.a.send_frame(0x21,b'\1',('device_versions',))
         stop=self.a.send_frame(0x40,b'\3',('vehicle',b'\3'))
         self.assertNotEqual(stop,first);self.assertNotIn(first,self.a.pending)
         self.assertNotIn(first,self.a.__dict__.get("_seq_tx_pending",set()))

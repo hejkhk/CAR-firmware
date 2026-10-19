@@ -17,9 +17,15 @@ def priority(cmd, payload):
     if cmd==0x20 and p and p[0] in (1,4):return 3
     if cmd==0x30 and p:
         if p[0] in (1,5):return 3
-        # 带参数的配置/使能/速度不属于可让路查询。
+        if p[0]==2:return 1  # 旧底盘速度也是控制，不能在STOP后作为配置写继续发送。
+        if p[0]==3 and len(p)==2:return 0 if p[1] in (1,2,3) else 1
+        # 带参数的配置写保序；原始运动/使能独立归控制，停止命令不套100ms过期。
         start=2 if p[0]==4 else 6 if p[0]==6 else None
-        if start is not None and len(p)==start+5 and p[start]==0xc5 and 0x20<=p[start+2]<=0x32:return 3
+        if start is not None and len(p)>=start+5 and p[start]==0xc5:
+            fn=p[start+2]
+            if len(p)==start+5 and 0x20<=fn<=0x32:return 3
+            if fn in (0xFC,0x93) or fn==0xFA and p[start+3]==1:return 0
+            if 0xE0<=fn<=0xF7 or fn in (0x01,0x92,0xFA,0xFB):return 1
     return 2
 
 def frame_priority(frame):
@@ -67,6 +73,18 @@ class TxQueue:
                     frame,at=lane.popleft();return frame,self.clock()-at
     def get(self,block=True,timeout=None):return self.get_timed(block,timeout)[0]
     def get_nowait(self):return self.get(False)
+    def discard_for_stop(self):
+        # 只清旧控制/查询；写入/升级帧及其原入队时间在同一锁内原位保留。
+        with self._cv:
+            removed=[]
+            for i,lane in enumerate(self._lanes):
+                if i==2:continue
+                kept=deque()
+                for row in lane:
+                    if row[0] is None:kept.append(row)
+                    else:removed.append(row[0])
+                self._lanes[i]=kept
+            return removed
     def cancel(self,seq):
         with self._cv:
             found=False

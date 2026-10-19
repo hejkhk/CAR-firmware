@@ -2040,18 +2040,27 @@ class App(tk.Tk):
         # STOP must not sit behind queued motion/debug traffic.
         if cmd == 0x40 and payload == b"\x03" and self.serial_tx_queue is not None:
             self._tx_control_generation=self.__dict__.get('_tx_control_generation',0)+1
-            while True:
-                try:
-                    stale = self.serial_tx_queue.get_nowait()
-                    if stale is not None and len(stale) >= 4:
-                        self.pending.pop(stale[3], None)
-                        self.__dict__.get("_seq_tx_pending", set()).discard(stale[3])
-                        if vehicle:
-                            job = vehicle.session.jobs.pop(stale[3], None)
-                            if job and job[2]:
-                                job[2](None, "STOP 取消尚未发送的请求")
-                except queue.Empty:
-                    break
+            lane=self.serial_tx_queue
+            if isinstance(lane,TxQueue):
+                discarded=lane.discard_for_stop()
+            else:
+                # 兼容离线Queue替身；生产串口始终使用有优先级/锁的TxQueue。
+                discarded=[];kept=[]
+                while True:
+                    try:
+                        frame=lane.get_nowait()
+                        (kept if frame is None or tx_priority(frame[2],frame[6:-2])==2 else discarded).append(frame)
+                    except queue.Empty:break
+                for frame in kept:lane.put_nowait(frame)
+            for stale in discarded:
+                self.pending.pop(stale[3],None)
+                self._pending_since.pop(stale[3],None)
+                self.__dict__.get('_seq_tx_pending',set()).discard(stale[3])
+                if vehicle:
+                    job=vehicle.session.jobs.pop(stale[3],None)
+                    if job and job[2]:
+                        try:job[2](None,'STOP 取消尚未发送的控制/查询')
+                        except Exception as exc:self.last_stop_callback_error=str(exc)
         if not self.ser or not self.ser.is_open or self.serial_tx_queue is None:
             messagebox.showwarning("提示", "请先打开F103 USB-TTL或F407 USB CDC串口")
             return None

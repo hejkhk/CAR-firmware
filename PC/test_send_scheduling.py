@@ -18,7 +18,7 @@ class SendSchedulingTests(unittest.TestCase):
   self.assertIsNone(a.send_frame(1,b'full'))
   seq=a.send_frame(0x40,b'\5'+bytes(4),('vehicle',b'\5'+bytes(4)));self.assertIsNotNone(seq)
   f=a.serial_tx_queue.get_nowait();self.assertEqual((f[2],f[3],f[6]),(0x40,seq,5));self.assertEqual(a.serial_tx_queue.qsize(),112)
- def test_stop_flushes_background_and_writes(self):
+ def test_stop_flushes_background_reads(self):
   a=self.app()
   for i in range(32):a.send_frame(0x20,b'\4'+struct.pack('<Q',i),('f407_time_sync',i))
   seq=a.send_frame(0x40,b'\3',('vehicle',b'\3'));self.assertIsNotNone(seq)

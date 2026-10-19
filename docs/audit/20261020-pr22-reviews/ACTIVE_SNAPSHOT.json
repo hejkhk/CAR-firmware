@@ -1,0 +1,10 @@
+{
+  "source_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_Keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "all_other_source_hashes_match": true,
+  "firmware_version": 2026101903,
+  "all_nine_binary_payloads_unchanged": true,
+  "hardware_IO_this_batch": false
+}
