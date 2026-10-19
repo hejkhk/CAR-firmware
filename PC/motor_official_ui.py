@@ -487,7 +487,12 @@ class MotorOfficialUI:
                 if addr==int(self.slot_addr[i].get(),0):
                     self.slot_online[i].set(f"在线 FW{data[1]}.{data[2]} / RX 0x{can_id:X}")
                     self.ping_generation[i] += 1
-        if not data or data[0]!=1: return
+        if not data or data[0]!=1:
+            if data:
+                self.status_var.set(f'电机{addr}拒绝0x{code:02X}：{result}；不是执行成功')
+                if code in tuple(range(0xE0,0xF8))+(0xFA,):
+                    self.app.vehicle.session.halt(f'电机{addr}拒绝运动/使能：{result}',send_stop=True)
+            return
         # 其他电机的后台回复仍更新各自 Ping 状态，但不能污染当前选中电机的读数/参数。
         if addr != self.address(): return
         # 周期全量巡检不能覆盖用户正在编辑的参数；显式读取才导入一次近期读数。

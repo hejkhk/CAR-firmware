@@ -51,6 +51,10 @@ static volatile uint8_t g_recovery_requested;
 static volatile uint32_t g_recovery_started_ms;
 static volatile uint8_t g_safety_stop_pending;
 static volatile uint8_t g_tx_frame_in_flight;
+/* 手册4.1：完整C5指令之间至少2ms；分片之间不插入该间隔。
+ * 以最后分片TX完成IRQ为起点，而非入队/邮箱提交或毫秒Tick边界。 */
+static volatile uint8_t g_tx_finishes_command,g_command_gap_valid;
+static volatile uint64_t g_command_complete_us;
 
 static const uint8_t g_safety_stop_addresses[4] =
 {
@@ -396,6 +400,12 @@ static void MotorCAN_TryTransmit(void)
         return;
     }
     command = g_tx_queue[g_tx_tail];
+    if (command.offset == 0u && g_command_gap_valid &&
+        VehicleTime_NowUs() - g_command_complete_us < 2000u)
+    {
+        MotorCAN_Unlock(primask);
+        return;
+    }
     remaining = (uint8_t)(command.length - command.offset);
     header.ExtId = command.ext_id;
     header.IDE = CAN_ID_EXT;
@@ -406,10 +416,12 @@ static void MotorCAN_TryTransmit(void)
         chunk = (remaining > 8u) ? 8u : remaining;
         memcpy(payload, &command.data[command.offset], chunk);
         header.DLC = chunk;
+        g_tx_finishes_command = (uint8_t)(chunk == remaining);
         g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
         {
             g_tx_frame_in_flight = 0u;
+            g_tx_finishes_command = 0u;
             ++g_diag.tx_hal_errors;
             g_diag.last_hal_error = HAL_CAN_GetError(g_can);
             MotorCAN_Unlock(primask);
@@ -447,6 +459,8 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_recovery_requested = 0u;
     g_safety_stop_pending = 0u;
     g_tx_frame_in_flight = 0u;
+    g_tx_finishes_command = g_command_gap_valid = 0u;
+    g_command_complete_us = 0u;
     g_can = hcan;
 
     filter.FilterBank = 0u;
@@ -746,16 +760,19 @@ bool MotorCAN_PopRxFrame(MotorCAN_RxFrame_t *frame)
         return false;
     }
     primask = MotorCAN_Lock();
-    if (g_app_rx_tail == g_app_rx_head)
+    while (g_app_rx_tail != g_app_rx_head)
     {
-        MotorCAN_Unlock(primask);
-        return false;
+        *frame = g_app_rx_queue[g_app_rx_tail];
+        g_app_rx_tail = (uint8_t)((g_app_rx_tail + 1u) % MOTOR_CAN_APP_RX_QUEUE_DEPTH);
+        if ((uint32_t)(HAL_GetTick() - frame->received_ms) <= 250u)
+        {
+            MotorCAN_Unlock(primask);
+            return true;
+        }
+        ++g_diag.rx_dropped; /* 过期副本不冒充本次查询回复。 */
     }
-    *frame = g_app_rx_queue[g_app_rx_tail];
-    g_app_rx_tail = (uint8_t)((g_app_rx_tail + 1u) %
-                              MOTOR_CAN_APP_RX_QUEUE_DEPTH);
     MotorCAN_Unlock(primask);
-    return true;
+    return false;
 }
 
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics)
@@ -780,6 +797,12 @@ static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        if (g_tx_finishes_command)
+        {
+            g_command_complete_us = VehicleTime_NowUs();
+            g_command_gap_valid = 1u;
+        }
+        g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_frames_completed;
     }
@@ -804,6 +827,7 @@ void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_abort_count;
     }

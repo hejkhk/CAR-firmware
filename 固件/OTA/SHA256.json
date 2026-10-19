@@ -1,14 +1,14 @@
 {
   "F103_ARM_OTA.bin": {
-    "sha256": "9a587a265a0f22c8f214999f3edde35d85ed20548290692c541a8aa5354b866a",
+    "sha256": "a35040f0dc7a1c754993e044b2333864b1fb3bd22ef265252fc98a04545830ca",
     "size": 19348
   },
   "F103_IMU_OTA.bin": {
-    "sha256": "f5f8a5d4d6d43ee25ad11bc52e66a93e716b2c88d06a610217d5a39297f896e0",
+    "sha256": "99e0671083b3667e751f69906cc433dc4a120587fd557e8a55ae12bab76ecb89",
     "size": 50572
   },
   "F407_OTA.bin": {
-    "sha256": "2c30af4632911cfd26d4a18a30268c51d947f68e38865dd78e71d00cbba7442c",
-    "size": 65240
+    "sha256": "199e85647f36f213137c9d1741c9c0c4e2ddd125a8ee118b179fe07b85c5aef6",
+    "size": 65360
   }
 }

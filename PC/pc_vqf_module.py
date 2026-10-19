@@ -790,6 +790,7 @@ class App(tk.Tk):
         fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
         debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
             s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
+        self.motor_can_push()
         changing=self.vehicle.session.transition
         selector_state='disabled' if changing or self.vehicle.firmware.flow.busy else 'readonly'
         if str(self.mode_selector.cget('state'))!=selector_state:self.mode_selector.configure(state=selector_state)
@@ -3732,10 +3733,27 @@ class App(tk.Tk):
             self.motor_last_status_request = time.monotonic()
         return seq
 
+    def motor_can_push(self):
+        """DEBUG全量推送是唯一CAN分片源；旧FIFO不能与推送交叉组包。"""
+        vehicle=self.__dict__.get('vehicle')
+        status=vehicle.session.status if vehicle is not None else None
+        push=bool(isinstance(status,dict) and status.get('mode')==1 and status.get('caps',0)&0x100)
+        previous=self.__dict__.get('_motor_can_push_source')
+        if previous!=push:
+            # 源切换只清半包；不修改运动租约，也不伪造驱动器确认。
+            self.__dict__.get('motor_rx_streams',{}).clear()
+            self._motor_can_push_source=push
+        return push
+
     def motor_request_rx(self, silent=False):
         if not self.ser or not self.ser.is_open:
             if not silent:
                 messagebox.showwarning("提示", "请先连接F407的USB CDC串口")
+            return None
+        if App.motor_can_push(self):
+            # CMD30/05会取出另一个FIFO里的旧副本；推送期间不发、不续排。
+            if self.motor_rx_seq is not None:self.cancel_pending(self.motor_rx_seq)
+            self.motor_rx_pending=False;self.motor_rx_seq=None
             return None
         if self.motor_rx_pending:
             return None
@@ -3981,7 +3999,10 @@ class App(tk.Tk):
                 return
             function = stream[2]
             response_data_length = MOTOR_RESPONSE_DATA_LENGTHS.get(function)
-            expected = (response_data_length + 5
+            # 所有功能的拒绝帧都是C5/地址/功能/E1..E6/校验/5C六字节，
+            # 不能按FA成功帧7字节或长参数成功帧长度继续等，吞掉后续回复。
+            error_reply=len(stream)>=4 and 0xE1<=stream[3]<=0xE6
+            expected = 6 if error_reply else (response_data_length + 5
                         if response_data_length is not None else None)
             if expected is None:
                 ends = [i for i in range(4, len(stream)) if stream[i] == 0x5C]
@@ -4021,6 +4042,9 @@ class App(tk.Tk):
         if sub == MOTOR_SUB_RX_POP and len(p) == 20:
             self.motor_rx_pending = False
             self.motor_rx_seq = None
+            # 已写入的旧POP仍可能回包：消费其事务但不让旧副本污染实时组包器。
+            if App.motor_can_push(self):return
+            if status == 10:self.__dict__.get('motor_rx_streams',{}).clear()
             if status == 0 and p[3] and p[2] <= 8:
                 ext_id, tick = struct.unpack_from("<II", p, 4)
                 data = p[12:12 + p[2]]
