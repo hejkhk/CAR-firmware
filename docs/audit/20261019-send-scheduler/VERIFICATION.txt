@@ -1,0 +1,212 @@
+SEND SCHEDULER TRANSACTION / 2026-10-19 Asia/Shanghai
+Branch: codex/pc-mode-refresh-20261019; continue PR22, not merged.
+Base: e19668b75db5f771a3e7300f8a3042fb63cead93
+Changed branch/fields: TxQueue stop/control/write/read lanes0/1/2/3; total128/read32/ordinary112/control16 reserved; automatic readsSEQ0..223. VehicleSession read preemption and ReadDeferred keep control lease; STOP transaction slot13. Short writes continue tail only under total deadline; >100ms queued control canceled; STOP generation cancels selected-but-unwritten control; stale generation cannot affect reused SEQ. F407 CMD40/13 MotorCAN_YieldQueries stable in-place pure-read compaction; Gateway AppReplies budget4; USB TX first and >=2 free slots before RX parsing. Package2026101902, existing cap0x7FF retained;103-2 motion lock retained.
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\DIFF_FILE.zip
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\ROLLBACK.sh
+50 changed/added payload files;46 original SHA256;4 added. MODIFIED_FILE.json has before/after hashes. Active copies equal candidate; source snapshot differs only in user local Keil config, which remains unchanged/unstaged SHA256 cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344. Strict release verification ran on committed-config candidate, not customized active root.
+Binary patches and literal Keil logs archived/reopened byte-for-byte; ZIPs avoid altering raw line endings/trailing spaces or weakening whitespace checks. Git2.54.0.windows.1; whitespace options blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol; compare base e19668b to current staged payload.
+No current-batch flash/OTA/SWD writes. Actual connected F407 remains2026101802/cap0x3FF. PC is new, MCU is old; no claim new F407 control scheduling passed hardware acceptance. Explicit user allowed repeated10rpm/stop for previously targeted motor1 only; other motors no enable/nonzero commands (master STOP can request four stops). Independent Link tests are NOT actual GUI scheduling tests. Detailed physical pass/fail evidence in LIVE_EVIDENCE.zip. COM8 released, NORMAL/lease0/fatal0, motor1 FA01/2F=1/29=0 confirmed.
+
+STAGE BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\baseline baseline
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"flags": {"control_admitted_under_read_load": false, "control_first": false, "control_preempts_read_transactions": false, "read_leaves_reserved_ids": false, "read_throttle_keeps_motion_lease": false, "short_write_completes_exact_frame": false}, "physical_IO": 0, "stage": "baseline"}
+
+STAGE MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate modified
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"flags": {"control_admitted_under_read_load": true, "control_first": true, "control_preempts_read_transactions": true, "read_leaves_reserved_ids": true, "read_throttle_keeps_motion_lease": true, "short_write_completes_exact_frame": true}, "physical_IO": 0, "stage": "modified"}
+
+STAGE ROLLBACK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\rollback_copy rollback
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"flags": {"control_admitted_under_read_load": false, "control_first": false, "control_preempts_read_transactions": false, "read_leaves_reserved_ids": false, "read_throttle_keeps_motion_lease": false, "short_write_completes_exact_frame": false}, "physical_IO": 0, "stage": "rollback"}
+
+STAGE ROLLBACK_SCRIPT
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+SEND_SCHEDULER_ROLLBACK_PASS restored=46 removed=4 active_tree_untouched=1
+
+STAGE ACTIVE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=65240 chunks=340 requests=342 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..............................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 446 tests in 20.920s
+
+OK
+
+STAGE ACTIVE_CORE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -OO -X utf8 -m unittest discover -s PC -p test_send_scheduling.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 0.324s
+
+OK
+
+STAGE WEB_HANDOFF
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261011-web-handoff\check_handoff.py --root C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 38, "local_links": 21, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STAGE RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026101902 APP_BYTES 65240 VECTOR 0x20012a40 0x8020329 HEX PASS
+F103_IMU VERSION 2026101902 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101902 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE REJECT_ACTIVE_ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\ROLLBACK.sh C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\rollback.py", line 38, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-send-scheduler\rollback.py", line 15, in main
+    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')
+RuntimeError: marked validation_runs child required
+
+STAGE WHITESPACE
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE FULL_REBUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate\F407Project\Bootloader\build_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3420 APP_BYTES 65240 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026101902 APP_BYTES 65240 VECTOR 0x20012a40 0x8020329 HEX PASS
+F103_IMU VERSION 2026101902 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101902 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026101902 OTA=3 STLink=6
+
+STAGE REGRESSION
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\regression_ship
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 21 FAILURES 0
+
+STAGE baseline
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe_models.py baseline acks
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\baseline
+EXIT: 1
+LITERAL OUTPUT:
+acks ASSERTIONS 1 RESULT 83 RETURNED True
+DRIVE_PROFILE_ARM suites=1 failures=1 physical_board_IO=0
+
+STAGE baseline
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe_models.py baseline usb
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\baseline
+EXIT: 1
+LITERAL OUTPUT:
+usb ASSERTIONS 8 RESULT 44 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=1 failures=1 physical_board_IO=0
+
+STAGE candidate
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe_models.py candidate acks
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+acks ASSERTIONS 3 RESULT 0 RETURNED True
+DRIVE_PROFILE_ARM suites=1 failures=0 physical_board_IO=0
+
+STAGE candidate
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\probe_models.py candidate usb
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\send_scheduler_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+usb ASSERTIONS 14 RESULT 0 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=1 failures=0 physical_board_IO=0
+
+BASELINE/ROLLBACK behavior restored: all six pressure/short-write flags false as expected;425 original Python tests pass before and after rollback. Modified446 tests pass;21 new scheduling tests also pass under -OO. Original+modified ARM checks reveal actual production ACK/USB branch failures then success. ROLLBACK.sh restored46 originals and removed4 added files on separate marked fixture; source active50 remain modified. Rejecting the active root is expected exit1, not a restoration failure.
+Initial candidate iterations and nonpassing trials are not evidence of shipping pass: missing Unicorn path corrected; an intermediate release1901 versus expected1902 failed before rebuilding real package; worker clock mock and precise100ms boundary test fixed; queued-age/STOP-generation races added before SHIP build/regression. BUILD_SHIP/REGRESSION_SHIP/FINAL_AUDIT authoritative, not intermediate444-test logs.
+
+PHYSICAL READ-ONLY:
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 validation_runs\send_scheduler_20261019\live_readonly.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407; COM8; old MCU2026101802; mode/version/time read whitelist, no CAN/motion/Flash/mode changes.
+EXIT:0
+LITERAL OUTPUT:
+{"read_only": true, "no_CAN_or_motion_or_mode_or_Flash_commands": true, "connected": true, "elapsed": 20.264017799985595, "samples": 631, "ui_gap_ms_max": 494.2923999624327, "ui_gap_ms_p95": 31.988800037652254, "known_modes": [0], "mode_transitions": 0, "fresh_samples": 630, "queries": 88, "blocked": [], "messages": [], "raw_history_rows": 601, "raw_display_drops": 0}
+Maximum includes connection startup, not claimed bounded250ms. Separate NORMAL transport query test made10 CAN-read-only raw commands plus10 diagnostics:10 gateway ACKs,10 diagnostics, USB drop/CRC/length/resync all0. Its initial output label incorrectly said no CAN; evidence JSON corrects to CAN_read_queries_only and no_motion_mode_Flash_commands, actual requests preserved.
+
+PHYSICAL FULL GUI on old MCU:
+COMMAND: same Python -X utf8 validation_runs\send_scheduler_20261019\live_motor.py LIVE_MOTOR_OLD; recheck and isolated variants retained.
+INPUT: COM8; old MCU2026101802; motor1-only whitelist; DEBUG preparation then explicit10rpm planned.
+EXIT:1
+LITERAL FAILURE: TimeoutError('test condition timed out')
+RESULT: initial read/disable reply missing; no enable/nonzero speed in these GUI attempts. First logging cleanup bytes serialization failed, corrected in diagnostic harness only. Independent raw disable confirmed c5 01 fa 01 01 c2 5c / c5 01 2f 01 01 f7 5c / c5 01 29 01 00 00 f0 5c. Neither quiet telemetry nor temporary no-reconfigure ablation eliminated GUI timeout; not merged as fixes. New F407 hardware validation awaits user installation confirmation.
+
+PHYSICAL LINK MULTI-ROUND harness failures:
+Mode-precondition version exited1 before movement, then restored NORMAL. Three-round historical Link reached its seq<240 assertion in round3, its cleanup also hit the same limit; failure is in test harness, not silently counted pass. Following independent disable_old.py exited0, verified motor1 disabled/0rpm and NORMAL. Corrected clean sessions below avoid crossing ID limit and preserve350ms/epoch checks; no whole-command auto retry.
+
+PHYSICAL MOTOR1 final three successful isolated rounds:
+ENV PYTHONPATH=C:\Users\Administrator\Desktop\407\validation_runs\motor1_10rpm_20261019
+COMMAND (each separately): C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 validation_runs\send_scheduler_20261019\link_round.py 1 (then2, then3, 350ms between closed sessions)
+INPUT/CWD: C:\Users\Administrator\Desktop\407; COM8; DEBUG; background telemetry paused; DIR0; accel100; only motor1 F1=10.0rpm; nominal1.5s each.
+EXIT:0 /0 /0
+LITERAL WRAPPER OUTPUT:
+MOTOR1_10RPM_ROUND_1_EXIT_0
+MOTOR1_10RPM_ROUND_2_EXIT_0
+MOTOR1_10RPM_ROUND_3_EXIT_0
+ACTUAL duration1.50852869998198/1.5119713000021875/1.509732999955304s; F1 driver ACK latency31.229599961079657/30.90479993261397/30.870899907313287ms (host pipeline observation, not motor internal sampling latency). All final rounds returned FA01 c5 01 fa 01 01 c2 5c, enabled c5 01 2f 01 01 f7 5c, rpm c5 01 29 01 00 00 f0 5c; final NORMAL mode0,lease0,fatal0. Integer rpm samples3..18, mean10.67/11.22/10.67; NOT exact steady-speed acceptance. Precise per-step output, raw TX/RX and errors retained in LIVE_EVIDENCE.zip; no new firmware flashed.

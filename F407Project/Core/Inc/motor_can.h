@@ -48,6 +48,7 @@ typedef struct
     uint32_t restart_count;
     uint32_t safety_stop_count;
     uint32_t last_hal_error;
+    uint32_t tx_queries_yielded; /* 尚未发送的只读查询为控制让路 */
     uint16_t tx_queue_used;
     uint16_t tx_queue_peak;
     uint8_t initialized;
@@ -92,6 +93,7 @@ MotorCAN_Result_t MotorCAN_QueueRawCommandOnId(const uint8_t *command,
                                                uint32_t ext_id);
 
 uint16_t MotorCAN_GetQueueFree(void);
+uint16_t MotorCAN_YieldQueries(void);
 bool MotorCAN_GetLastRxFrame(MotorCAN_RxFrame_t *frame);
 bool MotorCAN_PopRxFrame(MotorCAN_RxFrame_t *frame);
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics);

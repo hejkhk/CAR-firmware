@@ -69,7 +69,7 @@ static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            2026101901u
+#define F407_BUILD_ID            2026101902u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
@@ -1932,8 +1932,11 @@ void F103Link_Process(void)
     } else ota_was_active=1;
     service_motor_watchdog();
 
+    /* 先服务已排队ACK；回复背压时暂停USB解包，字节留在有界ring中，不执行后丢ACK。
+     * 每次仍最多512B；UART/PPS和更高优先级MotorControl不被这个背压阻塞。 */
+    service_usb_tx();
     budget = 512u;
-    while (budget-- && ring_pop(&g_usb_rx_tail, &g_usb_rx_head, g_usb_rx_ring, &byte))
+    while (budget-- && F103Link_UsbFree()>=2u && ring_pop(&g_usb_rx_tail, &g_usb_rx_head, g_usb_rx_ring, &byte))
         parser_feed(&g_usb_parser, byte, 0u);
     budget = 512u;
     while (budget-- && !OtaNode_Owns(1) && ring_pop(&g_uart_rx_tail, &g_uart_rx_head, g_uart_rx_ring, &byte))

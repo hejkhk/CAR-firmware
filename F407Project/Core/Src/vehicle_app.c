@@ -225,7 +225,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101901);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101902);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
@@ -276,7 +276,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
    {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);
     /* 不把一次按键挂在拥堵CAN后面等几秒；未就绪立即返回，绝不延后重试。 */
     if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}
-    if(MotorCAN_GetQueueFree()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
+    if(MotorCAN_YieldQueries()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
    taskENTER_CRITICAL();
    /* USB复位/监督STOP可能发生在上面CAN检查期间；提交前必须再看撤权标记。 */
    if(stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
@@ -375,7 +375,12 @@ void VehicleApp_GatewayTick(void) {
  ArmLink_SetDebug(mode==APP_DEBUG && (telemetry_mask&2) && telemetry_period);
  F103Link_SetDebugStream(mode==APP_DEBUG && (telemetry_mask&1) && telemetry_period);
  /* Responses outrank replaceable telemetry. Keep queue slots for command ACKs. */
- if(xQueuePeek(replies,&r,0)==pdPASS&&F103Link_QueueUsb(0xC0,r.seq,r.p,r.n)) (void)xQueueReceive(replies,&r,0);
+ {unsigned budget=4;
+  while(budget--&&F103Link_UsbFree()&&xQueuePeek(replies,&r,0)==pdPASS) {
+   if(!F103Link_QueueUsb(0xC0,r.seq,r.p,r.n))break;
+   (void)xQueueReceive(replies,&r,0);
+  }
+ }
  /* Motor records carry independent timestamps; drain with a bounded budget.
     Never stall the ARM task behind the USB consumer. */
  if(telemetry_period&&(telemetry_mask&2)){

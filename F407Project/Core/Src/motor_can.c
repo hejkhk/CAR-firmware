@@ -75,6 +75,25 @@ static void MotorCAN_Unlock(uint32_t primask)
     }
 }
 
+/* 控制只让尚未开始的只读查询让路；绝不丢参数写入、运动帧或长命令后半片。
+ * 环形队列原位稳定压缩，不在MotorControl栈上放32条临时大数组。 */
+uint16_t MotorCAN_YieldQueries(void)
+{
+    uint32_t key=MotorCAN_Lock();
+    uint16_t i,kept=0,used=g_tx_count;
+    for(i=0;i<used;i++) {
+        uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
+        MotorTxCommand_t *item=&g_tx_queue[src];
+        if(item->offset==0u&&item->length==5u&&item->data[0]==0xC5u&&item->data[2]>=0x20u&&item->data[2]<=0x32u) {
+            ++g_diag.tx_queries_yielded;continue;
+        }
+        if(kept!=i)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=*item;
+        kept++;
+    }
+    g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);
+    MotorCAN_Unlock(key);return (uint16_t)(MOTOR_CAN_TX_QUEUE_DEPTH-kept);
+}
+
 static uint8_t MotorCAN_Checksum(const uint8_t *data, uint8_t length)
 {
     uint8_t sum = 0u;

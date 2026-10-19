@@ -1,3 +1,4 @@
+from tx_scheduler import ReadDeferred
 """普通轮四轮差速驾驶；不打开第二个串口，不猜实际电机安装方向。"""
 import math
 import struct
@@ -264,6 +265,8 @@ class DriveUI:
                 if time.monotonic()>=self.next_status and not self.vehicle.session.has(0x15):
                     self.next_status=time.monotonic()+(.1 if self.probing or not self.policy_ready_at else .5)
                     self.vehicle.session.request(b'\x15',self.status_response)
+        except ReadDeferred:
+            pass  # 状态轮询背压不应撤销正在按住的方向。
         except (ValueError,RuntimeError,OSError) as exc:
             if self.active:self.action(self.stop)
             self.feedback.set(str(exc))

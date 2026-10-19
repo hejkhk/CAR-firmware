@@ -64,6 +64,22 @@ int main(void){
   g_tx_count=21;CHECK(MotorCAN_StartSpeedTargets(t,4)==MOTOR_CAN_QUEUE_FULL&&g_tx_count==21);g_tx_count=0;
   {uint8_t b[2][64]={{0}},n[2]={5,65};CHECK(MotorCAN_QueueBatch(b,n,2)==MOTOR_CAN_INVALID_ARGUMENT&&g_tx_count==0);}
  }
+ /* 满队列诊断读让路：环绕压缩、参数写保序、已开始长命令保留。 */
+ {unsigned i;MotorCAN_SpeedTarget_t t[4];
+  g_tx_count=32;g_tx_tail=27;g_tx_head=27;
+  for(i=0;i<32;i++) {
+   MotorTxCommand_t *x=&g_tx_queue[(27+i)%32];memset(x,0,sizeof(*x));x->length=5;x->data[0]=0xc5;x->data[1]=(uint8_t)i;x->data[2]=0x20;
+   if(i%8==0){x->length=6;x->data[2]=0xfa;}
+  }
+  CHECK(MotorCAN_YieldQueries()==28);CHECK(g_tx_count==4);CHECK(g_diag.tx_queries_yielded==28);
+  for(i=0;i<4;i++){CHECK(g_tx_queue[(g_tx_tail+i)%32].data[1]==i*8);t[i].address=(uint8_t)(i+1);t[i].direction=0;t[i].acceleration=100;t[i].rpm=10;}
+  CHECK(!MotorCAN_StartSpeedTargets(t,4));CHECK(g_tx_count==16);
+  CHECK(g_tx_queue[(g_tx_tail+4)%32].data[2]==0xf1);CHECK(g_tx_queue[(g_tx_tail+8)%32].data[2]==0xfa);
+  g_tx_count=2;g_tx_tail=31;g_tx_head=1;memset(&g_tx_queue[31],0,sizeof(g_tx_queue[31]));memset(&g_tx_queue[0],0,sizeof(g_tx_queue[0]));
+  g_tx_queue[31].length=11;g_tx_queue[31].offset=8;g_tx_queue[31].data[2]=0xf1;
+  g_tx_queue[0].length=5;g_tx_queue[0].data[0]=0xc5;g_tx_queue[0].data[2]=0x31;
+  CHECK(MotorCAN_YieldQueries()==31);CHECK(g_tx_count==1&&g_tx_queue[31].offset==8&&g_tx_head==0);
+ }
  return 0;
 }
 HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef *h,uint32_t n){(void)h;(void)n;return HAL_OK;}

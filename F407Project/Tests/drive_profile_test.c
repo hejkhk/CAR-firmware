@@ -47,6 +47,7 @@ MotorCAN_Result_t Chassis_SetWheelRPM(const float *p,uint8_t a){(void)a;speed_ca
 MotorCAN_Result_t Chassis_StartWheelRPM(const float *p,uint8_t a){start_calls++;if(fail_start)return MOTOR_CAN_QUEUE_FULL;return Chassis_SetWheelRPM(p,a);}
 MotorCAN_Result_t Chassis_SetDifferentialRPM(float l,float r,uint8_t a){(void)l;(void)r;(void)a;return MOTOR_CAN_OK;}
 void MotorCAN_Process(void){}
+uint16_t MotorCAN_YieldQueries(void){return MotorCAN_GetQueueFree();}
 uint16_t MotorCAN_GetQueueFree(void){if(stop_during_check){stop_during_check=0;VehicleApp_Stop();}return queue_free;}
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){memset(p,0,sizeof(*p));p->initialized=p->listening=1;}
 MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *p,uint8_t n){if(raw_count<64){memcpy(raw[raw_count],p,n);raw_size[raw_count]=n;raw_count++;}return MOTOR_CAN_OK;}

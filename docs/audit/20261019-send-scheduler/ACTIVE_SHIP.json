@@ -1,0 +1,10 @@
+{
+  "files": 50,
+  "added": 4,
+  "version": 2026101902,
+  "source_diff": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_Keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "physical_IO": 0
+}

@@ -1,3 +1,4 @@
+from tx_scheduler import ReadDeferred
 """Vehicle GUI using App's existing serial queue; never opens another COM port."""
 from collections import deque
 import json
@@ -90,8 +91,8 @@ class TelemetryInbox:
 class VehicleUI:
     def __init__(self, app, notebook):
         self.app = app
-        self.session = VehicleSession(app.send_frame, lambda seq: app.pending.pop(seq,None), self.event)
-        self.versions = DeviceVersions(app.send_frame, lambda seq: app.pending.pop(seq, None))
+        self.session = VehicleSession(app.send_frame, lambda seq: app.cancel_pending(seq), self.event)
+        self.versions = DeviceVersions(app.send_frame, lambda seq: app.cancel_pending(seq))
         self.version_text = tk.StringVar(value=self.versions.text())
         self.inbox = TelemetryInbox()
         self.online = False
@@ -640,6 +641,8 @@ class VehicleUI:
                     text+='机械臂电机缓存项数：'+str(sum(k[0]==6 for k in self.snapshots))+'；明细见六轴机械臂页。\n'
                     self.put(self.telemetry_text,text)
                     self.put(self.arm_data,'\n'.join(arm_lines))
+        except ReadDeferred:
+            pass  # 只读轮询让路，不撤销仍正常的控制租约。
         except Exception as exc:
             self.session.halt(str(exc),send_stop=True)
             self.result.set(f'整车处理错误：{exc}')
