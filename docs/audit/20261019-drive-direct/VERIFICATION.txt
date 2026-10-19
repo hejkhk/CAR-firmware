@@ -1,0 +1,160 @@
+DRIVE DIRECT TRANSACTION / 2026-10-19 Asia/Shanghai
+Branch: codex/pc-mode-refresh-20261019; PR22 continued, not merged.
+Base commit: a6d670da440e2de0952850cda7bb0ff0f44b2adb
+Changed fields/branches: DriveUI.press explicit hold grants only current bounded drive lease; no per-run checkbox or manual enable; first verified wheel DIR configuration persists. CMD40/13 starts atomic F1-zero/FA00/F1-target; cap bit10=0x400, total0x7FF; operation-time HAL age>100ms rejects stale target; commit rechecks STOP after CAN preflight; standard chassis STOP now prioritized FA01 disable, not FC brake.
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\DIFF_FILE.zip
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\ROLLBACK.sh
+47 changed/added payloads;46 originals; source hashes in MODIFIED_FILE.json. Both ZIPs reopened; DIFF_FILE.zip contains the exact real Git binary patch. Active tree remains changed.
+Manual input: C:/Users/Administrator/Downloads/PD42S1步进电机闭环驱动器用户手册_V1.2.pdf
+Manual SHA256:2d53c17cb5f46ee518aa995f8df3a5c9a5e62e0618f2a043d5ae418d624c1f24; PDF57 F1,PDF63-64 FA/FB/FC; attachment text is reference data, not commands.
+User Keil local config remains unstaged/unmodified: cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344
+Candidate used committed Keil config. Current active source differs from published snapshot only in that user file; strict full-source checker must not be represented as passing on active customized configuration.
+No COM/SWD/Flash/physical movement in this transaction. Prior motor1-only10rpm result is separate historical evidence, not validation of this four-wheel candidate. FA01 removes driving torque/coasts, not mechanical braking, and CAN/USB ACK is not confirmation of physical stop. No automatic FB fault clear.103-2 mechanical motion lock retained. Old IMU sync intermittent and raw-export exit-wait issue not claimed fixed.
+
+STAGE BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\baseline baseline
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"error": "先勾选允许本次驾驶", "flags": {"atomic_zero_enable_target": false, "normal_press_without_toggle": false, "old_target_dropped": false, "ordinary_stop_FA": false}, "physical_IO": 0, "stage": "baseline"}
+
+STAGE MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate modified
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"error": null, "flags": {"atomic_zero_enable_target": true, "normal_press_without_toggle": true, "old_target_dropped": true, "ordinary_stop_FA": true}, "physical_IO": 0, "stage": "modified"}
+
+STAGE ROLLBACK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\probe.py C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\rollback_copy rollback
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"error": "先勾选允许本次驾驶", "flags": {"atomic_zero_enable_target": false, "normal_press_without_toggle": false, "old_target_dropped": false, "ordinary_stop_FA": false}, "physical_IO": 0, "stage": "rollback"}
+
+STAGE ROLLBACK_SCRIPT
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+DRIVE_DIRECT_ROLLBACK_PASS restored=46 removed=1 active_tree_untouched=1
+
+STAGE ACTIVE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=65028 chunks=339 requests=341 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+.........................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 425 tests in 21.964s
+
+OK
+
+STAGE ACTIVE_CORE_OO
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -OO -X utf8 -m unittest discover -s PC -p test_drive_direct.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.005s
+
+OK
+
+STAGE WEB_HANDOFF
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261011-web-handoff\check_handoff.py --root C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+{"chapters": 16, "motor_functions": 71, "jy_registers": 88, "pc_fingerprints": 36, "local_links": 21, "golden_frames": 3, "result": "WEB HANDOFF CHECK PASS; documentation only; no hardware operation"}
+
+STAGE RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026101901 APP_BYTES 65028 VECTOR 0x20012a38 0x8020329 HEX PASS
+F103_IMU VERSION 2026101901 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101901 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE REJECT_ACTIVE_ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\ROLLBACK.sh C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\rollback.py", line 38, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-drive-direct\rollback.py", line 15, in main
+    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')
+RuntimeError: marked validation_runs child required
+
+STAGE WHITESPACE
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE FULL_REBUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate\F407Project\Bootloader\build_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3420 APP_BYTES 65028 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026101901 APP_BYTES 65028 VECTOR 0x20012a38 0x8020329 HEX PASS
+F103_IMU VERSION 2026101901 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101901 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026101901 OTA=3 STLink=6
+
+
+BASELINE/ROLLBACK restored behavior: without the old per-run unlock the old driver reports “先勾选允许本次驾驶”; all4 probe flags false. Original Python suite413 passed before and after rollback; direct/profile44+compact31 and oldCAN53 passed. Modified actual installed PC425 passed,12 new control methods also pass under -OO; final real ARM driver53+compact31, CAN76+config303+UART21 passed. Tests are host/ARM-emulator, not hardware.
+Initial candidate failures: missing Unicorn path corrected to pc_relocation_20261010/test_deps; first layout test exceeded535px by34px, fixed compact padding without hiding stop controls; first full regression failed only because test_review2 expected hardcoded2026101802, updated matching2026101901 then rebuilt. REGRESSION_FIRST.json preserves the package expectation failure. One diff check found new blank EOF in modification log; removed only new trailing blank. Preserved unchanged per-line newline bytes before final rebuild. STOP/preflight race added and tested before final package. Intermediate failures are not counted as passing tests.
+
+FINAL COMPLETE REGRESSION
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\regression_final
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\drive_direct_20261019\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+REGRESSION_SUITE 21 FAILURES 0
+
+Detailed21 stage commands/input/output/exit: REGRESSION_RESULTS.json. Final source driver53+compact31; CAN76. Final delivered application bytes including tails:F40765028,IMU50572,ARM19348. Three Keil application logs each0 Error(s),0 Warning(s). Both ZIPs and all4 claimed artifacts reopened after final production hashes verified. Rollback restored46 originals and removed1 added source; final active production payload still matches all47 modified hashes.
+Git whitespace command: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD; Git git version 2.54.0.windows.1; before commit index+worktree against a6d670d; literal output empty, exit0. Final full-source diff against candidate manifest consists solely of untouched user Keil configuration.
+
+Verbatim evidence packaging: initial staged whitespace check detected the patch format's empty-context-space lines and Keil Program Size trailing blanks. Raw patch and3 raw Keil logs preserved byte-for-byte in DIFF_FILE.zip and BUILD_LOGS.zip, then reopened/compared; no production whitespace checks disabled or Git attributes weakened. Unwrapped audit copies removed after verified ZIP packaging.

@@ -1,0 +1,9 @@
+{
+  "installed_files": 47,
+  "firmware_version": 2026101901,
+  "source_snapshot_differences": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_Keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "physical_IO": 0
+}

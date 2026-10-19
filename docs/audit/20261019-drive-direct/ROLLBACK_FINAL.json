@@ -1,0 +1,6 @@
+{
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261019-drive-direct\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\rollback_copy",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\rollback_copy",
+  "exit": 0,
+  "output": "DRIVE_DIRECT_ROLLBACK_PASS restored=46 removed=1 active_tree_untouched=1\n"
+}

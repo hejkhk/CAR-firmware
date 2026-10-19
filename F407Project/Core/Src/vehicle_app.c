@@ -25,6 +25,8 @@ static uint32_t last_control_ms;
 static uint8_t geometry_valid,velocity_active,enable_requested;
 static float wheel_radius,track_width,gear_ratio=8,max_rpm=600;
 static float target_left,target_right,wheel_target[4];
+static uint32_t drive_received_ms;
+static uint8_t drive_start_pending;
 static uint8_t wheel_control,velocity_dirty,clear_requested,echo_dirty=1;
 static volatile uint8_t ping_active;
 static uint8_t ping_node,ping_phase,scan_node,scan_fn=0x20u,scan_fast,scan_fast_node;
@@ -68,7 +70,7 @@ uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n) {
 /* 高优先级任务/中断只撤销授权并置停止标记，实际总线停止操作交给各业务任务执行。 */
 void VehicleApp_Stop(void) {
  /* No HAL work here: callable from a high-priority supervisor or USB ISR. */
- stop_latch=1;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();
+ stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
 void VehicleApp_Fatal(uint32_t reason) {
@@ -146,7 +148,7 @@ static void motor_step(uint32_t now) {
      if(ok){ping_next=now+60u;if(++ping_phase==3u){ping_phase=0;if(++ping_node==4u){ping_active=0;echo_dirty=1;}}}
     }
    }
-   if(mode==APP_DEBUG&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
+   if(mode==APP_DEBUG&&!velocity_dirty&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
     /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
     uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
     if(drive_native(address,fn,0,0)) {
@@ -159,12 +161,20 @@ static void motor_step(uint32_t now) {
    /* 排队失败必须撤销租约，不能回ACK后默默丢弃使能/失能。 */
    if(enable_requested&&!echo_dirty&&!ping_active) { if(Chassis_Enable(enable_requested==1)!=MOTOR_CAN_OK)VehicleApp_Stop();else enable_requested=0; }
    if(velocity_active&&!echo_dirty&&!ping_active&&now-last_control_ms>=10) {
-    float l,r,w[4];uint8_t direct,dirty;
-    taskENTER_CRITICAL();l=target_left;r=target_right;direct=wheel_control;dirty=velocity_dirty;
-    memcpy(w,wheel_target,sizeof(w));velocity_dirty=0;taskEXIT_CRITICAL();
-    /* 新四轮接口只在目标变化时发一组；不再每10ms重复四条相同速度。 */
-    if((!direct||dirty)&&((direct?Chassis_SetWheelRPM(w,100):Chassis_SetDifferentialRPM(l,r,100))!=MOTOR_CAN_OK))VehicleApp_Stop();
-    if(direct&&lease_active)F103Link_SetVehicleMotion(0.01f,0,150);
+    MotorCAN_Result_t sent=MOTOR_CAN_OK;
+    /* 短临界区把最后撤权检查与整批入队绑定；STOP不能夹在检查和入队之间。
+     * 100ms以上的旧按键目标直接丢弃，不在任务恢复后突然启动。 */
+    taskENTER_CRITICAL();
+    if(!stop_latch&&lease_active&&velocity_active) {
+     if(wheel_control&&velocity_dirty) {
+      if((uint32_t)(HAL_GetTick()-drive_received_ms)>100u)sent=MOTOR_CAN_QUEUE_FULL;
+      else sent=drive_start_pending?Chassis_StartWheelRPM(wheel_target,100):Chassis_SetWheelRPM(wheel_target,100);
+      velocity_dirty=0;drive_start_pending=0;
+     } else if(!wheel_control)sent=Chassis_SetDifferentialRPM(target_left,target_right,100);
+    }
+    taskEXIT_CRITICAL();
+    if(sent!=MOTOR_CAN_OK)VehicleApp_Stop();
+    if(wheel_control&&lease_active)F103Link_SetVehicleMotion(0.01f,0,150);
     last_control_ms=now;
    }
   }
@@ -215,14 +225,14 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101802);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101901);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x000003FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x000007FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
@@ -263,7 +273,18 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0)break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||stop_latch||ping_active||echo_dirty||enable_requested||clear_requested){result=APP_LOCKED;break;}
   for(i=0;i<4;i++){q[i]=VW_F32(p+9+i*4);if(!(q[i]>=-6000.0f&&q[i]<=6000.0f))break;}if(i!=4)break;
-  taskENTER_CRITICAL();memcpy(wheel_target,q,4*sizeof(float));wheel_control=1;velocity_active=1;velocity_dirty=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
+   {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);
+    /* 不把一次按键挂在拥堵CAN后面等几秒；未就绪立即返回，绝不延后重试。 */
+    if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}
+    if(MotorCAN_GetQueueFree()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
+   taskENTER_CRITICAL();
+   /* USB复位/监督STOP可能发生在上面CAN检查期间；提交前必须再看撤权标记。 */
+   if(stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
+    taskEXIT_CRITICAL();result=APP_LOCKED;break;
+   }
+   if(!velocity_active||!wheel_control)drive_start_pending=1;
+   memcpy(wheel_target,q,4*sizeof(float));wheel_control=1;velocity_active=1;velocity_dirty=1;
+   drive_received_ms=HAL_GetTick();last_token=token;refresh_lease();taskEXIT_CRITICAL();
   F103Link_SetVehicleMotion(0.01f,0,150);result=APP_OK;break;
  case 0x14: /* 仅停止时执行有界探测；NORMAL最后自动恢复回响关闭。 */
   if(n!=1)break;if(lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit){result=APP_BUSY;break;}

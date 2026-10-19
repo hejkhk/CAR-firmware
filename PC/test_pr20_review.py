@@ -23,11 +23,11 @@ class LeaseTests(unittest.TestCase):
     return None
    return len(self.sent)
   session=VehicleSession(send,lambda s:None,lambda *x:None,clock)
-  session.status=dict(mode=0,caps=0x3ff,epoch=7,fatal=0,motion_flags=0,token=0)
+  session.status=dict(mode=0,caps=0x7ff,epoch=7,fatal=0,motion_flags=0,token=0)
   session.status_at=10
   vehicle=SimpleNamespace(session=session,unlocked=Var(True),firmware=SimpleNamespace(flow=SimpleNamespace(busy=False)))
   vehicle.movement=lambda mode,source:session.start_lease(10,source)
-  d=DriveUI.__new__(DriveUI);d.vehicle=vehicle;d.confirmed=Var(True);d.probing=False;d.speed=Var('.1');d.dirs=[Var(x) for x in (0,0,1,1)];d.active=active;d.feedback=Var('')
+  d=DriveUI.__new__(DriveUI);d.vehicle=vehicle;d.confirmed=Var(True);d.probing=False;d.speed=Var('.1');d.dirs=[Var(x) for x in (0,0,1,1)];d.active=active;d.feedback=Var('');d.app=SimpleNamespace();d.generation=0;d.policy_identity=(7,0,None);d.policy_ready_at=time.monotonic()
   if active:session.start_lease(10,'drive')
   return d,session
  def check_failed(self,fn,fail,active):

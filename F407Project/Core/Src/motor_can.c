@@ -206,6 +206,16 @@ static MotorCAN_Result_t MotorCAN_QueueBatchOnIds(
         return MOTOR_CAN_QUEUE_FULL;
     }
 
+    /* 整批先校验，避免后一个非法条目使前半批已经入队。 */
+    for (index = 0u; index < count; ++index)
+    {
+        uint32_t id = ext_ids == NULL ? MOTOR_CAN_EXT_ID : ext_ids[index];
+        if (lengths[index] < 1u || lengths[index] > MOTOR_COMMAND_MAX_BYTES || !MotorCAN_ExtIdValid(id))
+        {
+            MotorCAN_Unlock(primask);
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+    }
     for (index = 0u; index < count; ++index)
     {
         MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
@@ -462,7 +472,7 @@ void MotorCAN_Process(void)
     MotorCAN_TryRecovery();
     if ((g_safety_stop_pending != 0u) && (g_recovery_requested == 0u))
     {
-        if (MotorCAN_StopNow(g_safety_stop_addresses, 4u, true) == MOTOR_CAN_OK)
+        if (MotorCAN_DisableNow(g_safety_stop_addresses, 4u, true) == MOTOR_CAN_OK)
         {
             g_safety_stop_pending = 0u;
             ++g_diag.safety_stop_count;
@@ -500,6 +510,24 @@ MotorCAN_Result_t MotorCAN_QueueSpeedTargets(const MotorCAN_SpeedTarget_t *targe
         }
     }
     return MotorCAN_QueueBatch(commands, lengths, count);
+}
+
+/* 按键首帧一次保留12槽：清旧速度 -> 使能 -> 新目标；不等待四次串行回响。
+ * 只负责原子入队，不表示驱动器已接受或车轮已转动。 */
+MotorCAN_Result_t MotorCAN_StartSpeedTargets(const MotorCAN_SpeedTarget_t *targets, uint8_t count)
+{
+    uint8_t commands[12][MOTOR_COMMAND_MAX_BYTES] = {{0u}}, lengths[12] = {0u}, i;
+    if (!targets || !count || count > 4u) return MOTOR_CAN_INVALID_ARGUMENT;
+    for (i = 0; i < count; ++i)
+    {
+        MotorCAN_SpeedTarget_t zero = targets[i];
+        zero.rpm = 0; zero.acceleration = 0;
+        if (!MotorCAN_BuildSpeed(commands[i], &lengths[i], &zero) ||
+            !MotorCAN_BuildSpeed(commands[2u*count+i], &lengths[2u*count+i], &targets[i]))
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        MotorCAN_BuildSimpleParam(commands[count+i], &lengths[count+i], targets[i].address, MOTOR_FCT_MOTOR_ENABLE, 0u);
+    }
+    return MotorCAN_QueueBatch(commands, lengths, (uint8_t)(3u*count));
 }
 
 MotorCAN_Result_t MotorCAN_QueueRelativePosition(uint8_t address,
@@ -557,8 +585,8 @@ MotorCAN_Result_t MotorCAN_ClearStates(const uint8_t *addresses, uint8_t count)
                                      false, 0u);
 }
 
-MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
-                                   uint8_t count, bool prioritize)
+static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
+                                   uint8_t count, bool prioritize, bool disable)
 {
     uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
     uint8_t lengths[4] = {0u};
@@ -577,8 +605,10 @@ MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
         {
             return MOTOR_CAN_INVALID_ARGUMENT;
         }
-        MotorCAN_BuildSimple(commands[index], &lengths[index],
-                             addresses[index], MOTOR_FCT_STOP_NOW);
+        if (disable)
+            MotorCAN_BuildSimpleParam(commands[index], &lengths[index], addresses[index], MOTOR_FCT_MOTOR_ENABLE, 1u);
+        else
+            MotorCAN_BuildSimple(commands[index], &lengths[index], addresses[index], MOTOR_FCT_STOP_NOW);
     }
     if (!prioritize)
     {
@@ -622,6 +652,17 @@ MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
     }
     MotorCAN_Unlock(primask);
     return MOTOR_CAN_OK;
+}
+
+/* 日常驾驶松手/断连/超时采用FA失能，不依赖部分FW13.10拒绝的FC。
+ * 失能是撤销驱动力，不等于机械刹车；原始FC接口仍留给显式调试。 */
+MotorCAN_Result_t MotorCAN_DisableNow(const uint8_t *addresses, uint8_t count, bool prioritize)
+{
+    return MotorCAN_QueueHalt(addresses, count, prioritize, true);
+}
+MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses, uint8_t count, bool prioritize)
+{
+    return MotorCAN_QueueHalt(addresses, count, prioritize, false);
 }
 
 MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *command,

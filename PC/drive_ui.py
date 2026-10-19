@@ -4,6 +4,24 @@ import struct
 import time
 import tkinter as tk
 from tkinter import ttk
+from pathlib import Path
+import json
+
+SETTINGS = Path(__file__).with_name('drive_settings.json')
+
+def load_directions(path=SETTINGS):
+    try:
+        data=json.loads(Path(path).read_text(encoding='utf8'))
+        dirs=data['forward_dirs']
+        if data.get('schema')!=1 or data.get('verified') is not True or len(dirs)!=4 or any(type(d) is not int or d not in (0,1) for d in dirs):return None
+        return dirs
+    except (OSError,ValueError,KeyError,TypeError):return None
+
+def save_directions(dirs,path=SETTINGS):
+    if len(dirs)!=4 or any(type(d) is not int or d not in (0,1) for d in dirs):raise ValueError('四轮方向须为0或1')
+    path=Path(path);temp=path.with_suffix('.tmp')
+    temp.write_text(json.dumps(dict(schema=1,verified=True,forward_dirs=list(dirs)),ensure_ascii=False)+'\n',encoding='utf8')
+    temp.replace(path)
 
 WHEELS = ('左前 / ID1', '左后 / ID2', '右后 / ID3', '右前 / ID4')
 # 普通轮的斜向是弧线，不是麦轮横移；输出顺序与实物ID顺序一致。
@@ -39,47 +57,58 @@ def compact_pose(p):
 class DriveUI:
     def __init__(self,app,parent):
         self.app=app;self.vehicle=app.vehicle;self.frame=parent
-        self.speed=tk.StringVar(value='0.10');self.confirmed=tk.BooleanVar(value=False)
-        self.dirs=[tk.IntVar(value=d) for d in (0,0,1,1)]
+        saved=load_directions()
+        self.speed=tk.StringVar(value='0.10');self.confirmed=tk.BooleanVar(value=saved is not None)
+        self.dirs=[tk.IntVar(value=d) for d in (saved or (0,0,1,1))]
+        self.generation=0;self.policy_ready_at=0;self.policy_identity=None
+        self.readiness=tk.StringVar(value='进入页面自动准备；准备完成后按住方向即可启动')
         self.labels=[tk.StringVar(value='尚未探测') for _ in WHEELS]
         self.feedback=tk.StringVar(value='普通轮差速；按住运动，松开/失焦/离页停止。先架空确认四轮方向。')
         self.policy=tk.StringVar(value='等待设备模式和回响策略')
         self.active=False;self.probing=False;self.next_status=0;self.enter_pending=False;self.debug_next=0
-        ttk.Label(parent,text='小车移动 · 普通轮差速',font=('Microsoft YaHei UI',18,'bold')).pack(anchor='w',padx=18,pady=10)
+        ttk.Label(parent,text='小车移动 · 普通轮差速',font=('Microsoft YaHei UI',18,'bold')).pack(anchor='w',padx=18,pady=6)
         row=ttk.Frame(parent);row.pack(fill='x',padx=18)
         ttk.Label(row,text='速度 m/s（≤0.5）').pack(side='left');ttk.Entry(row,textvariable=self.speed,width=8).pack(side='left',padx=6)
         ttk.Label(row,text='轮径65mm · 减速比1 · 斜向=弧线，左右=原地转向').pack(side='left',padx=12)
         for i,name in enumerate(WHEELS):
             row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=2)
             ttk.Label(row,text=name,width=15).pack(side='left')
-            ttk.Label(row,text='向车头滚动时 DIR').pack(side='left')
-            box=ttk.Combobox(row,textvariable=self.dirs[i],values=(0,1),state='readonly',width=3)
-            box.pack(side='left',padx=8);box.bind('<<ComboboxSelected>>',lambda e:self.invalidate_direction())
             ttk.Label(row,textvariable=self.labels[i]).pack(side='left',padx=10)
-        ttk.Checkbutton(parent,text='已架空验证四轮方向（当前默认方向只是待验证值）',variable=self.confirmed,
-                        command=self.confirm_changed).pack(anchor='w',padx=18,pady=6)
         row=ttk.Frame(parent);row.pack(fill='x',padx=18)
-        ttk.Checkbutton(row,text='允许本次驾驶（取消即停止）',variable=self.vehicle.unlocked,
-                        command=self.vehicle.unlock_changed).pack(side='left')
-        ttk.Label(row,text='本次运行上限 s').pack(side='left',padx=12)
+        ttk.Label(row,textvariable=self.readiness).pack(side='left')
+        ttk.Label(row,text='最长连续按住 s').pack(side='left',padx=12)
         ttk.Entry(row,textvariable=self.vehicle.duration,width=6).pack(side='left')
-        pad=ttk.Frame(parent);pad.pack(pady=8)
+        self.setup_open=tk.BooleanVar(value=saved is None)
+        self.setup=ttk.Frame(parent)
+        ttk.Checkbutton(parent,text='轮向设置（首次架空确认一次，之后记住）',variable=self.setup_open,
+                        command=self.toggle_setup).pack(anchor='w',padx=18)
+        for i,name in enumerate(WHEELS):
+            ttk.Label(self.setup,text=name).grid(row=i//2,column=(i%2)*3,sticky='w')
+            ttk.Label(self.setup,text='向前 DIR').grid(row=i//2,column=(i%2)*3+1)
+            box=ttk.Combobox(self.setup,textvariable=self.dirs[i],values=(0,1),state='readonly',width=3)
+            box.grid(row=i//2,column=(i%2)*3+2,padx=8)
+            box.bind('<<ComboboxSelected>>',lambda e:self.invalidate_direction())
+        ttk.Checkbutton(self.setup,text='已架空验证并保存四轮方向',variable=self.confirmed,
+                        command=self.confirm_changed).grid(row=2,column=0,columnspan=6,sticky='w')
+        if saved is None:self.setup.pack(fill='x',padx=18)
+        pad=ttk.Frame(parent);self.pad=pad;pad.pack(pady=4)
         self.direction_buttons={}
         cells=[('NW','↖ 左前弧'),('N','↑ 前进'),('NE','↗ 右前弧'),('W','← 原地左转'),(None,'■ 停止'),('E','→ 原地右转'),('SW','↙ 左后弧'),('S','↓ 后退'),('SE','↘ 右后弧')]
         for i,(key,label) in enumerate(cells):
-            b=ttk.Button(pad,text=label,width=17);b.grid(row=i//3,column=i%3,padx=4,pady=4,ipady=12)
+            b=ttk.Button(pad,text=label,width=17);b.grid(row=i//3,column=i%3,padx=4,pady=4,ipady=8)
             if key:
                 self.direction_buttons[key]=b
                 b.bind('<ButtonPress-1>',lambda e,k=key:self.action(lambda:self.press(k)))
                 b.bind('<ButtonRelease-1>',lambda e:self.action(self.release))
             else:b.configure(command=lambda:self.action(self.stop))
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
-        for text,fn in [('探测四个电机',self.ping),('使能四轮',lambda:self.enable(1)),('失能四轮',lambda:self.enable(0)),('清除电机状态',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
+        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
             ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
         ttk.Label(parent,textvariable=self.policy,wraplength=1000).pack(anchor='w',padx=18,pady=5)
         ttk.Label(parent,textvariable=self.feedback,wraplength=1000).pack(anchor='w',padx=18,pady=5)
         app.main_tabs.bind('<<NotebookTabChanged>>',self.tab_changed,add='+')
         app.bind('<FocusOut>',self.focus_out,add='+');app.bind('<Unmap>',lambda e:self.action(self.release) if e.widget==app and self.active else None,add='+')
+        app.bind('<ButtonRelease-1>',lambda e:self.action(self.release) if self.active else None,add='+')
         app.bind('<Escape>',lambda e:self.action(self.stop),add='+')
         # DEBUG全模块只读缓存页，不藏在“展开高级调试”开关里。
         app.t_debug=ttk.Frame(app.main_tabs);app.main_tabs.add(app.t_debug,text='DEBUG 实时数据');app.main_tabs.hide(app.t_debug)
@@ -94,30 +123,52 @@ class DriveUI:
         except (ValueError,RuntimeError,OSError) as exc:self.feedback.set(str(exc))
     def ready(self):
         s=self.vehicle.session.ready()
-        if not s['caps']&0x100:raise ValueError('F407不支持新驾驶接口，请先更新固件')
+        if s['caps']&0x500!=0x500:raise ValueError('请先更新F407至2026101901配套固件，旧固件没有按键自动使能/失能停止')
         if s['mode']==2 or self.vehicle.firmware.flow.busy:raise ValueError('维护/升级中，禁止驾驶')
         return s
+    def toggle_setup(self):
+        if self.setup_open.get():self.setup.pack(fill='x',padx=18,before=self.pad)
+        else:self.setup.pack_forget()
     def confirm_changed(self):
-        if not self.confirmed.get():self.action(self.stop)
+        if not self.confirmed.get():
+            self.invalidate_direction();return
+        try:save_directions([v.get() for v in self.dirs])
+        except (OSError,ValueError) as exc:
+            self.confirmed.set(False);self.feedback.set('轮向保存失败：'+str(exc));return
+        self.feedback.set('轮向已保存；以后按住方向即可启动，不再逐次勾选或手动使能')
     def invalidate_direction(self):
         self.confirmed.set(False);self.action(self.stop)
+        # 清掉磁盘上的旧确认；重开软件也不能用已修改但尚未验证的方向。
+        try:SETTINGS.unlink(missing_ok=True)
+        except OSError as exc:self.feedback.set('旧轮向删除失败：'+str(exc))
+    def identity(self,s):
+        return (s['epoch'],s['mode'],getattr(self.app,'serial_open_token',None))
     def press(self,key):
         try:
             s=self.ready()
-            if self.probing:raise ValueError('正在探测四轮，等待回响关闭后再驾驶')
-            if not self.confirmed.get():raise ValueError('尚未架空确认四轮方向，未发送运动')
-            if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
+            if self.vehicle.session.has(0x13):raise ValueError('上一驾驶请求尚未确认；本次已停止，不叠加排队')
+            if self.probing:raise ValueError('四轮准备中，准备完成后重新按方向；不会排队延迟启动')
+            if not self.confirmed.get():raise ValueError('首次使用请架空确认并保存轮向，以后无需重复确认')
+            if (self.policy_identity!=self.identity(s) or not 0<=time.monotonic()-self.policy_ready_at<=1.5):
+                raise ValueError('正在准备驾驶链路；就绪后重新按方向，不会自动补发')
             rpm=wheel_rpm(key,self.speed.get(),[v.get() for v in self.dirs])
+            # 明确按方向就是本次驾驶意图，不再要求第二个勾选；租约/失焦停止仍保留。
+            self.vehicle.unlocked.set(True)
             self.vehicle.movement(s['mode'],source='drive')
-            self.vehicle.session.request(b'\x13'+struct.pack('<II4f',s['epoch'],self.vehicle.session.next_token(),*rpm),
-                                         lambda p,e:self.failed(e),timeout=.22)
-            self.active=True;self.feedback.set('目标已提交；按住运行，松开停止。ACK不是车轮已执行确认。')
+            self.generation+=1;generation=self.generation;self.active=True
+            def done(p,error):
+                if generation!=self.generation or not self.active:return
+                if error:self.submission_failed(error)
+                else:self.feedback.set('驾驶请求已确认；松开即停止。不是车轮执行回读。')
+            self.vehicle.session.request(b'\x13'+struct.pack('<II4f',s['epoch'],self.vehicle.session.next_token(),*rpm),done,timeout=.22)
+            self.feedback.set('已提交自动使能+速度；松开即停止，未确认/失败不会自动重试')
         except (ValueError,RuntimeError,OSError) as exc:
             self.submission_failed(exc);raise
     def submission_failed(self,error):
         # 失败前可能已建立/延长授权；先撤销再尝试STOP，绝不保留孤立心跳。
         session=self.vehicle.session
         had_control=bool(self.active or session.lease_until or any(session.has(s) for s in (5,0x11,0x12,0x13,0x22,0x23,0x25)))
+        self.generation=getattr(self,'generation',0)+1
         self.active=False;self.vehicle.unlocked.set(False)
         try:
             if had_control:session.stop()
@@ -128,9 +179,11 @@ class DriveUI:
         if error:self.active=False;self.feedback.set(str(error))
     def release(self):
         if self.active:
-            self.active=False;self.vehicle.session.stop();self.feedback.set('已松开：停止请求已提交')
+            self.generation+=1;self.active=False;self.vehicle.unlocked.set(False)
+            self.vehicle.session.stop();self.feedback.set('已松开：失能停止已提交；不自动恢复')
     def stop(self):
-        self.active=False;self.vehicle.stop();self.feedback.set('已提交停止请求，等待设备反馈；不会自动恢复驾驶')
+        self.generation=getattr(self,'generation',0)+1;self.active=False;self.vehicle.stop()
+        self.feedback.set('已提交失能停止；撤销驱动力，不等于机械刹车，不自动恢复驾驶')
     def enable(self,on):
         try:
             s=self.ready()
@@ -160,7 +213,8 @@ class DriveUI:
         self.next_status=0
     def tab_changed(self,event=None):
         selected=self.app.main_tabs.select()==str(self.frame)
-        if selected:self.enter_pending=True
+        if selected:
+            self.enter_pending=True;self.policy_ready_at=0;self.policy_identity=None
         elif self.active:self.action(self.stop)
     def focus_out(self,event=None):
         self.app.after_idle(lambda:self.action(self.release) if self.active and self.app.focus_displayof() is None else None)
@@ -169,6 +223,11 @@ class DriveUI:
         try:data=drive_status(p)
         except ValueError as exc:self.feedback.set(str(exc));return
         self.probing=data['ping']
+        try:s=self.ready()
+        except ValueError:self.policy_ready_at=0;return
+        if not data['ping'] and data['echo']==(1 if s['mode']==1 else 0) and data['mode']==s['mode'] and not data['probe_result']:
+            self.policy_ready_at=time.monotonic();self.policy_identity=self.identity(s)
+        else:self.policy_ready_at=0
         if data['probe_result']:self.feedback.set('四轮探测终止：'+{6:'CAN入队超时/错误',7:'CAN未就绪'}.get(data['probe_result'],str(data['probe_result']))+'；未自动重试')
         self.policy.set(('NORMAL：回响关闭策略已入CAN队列' if data['echo']==0 else 'DEBUG：回响开启策略已入CAN队列' if data['echo']==1 else '正在应用回响策略')+
                         ('；探测中' if data['ping'] else '；不是驱动器回读确认'))
@@ -203,10 +262,20 @@ class DriveUI:
                 if self.enter_pending:
                     self.enter_pending=False;self.ping()
                 if time.monotonic()>=self.next_status and not self.vehicle.session.has(0x15):
-                    self.next_status=time.monotonic()+1;self.vehicle.session.request(b'\x15',self.status_response)
+                    self.next_status=time.monotonic()+(.1 if self.probing or not self.policy_ready_at else .5)
+                    self.vehicle.session.request(b'\x15',self.status_response)
         except (ValueError,RuntimeError,OSError) as exc:
             if self.active:self.action(self.stop)
             self.feedback.set(str(exc))
+        # 未准备好时按钮禁用；没有后台保存按键意图，避免几秒后突然启动。
+        try:
+            ready=self.ready();ok=self.confirmed.get() and not self.probing and self.policy_identity==self.identity(ready) and 0<=time.monotonic()-self.policy_ready_at<=1.5
+        except (ValueError,RuntimeError,OSError):ok=False
+        message='已就绪：按住方向启动，松开失能停止' if ok else '准备中 / 请查看下方原因；不会延迟补发运动'
+        if self.readiness.get()!=message:self.readiness.set(message)
+        for button in self.direction_buttons.values():
+            state='normal' if ok else 'disabled'
+            if str(button['state'])!=state:button.configure(state=state)
         self.app.after(100,self.tick)
 
 def render_compact(app,stamp,p):

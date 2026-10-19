@@ -67,6 +67,8 @@ void MotorCAN_Process(void);
 
 MotorCAN_Result_t MotorCAN_QueueSpeed(uint8_t address, uint8_t direction,
                                       uint8_t acceleration, float rpm);
+MotorCAN_Result_t MotorCAN_StartSpeedTargets(const MotorCAN_SpeedTarget_t *targets, uint8_t count);
+MotorCAN_Result_t MotorCAN_DisableNow(const uint8_t *addresses, uint8_t count, bool prioritize);
 MotorCAN_Result_t MotorCAN_QueueSpeedTargets(const MotorCAN_SpeedTarget_t *targets,
                                              uint8_t count);
 MotorCAN_Result_t MotorCAN_QueueRelativePosition(uint8_t address,

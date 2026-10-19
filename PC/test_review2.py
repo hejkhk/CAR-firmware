@@ -103,7 +103,7 @@ class InstallTests(unittest.TestCase):
     def test_delivered_package_has_new_identity(self):
         manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
         image=(args.root/'固件/OTA/F103_IMU_OTA.bin').read_bytes()
-        self.assertEqual(manifest['package_version'],2026101802)
-        self.assertEqual(struct.unpack_from('<I',image,len(image)-4)[0],2026101802)
+        self.assertEqual(manifest['package_version'],2026101901)
+        self.assertEqual(struct.unpack_from('<I',image,len(image)-4)[0],2026101901)
 
 if __name__ == '__main__': unittest.main(verbosity=2)

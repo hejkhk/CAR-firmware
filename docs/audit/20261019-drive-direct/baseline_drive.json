@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -c \"import sys,runpy;sys.path.insert(0,r'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_relocation_20261010\\test_deps');sys.argv=[r'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\baseline\\tools\\run_drive_tests.py',r'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\baseline',r'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\baseline_drive'];runpy.run_path(sys.argv[0],run_name='__main__')\"",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\baseline",
+  "output": "profile ASSERTIONS 44 RESULT 0 RETURNED True\ncompact ASSERTIONS 31 RESULT 0 RETURNED True\nDRIVE_PROFILE_ARM suites=2 failures=0 physical_board_IO=0\n",
+  "exit": 0,
+  "seconds": 1.195206642150879
+}

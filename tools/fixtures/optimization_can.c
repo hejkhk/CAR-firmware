@@ -48,6 +48,22 @@ int main(void){
  g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,true));CHECK(g_tx_queue[0].data[3]==0);
  g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,false));CHECK(g_tx_queue[0].data[3]==1);
  }
+ /* 驾驶启动整批12条：零速度 -> FA使能 -> F1目标；任一非法/空间不足整批拒绝。 */
+ {MotorCAN_SpeedTarget_t t[4];uint8_t ids[4]={1,2,3,4};unsigned i;
+  for(i=0;i<4;i++){t[i].address=(uint8_t)(i+1);t[i].direction=i>1;t[i].acceleration=100;t[i].rpm=10;}
+  g_tx_count=g_tx_head=g_tx_tail=0;
+  CHECK(!MotorCAN_StartSpeedTargets(t,4));CHECK(g_tx_count==12);
+  for(i=0;i<4;i++){
+   CHECK(g_tx_queue[i].data[2]==0xf1&&g_tx_queue[i].data[5]==0&&g_tx_queue[i].data[6]==0&&g_tx_queue[i].data[7]==0&&g_tx_queue[i].data[8]==0);
+   CHECK(g_tx_queue[4+i].data[2]==0xfa&&g_tx_queue[4+i].data[3]==0);
+   CHECK(g_tx_queue[8+i].data[2]==0xf1&&g_tx_queue[8+i].data[5]==0x41&&g_tx_queue[8+i].data[6]==0x20);
+  }
+  CHECK(!MotorCAN_DisableNow(ids,4,true));CHECK(g_tx_count==4);
+  for(i=0;i<4;i++)CHECK(g_tx_queue[i].length==6&&g_tx_queue[i].data[1]==i+1&&g_tx_queue[i].data[2]==0xfa&&g_tx_queue[i].data[3]==1&&g_tx_queue[i].data[4]==(uint8_t)(0xc5+i+1+0xfa+1));
+  g_tx_count=g_tx_head=g_tx_tail=0;t[3].rpm=-1;CHECK(MotorCAN_StartSpeedTargets(t,4)==MOTOR_CAN_INVALID_ARGUMENT&&g_tx_count==0);t[3].rpm=10;
+  g_tx_count=21;CHECK(MotorCAN_StartSpeedTargets(t,4)==MOTOR_CAN_QUEUE_FULL&&g_tx_count==21);g_tx_count=0;
+  {uint8_t b[2][64]={{0}},n[2]={5,65};CHECK(MotorCAN_QueueBatch(b,n,2)==MOTOR_CAN_INVALID_ARGUMENT&&g_tx_count==0);}
+ }
  return 0;
 }
 HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef *h,uint32_t n){(void)h;(void)n;return HAL_OK;}
