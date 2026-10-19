@@ -1,4 +1,5 @@
 import json
+from collections import deque
 import math
 import os
 import queue
@@ -788,11 +789,20 @@ class App(tk.Tk):
         fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
         debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
             s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
-        if fresh:
-            self.mode_actual.set(('NORMAL已确认 · 精简数据','DEBUG已确认 · 完整数据','固件维护中')[s['mode']])
-            if s['mode'] in (0,1) and not self.vehicle.session.transition:self.run_mode.set(('NORMAL','DEBUG')[s['mode']])
-        elif not self.ser or not self.ser.is_open:self.mode_actual.set('未连接 · 模式未确认')
-        else:self.mode_actual.set('主控模式未确认；禁止驾驶')
+        changing=self.vehicle.session.transition
+        selector_state='disabled' if changing or self.vehicle.firmware.flow.busy else 'readonly'
+        if str(self.mode_selector.cget('state'))!=selector_state:self.mode_selector.configure(state=selector_state)
+        if changing:
+            label='正在切换/核验模式；禁止驾驶'
+        elif fresh:
+            label=('NORMAL已确认 · 精简数据','DEBUG已确认 · 完整数据','固件维护中')[s['mode']]
+            if s['mode'] in (0,1):
+                actual=('NORMAL','DEBUG')[s['mode']]
+                # 稳定状态不每20ms重写Tk变量；只反映已确认状态，不自动发切换命令。
+                if self.run_mode.get()!=actual:self.run_mode.set(actual)
+        elif not self.ser or not self.ser.is_open:label='未连接 · 模式未确认'
+        else:label='主控模式未确认；禁止驾驶'
+        if self.mode_actual.get()!=label:self.mode_actual.set(label)
         signature=(bool(debug),self.advanced_ui.get())
         if not force and signature==self.__dict__.get('_profile_signature'):return
         self._profile_signature=signature
@@ -3638,14 +3648,28 @@ class App(tk.Tk):
     # F407 motor gateway helpers
     # ========================================================
     def motor_append_log(self, text):
-        if not hasattr(self, "motor_log"):
-            return
-        self.motor_log.configure(state="normal")
-        self.motor_log.insert("end", f"[{time.strftime('%H:%M:%S')}] {text}\n")
-        if int(self.motor_log.index("end-1c").split(".")[0]) > 1000:
-            self.motor_log.delete("1.0", "201.0")
-        self.motor_log.see("end")
-        self.motor_log.configure(state="disabled")
+        if 'motor_log' not in self.__dict__:return
+        # 高频CAN解码只入有界显示队列，不逐帧触发Text滚动和整页布局。
+        pending=self.__dict__.setdefault('_motor_log_pending',deque(maxlen=256))
+        if len(pending)==pending.maxlen:self._motor_log_dropped=self.__dict__.get('_motor_log_dropped',0)+1
+        pending.append(f"[{time.strftime('%H:%M:%S')}] {text}\n")
+        if not self.__dict__.get('_motor_log_scheduled',False):
+            self._motor_log_scheduled=True
+            self.after(100,self.flush_motor_log)
+
+    def flush_motor_log(self):
+        self._motor_log_scheduled=False
+        pending=self.__dict__.get('_motor_log_pending')
+        if not pending:return
+        text=''.join(pending);pending.clear()
+        dropped=self.__dict__.pop('_motor_log_dropped',0)
+        if dropped:text=f'[显示限流] 合并丢弃{dropped}条文字日志；原始收发记录独立。\n'+text
+        box=self.motor_log;follow=box.yview()[1]>=.999
+        box.configure(state='normal');box.insert('end',text)
+        lines=int(box.index('end-1c').split('.')[0])
+        if lines>1000:box.delete('1.0',f'{lines-1000+1}.0')
+        if follow:box.see('end')
+        box.configure(state='disabled')
 
     def motor_require_connection(self, moving=False):
         if not self.ser or not self.ser.is_open:
@@ -3937,10 +3961,6 @@ class App(tk.Tk):
             if candidate[-1] != 0x5C or candidate[-2] != (sum(candidate[:-2]) & 0xFF):
                 del stream[0]
                 continue
-            self.motor_append_log(
-                f"RX CAN=0x{ext_id:X} motor={candidate[1]} fn=0x{function:02X} "
-                f"{MOTOR_FUNCTION_NAMES.get(function, '未知')} data={hx(candidate)}"
-            )
             if hasattr(self, "motor_ui"):
                 self.motor_ui.on_protocol_frame(candidate, ext_id)
             del stream[:expected]

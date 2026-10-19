@@ -1,15 +1,15 @@
 {
-  "baseline_commit": "243881c00f361e122dac24bd4d1f5466d65a8c43",
+  "baseline_commit": "882d4121df4a64a30e46241a4e3da3993340a13a",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
     "PC/drive_ui.py": "2cf71174cbc38cb8adb44f40d4d56519e7ffd36c040b96ee8c0b79b58aef74f6",
     "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
-    "PC/motor_official_ui.py": "bdda7bf8502822d7821727a9b4a408145c0a2fbd324834738954da83c2b5ad13",
-    "PC/pc_vqf_module.py": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866",
+    "PC/motor_official_ui.py": "ce920d57fa425b0b47b75f11bec36e59dc0a1e02859d6397bfdf92fe50004da3",
+    "PC/pc_vqf_module.py": "f5def512548ac1f3ff7e7e8f0faeaa3d782118ccb6ff5f3431d0f8c10e09f267",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
-    "PC/raw_traffic.py": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4",
+    "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
     "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
@@ -33,8 +33,9 @@
     "PC/test_sync_lifetime.py": "c2758c7bd45a05b107eb788a00247e1d03b4ce04050b3682ed894e6643b39bf4",
     "PC/test_vehicle.py": "291ea670d614905287e5b615b023675a0939deceb71a09ba49f27fc9d7e790d7",
     "PC/vehicle_protocol.py": "e8e0cf81352385297775e4cb63a573eee4201df417d61200e5dfef0dcc24d165",
-    "PC/vehicle_session.py": "bb79a7bc2f8c247665a4e80f3b99b2154b89cb990f862f1015af6c7c0a472f77",
-    "PC/vehicle_ui.py": "4412981f55c39c93b52f8a57d6bf195c1ff61fd9b2ce00d21eac2209ed1c0525"
+    "PC/vehicle_session.py": "e37e1358603addad7cb09127dddd508a9272ecb5fd42ba4f448aa312b6346914",
+    "PC/vehicle_ui.py": "0e75f621a02be7d2fe075d6fc4d3dd964497b04be638f25d66eeb1da348b55c0",
+    "PC/test_mode_refresh.py": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031"
   },
   "motor_functions": {
     "01": {

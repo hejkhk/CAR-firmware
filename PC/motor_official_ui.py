@@ -405,12 +405,11 @@ class MotorOfficialUI:
         except Exception as e: messagebox.showerror("电机命令参数错误", str(e))
 
     def append(self,text):
-        self.log.configure(state="normal")
-        self.log.insert("end",f"[{time.strftime('%H:%M:%S')}] {text}\n")
-        if int(self.log.index("end-1c").split(".")[0]) > 1000:
-            self.log.delete("1.0", "201.0")
-        self.log.see("end"); self.log.configure(state="disabled")
+        self.app.motor_append_log(text)
     def clear_log(self):
+        pending=self.app.__dict__.get('_motor_log_pending')
+        if pending is not None:pending.clear()
+        self.app.__dict__.pop('_motor_log_dropped',None)
         self.log.configure(state="normal"); self.log.delete("1.0","end"); self.log.configure(state="disabled")
 
     def send(self, code, params=b"", motion=False, repeat=False):

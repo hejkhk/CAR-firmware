@@ -1,0 +1,15 @@
+test_log_burst_is_bounded_and_one_tk_batch (__main__.ModeGuiTests) ... ok
+test_missing_status_gets_readonly_poll_without_unlock (__main__.ModeGuiTests) ... ok
+test_mode_change_reentrancy_rejected_before_stop (__main__.ModeGuiTests) ... ok
+test_stable_mode_does_not_rewrite_tk_variable_50hz (__main__.ModeGuiTests) ... ok
+test_status_timeout_keeps_readonly_recovery_poll_enabled (__main__.ModeGuiTests) ... ok
+test_transition_is_not_old_mode_confirmed_and_selector_is_locked (__main__.ModeGuiTests) ... ok
+test_ui_log_uses_shared_batch_path (__main__.ModeGuiTests) ... ok
+test_disconnect_resets_order_guard (__main__.ModeOrderingTests) ... ok
+test_new_request_still_detects_real_reboot (__main__.ModeOrderingTests) ... ok
+test_old_normal_request_cannot_replace_new_debug (__main__.ModeOrderingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 68.153s
+
+OK

@@ -1,0 +1,94 @@
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+....................................................................................................E................................................E....F..............................................EEE..........................................................................E...................................................................................................................................
+======================================================================
+ERROR: test_real_bundled_files_are_valid_not_just_named_bin (test_firmware_update.FileTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_firmware_update.py", line 47, in test_real_bundled_files_are_valid_not_just_named_bin
+    self.assertEqual(read_image(RELEASE/name, node, True)['target'], node)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\firmware_update.py", line 24, in read_image
+    raise ValueError('请选择存在的 OTA.bin 文件，不是文件夹。')
+ValueError: 请选择存在的 OTA.bin 文件，不是文件夹。
+
+======================================================================
+ERROR: test_bundled_manifest_contains_only_three_ota_files (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_firmware_update.py", line 358, in test_bundled_manifest_contains_only_three_ota_files
+    manifest=json.loads((RELEASE/'SHA256.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_mode_refresh_20261019\\candidate\\固件\\OTA\\SHA256.json'
+
+======================================================================
+ERROR: test_full_arm_ota (test_ota_sequence.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 79, in test_full_arm_ota
+    self.upload(2, 'F103_ARM_OTA.bin')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 48, in upload
+    image = (Path(m.__file__).resolve().parents[1]/'固件/OTA'/filename).read_bytes()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_mode_refresh_20261019\\candidate\\固件\\OTA\\F103_ARM_OTA.bin'
+
+======================================================================
+ERROR: test_full_f407_ota_more_than_256_transactions (test_ota_sequence.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 73, in test_full_f407_ota_more_than_256_transactions
+    self.upload(0, 'F407_OTA.bin')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 48, in upload
+    image = (Path(m.__file__).resolve().parents[1]/'固件/OTA'/filename).read_bytes()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_mode_refresh_20261019\\candidate\\固件\\OTA\\F407_OTA.bin'
+
+======================================================================
+ERROR: test_full_imu_ota_more_than_256_transactions (test_ota_sequence.OtaSequenceTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 76, in test_full_imu_ota_more_than_256_transactions
+    self.upload(1, 'F103_IMU_OTA.bin')
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_ota_sequence.py", line 48, in upload
+    image = (Path(m.__file__).resolve().parents[1]/'固件/OTA'/filename).read_bytes()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1126, in read_bytes
+    with self.open(mode='rb') as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_mode_refresh_20261019\\candidate\\固件\\OTA\\F103_IMU_OTA.bin'
+
+======================================================================
+ERROR: test_delivered_package_has_new_identity (test_review2.InstallTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_review2.py", line 104, in test_delivered_package_has_new_identity
+    manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\pc_mode_refresh_20261019\\candidate\\固件\\BUILD_MANIFEST.json'
+
+======================================================================
+FAIL: test_confirm_once_auto_detects_target_and_version (test_firmware_update.PanelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\candidate\PC\test_firmware_update.py", line 369, in test_confirm_once_auto_detects_target_and_version
+    ask.assert_called_once();begin.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 908, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'askyesno' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 410 tests in 184.988s
+
+FAILED (failures=1, errors=6)

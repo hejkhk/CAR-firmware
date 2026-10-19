@@ -1,0 +1,34 @@
+test_disconnect_resets_order_guard (mode_probe.ModeOrderingTests) ... ok
+test_new_request_still_detects_real_reboot (mode_probe.ModeOrderingTests) ... ok
+test_old_normal_request_cannot_replace_new_debug (mode_probe.ModeOrderingTests) ... FAIL
+test_clear_and_zero_budget_never_resurrect_old_rows (mode_probe.LatestTrafficTests) ... ERROR
+test_receive_flood_does_not_hide_sparse_tx_or_keep_old_display_backlog (mode_probe.LatestTrafficTests) ... ERROR
+
+======================================================================
+ERROR: test_clear_and_zero_budget_never_resurrect_old_rows (mode_probe.LatestTrafficTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\test_mode_refresh_fixture.py", line 89, in test_clear_and_zero_budget_never_resurrect_old_rows
+    b=TrafficBuffer();b.record('RX',1,b'x');self.assertEqual(b.drain_latest(0)[0],[])
+AttributeError: 'TrafficBuffer' object has no attribute 'drain_latest'
+
+======================================================================
+ERROR: test_receive_flood_does_not_hide_sparse_tx_or_keep_old_display_backlog (mode_probe.LatestTrafficTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\test_mode_refresh_fixture.py", line 84, in test_receive_flood_does_not_hide_sparse_tx_or_keep_old_display_backlog
+    rows,stats=b.drain_latest();self.assertEqual(len(rows),32);self.assertEqual(stats['pending'],0)
+AttributeError: 'TrafficBuffer' object has no attribute 'drain_latest'
+
+======================================================================
+FAIL: test_old_normal_request_cannot_replace_new_debug (mode_probe.ModeOrderingTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\test_mode_refresh_fixture.py", line 17, in test_old_normal_request_cannot_replace_new_debug
+    self.assertFalse(self.s.receive(0xc0,a,status(epoch=1,mode=0,stamp=1000000),self.now))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=1, errors=2)

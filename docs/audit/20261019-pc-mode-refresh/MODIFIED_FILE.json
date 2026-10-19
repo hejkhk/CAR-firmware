@@ -1,0 +1,75 @@
+{
+  "base_commit": "882d4121df4a64a30e46241a4e3da3993340a13a",
+  "files": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before_sha256": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866",
+      "after_sha256": "f5def512548ac1f3ff7e7e8f0faeaa3d782118ccb6ff5f3431d0f8c10e09f267"
+    },
+    {
+      "path": "PC/vehicle_session.py",
+      "before_sha256": "bb79a7bc2f8c247665a4e80f3b99b2154b89cb990f862f1015af6c7c0a472f77",
+      "after_sha256": "e37e1358603addad7cb09127dddd508a9272ecb5fd42ba4f448aa312b6346914"
+    },
+    {
+      "path": "PC/vehicle_ui.py",
+      "before_sha256": "4412981f55c39c93b52f8a57d6bf195c1ff61fd9b2ce00d21eac2209ed1c0525",
+      "after_sha256": "0e75f621a02be7d2fe075d6fc4d3dd964497b04be638f25d66eeb1da348b55c0"
+    },
+    {
+      "path": "PC/motor_official_ui.py",
+      "before_sha256": "bdda7bf8502822d7821727a9b4a408145c0a2fbd324834738954da83c2b5ad13",
+      "after_sha256": "ce920d57fa425b0b47b75f11bec36e59dc0a1e02859d6397bfdf92fe50004da3"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "c5c4aa1f5fda045a7cb35bd291d44c87f01e7c48ca2f7b7f01175145982eeb19",
+      "after_sha256": "893e4e03c592f7f776d1cd59aad2c70058503a8c3807f19953683587ce08fe83"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "63fcc1625641a16547244342f39656ce264731994e9a22f63d9b00f5f93a68f5",
+      "after_sha256": "2ca7de1ac73a6341f4a6881ac9009a5fabba5f77bf89c951b1ef5db754f97339"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "cfd9686f1ec37d9fee96b914c4f2d47e0ee94617de8750c86399df7fba474cd8",
+      "after_sha256": "907c92068af96c2c8ec75aee75284ade3776ad9ea66ae7a9a9127c72491a96b3"
+    },
+    {
+      "path": "PC/raw_traffic.py",
+      "before_sha256": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4",
+      "after_sha256": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "37ad8d37c149bf62a896af16781d57d9ecf229431056f117407c024c09172218",
+      "after_sha256": "37c32f22db9efb2587cc89d943bfe3b1f033593b90f6c2858594b38d738af0d8"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "c5a2510cd7f38c27787dbc7d30a37046d249666c43ed1485abd4fc80e995be3a",
+      "after_sha256": "fa5c64847003eae08146694dd41f78475b1963484932a6c376abf9b63ae4fdcc"
+    },
+    {
+      "path": "PC/test_mode_refresh.py",
+      "before_sha256": null,
+      "after_sha256": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031"
+    }
+  ],
+  "added": [
+    "PC/test_mode_refresh.py"
+  ],
+  "original_hashes": {
+    "PC/pc_vqf_module.py": "f9581bc1daef338a7318095a1dd6d74acc8fc8617f31be959f6a679b6afb4866",
+    "PC/vehicle_session.py": "bb79a7bc2f8c247665a4e80f3b99b2154b89cb990f862f1015af6c7c0a472f77",
+    "PC/vehicle_ui.py": "4412981f55c39c93b52f8a57d6bf195c1ff61fd9b2ce00d21eac2209ed1c0525",
+    "PC/motor_official_ui.py": "bdda7bf8502822d7821727a9b4a408145c0a2fbd324834738954da83c2b5ad13",
+    "README.md": "c5c4aa1f5fda045a7cb35bd291d44c87f01e7c48ca2f7b7f01175145982eeb19",
+    "修改.md": "63fcc1625641a16547244342f39656ce264731994e9a22f63d9b00f5f93a68f5",
+    "交接文档.md": "cfd9686f1ec37d9fee96b914c4f2d47e0ee94617de8750c86399df7fba474cd8",
+    "PC/raw_traffic.py": "e0524691f067f0105eed10f72b2a382adcd51c7a1ba6e7964dcf98a2927f90d4",
+    "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "37ad8d37c149bf62a896af16781d57d9ecf229431056f117407c024c09172218",
+    "docs/网页上位机制作交接.md": "c5a2510cd7f38c27787dbc7d30a37046d249666c43ed1485abd4fc80e995be3a"
+  }
+}

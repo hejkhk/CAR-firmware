@@ -15,6 +15,7 @@ class VehicleSession:
         self.jobs = {}
         self.status = None
         self.status_at = 0
+        self.status_request_at = None
         self.response_received_at = 0
         self.last_tick = self.clock()
         self.lease_until = 0
@@ -69,6 +70,15 @@ class VehicleSession:
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
             return False
+        # 多个状态查询可能交叉：旧请求晚到不能把已确认DEBUG/纪元覆盖回NORMAL。
+        # 按PC请求起点排序，不屏蔽新请求观察到的真实主控重启/时钟回退。
+        if (job[0][0] == 1 and self.status_request_at is not None and
+                job[4] < self.status_request_at):
+            del self.jobs[seq]
+            self.forget(seq)
+            if job[2]: job[2](None, '较旧状态查询已被新查询取代')
+            self.event('stale_status', seq)
+            return False
         # 按接收时刻判断事务及时性，但旧心跳不能复活已经到期的运动租约。
         if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
             self.forget(seq)
@@ -92,6 +102,7 @@ class VehicleSession:
                 self.token = max(self.token, status['token'])
             else:
                 self.token = status['token']
+            self.status_request_at = job[4]
             self.status, self.status_at = status, received_at
             if status['fatal'] or status['motion_flags'] & 2:
                 self.halt('F407 故障/运动锁定', send_stop=True)
@@ -152,6 +163,7 @@ class VehicleSession:
         for seq in list(self.jobs): self.forget(seq)
         self.jobs.clear()
         self.status = None
+        self.status_request_at = None
         self.token = 0
         self.transition = False
         self.cancel_stage()

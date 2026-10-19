@@ -1,0 +1,56 @@
+PC mode/status/DEBUG rendering correction — 2026-10-19 Asia/Shanghai
+Base: 882d4121df4a64a30e46241a4e3da3993340a13a
+Branch: codex/pc-mode-refresh-20261019
+Working directory: C:\Users\Administrator\Desktop\407
+Changed fields/branches:
+PC/vehicle_session.py: status_request_at rejects older query response before it can overwrite newer mode/epoch; original receipt/window/lease limits remain.
+PC/vehicle_ui.py: active-link read-only status poll does not require existing status; timeout no longer permanently sets offline; actual unsupported CMD40 still stops querying. Mode transition cleared on confirmation timeout/submission failure, async failure reports without closing the link.
+PC/pc_vqf_module.py: only changed mode Tk variables are written; selector disabled while transition/upgrade; motor log max256 entries, one100ms Tk batch, no duplicate raw frame log.
+PC/motor_official_ui.py: same shared text-log batch, clear removes pending text.
+PC/raw_traffic.py: display drain_latest32, TX/RX fairness, skipped display rows counted; raw history and protocol FIFO unaffected. Old drain API retained.
+PC/test_mode_refresh.py: 13 regressions, all physical I/O forbidden.
+README.md, 修改.md, 交接文档.md and existing web spec/inventory updated; older handoff bytes retained.
+
+FOUR REAL ARTIFACTS (reopened):
+MODIFIED_FILE = C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\MODIFIED_FILE.zip
+DIFF_FILE = C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\DIFF_FILE.patch
+VERIFICATION = C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\VERIFICATION.txt
+ROLLBACK = C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\ROLLBACK.sh
+Original hashes and modified hashes: MODIFIED_FILE.json; original bytes: BASELINE_FILES.zip (10 originals). Modified zip:11 files, including1 new regression file. Payload active hashes checked after rollback.
+
+Exact command / input / literal output / exit:
+BASELINE command: & 'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe' -X utf8 'C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\probe.py' BASELINE
+Input: baseline/PC original production functions; old NORMAL query returns after newer DEBUG query + raw display flood/zero budget + reconnect/reset.
+Output: BASELINE tests=5 failures=1 errors=2 unittest_result=1 verified=1
+Wrapper exit:0. Inner unittest exit/result:1 (expected old defect and absent new API, not a passing baseline).
+MODIFIED command: & 'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe' -X utf8 'C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\probe.py' MODIFIED
+Input: current active PC; same5 scenarios.
+Output: MODIFIED tests=5 failures=0 errors=0 unittest_result=0 verified=1
+Exit:0. All active payload hashes match MODIFIED_FILE.json.
+ROLLBACK exact command: & 'C:\Program Files\Git\bin\bash.exe' 'C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\ROLLBACK.sh' 'C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\rollback_fixture'
+Input: marked independent copy, all11 modified payload files.
+Literal output: MODE_REFRESH_ROLLBACK_PASS restored=10 removed=1 active_tree_untouched=1
+Exit:0. Each original restored SHA256 verified; new test removed. No rollback of active source or device Flash.
+ROLLBACK behavior command: & 'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe' -X utf8 'C:\Users\Administrator\Desktop\407\docs\audit\20261019-pc-mode-refresh\probe.py' ROLLBACK
+Output: ROLLBACK tests=5 failures=1 errors=2 unittest_result=1 verified=1
+Wrapper exit:0. Inner unittest result:1; old mode-overwrite behavior/API absence restored, intentionally not all tests passing.
+
+Other observed tests:
+- Original first10 GUI/session checks:7 failures, exit1 (BASELINE.log).
+- Candidate first12 checks:12 pass, exit0; final added callback submission guard =>13 targeted checks in final413 total.
+- & 'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe' -u -X utf8 'C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\run_no_modal.py': TESTS 413 FAILURES 0 ERRORS 0; exit0. Real production functions, simulated serial/ACK only. PC_ALL_FINAL.log is the final log (Ran 413 tests in 19.649s / OK).
+- Five core checks with -OO: Ran5 / OK / exit0 (ACTIVE_CORE_OO.log); this is not a claim all413 were repeated under -OO.
+- Before successful full run, missing candidate firmware fixture caused6 errors1 failure; retained PC_ALL.log. An incomplete test process was stopped. Earlier diagnostic test missed a time-sync mock and blocked on a modal; faulthandler trace retained in validation_runs and earlier PC_ALL_TRACED.log; final fixture mocks that background call. Final full run has no faulthandler timeout. These are test-environment/fixture failures, not classified as board defects.
+
+Final real hardware read-only test:
+Command: & 'C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe' -u -X utf8 'C:\Users\Administrator\Desktop\407\validation_runs\pc_mode_refresh_20261019\live_readonly.py'
+Exit0. Live ECHO handshake plus only CMD40 status/ARM info, CMD21 protocol versions and CMD20 time-sync reads; no CAN/control/mode/Flash writes, no motor action. Hidden real Tk App with actual COM8; no simulated device responses.
+Literal result fields: connected=true, elapsed=20.151984500000253, samples=635, known_modes=[1], mode_transitions=0, fresh_samples=634, queries=88, blocked=[], messages=[].
+Full including connection-start UI callback gap max=478.624000ms. After3s: 534 callback intervals, max=45.384800ms, p95=41.854400ms. Event-loop intervals are NOT end-to-end IMU latency or full visible-window interaction acceptance. Raw display drops=15723 mean deliberately coalesced display rows, not lost protocol/CAN data. COM8 released; device mode unchanged DEBUG.
+
+Unchanged / remaining:
+- No firmware rebuild/Flash operation, no new movement, no unlock or calibration; 103-2 mechanical lock unchanged.
+- One earlier1号10rpm short test is separate evidence; FC stop E4 remains unresolved and is not fixed by this UI patch. Driver-confirmed FA disable/0rpm had completed before this patch.
+- Existing raw-export non-daemon thread exit-wait P2 not changed.
+- User Keil local file remains unstaged and SHA256 cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344.
+- No auto-merge. New PR waits for user review. Restart old Python process via C:\Users\Administrator\Desktop\407\PC\run_pc.bat; no firmware update required for this change.
