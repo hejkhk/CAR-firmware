@@ -1,12 +1,13 @@
 {
-  "baseline_commit": "c387fb4c8d68c7af0a6df745209b1431319f10c1",
+  "baseline_commit": "7db12ccc6e000828e02dcc8dedb12d38b20a9c9e",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
-    "PC/drive_ui.py": "e55a94af175afc152f54e92c192fb8ff0ba8e6a73ee479899ec8d1c1841571c5",
+    "PC/drive_ui.py": "f9ae8452cb13f1b9886cfc0ff2e60cdfed827e2ac5de94ebcfba233c8549521f",
     "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "faf08d0bf3d7c79b89658897810125277c4df1e26cdc5ee9c09a62d529853a6b",
+    "PC/odometry_recording.py": "396f1c044e37e41adad9090a972924791a6243edb99a73af6bb06a04138cdc3f",
     "PC/pc_vqf_module.py": "2644519c3de2f6400e2993e0de888f3be2866a764dfdc52cf8f660a736f09abb",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
@@ -21,6 +22,7 @@
     "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
     "PC/test_legacy_expiry.py": "55bb8598154a3eae0845bd20fbc3f2bb5bb6208040c2e8809dc28713b727016d",
     "PC/test_mode_refresh.py": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031",
+    "PC/test_odometry_recording.py": "468ccf609012a16cab7586c20fea80864d687cc7e3c3787f3bdd8294b0550150",
     "PC/test_optimization_fixes.py": "428f12e4f87e0aab8ec88649527f7c09ebe0f71fe83b6ebc906f1f5e6f8e9f49",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
     "PC/test_ota_sequence.py": "6808469fc707a37ff32971f9835a19db69eb44d2ad31459a631ab1c1df3314f0",
@@ -870,5 +872,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "PC all-pool SEQ retirement fixes OTA; actual read-only COM8 diagnosis, no firmware changes"
+  "note": "2026-10-20 PR23 recording controls/internal validated-sample consumer added; no live odometry producer or hardware IO; PC recursive source set refreshed"
 }

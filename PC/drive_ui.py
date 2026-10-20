@@ -1,4 +1,5 @@
 from tx_scheduler import ReadDeferred
+from odometry_recording import OdomRecordingPanel
 """普通轮四轮差速驾驶；不打开第二个串口，不猜实际电机安装方向。"""
 import math
 import struct
@@ -102,6 +103,8 @@ class DriveUI:
                 b.bind('<ButtonPress-1>',lambda e,k=key:self.action(lambda:self.press(k)))
                 b.bind('<ButtonRelease-1>',lambda e:self.action(self.release))
             else:b.configure(command=lambda:self.action(self.stop))
+        self.recording_panel=OdomRecordingPanel(app,pad,auto_pack=False)
+        self.recording_panel.frame.grid(row=0,column=3,rowspan=3,padx=(12,0),sticky='n')
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
         for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
             ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
@@ -118,6 +121,10 @@ class DriveUI:
         bar=ttk.Scrollbar(app.t_debug,command=self.debug_text.yview);bar.pack(side='right',fill='y')
         self.debug_text.configure(yscrollcommand=bar.set);self.debug_text.pack(fill='both',expand=True,padx=12)
         app.after(100,self.tick)
+
+    def on_odometry_sample(self,sample):
+        # 只接经生产协议/时间/身份验证的融合样本；现阶段没有在线数据生产者。
+        return self.recording_panel.feed(sample)
 
     def action(self,fn):
         try:fn()
@@ -254,6 +261,8 @@ class DriveUI:
         text='\n'.join(lines);self.debug_text.configure(state='normal')
         self.debug_text.delete('1.0','end');self.debug_text.insert('end',text);self.debug_text.configure(state='disabled')
     def tick(self):
+        panel=self.__dict__.get('recording_panel')
+        if panel is not None:panel.refresh()  # 复用现有100ms刷新，不新增轮询或串口任务。
         try:
             self.render_debug()
             if self.active and (not self.vehicle.session.lease_until or not self.vehicle.unlocked.get()):self.release()
