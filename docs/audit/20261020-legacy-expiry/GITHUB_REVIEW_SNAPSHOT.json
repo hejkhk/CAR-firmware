@@ -1,0 +1,238 @@
+{
+  "reviews": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "reviews": [
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABS-6Zaw",
+          "state": "COMMENTED",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+          "submitted_at": "2026-10-19T08:37:44Z",
+          "author": {
+            "login": "copilot-pull-request-reviewer",
+            "name": "copilot-pull-request-reviewer",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABS-9wow",
+          "state": "COMMENTED",
+          "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `a6d670da44`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+          "submitted_at": "2026-10-19T08:42:19Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABTENJ9A",
+          "state": "COMMENTED",
+          "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `67022af823`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+          "submitted_at": "2026-10-19T16:15:19Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABTEysqQ",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-10-19T17:10:21Z",
+          "author": {
+            "login": "hejkhk",
+            "name": "hejkhk",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABTEyu-Q",
+          "state": "COMMENTED",
+          "body": "",
+          "submitted_at": "2026-10-19T17:10:24Z",
+          "author": {
+            "login": "hejkhk",
+            "name": "hejkhk",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+            "id": null
+          }
+        },
+        {
+          "id": "PRR_kwDOU_sx5c8AAAABTE1l7A",
+          "state": "COMMENTED",
+          "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `c387fb4c8d`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+          "submitted_at": "2026-10-19T17:14:25Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          }
+        }
+      ]
+    },
+    "isError": false
+  },
+  "threads": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "review_threads": [
+        {
+          "id": "PRRT_kwDOU_sx5c6t18W1",
+          "is_resolved": true,
+          "is_outdated": true,
+          "path": "PC/vehicle_session.py",
+          "line": null,
+          "diff_side": "RIGHT",
+          "start_line": null,
+          "start_diff_side": null,
+          "original_line": 105,
+          "original_start_line": null,
+          "resolved_by": {
+            "login": "hejkhk",
+            "name": "hejkhk",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+            "id": null
+          },
+          "comments": [
+            {
+              "id": "PRRC_kwDOU_sx5c8AAAABAQGaTQ",
+              "database_id": 4311849549,
+              "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Advance the status watermark when issuing the query**\n\nWhen a newer status query fails or cannot be submitted after a successful mode change, this watermark remains at the last successfully decoded request. An older pre-switch status request can then arrive, be accepted as fresh, and—because the confirmation callback has cleared `transition`—make the UI display the old mode as confirmed and allow `ready(mode)` checks against that stale mode until another poll succeeds. Record the newest status-query generation/request time when the query is issued, or explicitly invalidate all pre-switch queries, rather than advancing it only after a successful response.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+              "created_at": "2026-10-19T08:42:19Z",
+              "updated_at": "2026-10-19T08:42:19Z",
+              "author": {
+                "login": "chatgpt-codex-connector",
+                "name": "chatgpt-codex-connector",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+                "id": null
+              },
+              "viewer_did_author": false
+            },
+            {
+              "id": "PRRC_kwDOU_sx5c8AAAABAUqsMw",
+              "database_id": 4316638259,
+              "body": "已在 c387fb4 修复并离线验证。状态查询在发起、事务容量检查及send之前推进 status_request_at 与严格递增 status_query_generation；job携带发起代次，receive仅接受最新代次。失败的新查询也隔离切换前旧回复；相同QPC仍区分先后，断连重置，最新查询仍能发现真实重启。新增回归直接调用生产change_mode复现“确认查询未提交→旧NORMAL晚到”，并覆盖满队列、错误返回与同QPC。相同18项边界旧版8fail/5error，新版全过；最终PC474/21组回归通过。设备已断开，本轮没有实机复测或合并。详见 docs/audit/20261020-pr22-reviews/VERIFICATION.txt。",
+              "created_at": "2026-10-19T17:10:20Z",
+              "updated_at": "2026-10-19T17:10:21Z",
+              "author": {
+                "login": "hejkhk",
+                "name": "hejkhk",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+                "id": null
+              },
+              "viewer_did_author": true
+            }
+          ]
+        },
+        {
+          "id": "PRRT_kwDOU_sx5c6uARZT",
+          "is_resolved": true,
+          "is_outdated": true,
+          "path": "PC/pc_vqf_module.py",
+          "line": null,
+          "diff_side": "RIGHT",
+          "start_line": null,
+          "start_diff_side": "RIGHT",
+          "original_line": 2045,
+          "original_start_line": 2043,
+          "resolved_by": {
+            "login": "hejkhk",
+            "name": "hejkhk",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+            "id": null
+          },
+          "comments": [
+            {
+              "id": "PRRC_kwDOU_sx5c8AAAABAUMJAQ",
+              "database_id": 4316137729,
+              "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Preserve queued writes when prioritizing STOP**\n\nWhen STOP is issued while a configuration or other non-read write is waiting, this loop repeatedly calls `get_nowait()` until every priority lane is empty, so priority-2 writes and upgrade frames are discarded together with stale control/read traffic. Their pending contexts are then removed, which can silently cancel non-vehicle configuration writes and contradicts the scheduling contract in `CONTRIBUTING.md:92` that control may displace reads but must not revoke writes/upgrades; restrict the purge to replaceable reads and stale control frames before enqueuing STOP.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+              "created_at": "2026-10-19T16:15:19Z",
+              "updated_at": "2026-10-19T16:15:19Z",
+              "author": {
+                "login": "chatgpt-codex-connector",
+                "name": "chatgpt-codex-connector",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+                "id": null
+              },
+              "viewer_did_author": false
+            },
+            {
+              "id": "PRRC_kwDOU_sx5c8AAAABAUquGg",
+              "database_id": 4316638746,
+              "body": "已在 c387fb4 修复。TxQueue.discard_for_stop在同一锁内保留优先级2写入的帧/时间/SEQ/jobs/回调及相对顺序，仅撤销旧控制/查询/重复停止；STOP优先提交。必要联动：原始F1等运动与FA使能此前同属lane2，现归控制1，原始停止/失能归0，避免把旧速度随配置保留到STOP后；writer的代次/100ms检查也覆盖已取未写原始速度。新增测试检查配置与OTA分块保序、上下文保留、原始速度撤销、取消回调异常不挡STOP和哨兵保留。显式取消升级仍禁止后续分块，不截断已提交串口帧。最终PC474/21组回归通过；九个固件二进制未变，无须重刷。设备断开，本轮仅离线，未合并。",
+              "created_at": "2026-10-19T17:10:23Z",
+              "updated_at": "2026-10-19T17:10:24Z",
+              "author": {
+                "login": "hejkhk",
+                "name": "hejkhk",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+                "id": null
+              },
+              "viewer_did_author": true
+            }
+          ]
+        },
+        {
+          "id": "PRRT_kwDOU_sx5c6uBisz",
+          "is_resolved": false,
+          "is_outdated": false,
+          "path": "PC/pc_vqf_module.py",
+          "line": 4133,
+          "diff_side": "RIGHT",
+          "start_line": 4132,
+          "start_diff_side": "RIGHT",
+          "original_line": 4133,
+          "original_start_line": 4132,
+          "resolved_by": null,
+          "comments": [
+            {
+              "id": "PRRC_kwDOU_sx5c8AAAABAUs-Fw",
+              "database_id": 4316675607,
+              "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Stop legacy motion when its queued frame expires**\n\nWhen a priority-1 frame from the legacy motor path waits over 100 ms, its transaction exists only in `App.pending`, not `VehicleSession.jobs`, so this `if job` branch skips the halt after canceling the frame. For continuously refreshed speed commands, `motor_running` and the existing lease therefore remain active and the scheduled `motor_tick` can submit the same command again once congestion clears, turning a deliberately expired initial command into delayed motor motion. Expiration needs to revoke the legacy lease and retry generation for motor-control contexts as well as vehicle jobs.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+              "created_at": "2026-10-19T17:14:26Z",
+              "updated_at": "2026-10-19T17:14:26Z",
+              "author": {
+                "login": "chatgpt-codex-connector",
+                "name": "chatgpt-codex-connector",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+                "id": null
+              },
+              "viewer_did_author": false
+            }
+          ]
+        }
+      ]
+    },
+    "isError": false
+  }
+}

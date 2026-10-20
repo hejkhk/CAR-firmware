@@ -1,0 +1,8 @@
+{
+  "stage": "MODIFIED_FULL_BUILD",
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\candidate\\F407Project\\Bootloader\\build_release.py",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\candidate",
+  "exit": 0,
+  "seconds": 68.2129819393158,
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3420 APP_BYTES 65360 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS\nF103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6\n"
+}

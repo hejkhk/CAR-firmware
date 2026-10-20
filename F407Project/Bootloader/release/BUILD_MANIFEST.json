@@ -1,6 +1,6 @@
 {
   "package_version": 2026101903,
-  "git_base_commit": "67022af823f57e1537c72c3d98bc78a317de9202",
+  "git_base_commit": "c387fb4c8d68c7af0a6df745209b1431319f10c1",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -3146,7 +3146,7 @@
     "PC/firmware_update.py": "10f1bf03f77f3f9e620eba32df4f3338b79e46140e2d6fae7b3d038a5c1a4f31",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "faf08d0bf3d7c79b89658897810125277c4df1e26cdc5ee9c09a62d529853a6b",
-    "PC/pc_vqf_module.py": "e135d3756436f56030266e48b48251f49258391f4bf9b1b17b1927f559a9d906",
+    "PC/pc_vqf_module.py": "2644519c3de2f6400e2993e0de888f3be2866a764dfdc52cf8f660a736f09abb",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
     "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
@@ -3158,6 +3158,7 @@
     "PC/test_drive_direct.py": "40ca6f29fa6592752845560b6c6065eb7d3e9f00b1f9f134aba8c7ac9ae6d5ad",
     "PC/test_drive_ui.py": "7e1ba30ae6db8695086e34b3c66a4854c533b90e803c71879bb28b4eff054437",
     "PC/test_firmware_update.py": "9a505ab78ab6b92acc5f75e3e8864ae3b91af0682cafd69eecfcb59e448dd723",
+    "PC/test_legacy_expiry.py": "55bb8598154a3eae0845bd20fbc3f2bb5bb6208040c2e8809dc28713b727016d",
     "PC/test_mode_refresh.py": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031",
     "PC/test_optimization_fixes.py": "428f12e4f87e0aab8ec88649527f7c09ebe0f71fe83b6ebc906f1f5e6f8e9f49",
     "PC/test_ota.py": "963514b12387bb7af7bddde6280a63acfeed1bc6527728dce8c1a8ce5616f15c",
@@ -3203,9 +3204,9 @@
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "e589b0ca407bd3757e78696b2972a33d3980d9609116d2bd9bfd9bc2dfcf7079",
-    "103wit": "b9defba01fe1ac682a17839e825823fc5f67a000f6593fad119a0fd7a86bbe88",
-    "103arm": "c3a6d6e950a19c52f30b598a77fbde1a8964f22beadba8ad16ec5e045c6bf672"
+    "F407Project": "b8dfa2b2a144b44006ac9a45a860c4d099fa7c3bb61b9c18cfd425d5f5be617b",
+    "103wit": "406d0145b6d479dea3713387113ceaee2178de9a50ab8c0b0ae4c694e213b985",
+    "103arm": "6a9ea8fcdd24c6667af5336bce744276be3743081632da72eece259751afa33e"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {

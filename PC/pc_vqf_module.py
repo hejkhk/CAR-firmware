@@ -2087,6 +2087,9 @@ class App(tk.Tk):
             self.lbl_conn.config(text="发送拥塞")
             return None
         if context is not None:
+            if context[0] == 'motor_cmd':
+                # UI上下文记录发送时的STOP代次；晚到失效通知不能误伤后来同SEQ的新控制。
+                context=(*context[:3],self.__dict__.get('_tx_control_generation',0))
             self.pending[seq] = context
             self._pending_since[seq] = time.monotonic()
         if not context or context[0] not in (
@@ -4109,6 +4112,21 @@ class App(tk.Tk):
         messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
                              'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
 
+    def _handle_tx_expired(self, error):
+        context=self.pending.get(error.seq)
+        if error.generation is not None and error.generation!=self.__dict__.get('_tx_control_generation',0):
+            # STOP前已失效的原始控制可能已被writer取出；清其旧上下文，不撤新租约。
+            if context and context[0]=='motor_cmd' and len(context)>3 and context[3]==error.generation:
+                self.cancel_pending(error.seq)
+            return
+        job=self.vehicle.session.jobs.pop(error.seq,None)
+        self.cancel_pending(error.seq)
+        # 旧电机页只有App.pending，没有VehicleSession.jobs；同样必须撤权并换重发代次。
+        if job or context and context[0]=='motor_cmd':
+            self.vehicle.session.halt(str(error),send_stop=True)
+            if job and job[2]:job[2](None,str(error))
+            self.vehicle.result.set(str(error))
+
     def poll(self):
         try:
             while True:
@@ -4125,14 +4143,7 @@ class App(tk.Tk):
                     break
                 if token == self.serial_open_token:
                     if isinstance(tx_error,TxExpired):
-                        if tx_error.generation is not None and tx_error.generation!=self.__dict__.get('_tx_control_generation',0):continue
-                        # 已被STOP撤销的旧通知不能再撤销用户后来建立的新租约。
-                        job=self.vehicle.session.jobs.pop(tx_error.seq,None)
-                        self.cancel_pending(tx_error.seq)
-                        if job:
-                            self.vehicle.session.halt(str(tx_error),send_stop=True)
-                            if job[2]:job[2](None,str(tx_error))
-                            self.vehicle.result.set(str(tx_error))
+                        self._handle_tx_expired(tx_error)
                     else:self._handle_serial_failure("串口发送失败", tx_error)
 
             while True:
@@ -4164,6 +4175,8 @@ class App(tk.Tk):
                 if now-since > limit:
                     self.pending.pop(pending_seq, None)
                     self._pending_since.pop(pending_seq, None)
+                    # 即使失效通知晚到，旧STOP代次的遗留超时也只能清自身，不能撤新控制。
+                    if ctx[0]=='motor_cmd' and len(ctx)>3 and ctx[3]!=self.__dict__.get('_tx_control_generation',0):continue
                     if ctx[0] == "motor_cmd" and not (len(ctx)>2 and 0x20<=ctx[2]<=0x32):
                         self.vehicle.session.halt("电机命令应答超时；不自动重试", send_stop=True)
             if (self.motor_status_pending and

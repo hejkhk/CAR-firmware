@@ -1,0 +1,7 @@
+{
+  "stage": "BASELINE_PC",
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\baseline",
+  "exit": 0,
+  "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=65360 chunks=341 requests=343 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 474 tests in 22.870s\n\nOK\n"
+}

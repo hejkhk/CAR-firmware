@@ -1,0 +1,75 @@
+{
+  "base_commit": "c387fb4c8d68c7af0a6df745209b1431319f10c1",
+  "files": [
+    {
+      "path": "CONTRIBUTING.md",
+      "before_sha256": "ecced7b31cea03dedf313a176fc081116c3fb2af982bebfdf70a45b6b06e0390",
+      "after_sha256": "8c5a8578a79b2eb69eb338690897afb5f65c690760d5a850eaaecc4279340995"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "aff31761c72ca6ca8af4bce8f83d1b9fcdeeabaf77c0776df0b0d06cfe2d2f0e",
+      "after_sha256": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea"
+    },
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before_sha256": "e135d3756436f56030266e48b48251f49258391f4bf9b1b17b1927f559a9d906",
+      "after_sha256": "2644519c3de2f6400e2993e0de888f3be2866a764dfdc52cf8f660a736f09abb"
+    },
+    {
+      "path": "PC/test_legacy_expiry.py",
+      "before_sha256": null,
+      "after_sha256": "55bb8598154a3eae0845bd20fbc3f2bb5bb6208040c2e8809dc28713b727016d"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "3c4c5d9d5b3895ea923f7e1abbda41d8114597cee52b64e92eb23e5f22dda226",
+      "after_sha256": "a864409a35e7a66e30b09db12923e888fb636b4378d327eb0ab79df5fadfbce2"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "016153df912168e349702a7fffd52591d3b99001af065331eb3f793842fb83c3",
+      "after_sha256": "05621c6a513e420233a6d7bb24b2dcca6309110900c9885a4a474b1beb28ac66"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "5eb4d5ac55e74bbf68ef7066111fcbe5d3949992f8c7e39f1c190baa9940a276",
+      "after_sha256": "4260d884c4966aef39bcf6b3b0000ee1fdd2cc2d55dd57352d62508189c16575"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "4eb57d3e0bd4355083cb10b0df001981d6e8e0331a2e1538fe33b93da94fa473",
+      "after_sha256": "2609023fa24a7827f58ec9d46f95029faa3ab5b8faa229d9eadd350e652651ba"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "bb280b2c47759c8849622ebe82b90206cc49341f5c63f26d485b33cfce9d71de",
+      "after_sha256": "e59466013e0629da6f941f78229f49676e24616893ea9de169bc356ffb525346"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "aff31761c72ca6ca8af4bce8f83d1b9fcdeeabaf77c0776df0b0d06cfe2d2f0e",
+      "after_sha256": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "d7f0b0a9b2f463fad3b18ac1663cf2a5581d0edc4ca8be57b0a699cacb365f03",
+      "after_sha256": "71f90dfbf5f3b4cc2939e41390579a7f76e47943674b38646484c9b39efd30f2"
+    }
+  ],
+  "added": [
+    "PC/test_legacy_expiry.py"
+  ],
+  "original_hashes": {
+    "CONTRIBUTING.md": "ecced7b31cea03dedf313a176fc081116c3fb2af982bebfdf70a45b6b06e0390",
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "aff31761c72ca6ca8af4bce8f83d1b9fcdeeabaf77c0776df0b0d06cfe2d2f0e",
+    "PC/pc_vqf_module.py": "e135d3756436f56030266e48b48251f49258391f4bf9b1b17b1927f559a9d906",
+    "README.md": "3c4c5d9d5b3895ea923f7e1abbda41d8114597cee52b64e92eb23e5f22dda226",
+    "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "016153df912168e349702a7fffd52591d3b99001af065331eb3f793842fb83c3",
+    "docs/网页上位机制作交接.md": "5eb4d5ac55e74bbf68ef7066111fcbe5d3949992f8c7e39f1c190baa9940a276",
+    "交接文档.md": "4eb57d3e0bd4355083cb10b0df001981d6e8e0331a2e1538fe33b93da94fa473",
+    "修改.md": "bb280b2c47759c8849622ebe82b90206cc49341f5c63f26d485b33cfce9d71de",
+    "固件/BUILD_MANIFEST.json": "aff31761c72ca6ca8af4bce8f83d1b9fcdeeabaf77c0776df0b0d06cfe2d2f0e",
+    "固件/SHA256.json": "d7f0b0a9b2f463fad3b18ac1663cf2a5581d0edc4ca8be57b0a699cacb365f03"
+  }
+}
