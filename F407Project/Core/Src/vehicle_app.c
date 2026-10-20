@@ -1,3 +1,4 @@
+#include "firmware_version.h"
 #include "vehicle_app.h"
 #include "config.h"
 #include "vehicle_wire.h"
@@ -115,7 +116,7 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
  if((p[0]==4&&n>=7)||(p[0]==6&&n>=11)) {
   fn=p[(p[0]==4)?4:8];
   /* Original driver's read commands remain usable in NORMAL. */
-  if(fn==0x2Au||fn<0x10u)Odometry_Invalidate();
+  if(fn==0x29u||fn==0x2Au||fn<0x10u)Odometry_Invalidate();
   if(fn>=0x20&&fn<=0x3F) return 1;
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
@@ -160,7 +161,7 @@ static void motor_step(uint32_t now) {
    if(mode==APP_DEBUG&&!velocity_dirty&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
     /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
     uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
-    if(fn==0x2Au)fn=0x2Cu; /* 0x2A由独立里程事务所有，不能与DEBUG扫描争抢无ID回复。 */
+    if(fn==0x29u)fn=0x2Cu; /* 0x29由独立里程事务所有，不能与DEBUG扫描争抢无ID回复。 */
     if(drive_native(address,fn,0,0)) {
      scan_next=now+5u;
      if(scan_fast)scan_fast_node=(uint8_t)((scan_fast_node+1u)%4u);
@@ -236,7 +237,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026102002);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,CAR_FIRMWARE_BUILD_ID);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);

@@ -1,3 +1,4 @@
+#include "firmware_version.h"
 #include "f103_link.h"
 #include "ota_node.h"
 #include "config.h"
@@ -69,7 +70,7 @@ static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            2026102001u
+#define F407_BUILD_ID            CAR_FIRMWARE_BUILD_ID
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \

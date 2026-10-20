@@ -3,19 +3,21 @@
 #include <math.h>
 #define HOLD_US 60000u
 static float f32(const uint8_t *p){float f;memcpy(&f,p,4);return f;}
+/* EKF可能已先置continuity_lost；封装层必须另行锁存原因/错误与清队列，且只记一次。 */
 void OdomLive_Fault(OdomLive *s,uint8_t reason){
- if(!s->configured||s->ekf.continuity_lost)return;
+ if(!s->configured||s->fault_latched)return;
+ s->fault_latched=1;
  s->reason=reason;s->ekf.continuity_lost=1;s->snapshot.valid=0;s->snapshot.continuity_lost=1;
  s->pending=0;s->used=0;s->count=0;s->errors++;
 }
 uint8_t OdomLive_Configure(OdomLive *s,const uint8_t *p,uint16_t n,uint64_t now){
- OdomConfig cfg;float track,d,r;unsigned i;uint64_t epoch;
+ OdomConfig cfg;float track,d,r;unsigned i;uint64_t epoch;uint32_t serial=s->serial;
  if(n!=20||p[0]!=0x60||p[1]!=1||p[2]!=15||p[3]>1)return 0;
  track=f32(p+4);d=f32(p+8);r=f32(p+12);
  if(!(track>=.05f&&track<=3&&d>=.02f&&d<=1&&r>=1&&r<=1000))return 0;
  for(i=0;i<4;i++)if(p[16+i]!=1&&p[16+i]!=255)return 0;
  if(s->configured&&!p[3]&&s->ekf.config.track_m==track&&s->diameter==d&&s->ratio==r&&memcmp(s->signs,p+16,4)==0)return 1;
- epoch=s->epoch+1;if(!epoch)epoch=1;memset(s,0,sizeof(*s));s->epoch=epoch;
+ epoch=s->epoch+1;if(!epoch)epoch=1;memset(s,0,sizeof(*s));s->epoch=epoch;s->serial=serial;
  memset(&cfg,0,sizeof(cfg));cfg.track_m=track;cfg.max_speed_mps=1;cfg.max_rate_rads=10;
  cfg.accel_noise=1;cfg.angular_accel_noise=4;cfg.bias_noise=.00001f;
  cfg.wheel_nis_limit=25;cfg.gyro_nis_limit=16;cfg.max_step_us=100000;cfg.sensor_timeout_us=250000;
@@ -31,11 +33,17 @@ uint8_t OdomLive_Query(OdomLive *s,uint64_t now,uint32_t *serial){
 }
 void OdomLive_QueryQueued(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now){
  s->pending=1;s->pending_serial=serial;s->node=(uint8_t)(address%4);s->pending_node=address;
- s->deadline=now+100000;s->used=0;s->next_query=now+10000;
+ s->deadline=now+100000;s->tx_us=now;s->used=0;s->next_query=now+10000;
 }
 void OdomLive_Tx(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now){
  if(s->pending!=1||serial!=s->pending_serial||address!=s->pending_node||now>s->deadline)return;
  s->pending=2;s->tx_us=now;s->deadline=now+40000;s->used=0;
+}
+/* 控制主动移走尚未发送的读，不是电机失联；只取消匹配的未上总线事务。
+ * 保留观测/事件和真实源龄，真正长期缺数仍由250ms门禁判失效。 */
+void OdomLive_Cancel(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now){
+ if(s->pending!=1||s->pending_node!=address||s->pending_serial!=serial||now<s->tx_us)return;
+ s->pending=0;s->used=0;s->next_query=now+3000;
 }
 static void event(OdomLive *s,uint64_t t,uint8_t kind,float a,float b,float variance){
  unsigned i;if(s->ekf.continuity_lost)return;
@@ -51,12 +59,12 @@ void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t n
  if(source<=s->last_gyro)return;
  s->gyro_boot=boot;s->last_gyro=source;event(s,source,1,gz,0,.0004f);
 }
-static void position(OdomLive *s,uint8_t k,int32_t value,uint64_t t){
- float delta,v,left,right,var;uint64_t lo=t,hi=t;unsigned i;
- OdomResult rc=OdomEncoder_Update(&s->enc[k],t,s->epoch,value,s->diameter,s->ratio,s->signs[k],1,200000,&delta,&v);
- if(rc==ODOM_BASELINE)return;
- if(rc==ODOM_TIME_ORDER)return;
- if(rc!=ODOM_OK){OdomLive_Fault(s,OL_GAP);return;}
+/* 使用驱动器真实有符号RPM，不对无启动标识的可清零位置计数做位移差分。
+ * 电机快速重启/清位置不会被误当成倒退距离；1RPM量化约3.40mm/s。 */
+static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
+ float v,left,right,var;uint64_t lo=t,hi=t;unsigned i;
+ if(OdomEKF_RpmToMps((float)rpm,s->diameter,s->ratio,s->signs[k],&v)!=ODOM_OK||fabsf(v)>s->ekf.config.max_speed_mps){OdomLive_Fault(s,OL_GAP);return;}
+ if(s->wheel_t[k]&&t<=s->wheel_t[k])return;
  s->speeds[k]=v;s->wheel_t[k]=t;s->mask|=(uint8_t)(1u<<k);s->updated|=(uint8_t)(1u<<k);
  if(s->updated!=15)return;
  for(i=0;i<4;i++){if(s->wheel_t[i]<lo)lo=s->wheel_t[i];if(s->wheel_t[i]>hi)hi=s->wheel_t[i];}
@@ -70,22 +78,22 @@ static void position(OdomLive *s,uint8_t k,int32_t value,uint64_t t){
  event(s,hi,2,left,right,var);
 }
 void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){
- uint8_t i,expected=s->pending_node,sum;uint32_t bits;int32_t value;
+ uint8_t i,expected=s->pending_node,sum;uint16_t bits;int16_t rpm;
  if(s->pending!=2||t<s->tx_us||t>s->deadline||n>8||!n)return;
- /* 一个事务只接收期望节点0x2A；片间ID和时间窗口固定，校验前绝不更新反馈。 */
+ /* 一个事务只接收期望节点0x29；片间ID和时间窗口固定，校验前绝不更新反馈。 */
  for(i=0;i<n;i++){
   if(!s->used){if(p[i]!=0xC5)continue;s->rx_id=id;}
   else if(id!=s->rx_id){continue;}
   s->raw[s->used++]=p[i];
   if(s->used==2&&s->raw[1]!=expected){s->used=0;continue;}
-  if(s->used==3&&s->raw[2]!=0x2A){s->used=0;continue;}
+  if(s->used==3&&s->raw[2]!=0x29){s->used=0;continue;}
   if(s->used==4&&s->raw[3]!=1){s->used=0;continue;}
-  if(s->used==10){
-   sum=0;for(unsigned j=0;j<8;j++)sum=(uint8_t)(sum+s->raw[j]);s->used=0;
-   if(s->raw[8]!=sum||s->raw[9]!=0x5C){s->errors++;continue;}
-   bits=((uint32_t)s->raw[4]<<24)|((uint32_t)s->raw[5]<<16)|((uint32_t)s->raw[6]<<8)|s->raw[7];
-   memcpy(&value,&bits,4);s->pending=0;s->next_query=t+3000;
-   position(s,(uint8_t)(expected-1),value,t);return;
+  if(s->used==8){
+   sum=0;for(unsigned j=0;j<6;j++)sum=(uint8_t)(sum+s->raw[j]);s->used=0;
+   if(s->raw[6]!=sum||s->raw[7]!=0x5C){s->errors++;continue;}
+   bits=(uint16_t)(((uint16_t)s->raw[4]<<8)|s->raw[5]);
+   memcpy(&rpm,&bits,2);s->pending=0;s->next_query=t+3000;
+   speed(s,(uint8_t)(expected-1),rpm,t);return;
   }
  }
 }
@@ -102,7 +110,7 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
   if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
   if(e.kind==1)rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
   else rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
-  if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,OL_GAP);break;}
+  if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,rc==ODOM_NUMERIC?OL_NUMERIC:OL_GAP);break;}
  }
  if(s->ekf.have_gyro&&now-s->ekf.gyro_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_wheel&&now-s->ekf.wheel_us>250000)OdomLive_Fault(s,OL_CAN_TIMEOUT);

@@ -1,0 +1,79 @@
+{
+  "base_commit": "0f51f52c508cb031700e6aeb7943c9d2bd7774d5",
+  "reviewed_commits": [
+    "bf4f90c9a7",
+    "0f51f52c50"
+  ],
+  "review_comments_fetched_once": true,
+  "findings": [
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzO",
+      "comment_id": 4324624966,
+      "path": "F407Project/Core/Src/motor_can.c",
+      "outdated_at_read": true,
+      "finding": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Preserve odometry state when queued queries are evicted**\n\nThis queues the odometry read as an ordinary five-byte `0x2A` command, so `MotorCAN_YieldQueries()` removes it via its existing `0x20..0x32` predicate whenever a `0x13` drive request makes read queries yield; the prioritized halt path can similarly discard it. `OdomLive` is not notified and remains in `pending == 1`, so after 100 ms `OdomLive_Process()` treats the intentionally removed command as a CAN timeout and permanently invalidates an already-valid recording. Evicting a tagged odometry command needs to cancel or otherwise notify the corresponding live transaction rather than leaving it pending.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Real driver yield/halt/cancel emits Odometry_CanCancelled through actual RTOS port, matches pending1 serial/address/time, no timeout/error/quarantine; serial survives rearm; real source age still expires.",
+      "test": "ARM yield_cancel/halt_cancel/serial_across_rearm/cancel_not_freshness"
+    },
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzU",
+      "comment_id": 4324624975,
+      "path": "F407Project/Core/Src/odometry_live.c",
+      "outdated_at_read": false,
+      "finding": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Record EKF-originated continuity faults**\n\nWhen `OdomEKF_Wheels()` or `OdomEKF_Gyro()` returns `ODOM_GAP` or `ODOM_NUMERIC`, the EKF has already set `continuity_lost`; the subsequent `OdomLive_Fault(..., OL_GAP)` therefore returns here without setting the reason, clearing pending events, or incrementing the error count. After a prediction gap or numeric failure the snapshot becomes invalid but can still advertise the previous reason, including `OL_RUNNING`, leaving telemetry internally contradictory and hiding the actual failure.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Independent fault_latched records gap/numeric even when EKF continuity_lost is already set; reason4/10, one error and queue cleanup.",
+      "test": "ARM ekf_gap_reason/ekf_numeric_reason"
+    },
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzb",
+      "comment_id": 4324624983,
+      "path": "F407Project/Core/Src/odometry_live.c",
+      "outdated_at_read": false,
+      "finding": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Reset encoder baselines when a motor driver restarts**\n\nThe `OdomEncoder` contract requires its driver epoch to change after a motor restart or position reset, but production always passes the odometry configuration epoch here, which changes only when the PC explicitly rearms the whole filter. If one driver quickly reboots and its `0x2A` position returns to zero without exceeding the 200 ms or 1 m/s guards, the reset is accepted as real wheel travel and silently corrupts the fused path instead of establishing a new baseline or invalidating the segment.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Production now uses documented0x29 actual signed RPM, not0x2A position difference. Small counter reset cannot become displacement. No invented boot ID or universal reboot-detection claim;1RPM quantization and lost-motion uncertainty documented.",
+      "test": "ARM position_reset_not_distance/signed_actual_rpm; production live replay"
+    },
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzd",
+      "comment_id": 4324624985,
+      "path": "PC/odometry_live.py",
+      "outdated_at_read": false,
+      "finding": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Invalidate odometry when wheel-direction settings change**\n\nThe firmware signs are captured only when this start request is built, but changing a direction combobox later only stops vehicle motion and clears the UI confirmation; it neither stops an active recording nor cancels a pending start callback. Consequently, changing or correcting a wheel's forward direction while recording—or while this request awaits its ACK—allows recording to continue with the old encoder sign configuration, producing reversed or inconsistent wheel motion until the user manually stops, clears, and starts again.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Direction variable trace and confirmation withdrawal invalidate recording/pending generation; preserve totals, require clear/new confirmed setup; ACK rechecks direction snapshot.",
+      "test": "PC real DriveUI, pending callback, ACK snapshot and real Tk IntVar write tests"
+    },
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzi",
+      "comment_id": 4324624994,
+      "path": "PC/odometry_recording.py",
+      "outdated_at_read": false,
+      "finding": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Stop recording when the connection changes before first data**\n\nA connection change stops recording only after `have_data` is true. If the start command has already succeeded but no valid topic-8 sample has arrived, disconnecting and reconnecting silently rebinds the still-active recording to the new connection; a preconfigured replacement device can then begin contributing samples without a new explicit start or configuration request. Connection identity changes should end every active recording, including the initial waiting-for-data state.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Every active recording ends on connection change, including waiting with have_data false; reconnect does not auto-resume.",
+      "test": "PC disconnect/change before first sample"
+    },
+    {
+      "thread_id": "PRRT_kwDOU_sx5c6uUpA7",
+      "comment_id": 4324824971,
+      "path": "F407Project/Core/Src/f103_link.c",
+      "outdated_at_read": false,
+      "finding": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Report the 2002 build ID from protocol info**\n\nUpdate this constant to the released `2026102002` value. `send_system_protocol_info()` serializes `F407_BUILD_ID`, so every system-information query currently reports F407 build 2001 even though the application status response, packaged image trailer, manifest, and paired F103 firmware identify this release as 2002; the PC displays that stale value as the installed build, which makes deployment and update verification misleading.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "disposition": "verified_and_fixed_pending_new_review",
+      "fix": "Shared firmware_version.h CAR_FIRMWARE_BUILD_ID2003 used by F407 protocol/status and103-1; package prebuild consistency guards and PC exact build test.",
+      "test": "PC build_id_matches_packaged_version; full3apps3Boot/release checks"
+    }
+  ],
+  "final_PC_tests": 544,
+  "regression_groups": 25,
+  "ARM_review_cases": 8,
+  "PC_review_cases": 9,
+  "package_version": 2026102003,
+  "new_review_required": true,
+  "merged": false,
+  "firmware_installed": false,
+  "physical_IO": 0
+}

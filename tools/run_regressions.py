@@ -30,6 +30,7 @@ tests=[
  ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
  ('odometry',['tools/run_odometry_tests.py','--out',str(out/'odometry')]),
  ('odometry_reference',['tools/test_odometry_reference.py']),
+ ('odometry_review',['tools/run_odometry_review_tests.py','--out',str(out/'odometry_review')]),
  ('odometry_live',['tools/run_odometry_live_tests.py','--out',str(out/'odometry_live')]),
 ]
 rows=[]

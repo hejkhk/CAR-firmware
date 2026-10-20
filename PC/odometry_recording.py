@@ -80,7 +80,7 @@ class OdomRecording:
 
     def bind_connection(self, connection):
         if connection != self.connection:
-            if self.recording and self.have_data:
+            if self.recording:
                 self.stop('连接已变化，记录停止；重新开始不会计入断线期间的路程')
             self.connection = connection
 
@@ -192,6 +192,14 @@ class OdomRecordingPanel:
     def clear(self):
         self.start_generation+=1;self.start_pending=False
         self.model.clear(); self.refresh()
+
+    def invalidate_configuration(self):
+        # 改轮向使当前采集符号失效；保留统计，取消在途准备，必须清零后重建。
+        needs_clear=self.start_pending or self.model.recording or self.model.have_data
+        self.start_generation+=1;self.start_pending=False
+        self.model.stop('轮向设置已变化，记录停止；请确认轮向并清零后重新开始')
+        self.model.clear_required=bool(needs_clear)
+        self.refresh()
 
     def feed(self, sample):
         # 生产解码器通过cap/schema/身份/对时验证后调用，不接指令速度伪造的样本。

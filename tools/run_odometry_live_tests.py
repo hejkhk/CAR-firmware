@@ -1,4 +1,4 @@
-"""Execute the actual RTOS odometry port with simulated queues/measurement devices, no board IO."""
+"""Execute the actual RTOS odometry port with simulated queues/actual-RPM measurement devices, no board IO."""
 from pathlib import Path
 import argparse,json,subprocess,sys,struct
 from elftools.elf.elffile import ELFFile
@@ -63,5 +63,5 @@ for i in range(count):
 row.update(recorded_distance_m=model.distance_m,recorded_x_m=model.dx_m,telemetry_records=count)
 (o/'results.json').write_text(json.dumps(row,indent=2),encoding='utf8')
 print('ODOMETRY_LIVE_ARM assertions={assertions} result={result} returned={returned} failure_line={failure_line} physical_IO=0'.format(**row))
-print('CAN_POSITION_IMU_EKF_TOPIC8_PC distance_m='+str(model.distance_m)+' x_m='+str(model.dx_m)+' records='+str(count))
+print('CAN_RPM_IMU_EKF_TOPIC8_PC distance_m='+str(model.distance_m)+' x_m='+str(model.dx_m)+' records='+str(count))
 sys.exit(0 if row['result']==0 and row['returned'] and model.distance_m>.5 else 1)

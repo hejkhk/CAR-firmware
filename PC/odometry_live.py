@@ -7,10 +7,10 @@ from odometry_recording import OdomSample
 
 CAP_ODOMETRY = 0x800
 TRACK_M = .23429  # CAR_V4 wheel joint origins: front .23318, rear .23540 metres.
-REASONS = {0:'等待四轮实际位置和同步角速度', 1:'融合里程有效', 2:'轮反馈超时',
+REASONS = {0:'等待四轮实际转速和同步角速度', 1:'融合里程有效', 2:'轮反馈超时',
            3:'IMU角速度缺失/未同步', 4:'测量断段', 5:'接收队列溢出',
            6:'来源重启/手动重置或冲突查询', 7:'同侧轮反馈不一致',
-           8:'固件维护已暂停里程计', 9:'尚未开始里程采集'}
+           8:'固件维护已暂停里程计', 9:'尚未开始里程采集',10:'EKF数值故障'}
 
 def configuration(directions, rearm=False):
     if len(directions)!=4 or any(type(v) is not int or v not in (0,1) for v in directions):
@@ -61,9 +61,13 @@ def start(panel):
     panel.start_generation+=1; generation=panel.start_generation; token=panel.connection()
     panel.pending_connection=token
     panel.start_pending=True; panel.model.status='正在准备实际轮反馈采集（不会驱动电机）'
-    payload=configuration([v.get() for v in drive.dirs],rearm=not panel.model.have_data)
+    directions=tuple(v.get() for v in drive.dirs)
+    payload=configuration(directions,rearm=not panel.model.have_data)
     def prepared(response,error):
         if generation!=panel.start_generation or token!=panel.connection():return
+        # 等ACK期间轮向仍可能变化；即使UI事件漏到，旧符号配置也不能启动记录。
+        if not drive.confirmed.get() or tuple(v.get() for v in drive.dirs)!=directions:
+            panel.invalidate_configuration();return
         panel.start_pending=False
         if error:panel.model.status='里程计准备失败：'+str(error)
         else:panel.model.start()

@@ -5,6 +5,7 @@
 #include "odometry_port.h"
 /* Standalone driver tests use this inert hook; production links the strong RTOS port. */
 __weak void Odometry_CanTx(uint8_t a,uint32_t s,uint64_t t){(void)a;(void)s;(void)t;}
+__weak void Odometry_CanCancelled(uint8_t a,uint32_t s,uint64_t t){(void)a;(void)s;(void)t;}
 
 #include <string.h>
 
@@ -97,6 +98,7 @@ uint16_t MotorCAN_YieldQueries(void)
         uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
         MotorTxCommand_t *item=&g_tx_queue[src];
         if(item->offset==0u&&item->length==5u&&item->data[0]==0xC5u&&item->data[2]>=0x20u&&item->data[2]<=0x32u) {
+            if(item->odometry_serial)Odometry_CanCancelled(item->data[1],item->odometry_serial,VehicleTime_NowUs());
             ++g_diag.tx_queries_yielded;continue;
         }
         if(kept!=i)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=*item;
@@ -698,6 +700,11 @@ static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
         partial = g_tx_queue[g_tx_tail];
         keep_partial = true;
     }
+    {
+        uint16_t i;
+        for(i=0;i<g_tx_count;i++){MotorTxCommand_t *x=&g_tx_queue[(g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH];
+            if(!x->offset&&x->odometry_serial)Odometry_CanCancelled(x->data[1],x->odometry_serial,VehicleTime_NowUs());}
+    }
     g_tx_head = 0u;
     g_tx_tail = 0u;
     g_tx_count = 0u;
@@ -969,9 +976,9 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
     }
 }
 
-/* 手册4.3.35的0x6F会关闭应答，不能假定0x2A读取仍会回包。
- * NORMAL一次原子保留三槽：开回响 -> 读实际位置 -> 关回响。
- * 只给读取打serial，40ms窗口仍从读取实际入邮箱起算；不等待运动ACK。
+/* 手册4.3.35的0x6F会关闭应答，不能假定0x29读取仍会回包。
+ * NORMAL一次原子保留三槽：开回响 -> 读实测RPM -> 关回响。
+ * 只给RPM读取打serial，40ms窗口仍从读取实际入邮箱起算；不等待运动ACK。
  * DEBUG保持既有回响策略，模式读取与整批入队在同一短临界区内。 */
 MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
  uint8_t commands[3][MOTOR_COMMAND_MAX_BYTES]={{0}},lengths[3]={0};
@@ -982,7 +989,7 @@ MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
  index=quiet?1u:0u;count=quiet?3u:1u;first=g_tx_head;
  if(quiet){MotorCAN_BuildSimpleParam(commands[0],&lengths[0],address,0x6F,0);
            MotorCAN_BuildSimpleParam(commands[2],&lengths[2],address,0x6F,1);}
- MotorCAN_BuildSimple(commands[index],&lengths[index],address,0x2A);
+ MotorCAN_BuildSimple(commands[index],&lengths[index],address,0x29);
  rc=MotorCAN_QueueBatch(commands,lengths,count);
  if(rc==MOTOR_CAN_OK){
   g_tx_queue[(first+index)%MOTOR_CAN_TX_QUEUE_DEPTH].odometry_serial=serial;
@@ -993,7 +1000,8 @@ MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
 void MotorCAN_CancelOdometry(void) {
  uint32_t key=MotorCAN_Lock();uint16_t used=g_tx_count,i,kept=0;
  for(i=0;i<used;i++){uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
-  if(g_tx_queue[src].odometry_serial&&g_tx_queue[src].offset==0)continue;
+  if(g_tx_queue[src].odometry_serial&&g_tx_queue[src].offset==0){
+   Odometry_CanCancelled(g_tx_queue[src].data[1],g_tx_queue[src].odometry_serial,VehicleTime_NowUs());continue;}
   if(i!=kept)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=g_tx_queue[src];kept++;}
  g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);MotorCAN_Unlock(key);
 }

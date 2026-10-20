@@ -25,6 +25,9 @@ void Odometry_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp){
 void Odometry_CanTx(uint8_t address,uint32_t serial,uint64_t stamp){
  Input e;memset(&e,0,sizeof(e));e.kind=2;e.id=address;e.serial=serial;e.t=stamp;offer(&e);
 }
+void Odometry_CanCancelled(uint8_t address,uint32_t serial,uint64_t stamp){
+ Input e;memset(&e,0,sizeof(e));e.kind=3;e.id=address;e.serial=serial;e.t=stamp;offer(&e);
+}
 /* 手动清位置/驱动重启或同功能读取会破坏无事务ID的回复归属，先使里程断段。 */
 void Odometry_Invalidate(void){reset_requested=1;}
 uint8_t Odometry_Configure(const uint8_t *p,uint16_t n){
@@ -65,6 +68,7 @@ static void step(uint64_t now){
  }
  while(budget--&&xQueueReceive(input,&e,0)==pdPASS){
   if(e.kind==2)OdomLive_Tx(&live,(uint8_t)e.id,e.serial,e.t);
+  else if(e.kind==3)OdomLive_Cancel(&live,(uint8_t)e.id,e.serial,e.t);
   else OdomLive_Rx(&live,e.id,e.p,e.n,e.t);
  }
  if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault&&!pose.timing_overrun)

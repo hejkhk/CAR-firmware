@@ -11,7 +11,7 @@ static uint64_t test_us=100000;static uint32_t clock_step=2000;
 HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,const CAN_TxHeaderTypeDef *header,const uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=CAN_TX_MAILBOX0;submitted++;masked=__get_PRIMASK();published=g_tx_frame_in_flight;if(fail_submit)return HAL_ERROR;
  if(echo_model&&data[0]==0xc5&&data[1]>=1&&data[1]<=4){
   if(header->DLC==6&&data[2]==0x6f)driver_echo[data[1]]=(uint8_t)(data[3]==0);
-  if(header->DLC==5&&data[2]==0x2a&&driver_echo[data[1]])read_replies++;
+  if(header->DLC==5&&data[2]==0x29&&driver_echo[data[1]])read_replies++;
   if(data[2]==0xf1||data[2]==0xfa)motion_commands++;
  }
  if(immediate)HAL_CAN_TxMailbox0CompleteCallback(h);return HAL_OK;}
@@ -114,14 +114,14 @@ int main(void){
   CHECK(MotorCAN_QueueOdometry(1,0)==MOTOR_CAN_INVALID_ARGUMENT);
   CHECK(MotorCAN_QueueOdometry(5,1)==MOTOR_CAN_INVALID_ARGUMENT);
   CHECK(MotorCAN_QueueOdometry(1,123)==MOTOR_CAN_OK);
-  CHECK(g_tx_queue[0].odometry_serial==123&&g_tx_queue[0].length==5&&g_tx_queue[0].data[2]==0x2A);
+  CHECK(g_tx_queue[0].odometry_serial==123&&g_tx_queue[0].length==5&&g_tx_queue[0].data[2]==0x29);
   CHECK(!MotorCAN_QueueRawCommand(a,5));CHECK(g_tx_queue[1].odometry_serial==0);
   MotorCAN_CancelOdometry();CHECK(g_tx_count==1&&g_tx_queue[g_tx_tail].data[2]==0xFC);
   MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
   CHECK(!MotorCAN_QueueOdometry(4,456));MotorCAN_TryTransmit();CHECK(g_tx_count==0&&g_tx_frame_in_flight);
   MotorCAN_CancelOdometry();CHECK(g_tx_frame_in_flight);HAL_CAN_TxMailbox0CompleteCallback(&handle);
  }
- /* 按手册模拟不回响电机：旧版裸读在NORMAL收不到位置，新版三帧读后恢复。 */
+ /* 按手册模拟不回响电机：旧版裸读在NORMAL收不到转速，新版三帧读后恢复。 */
  {unsigned i,before;uint8_t id=1;
   g_tx_count=g_tx_head=g_tx_tail=0;g_tx_frame_in_flight=g_command_gap_valid=0;
   echo_debug=0;echo_model=1;memset(driver_echo,0,sizeof(driver_echo));read_replies=motion_commands=0;immediate=0;clock_step=0;test_us+=100000;

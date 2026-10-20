@@ -89,7 +89,7 @@ class DriveUI:
             ttk.Label(self.setup,text='向前 DIR').grid(row=i//2,column=(i%2)*3+1)
             box=ttk.Combobox(self.setup,textvariable=self.dirs[i],values=(0,1),state='readonly',width=3)
             box.grid(row=i//2,column=(i%2)*3+2,padx=8)
-            box.bind('<<ComboboxSelected>>',lambda e:self.invalidate_direction())
+            self.dirs[i].trace_add('write',lambda *args:self.invalidate_direction())
         ttk.Checkbutton(self.setup,text='已架空验证并保存四轮方向',variable=self.confirmed,
                         command=self.confirm_changed).grid(row=2,column=0,columnspan=6,sticky='w')
         if saved is None:self.setup.pack(fill='x',padx=18)
@@ -145,6 +145,8 @@ class DriveUI:
             self.confirmed.set(False);self.feedback.set('轮向保存失败：'+str(exc));return
         self.feedback.set('轮向已保存；以后按住方向即可启动，不再逐次勾选或手动使能')
     def invalidate_direction(self):
+        panel=getattr(self,'recording_panel',None)
+        if panel is not None:panel.invalidate_configuration()
         self.confirmed.set(False);self.action(self.stop)
         # 清掉磁盘上的旧确认；重开软件也不能用已修改但尚未验证的方向。
         try:SETTINGS.unlink(missing_ok=True)

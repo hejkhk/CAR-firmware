@@ -37,9 +37,9 @@ void MotorCAN_CancelOdometry(void){cancelled++;}
 TickType_t xTaskGetTickCount(void){return (TickType_t)(test_now/1000);}
 void vTaskDelayUntil(TickType_t *const wake,const TickType_t ticks){(void)wake;(void)ticks;}
 TaskHandle_t xTaskCreateStatic(TaskFunction_t f,const char *const n,const uint32_t d,void *const p,UBaseType_t priority,StackType_t *const s,StaticTask_t *const cb){(void)f;(void)n;(void)d;(void)p;(void)priority;(void)s;(void)cb;return (TaskHandle_t)1;}
-static void make_position(uint8_t a,int32_t position,uint8_t *p){
- uint32_t b;unsigned i;memcpy(&b,&position,4);p[0]=0xC5;p[1]=a;p[2]=0x2A;p[3]=1;
- p[4]=(uint8_t)(b>>24);p[5]=(uint8_t)(b>>16);p[6]=(uint8_t)(b>>8);p[7]=(uint8_t)b;p[8]=0;for(i=0;i<8;i++)p[8]=(uint8_t)(p[8]+p[i]);p[9]=0x5C;
+static void make_speed(uint8_t a,int16_t rpm,uint8_t *p){
+ uint16_t b;unsigned i;memcpy(&b,&rpm,2);p[0]=0xC5;p[1]=a;p[2]=0x29;p[3]=1;
+ p[4]=(uint8_t)(b>>8);p[5]=(uint8_t)b;p[6]=0;for(i=0;i<6;i++)p[6]=(uint8_t)(p[6]+p[i]);p[7]=0x5C;
 }
 int main(void){
  uint8_t cfg[20]={0x60,1,15,1},p[10],out[96];unsigned i;uint32_t serial;OdomLive unit;
@@ -47,25 +47,24 @@ int main(void){
  VW_PF32(cfg+4,.23429f);VW_PF32(cfg+8,.065f);VW_PF32(cfg+12,1);for(i=0;i<4;i++)cfg[16+i]=1;
  memset(&unit,0,sizeof(unit));CHECK(OdomLive_Configure(&unit,cfg,20,1000));
  CHECK(OdomLive_Query(&unit,1000,&serial)==1);OdomLive_QueryQueued(&unit,1,serial,1000);
- make_position(1,51200,p);OdomLive_Rx(&unit,1,p,8,2000);CHECK(unit.pending==1&&!unit.enc[0].initialized);
+ make_speed(1,44,p);OdomLive_Rx(&unit,1,p,8,2000);CHECK(unit.pending==1&&!unit.mask);
  OdomLive_Tx(&unit,1,serial+1,3000);CHECK(unit.pending==1);OdomLive_Tx(&unit,1,serial,3000);
- OdomLive_Rx(&unit,1,p,8,2000);CHECK(!unit.enc[0].initialized);
- OdomLive_Rx(&unit,1,p,8,4000);OdomLive_Rx(&unit,2,p+8,2,4500);CHECK(unit.pending==2);
- OdomLive_Rx(&unit,1,p+8,2,4500);CHECK(!unit.pending&&unit.enc[0].initialized&&unit.enc[0].position==51200);
+ OdomLive_Rx(&unit,1,p,8,2000);CHECK(!unit.mask);
+ OdomLive_Rx(&unit,1,p,4,4000);OdomLive_Rx(&unit,2,p+4,4,4500);CHECK(unit.pending==2);
+ OdomLive_Rx(&unit,1,p+4,4,4500);CHECK(!unit.pending&&unit.mask==1&&unit.speeds[0]>.14f);
  CHECK(OdomLive_Query(&unit,10000,&serial)==2);OdomLive_QueryQueued(&unit,2,serial,10000);OdomLive_Tx(&unit,2,serial,12000);
- make_position(2,0,p);OdomLive_Rx(&unit,1,p,8,52001);CHECK(unit.pending==2);
+ make_speed(2,0,p);OdomLive_Rx(&unit,1,p,8,52001);CHECK(unit.pending==2);
  OdomLive_Process(&unit,52001);CHECK(!unit.pending&&unit.quarantine[1]>52001);
  CHECK(OdomLive_Query(&unit,56000,&serial)==3); /* 离线2号不堵塞健康节点。 */
  cfg[2]=7;CHECK(!OdomLive_Configure(&unit,cfg,20,1));cfg[2]=15;
- /* 真正生产RTOS端口step + 编码器CAN分片 + F103源角速度 + EKF + topic8序列化。 */
+ /* 真正生产RTOS端口step + 实际RPM CAN分片 + F103源角速度 + EKF + topic8序列化。 */
  Odometry_Init();test_now=1000000;CHECK(Odometry_Configure(cfg,20)==APP_OK);
  memset(&fake_pose,0,sizeof(fake_pose));fake_pose.valid=1;fake_pose.gyro_valid=1;fake_pose.f103_boot_id=77;
  for(i=0;i<1000;i++){
   test_now+=5000;fake_pose.f407_sample_time_us=test_now-10000;
   if(request_node){
-   int32_t position=(int32_t)(((double)(test_now-1000-1000000)/1000000)*.15/(3.141592653589793*.065)*51200);
-   make_position(request_node,position,p);Odometry_CanTx(request_node,request_serial,test_now-3000);
-   Odometry_CanRx(1,p,8,test_now-2000);Odometry_CanRx(1,p+8,2,test_now-1000);request_node=0;
+   make_speed(request_node,44,p);Odometry_CanTx(request_node,request_serial,test_now-3000);
+   Odometry_CanRx(1,p,4,test_now-2000);Odometry_CanRx(1,p+4,4,test_now-1000);request_node=0;
   }
   step(test_now);
   if(i%20==19&&trace_count<64){Odometry_Telemetry(trace_payloads[trace_count]);trace_count++;}
