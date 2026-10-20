@@ -65,6 +65,7 @@ typedef struct
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan);
 void MotorCAN_Process(void);
+/* NORMAL临时开/读/关三条原子入队，DEBUG只读；不改变运动授权。 */
 MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial);
 void MotorCAN_CancelOdometry(void);
 

@@ -1,0 +1,37 @@
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\baseline C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\baseline_probe_final",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\baseline",
+    "exit": 1,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 115 RESULT 130 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nusb ASSERTIONS 14 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=4 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "BASELINE_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\baseline",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=75636 chunks=394 requests=396 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 535 tests in 26.880s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\modified_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 139 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nusb ASSERTIONS 14 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=4 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "stage": "FULL_BUILD",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate\\F407Project\\Bootloader\\build_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3424 APP_BYTES 75968 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50644 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026102002 APP_BYTES 75968 VECTOR 0x20015690 0x8020329 HEX PASS\nF103_IMU VERSION 2026102002 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026102002 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026102002 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "ALL_REGRESSIONS",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate\\tools\\run_regressions.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\regressions",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\candidate",
+    "exit": 0,
+    "output": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nodometry EXIT 0\nodometry_reference EXIT 0\nodometry_live EXIT 0\nREGRESSION_SUITE 24 FAILURES 0\n"
+  }
+]

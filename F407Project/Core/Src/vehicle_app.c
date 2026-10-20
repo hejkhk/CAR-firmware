@@ -236,7 +236,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026102001);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026102002);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
