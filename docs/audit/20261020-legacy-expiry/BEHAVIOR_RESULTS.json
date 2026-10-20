@@ -1,0 +1,16 @@
+[
+  {
+    "stage": "BASELINE_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\behavior_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\baseline",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\baseline",
+    "exit": 0,
+    "output": "{\"close_called\": false, \"lease_active\": true, \"motor_running\": true, \"repeat_speed_queued\": true, \"stop_queued\": false, \"writer_bytes\": 0}\n"
+  },
+  {
+    "stage": "CANDIDATE_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\behavior_probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\candidate",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\legacy_expiry_20261020\\candidate",
+    "exit": 0,
+    "output": "{\"close_called\": false, \"lease_active\": false, \"motor_running\": false, \"repeat_speed_queued\": false, \"stop_queued\": true, \"writer_bytes\": 0}\n"
+  }
+]

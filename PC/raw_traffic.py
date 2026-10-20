@@ -70,6 +70,25 @@ class TrafficBuffer:
                          pending=len(self.pending), generation=self.generation)
             return rows, stats
 
+    def drain_latest(self, limit=32):
+        # 原始历史仍逐块保留；显示只取最新一批，不能排队数秒后还画旧数据。
+        # 双方向预留份额，RX洪峰不吞掉稀疏的TX记录；合并丢弃另行计数。
+        with self.lock:
+            pending=list(self.pending)
+            limit=max(0,int(limit));quota=limit//2
+            selected=[]
+            for direction in ('TX','RX'):
+                selected.extend([r for r in pending if r['direction']==direction][-quota:] if quota else [])
+            ids={r['id'] for r in selected}
+            extra=[r for r in pending if r['id'] not in ids]
+            remaining=limit-len(selected)
+            if remaining:selected.extend(extra[-remaining:])
+            self.display_drops+=len(pending)-len(selected)
+            self.pending.clear()
+            stats=dict(dropped=dict(self.dropped),display_drops=self.display_drops,
+                       pending=0,generation=self.generation)
+            return sorted(selected,key=lambda r:r['id']),stats
+
     def snapshot(self):
         with self.lock:
             rows = sorted([*self.history['TX'], *self.history['RX']], key=lambda r: r['id'])
@@ -156,7 +175,7 @@ class TrafficPanel(ttk.LabelFrame):
         self.status.set('已清空；记录开关保持不变')
 
     def refresh(self):
-        rows, stats = self.buffer.drain()
+        rows, stats = self.buffer.drain_latest()
         for direction, box in self.boxes.items():
             text = ''.join(format_row(row) for row in rows if row['direction'] == direction)
             if not text:

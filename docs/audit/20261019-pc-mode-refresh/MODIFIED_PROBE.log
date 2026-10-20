@@ -1,0 +1,10 @@
+test_disconnect_resets_order_guard (mode_probe.ModeOrderingTests) ... ok
+test_new_request_still_detects_real_reboot (mode_probe.ModeOrderingTests) ... ok
+test_old_normal_request_cannot_replace_new_debug (mode_probe.ModeOrderingTests) ... ok
+test_clear_and_zero_budget_never_resurrect_old_rows (mode_probe.LatestTrafficTests) ... ok
+test_receive_flood_does_not_hide_sparse_tx_or_keep_old_display_backlog (mode_probe.LatestTrafficTests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK

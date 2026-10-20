@@ -1,0 +1,7 @@
+{
+  "stage": "ROLLBACK_SCRIPT",
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261019-send-scheduler\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\rollback_copy",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\rollback_copy",
+  "exit": 0,
+  "output": "SEND_SCHEDULER_ROLLBACK_PASS restored=46 removed=4 active_tree_untouched=1\n"
+}

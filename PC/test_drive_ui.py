@@ -18,7 +18,7 @@ def compact(boot=1,sample=900000):
 
 
 def status(mode=0):
-    return dict(mode=mode,caps=0x1ff,epoch=7,fatal=0,motion_flags=0,token=0)
+    return dict(mode=mode,caps=0x7ff,epoch=7,fatal=0,motion_flags=0,token=0)
 
 
 class DriveMathTests(unittest.TestCase):
@@ -99,12 +99,12 @@ class DriveGuiTests(unittest.TestCase):
     def setUpClass(cls):
         cls.serial=patch('pc_vqf_module.serial.Serial',side_effect=AssertionError('physical IO forbidden'))
         cls.ports=patch('pc_vqf_module.list_ports.comports',return_value=[])
-        cls.serial.start();cls.ports.start();cls.a=App();cls.a.withdraw();cls.errors=[]
+        cls.serial.start();cls.ports.start();cls.settings=patch('drive_ui.load_directions',return_value=None);cls.settings.start();cls.a=App();cls.a.withdraw();cls.errors=[]
         cls.a.report_callback_exception=lambda *v:cls.errors.append(v);cls.a.update()
     @classmethod
     def tearDownClass(cls):
         for ident in cls.a.tk.call('after','info'):cls.a.after_cancel(ident)
-        cls.a.destroy();cls.ports.stop();cls.serial.stop()
+        cls.a.destroy();cls.settings.stop();cls.ports.stop();cls.serial.stop()
     def setUp(self):
         self.d=self.a.drive_ui;self.v=self.a.vehicle;s=self.v.session
         s.jobs.clear();s.lease_until=0;s.lease_source=None;s.transition=False;s.token=0
@@ -112,6 +112,7 @@ class DriveGuiTests(unittest.TestCase):
         self.a.advanced_ui.set(False);self.a.run_mode.set('NORMAL');self.a.refresh_profile(True)
         self.d.confirmed.set(False);self.v.unlocked.set(False);self.d.probing=False;self.d.active=False
         self.d.enter_pending=False;self.a.main_tabs.select(self.a.t_home)
+        self.d.generation=0;self.d.policy_ready_at=time.monotonic();self.d.policy_identity=self.d.identity(s.status)
     def tearDown(self):
         self.assertEqual(self.errors,[]);self.v.session.status=None;self.d.active=False
         self.a.advanced_ui.set(False);self.a.run_mode.set('NORMAL');self.a.refresh_profile(True)
@@ -163,7 +164,8 @@ class DriveGuiTests(unittest.TestCase):
     def test_leave_direction_change_and_escape_stop(self):
         with patch.object(self.v,'stop') as stop:
             self.d.active=True;self.d.tab_changed();stop.assert_called_once()
-            stop.reset_mock();self.d.confirmed.set(True);self.d.invalidate_direction()
+            stop.reset_mock();self.d.confirmed.set(True)
+            with patch('drive_ui.SETTINGS') as settings:self.d.invalidate_direction()
             stop.assert_called_once();self.assertFalse(self.d.confirmed.get())
     def test_calibration_normal_denied_debug_allowed(self):
         self.v.session.status=None

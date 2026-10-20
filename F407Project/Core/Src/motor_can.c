@@ -51,6 +51,10 @@ static volatile uint8_t g_recovery_requested;
 static volatile uint32_t g_recovery_started_ms;
 static volatile uint8_t g_safety_stop_pending;
 static volatile uint8_t g_tx_frame_in_flight;
+/* 手册4.1：完整C5指令之间至少2ms；分片之间不插入该间隔。
+ * 以最后分片TX完成IRQ为起点，而非入队/邮箱提交或毫秒Tick边界。 */
+static volatile uint8_t g_tx_finishes_command,g_command_gap_valid;
+static volatile uint64_t g_command_complete_us;
 
 static const uint8_t g_safety_stop_addresses[4] =
 {
@@ -73,6 +77,25 @@ static void MotorCAN_Unlock(uint32_t primask)
     {
         __enable_irq();
     }
+}
+
+/* 控制只让尚未开始的只读查询让路；绝不丢参数写入、运动帧或长命令后半片。
+ * 环形队列原位稳定压缩，不在MotorControl栈上放32条临时大数组。 */
+uint16_t MotorCAN_YieldQueries(void)
+{
+    uint32_t key=MotorCAN_Lock();
+    uint16_t i,kept=0,used=g_tx_count;
+    for(i=0;i<used;i++) {
+        uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
+        MotorTxCommand_t *item=&g_tx_queue[src];
+        if(item->offset==0u&&item->length==5u&&item->data[0]==0xC5u&&item->data[2]>=0x20u&&item->data[2]<=0x32u) {
+            ++g_diag.tx_queries_yielded;continue;
+        }
+        if(kept!=i)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=*item;
+        kept++;
+    }
+    g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);
+    MotorCAN_Unlock(key);return (uint16_t)(MOTOR_CAN_TX_QUEUE_DEPTH-kept);
 }
 
 static uint8_t MotorCAN_Checksum(const uint8_t *data, uint8_t length)
@@ -206,6 +229,16 @@ static MotorCAN_Result_t MotorCAN_QueueBatchOnIds(
         return MOTOR_CAN_QUEUE_FULL;
     }
 
+    /* 整批先校验，避免后一个非法条目使前半批已经入队。 */
+    for (index = 0u; index < count; ++index)
+    {
+        uint32_t id = ext_ids == NULL ? MOTOR_CAN_EXT_ID : ext_ids[index];
+        if (lengths[index] < 1u || lengths[index] > MOTOR_COMMAND_MAX_BYTES || !MotorCAN_ExtIdValid(id))
+        {
+            MotorCAN_Unlock(primask);
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        }
+    }
     for (index = 0u; index < count; ++index)
     {
         MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
@@ -367,6 +400,12 @@ static void MotorCAN_TryTransmit(void)
         return;
     }
     command = g_tx_queue[g_tx_tail];
+    if (command.offset == 0u && g_command_gap_valid &&
+        VehicleTime_NowUs() - g_command_complete_us < 2000u)
+    {
+        MotorCAN_Unlock(primask);
+        return;
+    }
     remaining = (uint8_t)(command.length - command.offset);
     header.ExtId = command.ext_id;
     header.IDE = CAN_ID_EXT;
@@ -377,10 +416,12 @@ static void MotorCAN_TryTransmit(void)
         chunk = (remaining > 8u) ? 8u : remaining;
         memcpy(payload, &command.data[command.offset], chunk);
         header.DLC = chunk;
+        g_tx_finishes_command = (uint8_t)(chunk == remaining);
         g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
         {
             g_tx_frame_in_flight = 0u;
+            g_tx_finishes_command = 0u;
             ++g_diag.tx_hal_errors;
             g_diag.last_hal_error = HAL_CAN_GetError(g_can);
             MotorCAN_Unlock(primask);
@@ -418,6 +459,8 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_recovery_requested = 0u;
     g_safety_stop_pending = 0u;
     g_tx_frame_in_flight = 0u;
+    g_tx_finishes_command = g_command_gap_valid = 0u;
+    g_command_complete_us = 0u;
     g_can = hcan;
 
     filter.FilterBank = 0u;
@@ -462,7 +505,7 @@ void MotorCAN_Process(void)
     MotorCAN_TryRecovery();
     if ((g_safety_stop_pending != 0u) && (g_recovery_requested == 0u))
     {
-        if (MotorCAN_StopNow(g_safety_stop_addresses, 4u, true) == MOTOR_CAN_OK)
+        if (MotorCAN_DisableNow(g_safety_stop_addresses, 4u, true) == MOTOR_CAN_OK)
         {
             g_safety_stop_pending = 0u;
             ++g_diag.safety_stop_count;
@@ -500,6 +543,24 @@ MotorCAN_Result_t MotorCAN_QueueSpeedTargets(const MotorCAN_SpeedTarget_t *targe
         }
     }
     return MotorCAN_QueueBatch(commands, lengths, count);
+}
+
+/* 按键首帧一次保留12槽：清旧速度 -> 使能 -> 新目标；不等待四次串行回响。
+ * 只负责原子入队，不表示驱动器已接受或车轮已转动。 */
+MotorCAN_Result_t MotorCAN_StartSpeedTargets(const MotorCAN_SpeedTarget_t *targets, uint8_t count)
+{
+    uint8_t commands[12][MOTOR_COMMAND_MAX_BYTES] = {{0u}}, lengths[12] = {0u}, i;
+    if (!targets || !count || count > 4u) return MOTOR_CAN_INVALID_ARGUMENT;
+    for (i = 0; i < count; ++i)
+    {
+        MotorCAN_SpeedTarget_t zero = targets[i];
+        zero.rpm = 0; zero.acceleration = 0;
+        if (!MotorCAN_BuildSpeed(commands[i], &lengths[i], &zero) ||
+            !MotorCAN_BuildSpeed(commands[2u*count+i], &lengths[2u*count+i], &targets[i]))
+            return MOTOR_CAN_INVALID_ARGUMENT;
+        MotorCAN_BuildSimpleParam(commands[count+i], &lengths[count+i], targets[i].address, MOTOR_FCT_MOTOR_ENABLE, 0u);
+    }
+    return MotorCAN_QueueBatch(commands, lengths, (uint8_t)(3u*count));
 }
 
 MotorCAN_Result_t MotorCAN_QueueRelativePosition(uint8_t address,
@@ -557,8 +618,8 @@ MotorCAN_Result_t MotorCAN_ClearStates(const uint8_t *addresses, uint8_t count)
                                      false, 0u);
 }
 
-MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
-                                   uint8_t count, bool prioritize)
+static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
+                                   uint8_t count, bool prioritize, bool disable)
 {
     uint8_t commands[4][MOTOR_COMMAND_MAX_BYTES] = {{0u}};
     uint8_t lengths[4] = {0u};
@@ -577,8 +638,10 @@ MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
         {
             return MOTOR_CAN_INVALID_ARGUMENT;
         }
-        MotorCAN_BuildSimple(commands[index], &lengths[index],
-                             addresses[index], MOTOR_FCT_STOP_NOW);
+        if (disable)
+            MotorCAN_BuildSimpleParam(commands[index], &lengths[index], addresses[index], MOTOR_FCT_MOTOR_ENABLE, 1u);
+        else
+            MotorCAN_BuildSimple(commands[index], &lengths[index], addresses[index], MOTOR_FCT_STOP_NOW);
     }
     if (!prioritize)
     {
@@ -622,6 +685,17 @@ MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses,
     }
     MotorCAN_Unlock(primask);
     return MOTOR_CAN_OK;
+}
+
+/* 日常驾驶松手/断连/超时采用FA失能，不依赖部分FW13.10拒绝的FC。
+ * 失能是撤销驱动力，不等于机械刹车；原始FC接口仍留给显式调试。 */
+MotorCAN_Result_t MotorCAN_DisableNow(const uint8_t *addresses, uint8_t count, bool prioritize)
+{
+    return MotorCAN_QueueHalt(addresses, count, prioritize, true);
+}
+MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses, uint8_t count, bool prioritize)
+{
+    return MotorCAN_QueueHalt(addresses, count, prioritize, false);
 }
 
 MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *command,
@@ -686,16 +760,19 @@ bool MotorCAN_PopRxFrame(MotorCAN_RxFrame_t *frame)
         return false;
     }
     primask = MotorCAN_Lock();
-    if (g_app_rx_tail == g_app_rx_head)
+    while (g_app_rx_tail != g_app_rx_head)
     {
-        MotorCAN_Unlock(primask);
-        return false;
+        *frame = g_app_rx_queue[g_app_rx_tail];
+        g_app_rx_tail = (uint8_t)((g_app_rx_tail + 1u) % MOTOR_CAN_APP_RX_QUEUE_DEPTH);
+        if ((uint32_t)(HAL_GetTick() - frame->received_ms) <= 250u)
+        {
+            MotorCAN_Unlock(primask);
+            return true;
+        }
+        ++g_diag.rx_dropped; /* 过期副本不冒充本次查询回复。 */
     }
-    *frame = g_app_rx_queue[g_app_rx_tail];
-    g_app_rx_tail = (uint8_t)((g_app_rx_tail + 1u) %
-                              MOTOR_CAN_APP_RX_QUEUE_DEPTH);
     MotorCAN_Unlock(primask);
-    return true;
+    return false;
 }
 
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics)
@@ -720,6 +797,12 @@ static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        if (g_tx_finishes_command)
+        {
+            g_command_complete_us = VehicleTime_NowUs();
+            g_command_gap_valid = 1u;
+        }
+        g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_frames_completed;
     }
@@ -744,6 +827,7 @@ void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_abort_count;
     }

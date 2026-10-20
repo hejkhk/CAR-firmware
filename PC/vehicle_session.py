@@ -3,6 +3,7 @@ import math
 import binascii
 import struct
 import time
+from tx_scheduler import READ_SUBS,ReadDeferred
 from vehicle_protocol import CMD, STATUS, decode_status, response_matches, validate_image, decode_flash
 
 class VehicleSession:
@@ -15,6 +16,8 @@ class VehicleSession:
         self.jobs = {}
         self.status = None
         self.status_at = 0
+        self.status_request_at = None
+        self.status_query_generation = 0
         self.response_received_at = 0
         self.last_tick = self.clock()
         self.lease_until = 0
@@ -29,14 +32,37 @@ class VehicleSession:
     def request(self, payload, callback=None, timeout=1.0):
         payload = bytes(payload)
         if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
-        if len(self.jobs) >= 12: raise RuntimeError('整车事务队列忙')
+        readonly=payload[0] in READ_SUBS
+        # 查询发起即推进水位；即使满队列/未提交/错误回复，也不能复活切换前的旧状态。
+        # 代次不依赖QPC分辨率：同一时刻发起的两次查询仍有严格先后。
+        status_generation = None
+        if payload == b'\x01':
+            self.status_query_generation += 1
+            status_generation = self.status_query_generation
+            self.status_request_at = self.receipt_clock()
+        if not readonly and len(self.jobs)>=12:
+            # 控制抢占未完成的只读事务，不取消任何写/升级；遗留回包不再完成新事务。
+            for seq,job in list(self.jobs.items()):
+                if job[0][0] in READ_SUBS:
+                    self.jobs.pop(seq,None);self.forget(seq)
+                    if job[2]:
+                        try:job[2](None,'只读查询已为控制让路')
+                        except Exception as exc:self.last_read_callback_error=str(exc)
+                    if len(self.jobs)<12:break
+        if len(self.jobs)>=12 and readonly:raise ReadDeferred('只读查询为控制/写入让路')
+        if len(self.jobs)>=12 and payload!=b'\x03':raise RuntimeError('控制/写入事务队列忙')
+        if len(self.jobs)>=13:raise RuntimeError('停止事务仍在等待确认')
         started_at = self.clock()
         receipt_start = self.receipt_clock()
         seq = self.send(CMD, payload, ('vehicle', payload))
-        if seq is None: raise RuntimeError('命令未进入发送队列')
+        if seq is None:
+            owner=getattr(self.send,'__self__',None)
+            detail=owner.__dict__.get('last_send_error','') if owner is not None else ''
+            if readonly:raise ReadDeferred(detail or '只读查询等待串口容量')
+            raise RuntimeError(detail or '命令未进入发送队列')
         # 事务截止时间属于 PC 单调时钟域，不可与下位机启动时间直接相减。
         self.jobs[seq] = (payload, started_at+timeout, callback, started_at,
-                          receipt_start, receipt_start+timeout)
+                          receipt_start, receipt_start+timeout, status_generation)
         return seq
 
     def has(self, sub):
@@ -68,6 +94,14 @@ class VehicleSession:
                 self.halt(error, send_stop=True)
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
+            return False
+        # 多个状态查询可能交叉：旧请求晚到不能把已确认DEBUG/纪元覆盖回NORMAL。
+        # 按发起代次排序，不屏蔽最新请求观察到的真实主控重启/时钟回退。
+        if job[0][0] == 1 and job[6] != self.status_query_generation:
+            del self.jobs[seq]
+            self.forget(seq)
+            if job[2]: job[2](None, '较旧状态查询已被新查询取代')
+            self.event('stale_status', seq)
             return False
         # 按接收时刻判断事务及时性，但旧心跳不能复活已经到期的运动租约。
         if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
@@ -152,6 +186,8 @@ class VehicleSession:
         for seq in list(self.jobs): self.forget(seq)
         self.jobs.clear()
         self.status = None
+        self.status_request_at = None
+        self.status_query_generation = 0
         self.token = 0
         self.transition = False
         self.cancel_stage()

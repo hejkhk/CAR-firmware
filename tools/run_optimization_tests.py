@@ -5,15 +5,19 @@ from unicorn.arm_const import UC_ARM_REG_SP,UC_ARM_REG_LR,UC_ARM_REG_R0,UC_ARM_R
 from elftools.elf.elffile import ELFFile
 R=Path(sys.argv[1]).resolve();O=Path(sys.argv[2]).resolve();O.mkdir(parents=True,exist_ok=True)
 T=Path(__file__).resolve().parent;rows=[]
-for name,folder in [('config','103wit'),('can','F407Project'),('uart','F407Project')]:
+for name,folder in [('config','103wit'),('can','F407Project'),('uart','F407Project'),('usb','F407Project')]:
  source=(T/'fixtures'/('optimization_'+name+'.c')).read_text(encoding='utf-8-sig').replace('@ROOT@',R.as_posix())
- if name=='uart':
+ if name in ('uart','usb'):
   prefix=(R/'F407Project/Tests/sync_lifetime_test.c').read_text().split('int main(void)',1)[0]
   prefix=prefix.replace('../Core/Src/f103_link.c',(R/'F407Project/Core/Src/f103_link.c').as_posix()).replace('../TimeSync/pps_core.c',(R/'F407Project/TimeSync/pps_core.c').as_posix())
   prefix=prefix.replace('HAL_StatusTypeDef HAL_UART_Transmit_DMA(UART_HandleTypeDef *h,const uint8_t *p,uint16_t n){unexpected_stub_calls++;return HAL_OK;}',
     'HAL_StatusTypeDef HAL_UART_Transmit_DMA(UART_HandleTypeDef *h,const uint8_t *p,uint16_t n){submit_calls++;masked=__get_PRIMASK();published=g_uart_tx_busy && g_transaction==TXN_MOTION && g_transaction_start_us==12345;if(fail_submit)return HAL_ERROR;if(complete_inside)HAL_UART_TxCpltCallback(h);return HAL_OK;}')
   prefix=prefix.replace('uint8_t OtaNode_Owns(uint8_t n){unexpected_stub_calls++;return 0;}','uint8_t OtaNode_Owns(uint8_t n){return 0;}')
-  source='static unsigned submit_calls,masked,published,fail_submit,complete_inside;\n'+prefix+source
+  if name=='usb':
+   prefix=prefix.replace('uint8_t CDC_Transmit_FS(uint8_t *p,uint16_t n){unexpected_stub_calls++;return 0;}',
+     'uint8_t CDC_Transmit_FS(uint8_t *p,uint16_t n){if(usb_blocked)return USBD_BUSY;usb_sent++;usb_last_seq=p[3];F103Link_UsbTxComplete();return USBD_OK;}')
+   prefix=prefix.replace('uint8_t OtaNode_Owns(uint8_t n){return 0;}','uint8_t OtaNode_Owns(uint8_t n){return 1;}')
+  source='static unsigned usb_blocked,usb_sent,usb_last_seq,submit_calls,masked,published,fail_submit,complete_inside;\n'+prefix+source
  src=O/(name+'.c');src.write_bytes(source.encode('utf-8'))
  fam='F1' if folder=='103wit' else 'F4';p=R/folder
  inc=[p/'Core/Inc',p/'Core/Src',R/'F407Project/TimeSync',p/'Drivers/CMSIS/Include',p/f'Drivers/CMSIS/Device/ST/STM32{fam}xx/Include',p/f'Drivers/STM32{fam}xx_HAL_Driver/Inc',R/'F407Project/USB_DEVICE/App',R/'F407Project/USB_DEVICE/Target',R/'F407Project/Middlewares/ST/STM32_USB_Device_Library/Core/Inc',R/'F407Project/Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc']
@@ -34,4 +38,4 @@ for name,folder in [('config','103wit'),('can','F407Project'),('uart','F407Proje
  print(name,'ASSERTIONS',row['assertions'],'RESULT',row['result'],'RETURNED',row['returned'],flush=True)
 (O/'results.json').write_bytes(json.dumps(rows,ensure_ascii=False,indent=2).encode('utf-8'))
 failed=sum(bool(x['compile_exit'] or x.get('result') or not x.get('returned')) for x in rows)
-print('OPTIMIZATION_ARM_FIXES suites=3 failures='+str(failed)+' physical_board_IO=0');sys.exit(bool(failed))
+print('OPTIMIZATION_ARM_FIXES suites=4 failures='+str(failed)+' physical_board_IO=0');sys.exit(bool(failed))

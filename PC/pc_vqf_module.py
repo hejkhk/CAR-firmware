@@ -1,4 +1,5 @@
 import json
+from collections import deque
 import math
 import os
 import queue
@@ -18,6 +19,7 @@ from vehicle_ui import VehicleUI
 from device_versions import f407_protocol_compatible
 from simple_ui import SimpleHome
 from raw_traffic import TrafficBuffer, TrafficPanel
+from tx_scheduler import TxQueue, TxExpired, priority as tx_priority
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -788,11 +790,21 @@ class App(tk.Tk):
         fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
         debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
             s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
-        if fresh:
-            self.mode_actual.set(('NORMAL已确认 · 精简数据','DEBUG已确认 · 完整数据','固件维护中')[s['mode']])
-            if s['mode'] in (0,1) and not self.vehicle.session.transition:self.run_mode.set(('NORMAL','DEBUG')[s['mode']])
-        elif not self.ser or not self.ser.is_open:self.mode_actual.set('未连接 · 模式未确认')
-        else:self.mode_actual.set('主控模式未确认；禁止驾驶')
+        self.motor_can_push()
+        changing=self.vehicle.session.transition
+        selector_state='disabled' if changing or self.vehicle.firmware.flow.busy else 'readonly'
+        if str(self.mode_selector.cget('state'))!=selector_state:self.mode_selector.configure(state=selector_state)
+        if changing:
+            label='正在切换/核验模式；禁止驾驶'
+        elif fresh:
+            label=('NORMAL已确认 · 精简数据','DEBUG已确认 · 完整数据','固件维护中')[s['mode']]
+            if s['mode'] in (0,1):
+                actual=('NORMAL','DEBUG')[s['mode']]
+                # 稳定状态不每20ms重写Tk变量；只反映已确认状态，不自动发切换命令。
+                if self.run_mode.get()!=actual:self.run_mode.set(actual)
+        elif not self.ser or not self.ser.is_open:label='未连接 · 模式未确认'
+        else:label='主控模式未确认；禁止驾驶'
+        if self.mode_actual.get()!=label:self.mode_actual.set(label)
         signature=(bool(debug),self.advanced_ui.get())
         if not force and signature==self.__dict__.get('_profile_signature'):return
         self._profile_signature=signature
@@ -1763,7 +1775,7 @@ class App(tk.Tk):
         self.ser = candidate
         self.parser = FrameParser()
         self.pending.clear()
-        self.serial_tx_queue = queue.Queue(maxsize=128)
+        self.serial_tx_queue = TxQueue(maxsize=128)
         self._seq_quarantine_until = {}
         self._seq_tx_pending = set()
         threading.Thread(
@@ -1789,8 +1801,10 @@ class App(tk.Tk):
         flash_deadline = 0.0
         traffic = self.__dict__.get("traffic_log")
         while True:
+            control_generation=self.__dict__.get('_tx_control_generation',0)
             try:
-                frame = tx_queue.get(timeout=0.1)
+                if isinstance(tx_queue,TxQueue):frame,wait_age=tx_queue.get_timed(timeout=.1)
+                else:frame=tx_queue.get(timeout=.1);wait_age=0.
             except queue.Empty:
                 if token != self.serial_open_token or not serial_port.is_open:
                     return
@@ -1798,15 +1812,30 @@ class App(tk.Tk):
             if frame is None or token != self.serial_open_token:
                 return
             try:
+                dequeued_at=time.perf_counter()
+                if isinstance(tx_queue,TxQueue) and tx_priority(frame[2],frame[6:-2])==1 and wait_age>.100:
+                    self.serial_tx_results.put((token,TxExpired(frame[3],generation=control_generation)))
+                    continue
                 now = time.monotonic()
-                # F407单Bank擦除会暂停USB服务；只给合法本机BEGIN后的5s窗口扩展写等待。
-                # 即使用户取消，已提交的擦除也不会消失；STOP仍可排队，不承诺硬件即时执行。
-                if len(frame) == 22 and frame[2] == 0x40 and frame[4:8] == b"\x0e\x00\x40\x00":
-                    flash_deadline = now + 5.0
-                serial_port.write_timeout = max(0.5, flash_deadline - now)
-                count = serial_port.write(frame)
-                if traffic is not None:
-                    traffic.written(token, frame, count)
+                # 仅合法本机BEGIN后的擦除窗口可延长写等待，不能让正常控制在OS中积压数秒。
+                if len(frame)==22 and frame[2]==0x40 and frame[4:8]==b"\x0e\x00\x40\x00":flash_deadline=now+5.0
+                deadline=now+max(.5,flash_deadline-now);offset=0
+                while offset<len(frame):
+                    if token!=self.serial_open_token:return
+                    remaining=deadline-(now if offset==0 else time.monotonic())
+                    if remaining<=0:raise TimeoutError('串口整帧写入超时')
+                    serial_port.write_timeout=remaining
+                    # STOP可发生在writer已取帧但尚未写USB期间；先撤销旧代次，不能晚到再启动。
+                    if offset==0 and tx_priority(frame[2],frame[6:-2])==1:
+                        cancelled=control_generation!=self.__dict__.get('_tx_control_generation',0)
+                        stale=isinstance(tx_queue,TxQueue) and wait_age+time.perf_counter()-dequeued_at>.100
+                        if cancelled or stale:
+                            self.serial_tx_results.put((token,TxExpired(frame[3], '停止已撤销未写出的控制请求' if cancelled else None,control_generation)))
+                            break
+                    part=frame[offset:];count=serial_port.write(part)
+                    if not isinstance(count,int) or not 0<count<=len(part):raise OSError('串口write未完整接收数据')
+                    if traffic is not None:traffic.written(token,part,count)
+                    offset+=count
             except Exception as exc:
                 if traffic is not None:
                     traffic.record("TX", token, frame, "write_error", str(exc))
@@ -1959,7 +1988,7 @@ class App(tk.Tk):
         self.btn_conn.config(text="连接")
         self.lbl_conn.config(text="未连接")
 
-    def _allocate_seq(self):
+    def _allocate_seq(self, background=False):
         now = time.perf_counter()
         quarantine = self.__dict__.setdefault("_seq_quarantine_until", {})
         tx_pending = self.__dict__.setdefault("_seq_tx_pending", set())
@@ -1972,6 +2001,7 @@ class App(tk.Tk):
         for _ in range(256):
             seq = self.seq
             self.seq = (self.seq + 1) & 0xFF
+            if background and seq>=224:continue
             if seq in self.pending or seq in tx_pending:
                 continue
             if seq in quarantine:
@@ -1984,10 +2014,17 @@ class App(tk.Tk):
             return seq
         return None
 
+    def cancel_pending(self,seq):
+        self.pending.pop(seq,None);self._pending_since.pop(seq,None)
+        lane=self.__dict__.get('serial_tx_queue')
+        # 仅撤销尚未交给writer的帧；在途SEQ继续保留，不能提前复用。
+        if isinstance(lane,TxQueue) and lane.cancel(seq):self.__dict__.get('_seq_tx_pending',set()).discard(seq)
+
     def send_frame(self, cmd, payload, context=None):
         vehicle = self.__dict__.get("vehicle")
+        self.last_send_error=''
         if self.__dict__.get("_closing", False):
-            return None
+            self.last_send_error='串口正在关闭';return None
         if vehicle:
             try:
                 vehicle.legacy_guard(cmd, payload)
@@ -2002,24 +2039,39 @@ class App(tk.Tk):
                 raise
         # STOP must not sit behind queued motion/debug traffic.
         if cmd == 0x40 and payload == b"\x03" and self.serial_tx_queue is not None:
-            while True:
-                try:
-                    stale = self.serial_tx_queue.get_nowait()
-                    if stale is not None and len(stale) >= 4:
-                        self.pending.pop(stale[3], None)
-                        self.__dict__.get("_seq_tx_pending", set()).discard(stale[3])
-                        if vehicle:
-                            job = vehicle.session.jobs.pop(stale[3], None)
-                            if job and job[2]:
-                                job[2](None, "STOP 取消尚未发送的请求")
-                except queue.Empty:
-                    break
+            self._tx_control_generation=self.__dict__.get('_tx_control_generation',0)+1
+            lane=self.serial_tx_queue
+            if isinstance(lane,TxQueue):
+                discarded=lane.discard_for_stop()
+            else:
+                # 兼容离线Queue替身；生产串口始终使用有优先级/锁的TxQueue。
+                discarded=[];kept=[]
+                while True:
+                    try:
+                        frame=lane.get_nowait()
+                        (kept if frame is None or tx_priority(frame[2],frame[6:-2])==2 else discarded).append(frame)
+                    except queue.Empty:break
+                for frame in kept:lane.put_nowait(frame)
+            for stale in discarded:
+                self.pending.pop(stale[3],None)
+                self._pending_since.pop(stale[3],None)
+                self.__dict__.get('_seq_tx_pending',set()).discard(stale[3])
+                if vehicle:
+                    job=vehicle.session.jobs.pop(stale[3],None)
+                    if job and job[2]:
+                        try:job[2](None,'STOP 取消尚未发送的控制/查询')
+                        except Exception as exc:self.last_stop_callback_error=str(exc)
         if not self.ser or not self.ser.is_open or self.serial_tx_queue is None:
             messagebox.showwarning("提示", "请先打开F103 USB-TTL或F407 USB CDC串口")
             return None
 
-        seq = self._allocate_seq()
+        kind=tx_priority(cmd,payload)
+        lane=self.serial_tx_queue
+        if kind==3 and isinstance(lane,TxQueue) and lane.background_pending(cmd,payload,self.pending):
+            self.last_send_error='相同只读查询已排队，本次合并';return None
+        seq = self._allocate_seq(background=kind==3)
         if seq is None:
+            self.last_send_error='事务ID仍在发送/等待回复/250ms隔离窗口'
             self.log("SEQ仍在发送/事务/250ms隔离窗口；命令未发送，未覆盖旧上下文")
             return None
         frame = build_frame(cmd, seq, payload)
@@ -2030,10 +2082,14 @@ class App(tk.Tk):
             self.serial_tx_queue.put_nowait(frame)
         except queue.Full:
             self._seq_tx_pending.discard(seq)
+            self.last_send_error='后台查询已限流' if kind==3 else '串口发送队列拥塞'
             self.log("TX队列已满，命令未发送")
             self.lbl_conn.config(text="发送拥塞")
             return None
         if context is not None:
+            if context[0] == 'motor_cmd':
+                # UI上下文记录发送时的STOP代次；晚到失效通知不能误伤后来同SEQ的新控制。
+                context=(*context[:3],self.__dict__.get('_tx_control_generation',0))
             self.pending[seq] = context
             self._pending_since[seq] = time.monotonic()
         if not context or context[0] not in (
@@ -3638,14 +3694,28 @@ class App(tk.Tk):
     # F407 motor gateway helpers
     # ========================================================
     def motor_append_log(self, text):
-        if not hasattr(self, "motor_log"):
-            return
-        self.motor_log.configure(state="normal")
-        self.motor_log.insert("end", f"[{time.strftime('%H:%M:%S')}] {text}\n")
-        if int(self.motor_log.index("end-1c").split(".")[0]) > 1000:
-            self.motor_log.delete("1.0", "201.0")
-        self.motor_log.see("end")
-        self.motor_log.configure(state="disabled")
+        if 'motor_log' not in self.__dict__:return
+        # 高频CAN解码只入有界显示队列，不逐帧触发Text滚动和整页布局。
+        pending=self.__dict__.setdefault('_motor_log_pending',deque(maxlen=256))
+        if len(pending)==pending.maxlen:self._motor_log_dropped=self.__dict__.get('_motor_log_dropped',0)+1
+        pending.append(f"[{time.strftime('%H:%M:%S')}] {text}\n")
+        if not self.__dict__.get('_motor_log_scheduled',False):
+            self._motor_log_scheduled=True
+            self.after(100,self.flush_motor_log)
+
+    def flush_motor_log(self):
+        self._motor_log_scheduled=False
+        pending=self.__dict__.get('_motor_log_pending')
+        if not pending:return
+        text=''.join(pending);pending.clear()
+        dropped=self.__dict__.pop('_motor_log_dropped',0)
+        if dropped:text=f'[显示限流] 合并丢弃{dropped}条文字日志；原始收发记录独立。\n'+text
+        box=self.motor_log;follow=box.yview()[1]>=.999
+        box.configure(state='normal');box.insert('end',text)
+        lines=int(box.index('end-1c').split('.')[0])
+        if lines>1000:box.delete('1.0',f'{lines-1000+1}.0')
+        if follow:box.see('end')
+        box.configure(state='disabled')
 
     def motor_require_connection(self, moving=False):
         if not self.ser or not self.ser.is_open:
@@ -3675,10 +3745,27 @@ class App(tk.Tk):
             self.motor_last_status_request = time.monotonic()
         return seq
 
+    def motor_can_push(self):
+        """DEBUG全量推送是唯一CAN分片源；旧FIFO不能与推送交叉组包。"""
+        vehicle=self.__dict__.get('vehicle')
+        status=vehicle.session.status if vehicle is not None else None
+        push=bool(isinstance(status,dict) and status.get('mode')==1 and status.get('caps',0)&0x100)
+        previous=self.__dict__.get('_motor_can_push_source')
+        if previous!=push:
+            # 源切换只清半包；不修改运动租约，也不伪造驱动器确认。
+            self.__dict__.get('motor_rx_streams',{}).clear()
+            self._motor_can_push_source=push
+        return push
+
     def motor_request_rx(self, silent=False):
         if not self.ser or not self.ser.is_open:
             if not silent:
                 messagebox.showwarning("提示", "请先连接F407的USB CDC串口")
+            return None
+        if App.motor_can_push(self):
+            # CMD30/05会取出另一个FIFO里的旧副本；推送期间不发、不续排。
+            if self.motor_rx_seq is not None:self.cancel_pending(self.motor_rx_seq)
+            self.motor_rx_pending=False;self.motor_rx_seq=None
             return None
         if self.motor_rx_pending:
             return None
@@ -3784,7 +3871,8 @@ class App(tk.Tk):
             sub = MOTOR_SUB_RAW_CAN_ID
             payload = bytes([sub, len(raw)]) + struct.pack("<I", int(can_id)) + raw
         if self.motor_send_payload(payload, sub, raw[2]) is None:
-            self.vehicle.session.halt('电机命令未进入发送队列，不自动重发', send_stop=True)
+            if moving or not 0x20<=raw[2]<=0x32:
+                self.vehicle.session.halt('电机命令未进入发送队列，不自动重发', send_stop=True)
             return
         self.motor_append_log(
             f"TX CAN={f'0x{can_id:X}' if can_id is not None else '0x1000'} "
@@ -3923,7 +4011,10 @@ class App(tk.Tk):
                 return
             function = stream[2]
             response_data_length = MOTOR_RESPONSE_DATA_LENGTHS.get(function)
-            expected = (response_data_length + 5
+            # 所有功能的拒绝帧都是C5/地址/功能/E1..E6/校验/5C六字节，
+            # 不能按FA成功帧7字节或长参数成功帧长度继续等，吞掉后续回复。
+            error_reply=len(stream)>=4 and 0xE1<=stream[3]<=0xE6
+            expected = 6 if error_reply else (response_data_length + 5
                         if response_data_length is not None else None)
             if expected is None:
                 ends = [i for i in range(4, len(stream)) if stream[i] == 0x5C]
@@ -3937,10 +4028,6 @@ class App(tk.Tk):
             if candidate[-1] != 0x5C or candidate[-2] != (sum(candidate[:-2]) & 0xFF):
                 del stream[0]
                 continue
-            self.motor_append_log(
-                f"RX CAN=0x{ext_id:X} motor={candidate[1]} fn=0x{function:02X} "
-                f"{MOTOR_FUNCTION_NAMES.get(function, '未知')} data={hx(candidate)}"
-            )
             if hasattr(self, "motor_ui"):
                 self.motor_ui.on_protocol_frame(candidate, ext_id)
             del stream[:expected]
@@ -3967,6 +4054,9 @@ class App(tk.Tk):
         if sub == MOTOR_SUB_RX_POP and len(p) == 20:
             self.motor_rx_pending = False
             self.motor_rx_seq = None
+            # 已写入的旧POP仍可能回包：消费其事务但不让旧副本污染实时组包器。
+            if App.motor_can_push(self):return
+            if status == 10:self.__dict__.get('motor_rx_streams',{}).clear()
             if status == 0 and p[3] and p[2] <= 8:
                 ext_id, tick = struct.unpack_from("<II", p, 4)
                 data = p[12:12 + p[2]]
@@ -4022,6 +4112,21 @@ class App(tk.Tk):
         messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
                              'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
 
+    def _handle_tx_expired(self, error):
+        context=self.pending.get(error.seq)
+        if error.generation is not None and error.generation!=self.__dict__.get('_tx_control_generation',0):
+            # STOP前已失效的原始控制可能已被writer取出；清其旧上下文，不撤新租约。
+            if context and context[0]=='motor_cmd' and len(context)>3 and context[3]==error.generation:
+                self.cancel_pending(error.seq)
+            return
+        job=self.vehicle.session.jobs.pop(error.seq,None)
+        self.cancel_pending(error.seq)
+        # 旧电机页只有App.pending，没有VehicleSession.jobs；同样必须撤权并换重发代次。
+        if job or context and context[0]=='motor_cmd':
+            self.vehicle.session.halt(str(error),send_stop=True)
+            if job and job[2]:job[2](None,str(error))
+            self.vehicle.result.set(str(error))
+
     def poll(self):
         try:
             while True:
@@ -4037,7 +4142,9 @@ class App(tk.Tk):
                 except queue.Empty:
                     break
                 if token == self.serial_open_token:
-                    self._handle_serial_failure("串口发送失败", tx_error)
+                    if isinstance(tx_error,TxExpired):
+                        self._handle_tx_expired(tx_error)
+                    else:self._handle_serial_failure("串口发送失败", tx_error)
 
             while True:
                 try:
@@ -4068,7 +4175,9 @@ class App(tk.Tk):
                 if now-since > limit:
                     self.pending.pop(pending_seq, None)
                     self._pending_since.pop(pending_seq, None)
-                    if ctx[0] == "motor_cmd":
+                    # 即使失效通知晚到，旧STOP代次的遗留超时也只能清自身，不能撤新控制。
+                    if ctx[0]=='motor_cmd' and len(ctx)>3 and ctx[3]!=self.__dict__.get('_tx_control_generation',0):continue
+                    if ctx[0] == "motor_cmd" and not (len(ctx)>2 and 0x20<=ctx[2]<=0x32):
                         self.vehicle.session.halt("电机命令应答超时；不自动重试", send_stop=True)
             if (self.motor_status_pending and
                     now - self.motor_last_status_request > 0.7):

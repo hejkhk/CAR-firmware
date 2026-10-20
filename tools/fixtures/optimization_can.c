@@ -4,6 +4,7 @@ static CAN_TypeDef instance;
 static CAN_HandleTypeDef handle;
 volatile unsigned submitted,tests_run;
 static unsigned immediate,fail_submit,masked,published,no_mailbox;
+static uint64_t test_us=100000;static uint32_t clock_step=2000;
 #define CHECK(x) do { tests_run++; if(!(x)) return __LINE__; } while(0)
 HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,const CAN_TxHeaderTypeDef *header,const uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=CAN_TX_MAILBOX0;submitted++;masked=__get_PRIMASK();published=g_tx_frame_in_flight;if(fail_submit)return HAL_ERROR;if(immediate)HAL_CAN_TxMailbox0CompleteCallback(h);return HAL_OK;}
 uint32_t HAL_CAN_GetTxMailboxesFreeLevel(const CAN_HandleTypeDef *h){(void)h;return no_mailbox?0:3;}
@@ -48,6 +49,57 @@ int main(void){
  g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,true));CHECK(g_tx_queue[0].data[3]==0);
  g_tx_count=0;g_tx_head=g_tx_tail=0;CHECK(!MotorCAN_EnableMotors(ids,4,false));CHECK(g_tx_queue[0].data[3]==1);
  }
+ /* 驾驶启动整批12条：零速度 -> FA使能 -> F1目标；任一非法/空间不足整批拒绝。 */
+ {MotorCAN_SpeedTarget_t t[4];uint8_t ids[4]={1,2,3,4};unsigned i;
+  for(i=0;i<4;i++){t[i].address=(uint8_t)(i+1);t[i].direction=i>1;t[i].acceleration=100;t[i].rpm=10;}
+  g_tx_count=g_tx_head=g_tx_tail=0;
+  CHECK(!MotorCAN_StartSpeedTargets(t,4));CHECK(g_tx_count==12);
+  for(i=0;i<4;i++){
+   CHECK(g_tx_queue[i].data[2]==0xf1&&g_tx_queue[i].data[5]==0&&g_tx_queue[i].data[6]==0&&g_tx_queue[i].data[7]==0&&g_tx_queue[i].data[8]==0);
+   CHECK(g_tx_queue[4+i].data[2]==0xfa&&g_tx_queue[4+i].data[3]==0);
+   CHECK(g_tx_queue[8+i].data[2]==0xf1&&g_tx_queue[8+i].data[5]==0x41&&g_tx_queue[8+i].data[6]==0x20);
+  }
+  CHECK(!MotorCAN_DisableNow(ids,4,true));CHECK(g_tx_count==4);
+  for(i=0;i<4;i++)CHECK(g_tx_queue[i].length==6&&g_tx_queue[i].data[1]==i+1&&g_tx_queue[i].data[2]==0xfa&&g_tx_queue[i].data[3]==1&&g_tx_queue[i].data[4]==(uint8_t)(0xc5+i+1+0xfa+1));
+  g_tx_count=g_tx_head=g_tx_tail=0;t[3].rpm=-1;CHECK(MotorCAN_StartSpeedTargets(t,4)==MOTOR_CAN_INVALID_ARGUMENT&&g_tx_count==0);t[3].rpm=10;
+  g_tx_count=21;CHECK(MotorCAN_StartSpeedTargets(t,4)==MOTOR_CAN_QUEUE_FULL&&g_tx_count==21);g_tx_count=0;
+  {uint8_t b[2][64]={{0}},n[2]={5,65};CHECK(MotorCAN_QueueBatch(b,n,2)==MOTOR_CAN_INVALID_ARGUMENT&&g_tx_count==0);}
+ }
+ /* 满队列诊断读让路：环绕压缩、参数写保序、已开始长命令保留。 */
+ {unsigned i;MotorCAN_SpeedTarget_t t[4];
+  g_tx_count=32;g_tx_tail=27;g_tx_head=27;
+  for(i=0;i<32;i++) {
+   MotorTxCommand_t *x=&g_tx_queue[(27+i)%32];memset(x,0,sizeof(*x));x->length=5;x->data[0]=0xc5;x->data[1]=(uint8_t)i;x->data[2]=0x20;
+   if(i%8==0){x->length=6;x->data[2]=0xfa;}
+  }
+  CHECK(MotorCAN_YieldQueries()==28);CHECK(g_tx_count==4);CHECK(g_diag.tx_queries_yielded==28);
+  for(i=0;i<4;i++){CHECK(g_tx_queue[(g_tx_tail+i)%32].data[1]==i*8);t[i].address=(uint8_t)(i+1);t[i].direction=0;t[i].acceleration=100;t[i].rpm=10;}
+  CHECK(!MotorCAN_StartSpeedTargets(t,4));CHECK(g_tx_count==16);
+  CHECK(g_tx_queue[(g_tx_tail+4)%32].data[2]==0xf1);CHECK(g_tx_queue[(g_tx_tail+8)%32].data[2]==0xfa);
+  g_tx_count=2;g_tx_tail=31;g_tx_head=1;memset(&g_tx_queue[31],0,sizeof(g_tx_queue[31]));memset(&g_tx_queue[0],0,sizeof(g_tx_queue[0]));
+  g_tx_queue[31].length=11;g_tx_queue[31].offset=8;g_tx_queue[31].data[2]=0xf1;
+  g_tx_queue[0].length=5;g_tx_queue[0].data[0]=0xc5;g_tx_queue[0].data[2]=0x31;
+  CHECK(MotorCAN_YieldQueries()==31);CHECK(g_tx_count==1&&g_tx_queue[31].offset==8&&g_tx_head==0);
+ }
+ /* 完整帧完成后1999us不可发新命令；2000us可发；长帧尾片不等待。 */
+ {unsigned before;clock_step=0;test_us=1000000;g_tx_count=g_tx_head=g_tx_tail=0;
+  g_tx_frame_in_flight=g_tx_finishes_command=g_command_gap_valid=0;immediate=0;
+  CHECK(!MotorCAN_QueueRawCommand(a,5));CHECK(!MotorCAN_QueueRawCommand(b,5));
+  before=submitted;MotorCAN_TryTransmit();CHECK(submitted==before+1);
+  HAL_CAN_TxMailbox0CompleteCallback(&handle);CHECK(g_command_complete_us==test_us);
+  test_us+=1999;MotorCAN_TryTransmit();CHECK(submitted==before+1);
+  test_us++;MotorCAN_TryTransmit();CHECK(submitted==before+2);HAL_CAN_TxMailbox0CompleteCallback(&handle);
+  {uint8_t longcmd[11]={0xc5,1,0xf1,0,100,0x41,0x20,0,0,0x7c,0x5c};
+   CHECK(!MotorCAN_QueueRawCommand(longcmd,11));test_us+=2000;before=submitted;
+   MotorCAN_TryTransmit();CHECK(submitted==before+1);HAL_CAN_TxMailbox0CompleteCallback(&handle);
+   MotorCAN_TryTransmit();CHECK(submitted==before+2);CHECK(g_tx_finishes_command==1);
+   HAL_CAN_TxMailbox0CompleteCallback(&handle);
+  }
+  /* HAL100ms下丢掉过期/未来的旧FIFO，仅返回本时钟域近期分片。 */
+  g_app_rx_tail=0;g_app_rx_head=2;g_app_rx_queue[0].received_ms=(uint32_t)(100u-251u);
+  g_app_rx_queue[1].received_ms=100;g_app_rx_queue[1].data[0]=0xc5;
+  {MotorCAN_RxFrame_t f;CHECK(MotorCAN_PopRxFrame(&f));CHECK(f.received_ms==100&&g_app_rx_tail==2);CHECK(!MotorCAN_PopRxFrame(&f));}
+ }
  return 0;
 }
 HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef *h,uint32_t n){(void)h;(void)n;return HAL_OK;}
@@ -61,4 +113,4 @@ HAL_StatusTypeDef HAL_CAN_Start(CAN_HandleTypeDef *h){(void)h;return HAL_OK;}
 HAL_StatusTypeDef HAL_CAN_Stop(CAN_HandleTypeDef *h){(void)h;return HAL_OK;}
 uint32_t HAL_GetTick(void){return 100;}
 void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp){(void)id;(void)p;(void)n;(void)stamp;}
-uint64_t VehicleTime_NowUs(void){return 100000;}
+uint64_t VehicleTime_NowUs(void){test_us+=clock_step;return test_us;}

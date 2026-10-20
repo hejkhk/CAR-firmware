@@ -1,0 +1,673 @@
+PR22 REVIEW FIX TRANSACTION / 2026-10-20 Asia/Shanghai
+Branch codex/pc-mode-refresh-20261019; PR22, not merged.
+BASE 67022af823f57e1537c72c3d98bc78a317de9202.
+Changed branch/fields: VehicleSession.status_query_generation/status_request_at advance on valid status-query intent before admission/send; job generation rejects old status even if newer request fails/same QPC. Disconnect resets generation, latest valid query still detects real reboot. TxQueue.discard_for_stop retains lane2 rows/time/SEQ/callback/order, removes stale controls/queries. CMD30 raw motion/enable moved to lane1, native stop/disable to lane0; writer STOP generation and100ms expiration now cover selected raw motion; STOP never expires by control age. Callback failure cannot prevent STOP. Existing explicit OTA cancel stops future chunks but queued writes are not silently deleted.
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\DIFF_FILE.zip
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\ROLLBACK.sh
+16 payload files;15 originals +1 added test. MODIFIED_FILE.json before/after SHA256. Active source matches candidate except unchanged user-local Keil configuration cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344. No MCU source/version changed; full3-app/3-Boot rebuild to refresh full source manifest; all9 binary HEX/BIN byte-identical to67022af; version2026101903 unchanged, no reflash needed. No COM, USB, ST-Link/pyOCD access or physical motion/firmware operation this batch. User has disconnected devices. Prior14-round10rpm physical acceptance and user reports feeling good remain historical evidence, not new PC hardware acceptance.
+GitHub snapshot includes review a6d670da44 status-watermark and67022af823 STOP-write findings, both reproduced. Copilot quota comment is not completed review. Review threads not automatically deemed approved, and no merge authorized. Old original review IDs PRRT_kwDOU_sx5c6t18W1 / PRRT_kwDOU_sx5c6uARZT.
+New18 tests baseline8failures5errors, candidate18 pass. Existing baseline456 tests pass; final candidate474 tests pass; full21 groups all exit0. First full attempt474 had2 failures because old test assumed ECHO write must be deleted and used an invalid FIFO filler; corrected to cancel a real read and fill actual TxQueue with valid stale control, not deleting config or weakening STOP expectation. Intermediate regressions/zero-test active-root discover command are NOT shipping verification; final REGRESSION_RESULTS authoritative.
+
+STAGE BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\probe.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline
+EXIT: 1
+LITERAL OUTPUT:
+PR22_REVIEW tests=18 failures=8 errors=5
+.FF.FFF.EFEFF..EEE
+======================================================================
+ERROR: test_broken_cancel_callback_does_not_prevent_stop (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 115, in test_broken_cancel_callback_does_not_prevent_stop
+    stop=self.send(a,0x40,b'\3');self.assertEqual(a.serial_tx_queue.get_nowait()[3],stop);self.assertNotIn(seq,a.vehicle.session.jobs)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 70, in send
+    def send(self,a,cmd,p):return a.send_frame(cmd,p,('fixture',p))
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\pc_vqf_module.py", line 2052, in send_frame
+    job[2](None, "STOP 取消尚未发送的请求")
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1114, in __call__
+    return self._mock_call(*args, **kwargs)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1118, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1173, in _execute_mock_call
+    raise effect
+RuntimeError: injected callback
+
+======================================================================
+ERROR: test_ota_chunks_keep_order_and_pending_callbacks (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 91, in test_ota_chunks_keep_order_and_pending_callbacks
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in seqs],seqs)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 91, in <listcomp>
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in seqs],seqs)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 69, in get_nowait
+    def get_nowait(self):return self.get(False)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 68, in get
+    def get(self,block=True,timeout=None):return self.get_timed(block,timeout)[0]
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 61, in get_timed
+    if not block:raise queue.Empty
+_queue.Empty
+
+======================================================================
+ERROR: test_shutdown_sentinel_survives_selective_purge (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 128, in test_shutdown_sentinel_survives_selective_purge
+    self.assertEqual(len(q.discard_for_stop()),1);self.assertIsNone(q.get_nowait())
+AttributeError: 'TxQueue' object has no attribute 'discard_for_stop'
+
+======================================================================
+ERROR: test_stop_preserves_config_writes_context_and_relative_order (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 81, in test_stop_preserves_config_writes_context_and_relative_order
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in writes],writes)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 81, in <listcomp>
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in writes],writes)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 69, in get_nowait
+    def get_nowait(self):return self.get(False)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 68, in get
+    def get(self,block=True,timeout=None):return self.get_timed(block,timeout)[0]
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline\PC\tx_scheduler.py", line 61, in get_timed
+    if not block:raise queue.Empty
+_queue.Empty
+
+======================================================================
+ERROR: test_write_age_is_preserved_when_read_lane_is_removed (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 122, in test_write_age_is_preserved_when_read_lane_is_removed
+    self.assertEqual(len(q.discard_for_stop()),1);frame,age=q.get_timed();self.assertEqual(frame,write);self.assertEqual(age,.3)
+AttributeError: 'TxQueue' object has no attribute 'discard_for_stop'
+
+======================================================================
+FAIL: test_failed_send_updates_issue_watermark (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 42, in test_failed_send_updates_issue_watermark
+    self.assertEqual(self.s.status_request_at,self.now)
+AssertionError: 100.0 != 100.02
+
+======================================================================
+FAIL: test_full_job_queue_fences_old_status_before_admission (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 49, in test_full_job_queue_fences_old_status_before_admission
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_mode_confirm_not_submitted_cannot_restore_old_normal (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 28, in test_mode_confirm_not_submitted_cannot_restore_old_normal
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=0),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_new_query_error_still_fences_old_request (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 33, in test_new_query_error_still_fences_old_request
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_clock_queries_have_distinct_order (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 37, in test_same_clock_queries_have_distinct_order
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_native_stop_priority_and_no_age_expiration (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 99, in test_native_stop_priority_and_no_age_expiration
+    p=self.native(0xfa,b'\1');self.assertEqual(priority(0x30,p),0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_plain_queue_compatibility_preserves_writes (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 125, in test_plain_queue_compatibility_preserves_writes
+    self.assertIn(write,a.pending);self.assertNotIn(read,a.pending);self.assertEqual(a.serial_tx_queue.get_nowait()[3],write)
+AssertionError: 0 not found in {2: ('fixture', b'\x03')}
+
+======================================================================
+FAIL: test_raw_selected_speed_obeys_stop_generation (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 112, in test_raw_selected_speed_obeys_stop_generation
+    a._serial_tx_worker(7,Port(),q);self.assertEqual(written,[]);self.assertIsInstance(a.serial_tx_results.get_nowait()[1],TxExpired)
+AssertionError: Lists differ: [b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P'
+
+- [b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P']
++ []
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.018s
+
+FAILED (failures=8, errors=5)
+
+STAGE CANDIDATE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\probe.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+PR22_REVIEW tests=18 failures=0 errors=0
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.122s
+
+OK
+
+STAGE BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\baseline
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=65360 chunks=341 requests=343 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+........................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 456 tests in 39.012s
+
+OK
+
+STAGE ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+PR22_REVIEW_ROLLBACK_PASS restored=15 removed=1 active_tree_untouched=1
+
+STAGE ROLLBACK_BEHAVIOR
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\probe.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy
+EXIT: 1
+LITERAL OUTPUT:
+PR22_REVIEW tests=18 failures=8 errors=5
+.FF.FFF.EFEFF..EEE
+======================================================================
+ERROR: test_broken_cancel_callback_does_not_prevent_stop (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 115, in test_broken_cancel_callback_does_not_prevent_stop
+    stop=self.send(a,0x40,b'\3');self.assertEqual(a.serial_tx_queue.get_nowait()[3],stop);self.assertNotIn(seq,a.vehicle.session.jobs)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 70, in send
+    def send(self,a,cmd,p):return a.send_frame(cmd,p,('fixture',p))
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\pc_vqf_module.py", line 2052, in send_frame
+    job[2](None, "STOP 取消尚未发送的请求")
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1114, in __call__
+    return self._mock_call(*args, **kwargs)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1118, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1173, in _execute_mock_call
+    raise effect
+RuntimeError: injected callback
+
+======================================================================
+ERROR: test_ota_chunks_keep_order_and_pending_callbacks (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 91, in test_ota_chunks_keep_order_and_pending_callbacks
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in seqs],seqs)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 91, in <listcomp>
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in seqs],seqs)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 69, in get_nowait
+    def get_nowait(self):return self.get(False)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 68, in get
+    def get(self,block=True,timeout=None):return self.get_timed(block,timeout)[0]
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 61, in get_timed
+    if not block:raise queue.Empty
+_queue.Empty
+
+======================================================================
+ERROR: test_shutdown_sentinel_survives_selective_purge (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 128, in test_shutdown_sentinel_survives_selective_purge
+    self.assertEqual(len(q.discard_for_stop()),1);self.assertIsNone(q.get_nowait())
+AttributeError: 'TxQueue' object has no attribute 'discard_for_stop'
+
+======================================================================
+ERROR: test_stop_preserves_config_writes_context_and_relative_order (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 81, in test_stop_preserves_config_writes_context_and_relative_order
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in writes],writes)
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 81, in <listcomp>
+    self.assertEqual([a.serial_tx_queue.get_nowait()[3] for _ in writes],writes)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 69, in get_nowait
+    def get_nowait(self):return self.get(False)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 68, in get
+    def get(self,block=True,timeout=None):return self.get_timed(block,timeout)[0]
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy\PC\tx_scheduler.py", line 61, in get_timed
+    if not block:raise queue.Empty
+_queue.Empty
+
+======================================================================
+ERROR: test_write_age_is_preserved_when_read_lane_is_removed (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 122, in test_write_age_is_preserved_when_read_lane_is_removed
+    self.assertEqual(len(q.discard_for_stop()),1);frame,age=q.get_timed();self.assertEqual(frame,write);self.assertEqual(age,.3)
+AttributeError: 'TxQueue' object has no attribute 'discard_for_stop'
+
+======================================================================
+FAIL: test_failed_send_updates_issue_watermark (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 42, in test_failed_send_updates_issue_watermark
+    self.assertEqual(self.s.status_request_at,self.now)
+AssertionError: 100.0 != 100.02
+
+======================================================================
+FAIL: test_full_job_queue_fences_old_status_before_admission (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 49, in test_full_job_queue_fences_old_status_before_admission
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_mode_confirm_not_submitted_cannot_restore_old_normal (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 28, in test_mode_confirm_not_submitted_cannot_restore_old_normal
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=0),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_new_query_error_still_fences_old_request (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 33, in test_new_query_error_still_fences_old_request
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_same_clock_queries_have_distinct_order (pr22_review_tests.StatusIssueWatermarkTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 37, in test_same_clock_queries_have_distinct_order
+    self.assertFalse(self.s.receive(0xc0,old,status(mode=1),self.now))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_native_stop_priority_and_no_age_expiration (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 99, in test_native_stop_priority_and_no_age_expiration
+    p=self.native(0xfa,b'\1');self.assertEqual(priority(0x30,p),0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_plain_queue_compatibility_preserves_writes (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 125, in test_plain_queue_compatibility_preserves_writes
+    self.assertIn(write,a.pending);self.assertNotIn(read,a.pending);self.assertEqual(a.serial_tx_queue.get_nowait()[3],write)
+AssertionError: 0 not found in {2: ('fixture', b'\x03')}
+
+======================================================================
+FAIL: test_raw_selected_speed_obeys_stop_generation (pr22_review_tests.StopWritePreservationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\review_tests.py", line 112, in test_raw_selected_speed_obeys_stop_generation
+    a._serial_tx_worker(7,Port(),q);self.assertEqual(written,[]);self.assertIsInstance(a.serial_tx_results.get_nowait()[1],TxExpired)
+AssertionError: Lists differ: [b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P'
+
+- [b'\xaaU0\x12\x11\x00\x06\x0b\x00\x10\x00\x00\xc5\x01\xf1\x00dA \x00\x00|\\@P']
++ []
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.021s
+
+FAILED (failures=8, errors=5)
+
+STAGE ROLLBACK_SUITE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=65360 chunks=341 requests=343 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+........................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 456 tests in 20.887s
+
+OK
+
+STAGE MODIFIED_FULL_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate\F407Project\Bootloader\build_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3420 APP_BYTES 65360 EXIT 0
+F103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0
+F103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS
+F103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+
+STAGE pc
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=65360 chunks=341 requests=343 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 474 tests in 20.083s
+
+OK
+
+STAGE pc_layout
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_pc_layout.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.736s
+
+OK
+
+STAGE arm_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+
+STAGE imu_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103wit/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+
+STAGE pps_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/check_pps_config.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+PPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+
+STAGE pps
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_pps_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pps_core ARM_ASSERTIONS 22887 RESULT 0
+pps_capture ARM_ASSERTIONS 217 RESULT 0
+pps_output ARM_ASSERTIONS 20008 RESULT 0
+
+STAGE sync
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_sync_test.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+SYNC_ARM_ASSERTIONS 44 RESULT 0
+
+STAGE bridge
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0
+
+STAGE node
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/Tests/run_node_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_NODE production ARM_ASSERTIONS 356 RESULT 0
+
+STAGE node_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\node_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0
+LATE_CAN lateness_us=4500 timeouts=1 status=7
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2
+INVALID_REQUEST last_host=123 host_lost=1
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 0
+
+STAGE scanner
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_scanner.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\scanner
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+SCANNER ARM_ASSERTIONS 56 RESULT 0
+
+STAGE release_semantics
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok
+test_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok
+test_boot_hole (__main__.ReleaseSemanticTests) ... ok
+test_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok
+test_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok
+test_deleted_source (__main__.ReleaseSemanticTests) ... ok
+test_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok
+test_extra_f103_address (__main__.ReleaseSemanticTests) ... ok
+test_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok
+test_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_empty (__main__.ReleaseSemanticTests) ... ok
+test_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok
+test_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok
+test_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok
+test_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok
+test_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok
+test_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok
+test_renamed_source (__main__.ReleaseSemanticTests) ... ok
+test_valid_current_package (__main__.ReleaseSemanticTests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 184.533s
+
+OK
+
+STAGE publisher
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_publish_firmware.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.669s
+
+OK
+
+STAGE pr20_review
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_pr20_tests.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\pr20_review
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+flow ASSERTIONS 19 RESULT 0 RETURNED True
+probe ASSERTIONS 13 RESULT 0 RETURNED True
+cache ASSERTIONS 10 RESULT 0 RETURNED True
+PR20_REVIEW_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE drive_profile
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_drive_tests.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\drive_profile
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+profile ASSERTIONS 53 RESULT 0 RETURNED True
+compact ASSERTIONS 31 RESULT 0 RETURNED True
+acks ASSERTIONS 3 RESULT 0 RETURNED True
+DRIVE_PROFILE_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE optimization_fixes
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_optimization_tests.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\optimization_fixes
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+config ASSERTIONS 303 RESULT 0 RETURNED True
+can ASSERTIONS 102 RESULT 0 RETURNED True
+uart ASSERTIONS 21 RESULT 0 RETURNED True
+usb ASSERTIONS 14 RESULT 0 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=4 failures=0 physical_board_IO=0
+
+STAGE link_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_boundaries.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\link_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]
+bridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]
+imu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]
+REVIEW_BOUNDARIES failures 0
+
+STAGE stability
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate 20261008
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+GATEWAY REVIEW assertions=56 failures=0
+IMU REVIEW assertions=12 failures=0
+CLOCK_SOAK REVIEW assertions=863974 failures=0
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
+
+REVIEW 20261008 DETECTED_FAILURES 0
+
+STAGE flash_wait
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\regression_final\flash_wait
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO
+
+STAGE boot
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000
+PASS: boot actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE storage
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1293 RESULT 0 PC 0x30000000
+PASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE MODIFIED_ACTIVE_PROBE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\probe.py C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+PR22_REVIEW tests=18 failures=0 errors=0
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.113s
+
+OK
+
+STAGE MODIFIED_STRICT_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\review22_20261020\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS
+F103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE MODIFIED_DELIVERY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407 --check
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6
+
+STAGE REJECT_ACTIVE_ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\ROLLBACK.sh C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\rollback.py", line 38, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261020-pr22-reviews\rollback.py", line 15, in main
+    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')
+RuntimeError: marked validation_runs child required
+
+STAGE STAGE_PAYLOAD
+COMMAND: git add -- CONTRIBUTING.md F407Project/Bootloader/release/BUILD_MANIFEST.json PC/pc_vqf_module.py PC/test_pr22_reviews.py PC/test_review2.py PC/test_send_scheduling.py PC/test_simple_ui.py PC/tx_scheduler.py PC/vehicle_session.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE PAYLOAD_WHITESPACE
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD -- CONTRIBUTING.md F407Project/Bootloader/release/BUILD_MANIFEST.json PC/pc_vqf_module.py PC/test_pr22_reviews.py PC/test_review2.py PC/test_send_scheduling.py PC/test_simple_ui.py PC/tx_scheduler.py PC/vehicle_session.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+RESTORED BEHAVIOR/STATUS: ROLLBACK.sh restored15 original SHA256 and removed1 added test only on marked validation_runs/review22_20261020/rollback_copy. Old18 probes again fail8/errors5 exit1 (defects restored); original456 tests pass exit0. Active16 remain modified, user Keil untouched; root rejected by rollback exit1 before writes. No board touched, all devices remain disconnected. No claim review approved or final PC physically tested.
+FIRMWARE_BINARY_IDENTITY 9 UNCHANGED VERSION1903 NO_REFLASH_NEEDED; SHA list in BINARY_IDENTITY.json. Strict source verification on Git-config candidate; active source differs only at declared user Keil config. Full regression still474 original+new Python tests. Original reports and initial failures in OFFLINE_EVIDENCE.zip/INITIAL_PC_RESULTS.json, untouched old audit retained.

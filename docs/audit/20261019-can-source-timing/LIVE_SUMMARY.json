@@ -1,0 +1,760 @@
+{
+  "DEBUG_CYCLES": {
+    "completed": true,
+    "rpm_limit": 10,
+    "rounds": [
+      {
+        "step": "debug_cycle",
+        "round": 1,
+        "speed_ack_ms": 34.76619999855757,
+        "disable_ack_ms": 65.22579991724342,
+        "before": {
+          "rpm": 0,
+          "position": 2367300,
+          "disabled": 1
+        },
+        "after": {
+          "rpm": 0,
+          "position": 2380846,
+          "disabled": 1
+        }
+      },
+      {
+        "step": "debug_cycle",
+        "round": 2,
+        "speed_ack_ms": 27.99199998844415,
+        "disable_ack_ms": 66.09520001802593,
+        "before": {
+          "rpm": 0,
+          "position": 2380846,
+          "disabled": 1
+        },
+        "after": {
+          "rpm": 0,
+          "position": 2394118,
+          "disabled": 1
+        }
+      },
+      {
+        "step": "debug_cycle",
+        "round": 3,
+        "speed_ack_ms": 23.396399919874966,
+        "disable_ack_ms": 21.667399909347296,
+        "before": {
+          "rpm": 0,
+          "position": 2394118,
+          "disabled": 1
+        },
+        "after": {
+          "rpm": 0,
+          "position": 2407427,
+          "disabled": 1
+        }
+      }
+    ],
+    "telemetry_drops_delta": 0,
+    "final_status": {
+      "build": 2026101903,
+      "time_us": 719444110,
+      "epoch": 6,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 35245,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        488,
+        865,
+        1615,
+        993,
+        1162,
+        484
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 2047
+    }
+  },
+  "NORMAL_CYCLES2": {
+    "completed": true,
+    "rpm_limit": 10,
+    "rounds": [
+      {
+        "step": "normal_cycle",
+        "round": 1,
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2407420,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 26636,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": 14620,
+            "disabled": 0
+          },
+          "4": {
+            "rpm": 0,
+            "position": 49161,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2417354,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 36595,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": 4690,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 39234,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 9934,
+          "2": 9959,
+          "3": -9930,
+          "4": -9927
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 2,
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2417354,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 36595,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": 4690,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 39234,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2427367,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 46619,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -5352,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29193,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 10013,
+          "2": 10024,
+          "3": -10042,
+          "4": -10041
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 3,
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2427367,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 46619,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -5352,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29193,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2437385,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 56635,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -15436,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 19150,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 10018,
+          "2": 10016,
+          "3": -10084,
+          "4": -10043
+        }
+      }
+    ],
+    "telemetry_drops_delta": 0,
+    "final_status": {
+      "build": 2026101903,
+      "time_us": 2296280115,
+      "epoch": 20,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 113040,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        757,
+        1615,
+        993,
+        1162,
+        484
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 2047
+    }
+  },
+  "NORMAL_EIGHT": {
+    "completed": true,
+    "rpm_limit": 10,
+    "rounds": [
+      {
+        "step": "normal_cycle",
+        "round": 1,
+        "direction": "N",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2437382,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 56632,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -15436,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 19150,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2447403,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 66645,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -25416,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 9158,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 10021,
+          "2": 10013,
+          "3": -9980,
+          "4": -9992
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 2,
+        "direction": "NE",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2447403,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 66645,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -25416,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 9158,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2457393,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 76645,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -29428,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 5188,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 9990,
+          "2": 10000,
+          "3": -4012,
+          "4": -3970
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 3,
+        "direction": "E",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2457393,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 76645,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -29428,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 5188,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2467387,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 86210,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -20334,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 15166,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 9994,
+          "2": 9565,
+          "3": 9094,
+          "4": 9978
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 4,
+        "direction": "SE",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2467387,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 86210,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -20334,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 15166,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2457375,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 76278,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -16357,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 19144,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": -10012,
+          "2": -9932,
+          "3": 3977,
+          "4": 3978
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 5,
+        "direction": "S",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2457375,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 76278,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -16357,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 19144,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2447319,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 66275,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -6373,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29155,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": -10056,
+          "2": -10003,
+          "3": 9984,
+          "4": 10011
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 6,
+        "direction": "SW",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2447319,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 66275,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -6373,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29155,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2443408,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 62195,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": 3416,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 39146,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": -3911,
+          "2": -4080,
+          "3": 9789,
+          "4": 9991
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 7,
+        "direction": "W",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2443408,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 62195,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": 3416,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 39146,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2433376,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 52795,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -6135,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29134,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": -10032,
+          "2": -9400,
+          "3": -9551,
+          "4": -10012
+        }
+      },
+      {
+        "step": "normal_cycle",
+        "round": 8,
+        "direction": "NW",
+        "before": {
+          "1": {
+            "rpm": 0,
+            "position": 2433376,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 52795,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -6135,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 29134,
+            "disabled": 1
+          }
+        },
+        "after": {
+          "1": {
+            "rpm": 0,
+            "position": 2437322,
+            "disabled": 1
+          },
+          "2": {
+            "rpm": 0,
+            "position": 56753,
+            "disabled": 1
+          },
+          "3": {
+            "rpm": 0,
+            "position": -16087,
+            "disabled": 1
+          },
+          "4": {
+            "rpm": 0,
+            "position": 19162,
+            "disabled": 1
+          }
+        },
+        "position_delta": {
+          "1": 3946,
+          "2": 3958,
+          "3": -9952,
+          "4": -9972
+        }
+      }
+    ],
+    "telemetry_drops_delta": 0,
+    "final_status": {
+      "build": 2026101903,
+      "time_us": 2601682110,
+      "epoch": 38,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 127143,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        757,
+        1615,
+        993,
+        1162,
+        484
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 2047
+    }
+  }
+}

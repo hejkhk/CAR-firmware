@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,sys,zlib,struct,json,hashlib
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=2026101802
+VERSION=2026101903
 DIST=B/'release';DIST.mkdir(exist_ok=True)
 
 def require(condition, message):

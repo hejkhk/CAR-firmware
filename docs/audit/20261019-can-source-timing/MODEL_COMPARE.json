@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "baseline",
+    "test": "gap",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\model_compare.py baseline gap",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\baseline",
+    "exit": 1,
+    "output": "can ASSERTIONS 4 RESULT 17 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "baseline",
+    "test": "ttl",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\model_compare.py baseline ttl",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\baseline",
+    "exit": 1,
+    "output": "can ASSERTIONS 2 RESULT 15 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "candidate",
+    "test": "gap",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\model_compare.py candidate gap",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\candidate",
+    "exit": 0,
+    "output": "can ASSERTIONS 5 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "stage": "candidate",
+    "test": "ttl",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\model_compare.py candidate ttl",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_source_20261019\\candidate",
+    "exit": 0,
+    "output": "can ASSERTIONS 3 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=0 physical_board_IO=0\n"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\candidate\\tools\\run_regressions.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\candidate --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\regression",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\drive_direct_20261019\\candidate",
+  "exit": 0,
+  "seconds": 226.736754655838,
+  "output": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nREGRESSION_SUITE 21 FAILURES 0\n"
+}

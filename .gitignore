@@ -54,3 +54,6 @@ Desktop.ini
 # User-facing firmware delivery; build outputs remain independently checked.
 !固件/OTA/*.bin
 !固件/STLink/*.hex
+
+# Local one-time wheel direction commissioning, never a motion authorization.
+/PC/drive_settings.json

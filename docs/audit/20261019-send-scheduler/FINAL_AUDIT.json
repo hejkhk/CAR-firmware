@@ -1,0 +1,65 @@
+[
+  {
+    "stage": "BASELINE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\baseline baseline",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"flags\": {\"control_admitted_under_read_load\": false, \"control_first\": false, \"control_preempts_read_transactions\": false, \"read_leaves_reserved_ids\": false, \"read_throttle_keeps_motion_lease\": false, \"short_write_completes_exact_frame\": false}, \"physical_IO\": 0, \"stage\": \"baseline\"}\n"
+  },
+  {
+    "stage": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\candidate modified",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"flags\": {\"control_admitted_under_read_load\": true, \"control_first\": true, \"control_preempts_read_transactions\": true, \"read_leaves_reserved_ids\": true, \"read_throttle_keeps_motion_lease\": true, \"short_write_completes_exact_frame\": true}, \"physical_IO\": 0, \"stage\": \"modified\"}\n"
+  },
+  {
+    "stage": "ROLLBACK",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\rollback_copy rollback",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"flags\": {\"control_admitted_under_read_load\": false, \"control_first\": false, \"control_preempts_read_transactions\": false, \"read_leaves_reserved_ids\": false, \"read_throttle_keeps_motion_lease\": false, \"short_write_completes_exact_frame\": false}, \"physical_IO\": 0, \"stage\": \"rollback\"}\n"
+  },
+  {
+    "stage": "ACTIVE_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=65240 chunks=340 requests=342 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..............................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 446 tests in 20.920s\n\nOK\n"
+  },
+  {
+    "stage": "ACTIVE_CORE_OO",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -OO -X utf8 -m unittest discover -s PC -p test_send_scheduling.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ".....................\n----------------------------------------------------------------------\nRan 21 tests in 0.324s\n\nOK\n"
+  },
+  {
+    "stage": "WEB_HANDOFF",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261011-web-handoff\\check_handoff.py --root C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "{\"chapters\": 16, \"motor_functions\": 71, \"jy_registers\": 88, \"pc_fingerprints\": 38, \"local_links\": 21, \"golden_frames\": 3, \"result\": \"WEB HANDOFF CHECK PASS; documentation only; no hardware operation\"}\n"
+  },
+  {
+    "stage": "RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\candidate\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "F407 VERSION 2026101902 APP_BYTES 65240 VECTOR 0x20012a40 0x8020329 HEX PASS\nF103_IMU VERSION 2026101902 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101902 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "REJECT_ACTIVE_ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261019-send-scheduler\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261019-send-scheduler\\rollback.py\", line 38, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261019-send-scheduler\\rollback.py\", line 15, in main\n    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')\nRuntimeError: marked validation_runs child required\n"
+  },
+  {
+    "stage": "WHITESPACE",
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  }
+]

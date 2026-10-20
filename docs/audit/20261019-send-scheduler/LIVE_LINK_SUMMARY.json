@@ -1,0 +1,173 @@
+[
+  {
+    "round": 1,
+    "complete": true,
+    "speed_ack_ms": 31.229599961079657,
+    "duration_s": 1.50852869998198,
+    "rpm_samples": [
+      14,
+      9,
+      5,
+      14,
+      12,
+      14,
+      9,
+      14,
+      5
+    ],
+    "mean_rpm": 10.666666666666666,
+    "disabled_reply": "c5 01 fa 01 01 c2 5c",
+    "end_enable": [
+      1,
+      1
+    ],
+    "end_rpm": [
+      1,
+      0,
+      0
+    ],
+    "end_status": {
+      "build": 2026101802,
+      "time_us": 1242868114,
+      "epoch": 19,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 58609,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        486,
+        888,
+        1664,
+        992,
+        1307,
+        490
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 1023
+    }
+  },
+  {
+    "round": 2,
+    "complete": true,
+    "speed_ack_ms": 30.90479993261397,
+    "duration_s": 1.5119713000021875,
+    "rpm_samples": [
+      18,
+      7,
+      3,
+      14,
+      12,
+      16,
+      7,
+      17,
+      7
+    ],
+    "mean_rpm": 11.222222222222221,
+    "disabled_reply": "c5 01 fa 01 01 c2 5c",
+    "end_enable": [
+      1,
+      1
+    ],
+    "end_rpm": [
+      1,
+      0,
+      0
+    ],
+    "end_status": {
+      "build": 2026101802,
+      "time_us": 1246544114,
+      "epoch": 21,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 58699,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        486,
+        888,
+        1664,
+        992,
+        1307,
+        490
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 1023
+    }
+  },
+  {
+    "round": 3,
+    "complete": true,
+    "speed_ack_ms": 30.870899907313287,
+    "duration_s": 1.509732999955304,
+    "rpm_samples": [
+      15,
+      10,
+      6,
+      12,
+      13,
+      13,
+      4,
+      13,
+      10
+    ],
+    "mean_rpm": 10.666666666666666,
+    "disabled_reply": "c5 01 fa 01 01 c2 5c",
+    "end_enable": [
+      1,
+      1
+    ],
+    "end_rpm": [
+      1,
+      0,
+      0
+    ],
+    "end_status": {
+      "build": 2026101802,
+      "time_us": 1250233108,
+      "epoch": 23,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 58789,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        486,
+        888,
+        1664,
+        992,
+        1307,
+        490
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 1023
+    }
+  }
+]

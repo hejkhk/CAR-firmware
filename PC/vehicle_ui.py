@@ -1,3 +1,4 @@
+from tx_scheduler import ReadDeferred
 """Vehicle GUI using App's existing serial queue; never opens another COM port."""
 from collections import deque
 import json
@@ -90,8 +91,8 @@ class TelemetryInbox:
 class VehicleUI:
     def __init__(self, app, notebook):
         self.app = app
-        self.session = VehicleSession(app.send_frame, lambda seq: app.pending.pop(seq,None), self.event)
-        self.versions = DeviceVersions(app.send_frame, lambda seq: app.pending.pop(seq, None))
+        self.session = VehicleSession(app.send_frame, lambda seq: app.cancel_pending(seq), self.event)
+        self.versions = DeviceVersions(app.send_frame, lambda seq: app.cancel_pending(seq))
         self.version_text = tk.StringVar(value=self.versions.text())
         self.inbox = TelemetryInbox()
         self.online = False
@@ -254,12 +255,20 @@ class VehicleUI:
                 self.session.status=None
                 self.snapshots.clear()
                 def confirmed(p,error):
-                    self.session.transition = bool(error)
-                self.session.request(b'\1', confirmed)
+                    self.session.transition = False
+                    if error:self.result.set('模式确认超时；等待只读查询恢复，不自动切换或恢复运动')
+                try:self.session.request(b'\1', confirmed)
+                except (ValueError, RuntimeError, OSError) as exc:
+                    self.session.transition=False
+                    self.result.set('模式确认未提交；等待只读查询恢复：'+str(exc))
             else:
                 self.session.transition = False
-        self.session.request(bytes([2,target]),done)
         self.session.transition = True
+        try:
+            self.session.request(bytes([2,target]),done)
+        except (ValueError, RuntimeError, OSError):
+            self.session.transition = False
+            raise
 
     def movement(self, mode=None, seconds=None, source='vehicle'):
         self.session.ready(mode)
@@ -466,16 +475,17 @@ class VehicleUI:
             self.result.set(str(value))
         elif kind=='stage': self.stage_status.set(value)
         elif kind=='timeout':
-            if value==1 and not self.session.status: self.online=False
+            # 状态超时不关闭只读恢复轮询；运动仍由ready/租约保持锁定。
             self.result.set(f'子命令 0x{value:02X} 超时；不自动重发控制')
         elif kind=='response':
             sub,p,error=value
             if error:
                 self.result.set(f'0x{sub:02X}: {error}')
-                if sub==1 and not self.session.status:self.online=False
+                if sub==1 and str(error).startswith('固件不支持 CMD40'):self.online=False
                 return
             if sub not in (1,5,0x24): self.result.set(f'0x{sub:02X} 已确认'+('（仅排队，非执行完成）' if sub in (0x22,0x23,0x25) else ''))
             if sub==1:
+                self.online=True
                 s=self.session.status
                 if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
                 self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
@@ -588,8 +598,9 @@ class VehicleUI:
             if self.session.lease_until:
                 if not self.unlocked.get() or self.session.lease_source=='legacy' and not self.app.motor_armed.get():
                     self.session.halt('运动解锁已撤销',send_stop=True)
-            if self.online and self.session.status:
-                if now-self.session.status_at>1.5:
+            # 允许在首个状态超时/切换确认丢包后继续低频只读查询，避免永久卡在未确认。
+            if self.online and self.app.ser and self.app.ser.is_open:
+                if self.session.status is None or now-self.session.status_at>1.5:
                     self.state.set('整车状态已过期；新运动已锁定，等待有效状态响应')
                 if now>=self.poll_at:
                     self.poll_at=now+.5
@@ -630,6 +641,8 @@ class VehicleUI:
                     text+='机械臂电机缓存项数：'+str(sum(k[0]==6 for k in self.snapshots))+'；明细见六轴机械臂页。\n'
                     self.put(self.telemetry_text,text)
                     self.put(self.arm_data,'\n'.join(arm_lines))
+        except ReadDeferred:
+            pass  # 只读轮询让路，不撤销仍正常的控制租约。
         except Exception as exc:
             self.session.halt(str(exc),send_stop=True)
             self.result.set(f'整车处理错误：{exc}')

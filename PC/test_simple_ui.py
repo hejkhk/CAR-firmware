@@ -322,9 +322,11 @@ class MotorLeaseBoundaryTests(unittest.TestCase):
         self.assertFalse(any(ms==100 for ms,fn in self.scheduled))
 
     def test_real_full_tx_queue_never_schedules_motion_retry(self):
-        import queue
-        self.ready();self.a.serial_tx_queue=queue.Queue(maxsize=1)
-        self.a.serial_tx_queue.put_nowait(bytes.fromhex('AA 55 30 77 00 00 00 00'))
+        from tx_scheduler import TxQueue
+        from pc_vqf_module import build_frame
+        self.ready();self.a.serial_tx_queue=TxQueue(maxsize=1)
+        # 填满真实控制通道；不能靠STOP误删配置写或无效帧来通过测试。
+        self.a.serial_tx_queue.put_nowait(build_frame(0x40,0x77,b'\x13'+bytes(24)))
         self.a.motor_ui.basic_speed();frames=self.drain()
         self.assertFalse(self.moving(frames));self.assertFalse(self.a.motor_running)
         self.assertFalse(self.s.lease_until)

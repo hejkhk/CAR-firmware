@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "baseline",
+    "test": "acks",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe_models.py baseline acks",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\baseline",
+    "output": "acks ASSERTIONS 1 RESULT 83 RETURNED True\nDRIVE_PROFILE_ARM suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  },
+  {
+    "stage": "baseline",
+    "test": "usb",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe_models.py baseline usb",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\baseline",
+    "output": "usb ASSERTIONS 8 RESULT 44 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  },
+  {
+    "stage": "candidate",
+    "test": "acks",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe_models.py candidate acks",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\candidate",
+    "output": "acks ASSERTIONS 3 RESULT 0 RETURNED True\nDRIVE_PROFILE_ARM suites=1 failures=0 physical_board_IO=0\n",
+    "exit": 0
+  },
+  {
+    "stage": "candidate",
+    "test": "usb",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\probe_models.py candidate usb",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\send_scheduler_20261019\\candidate",
+    "output": "usb ASSERTIONS 14 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=1 failures=0 physical_board_IO=0\n",
+    "exit": 0
+  }
+]

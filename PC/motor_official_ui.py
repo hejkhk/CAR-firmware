@@ -405,12 +405,11 @@ class MotorOfficialUI:
         except Exception as e: messagebox.showerror("电机命令参数错误", str(e))
 
     def append(self,text):
-        self.log.configure(state="normal")
-        self.log.insert("end",f"[{time.strftime('%H:%M:%S')}] {text}\n")
-        if int(self.log.index("end-1c").split(".")[0]) > 1000:
-            self.log.delete("1.0", "201.0")
-        self.log.see("end"); self.log.configure(state="disabled")
+        self.app.motor_append_log(text)
     def clear_log(self):
+        pending=self.app.__dict__.get('_motor_log_pending')
+        if pending is not None:pending.clear()
+        self.app.__dict__.pop('_motor_log_dropped',None)
         self.log.configure(state="normal"); self.log.delete("1.0","end"); self.log.configure(state="disabled")
 
     def send(self, code, params=b"", motion=False, repeat=False):
@@ -488,7 +487,12 @@ class MotorOfficialUI:
                 if addr==int(self.slot_addr[i].get(),0):
                     self.slot_online[i].set(f"在线 FW{data[1]}.{data[2]} / RX 0x{can_id:X}")
                     self.ping_generation[i] += 1
-        if not data or data[0]!=1: return
+        if not data or data[0]!=1:
+            if data:
+                self.status_var.set(f'电机{addr}拒绝0x{code:02X}：{result}；不是执行成功')
+                if code in tuple(range(0xE0,0xF8))+(0xFA,):
+                    self.app.vehicle.session.halt(f'电机{addr}拒绝运动/使能：{result}',send_stop=True)
+            return
         # 其他电机的后台回复仍更新各自 Ping 状态，但不能污染当前选中电机的读数/参数。
         if addr != self.address(): return
         # 周期全量巡检不能覆盖用户正在编辑的参数；显式读取才导入一次近期读数。

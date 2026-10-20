@@ -1,0 +1,10 @@
+{
+  "source_snapshot_differences": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "user_Keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "all_other_source_hashes_match": true,
+  "all_41_installed_hashes_match": true,
+  "installed_tested_F407_image_sha256": "199e85647f36f213137c9d1741c9c0c4e2ddd125a8ee118b179fe07b85c5aef6",
+  "installed_tested_F407_image_crc32": 3994486220
+}
