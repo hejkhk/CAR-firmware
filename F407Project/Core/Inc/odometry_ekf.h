@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* 第一阶段：纯算法，尚未接入任务、CAN或USB，绝不发出运动命令。
+/* 纯算法不依赖HAL/RTOS，由odometry_port任务串行调用；绝不发运动命令。
  * 坐标系：起点为原点，初始车头为+x，左为+y，上为+z，逆时针偏航为正。
  * 状态：[x(m), y(m), yaw(rad), v(m/s), omega(rad/s), gyro_bias(rad/s)]。
  * 所有调用由同一个任务串行执行；快照跨任务发布必须由接入层复制/加锁。 */

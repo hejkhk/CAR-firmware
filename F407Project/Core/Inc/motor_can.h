@@ -65,6 +65,8 @@ typedef struct
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan);
 void MotorCAN_Process(void);
+MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial);
+void MotorCAN_CancelOdometry(void);
 
 MotorCAN_Result_t MotorCAN_QueueSpeed(uint8_t address, uint8_t direction,
                                       uint8_t acceleration, float rpm);

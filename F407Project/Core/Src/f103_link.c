@@ -69,11 +69,11 @@ static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define F407_FIRMWARE_PATCH      5u
 #define F407_P3_SCHEMA_VERSION   2u
 #define F407_DIAG_SCHEMA_VERSION 2u
-#define F407_BUILD_ID            2026101903u
+#define F407_BUILD_ID            2026102001u
 #define F407_CAP_UART_RECOVERY_DIAG 0x00000080u
 #define F407_CAP_MOTOR_GATEWAY   0x00000100u
 #define F407_CAPABILITIES        (0x0000007Fu | F407_CAP_UART_RECOVERY_DIAG | \
-                                  F407_CAP_MOTOR_GATEWAY | CAP_PPS_SYNC | CAP_COMPACT_POSE)
+                                  F407_CAP_MOTOR_GATEWAY | CAP_PPS_SYNC | CAP_COMPACT_POSE | 0x00000800u)
 #define F407_UART_RECOVERY_SCHEMA_VERSION 1u
 #define F103_UART_RECOVERY_PAYLOAD_LENGTH 48u
 #define F103_UART_RECOVERY_PERIOD_US 1000000u
@@ -587,8 +587,10 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     uint32_t sample_count;
     uint64_t sample_time_us;
     uint8_t expanded[232];
-    uint8_t compact=0u,upgrade=0u;
-    if(len==48u&&p[0]==0u&&p[1]==0x11u) {
+    uint8_t compact=0u,upgrade=0u,compact_gyro=0u;float compact_gz=0;
+    if((len==48u&&p[1]==0x11u)||(len==52u&&p[1]==0x12u)) {
+        if(p[0]!=0u)return;
+        compact_gyro=(uint8_t)(len==52u);if(compact_gyro)compact_gz=rd_f32(p+48);
         /* 只在本地规范化缓存接口；串口上从未传输补零的原始传感器字段。 */
         compact=1u;memset(expanded,0,sizeof(expanded));expanded[1]=SUB_VQF_GET;
         expanded[2]=p[2];expanded[3]=p[3];
@@ -624,7 +626,7 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     if (!g_sync_valid) return;
 
     memset(&pose, 0, sizeof(pose));
-    pose.compact_only=compact;
+    pose.compact_only=compact;pose.gyro_valid=(uint8_t)(!compact||compact_gyro);pose.f103_boot_id=g_f103_boot_id;
     flags = p[2];
     pose.enabled = (flags & 0x01u) != 0u;
     pose.valid = (flags & 0x02u) != 0u;
@@ -644,6 +646,7 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     for (i = 0u; i < 3u; ++i)
         pose.gyro_rads[i] = (float)rd_i16(&p[26u + 2u * i]) *
                             RAW_GYRO_TO_RADS * rd_f32(&p[96u + 4u * i]);
+    if(compact_gyro)pose.gyro_rads[2]=compact_gz;
     pose.measured_period_ms = rd_f32(&p[108]);
     /* 三种时刻分开保存：节点源时刻、F407 接收时刻，以及后续映射到 F407 的源时刻。 */
     pose.f103_sample_time_us = sample_time_us;
@@ -884,7 +887,7 @@ static uint8_t uart_message_matches_transaction(TransactionKind transaction,
                m->len == 2u && m->payload[0] == CMD_JY901B;
     if (m->cmd != RSP_JY901B) return 0u;
     if (transaction == TXN_POSE)
-        return m->len == (g_pose_query_sub==0x11u?48u:sizeof(g_pose_payload)) &&
+        return m->len == (g_pose_query_sub==0x11u?48u:(g_pose_query_sub==0x12u?52u:sizeof(g_pose_payload))) &&
                m->payload[0] == STATUS_OK &&
                m->payload[1] == g_pose_query_sub;
     if (transaction == TXN_PPS_CAPTURE)
@@ -2133,7 +2136,7 @@ void F103Link_Process(void)
 
     if (now >= g_next_pose_us)
     {
-        payload[0] = ((g_f103_capabilities&CAP_COMPACT_POSE)&&VehicleApp_Mode()!=APP_DEBUG)?0x11u:SUB_VQF_GET;
+        payload[0] = ((g_f103_capabilities&CAP_COMPACT_POSE)&&VehicleApp_Mode()!=APP_DEBUG)?((g_f103_capabilities&0x800u)?0x12u:0x11u):SUB_VQF_GET;
         g_pose_query_sub=payload[0];
         if (begin_transaction(TXN_POSE, CMD_JY901B, payload, 1u, now))
         {
@@ -2312,3 +2315,5 @@ uint16_t F103Link_CompactPose(uint8_t *p)
  wr_f32(p+48,s.roll_rad);wr_f32(p+52,s.pitch_rad);wr_f32(p+56,s.yaw_rad);wr_f32(p+60,s.yaw_unwrapped_rad);
  wr_u64(p+64,s.f103_sample_time_us);wr_u64(p+72,g_f103_boot_id);return 80;
 }
+
+uint64_t F103Link_BootId(void){return g_f407_boot_id;}

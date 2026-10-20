@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "urdf_sha256": "f27a6bc1d0a2424423b9236e0b4c76ba363d550a956ee6db369cdbc42a919558",
+  "wheel_order": [
+    "front_left",
+    "back_left",
+    "back_right",
+    "front_right"
+  ],
+  "cad_wheel_centres_m": [
+    [
+      -0.05875,
+      -0.1177,
+      0.02625
+    ],
+    [
+      0.05925,
+      -0.1177,
+      0.02625
+    ],
+    [
+      0.05925,
+      0.1177,
+      0.02625
+    ],
+    [
+      -0.05925,
+      0.11548,
+      0.02625
+    ]
+  ],
+  "body_from_cad_rotation": "Rz(pi): x=-CAD.x, y=-CAD.y, z=CAD.z",
+  "front_track_m": 0.23318,
+  "rear_track_m": 0.2354,
+  "track_m": 0.23429,
+  "diameter_m": 0.065,
+  "gear_ratio": 1,
+  "note": "geometric starting value, not calibrated skid-steer effective track; radius from user, not STL inference"
+}

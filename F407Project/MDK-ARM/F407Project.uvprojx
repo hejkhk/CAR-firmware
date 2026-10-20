@@ -393,6 +393,21 @@
               <FilePath>../Core/Src/f103_link.c</FilePath>
             </File>
             <File>
+              <FileName>odometry_ekf.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/odometry_ekf.c</FilePath>
+            </File>
+            <File>
+              <FileName>odometry_live.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/odometry_live.c</FilePath>
+            </File>
+            <File>
+              <FileName>odometry_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/odometry_port.c</FilePath>
+            </File>
+            <File>
               <FileName>motor_can.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/motor_can.c</FilePath>

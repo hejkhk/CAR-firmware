@@ -2,6 +2,9 @@
 #include "config.h"
 #include "vehicle_app.h"
 #include "vehicle_time.h"
+#include "odometry_port.h"
+/* Standalone driver tests use this inert hook; production links the strong RTOS port. */
+__weak void Odometry_CanTx(uint8_t a,uint32_t s,uint64_t t){(void)a;(void)s;(void)t;}
 
 #include <string.h>
 
@@ -22,6 +25,7 @@ typedef struct
     uint8_t length;
     uint8_t offset;
     uint32_t ext_id;
+    uint32_t odometry_serial;
     uint8_t data[MOTOR_COMMAND_MAX_BYTES];
 } MotorTxCommand_t;
 
@@ -252,6 +256,7 @@ static MotorCAN_Result_t MotorCAN_QueueBatchOnIds(
         }
         slot->length = lengths[index];
         slot->offset = 0u;
+        slot->odometry_serial = 0u;
         slot->ext_id = ext_id;
         memcpy(slot->data, commands[index], lengths[index]);
         g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
@@ -382,6 +387,7 @@ static void MotorCAN_TryTransmit(void)
 {
     CAN_TxHeaderTypeDef header = {0};
     MotorTxCommand_t command;
+    uint32_t odom_serial=0;uint8_t odom_address=0;uint64_t odom_stamp=0;
     uint8_t remaining;
     uint8_t chunk;
     uint8_t payload[8] = {0u};
@@ -427,6 +433,7 @@ static void MotorCAN_TryTransmit(void)
             MotorCAN_Unlock(primask);
             return;
         }
+        if(command.odometry_serial&&command.offset==0u){odom_serial=command.odometry_serial;odom_address=command.data[1];odom_stamp=VehicleTime_NowUs();}
         ++g_diag.tx_frames_submitted;
         command.offset = (uint8_t)(command.offset + chunk);
         g_tx_queue[g_tx_tail].offset = command.offset;
@@ -437,6 +444,7 @@ static void MotorCAN_TryTransmit(void)
         }
     }
     MotorCAN_Unlock(primask);
+    if(odom_serial)Odometry_CanTx(odom_address,odom_serial,odom_stamp);
 }
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
@@ -673,6 +681,7 @@ static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
         MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
         slot->length = lengths[index];
         slot->offset = 0u;
+        slot->odometry_serial = 0u;
         slot->ext_id = MOTOR_CAN_EXT_ID;
         memcpy(slot->data, commands[index], lengths[index]);
         g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
@@ -911,4 +920,20 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
         g_recovery_requested = 1u;
         g_safety_stop_pending = 1u;
     }
+}
+
+MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
+ uint8_t b[5]={0xC5,0,0x2A,0,0x5C};uint32_t key;MotorCAN_Result_t rc;
+ if(address<1||address>4||!serial)return MOTOR_CAN_INVALID_ARGUMENT;
+ b[1]=address;b[3]=(uint8_t)(b[0]+b[1]+b[2]);key=MotorCAN_Lock();
+ rc=MotorCAN_QueueRawCommand(b,5);
+ if(rc==MOTOR_CAN_OK)g_tx_queue[(g_tx_head+MOTOR_CAN_TX_QUEUE_DEPTH-1u)%MOTOR_CAN_TX_QUEUE_DEPTH].odometry_serial=serial;
+ MotorCAN_Unlock(key);return rc;
+}
+void MotorCAN_CancelOdometry(void) {
+ uint32_t key=MotorCAN_Lock();uint16_t used=g_tx_count,i,kept=0;
+ for(i=0;i<used;i++){uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
+  if(g_tx_queue[src].odometry_serial&&g_tx_queue[src].offset==0)continue;
+  if(i!=kept)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=g_tx_queue[src];kept++;}
+ g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);MotorCAN_Unlock(key);
 }

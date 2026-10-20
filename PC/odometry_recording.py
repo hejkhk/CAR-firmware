@@ -14,7 +14,7 @@ def angle(a):
 
 @dataclass(frozen=True)
 class OdomSample:
-    # 由未来的协议解码/对时层提供；source_pc_us是真实源时刻的映射，不是UI当前时间。
+    # 由生产协议解码/对时层提供；source_pc_us是真实源时刻的映射，不是UI当前时间。
     connection: int
     boot: int
     epoch: int
@@ -59,7 +59,7 @@ class OdomRecording:
         self.previous = None
         self.have_data = False
         self.clear_required = False
-        self.status = '已清零，等待有效里程数据' if self.recording else '未记录；等待融合里程数据接入'
+        self.status = '已清零，等待有效里程数据' if self.recording else '未记录；点击开始记录'
 
     def start(self, stamp=None):
         if self.clear_required:
@@ -159,6 +159,7 @@ class OdomRecordingPanel:
         import tkinter as tk
         from tkinter import ttk
         self.app = app
+        self.start_pending=False; self.start_generation=0; self.pending_connection=None
         self.model = OdomRecording()
         self.frame = ttk.LabelFrame(parent, text='行驶记录 · EKF融合里程计')
         if auto_pack: self.frame.pack(fill='x', padx=18, pady=4)
@@ -172,7 +173,7 @@ class OdomRecordingPanel:
         self.values = tk.StringVar(master=self.frame)
         ttk.Label(self.frame, textvariable=self.status, wraplength=380, width=49).pack(anchor='w', padx=9)
         ttk.Label(self.frame, textvariable=self.values).pack(anchor='w', padx=9, pady=1)
-        ttk.Label(self.frame, text='记录停止不停车 · 清零只清PC统计（数据待接入）').pack(anchor='w', padx=9, pady=1)
+        ttk.Label(self.frame, text='记录停止不停车 · 清零只清PC统计').pack(anchor='w', padx=9, pady=1)
         self.refresh()
 
     def connection(self):
@@ -181,22 +182,28 @@ class OdomRecordingPanel:
 
     def start(self):
         self.model.bind_connection(self.connection())
-        self.model.start(); self.refresh()
+        from odometry_live import start
+        start(self); self.refresh()
 
     def stop(self):
+        self.start_generation+=1;self.start_pending=False
         self.model.stop(); self.refresh()
 
     def clear(self):
+        self.start_generation+=1;self.start_pending=False
         self.model.clear(); self.refresh()
 
     def feed(self, sample):
-        # 未来生产解码器只能在通过cap/schema/身份/对时验证后调用；当前没有伪造数据生产者。
+        # 生产解码器通过cap/schema/身份/对时验证后调用，不接指令速度伪造的样本。
         self.model.bind_connection(self.connection())
         accepted = self.model.feed(sample)
         self.refresh()
         return accepted
 
     def refresh(self):
+        if self.start_pending and self.pending_connection!=self.connection():
+            self.start_generation+=1;self.start_pending=False
+            self.model.status='连接已变化，已取消本次记录准备'
         self.model.bind_connection(self.connection())
         self.model.tick()
         m = self.model
@@ -204,7 +211,7 @@ class OdomRecordingPanel:
                 f'X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
         if self.values.get() != text: self.values.set(text)
         if self.status.get() != m.status: self.status.set(m.status)
-        start_state = 'disabled' if m.recording or m.clear_required else 'normal'
-        stop_state = 'normal' if m.recording else 'disabled'
+        start_state = 'disabled' if m.recording or m.clear_required or self.start_pending else 'normal'
+        stop_state = 'normal' if m.recording or self.start_pending else 'disabled'
         if str(self.start_button['state']) != start_state: self.start_button.configure(state=start_state)
         if str(self.stop_button['state']) != stop_state: self.stop_button.configure(state=stop_state)

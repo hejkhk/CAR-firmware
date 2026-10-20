@@ -100,6 +100,19 @@ int main(void){
   g_app_rx_queue[1].received_ms=100;g_app_rx_queue[1].data[0]=0xc5;
   {MotorCAN_RxFrame_t f;CHECK(MotorCAN_PopRxFrame(&f));CHECK(f.received_ms==100&&g_app_rx_tail==2);CHECK(!MotorCAN_PopRxFrame(&f));}
  }
+ /* 里程查询带独立标签；取消它不误删STOP/配置，更不改既有2ms调度。 */
+ {g_tx_count=g_tx_head=g_tx_tail=0;g_tx_frame_in_flight=g_command_gap_valid=0;
+  CHECK(MotorCAN_QueueOdometry(0,1)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(1,0)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(5,1)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(1,123)==MOTOR_CAN_OK);
+  CHECK(g_tx_queue[0].odometry_serial==123&&g_tx_queue[0].length==5&&g_tx_queue[0].data[2]==0x2A);
+  CHECK(!MotorCAN_QueueRawCommand(a,5));CHECK(g_tx_queue[1].odometry_serial==0);
+  MotorCAN_CancelOdometry();CHECK(g_tx_count==1&&g_tx_queue[g_tx_tail].data[2]==0xFC);
+  MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  CHECK(!MotorCAN_QueueOdometry(4,456));MotorCAN_TryTransmit();CHECK(g_tx_count==0&&g_tx_frame_in_flight);
+  MotorCAN_CancelOdometry();CHECK(g_tx_frame_in_flight);HAL_CAN_TxMailbox0CompleteCallback(&handle);
+ }
  return 0;
 }
 HAL_StatusTypeDef HAL_CAN_ActivateNotification(CAN_HandleTypeDef *h,uint32_t n){(void)h;(void)n;return HAL_OK;}

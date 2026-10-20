@@ -29,7 +29,7 @@ class TelemetryInbox:
         self.record_error = ''
 
     def offer(self, connection, stamp, p):
-        topic = p[0] if p and 1 <= p[0] <= 7 else 0
+        topic = p[0] if p and 1 <= p[0] <= 8 else 0
         reg = p[15] if len(p) > 16 and topic == 4 else 0
         # 界面只保留各类读数的最新值；下方独立记录队列仍逐帧保存，并统计溢出。
         key = (topic, reg if reg in (0x34, 0x51) else 0)
@@ -527,6 +527,9 @@ class VehicleUI:
         for v in self.app.motor_ui.outputs.values():v.set('--')
         self.app.motor_ui.status_var.set(reason)
     def telemetry(self, stamp, p):
+        if p and p[0]==8:
+            from odometry_live import receive
+            receive(self.app,stamp,p);return
         if p and p[0]==7:
             from drive_ui import render_compact
             try:render_compact(self.app,stamp,p)

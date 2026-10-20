@@ -53,5 +53,13 @@ int main(void){
  test_us=1300000;F103Link_CompactPose(usb);CHECK(usb[2]==0&&rd_u32(usb+8)==301000);
  test_us=1000000;g_sync_valid=0;F103Link_CompactPose(usb);CHECK(!usb[2]&&!usb[5]);g_sync_valid=1;
  wr_u32(p+4,9);wr_u64(p+8,1003000);update_pose(p,48,1000000);CHECK(!g_sync_valid&&!g_pose_payload_valid);
+ {uint8_t gyro[52]={0};
+  g_have_f103_epoch_sample=0;g_sync_valid=1;g_f103_compatible=1;g_pose_payload_valid=0;g_clock_offset_us=5000;
+  gyro[1]=0x12;gyro[2]=3;wr_u32(gyro+4,12);wr_u64(gyro+8,1004500);wr_f32(gyro+16,1);wr_f32(gyro+48,.75f);
+  g_pose_query_sub=0x12;m.len=52;m.payload[1]=0x12;CHECK(uart_message_matches_transaction(TXN_POSE,&m));
+  m.len=48;CHECK(!uart_message_matches_transaction(TXN_POSE,&m));
+  update_pose(gyro,52,1000000);CHECK(g_pose.gyro_valid&&g_pose.compact_only&&g_pose.gyro_rads[2]==.75f);
+  CHECK(g_pose.f407_sample_time_us==999500&&g_pose.f103_boot_id==42);
+ }
  CHECK(unexpected_stub_calls==0);return 0;
 }

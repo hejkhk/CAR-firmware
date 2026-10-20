@@ -123,7 +123,7 @@ class DriveUI:
         app.after(100,self.tick)
 
     def on_odometry_sample(self,sample):
-        # 只接经生产协议/时间/身份验证的融合样本；现阶段没有在线数据生产者。
+        # 接收odometry_live解码的生产topic8；能力、时间和启动身份已先验证。
         return self.recording_panel.feed(sample)
 
     def action(self,fn):

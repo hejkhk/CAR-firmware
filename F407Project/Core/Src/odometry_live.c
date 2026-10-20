@@ -1,0 +1,111 @@
+#include "odometry_live.h"
+#include <string.h>
+#include <math.h>
+#define HOLD_US 60000u
+static float f32(const uint8_t *p){float f;memcpy(&f,p,4);return f;}
+void OdomLive_Fault(OdomLive *s,uint8_t reason){
+ if(!s->configured||s->ekf.continuity_lost)return;
+ s->reason=reason;s->ekf.continuity_lost=1;s->snapshot.valid=0;s->snapshot.continuity_lost=1;
+ s->pending=0;s->used=0;s->count=0;s->errors++;
+}
+uint8_t OdomLive_Configure(OdomLive *s,const uint8_t *p,uint16_t n,uint64_t now){
+ OdomConfig cfg;float track,d,r;unsigned i;uint64_t epoch;
+ if(n!=20||p[0]!=0x60||p[1]!=1||p[2]!=15||p[3]>1)return 0;
+ track=f32(p+4);d=f32(p+8);r=f32(p+12);
+ if(!(track>=.05f&&track<=3&&d>=.02f&&d<=1&&r>=1&&r<=1000))return 0;
+ for(i=0;i<4;i++)if(p[16+i]!=1&&p[16+i]!=255)return 0;
+ if(s->configured&&!p[3]&&s->ekf.config.track_m==track&&s->diameter==d&&s->ratio==r&&memcmp(s->signs,p+16,4)==0)return 1;
+ epoch=s->epoch+1;if(!epoch)epoch=1;memset(s,0,sizeof(*s));s->epoch=epoch;
+ memset(&cfg,0,sizeof(cfg));cfg.track_m=track;cfg.max_speed_mps=1;cfg.max_rate_rads=10;
+ cfg.accel_noise=1;cfg.angular_accel_noise=4;cfg.bias_noise=.00001f;
+ cfg.wheel_nis_limit=25;cfg.gyro_nis_limit=16;cfg.max_step_us=100000;cfg.sensor_timeout_us=250000;
+ if(OdomEKF_Reset(&s->ekf,&cfg,now,epoch)!=ODOM_OK)return 0;
+ s->diameter=d;s->ratio=r;memcpy(s->signs,p+16,4);s->configured=1;s->next_query=now;return 1;
+}
+/* 不把队列等待当采样时刻；只有带本次serial的真实邮箱提交才能打开回复窗口。 */
+uint8_t OdomLive_Query(OdomLive *s,uint64_t now,uint32_t *serial){
+ unsigned i;if(!s->configured||s->ekf.continuity_lost||s->pending||now<s->next_query)return 0;
+ for(i=0;i<4;i++){uint8_t k=s->node;s->node=(uint8_t)((k+1)%4);
+  if(now>=s->quarantine[k]){s->serial++;if(!s->serial)s->serial++;*serial=s->serial;return (uint8_t)(k+1);}}
+ s->next_query=now+10000;return 0;
+}
+void OdomLive_QueryQueued(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now){
+ s->pending=1;s->pending_serial=serial;s->node=(uint8_t)(address%4);s->pending_node=address;
+ s->deadline=now+100000;s->used=0;s->next_query=now+10000;
+}
+void OdomLive_Tx(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now){
+ if(s->pending!=1||serial!=s->pending_serial||address!=s->pending_node||now>s->deadline)return;
+ s->pending=2;s->tx_us=now;s->deadline=now+40000;s->used=0;
+}
+static void event(OdomLive *s,uint64_t t,uint8_t kind,float a,float b,float variance){
+ unsigned i;if(s->ekf.continuity_lost)return;
+ if(s->count==32){OdomLive_Fault(s,OL_QUEUE_LOSS);return;}
+ /* 固定32项插入排序，迟到事件只允许在60ms有界窗口内对齐，不回写滤波历史。 */
+ if(s->started&&t<s->ekf.time_us){OdomLive_Fault(s,OL_GAP);return;}
+ i=s->count++;while(i&&s->events[i-1].t>t){s->events[i]=s->events[i-1];i--;}
+ s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;
+}
+void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
+ if(!s->configured||!boot||!source||source>now||now-source>100000||!isfinite(gz)||fabsf(gz)>10)return;
+ if(s->gyro_boot&&s->gyro_boot!=boot){OdomLive_Fault(s,OL_SOURCE_RESET);return;}
+ if(source<=s->last_gyro)return;
+ s->gyro_boot=boot;s->last_gyro=source;event(s,source,1,gz,0,.0004f);
+}
+static void position(OdomLive *s,uint8_t k,int32_t value,uint64_t t){
+ float delta,v,left,right,var;uint64_t lo=t,hi=t;unsigned i;
+ OdomResult rc=OdomEncoder_Update(&s->enc[k],t,s->epoch,value,s->diameter,s->ratio,s->signs[k],1,200000,&delta,&v);
+ if(rc==ODOM_BASELINE)return;
+ if(rc==ODOM_TIME_ORDER)return;
+ if(rc!=ODOM_OK){OdomLive_Fault(s,OL_GAP);return;}
+ s->speeds[k]=v;s->wheel_t[k]=t;s->mask|=(uint8_t)(1u<<k);s->updated|=(uint8_t)(1u<<k);
+ if(s->updated!=15)return;
+ for(i=0;i<4;i++){if(s->wheel_t[i]<lo)lo=s->wheel_t[i];if(s->wheel_t[i]>hi)hi=s->wheel_t[i];}
+ s->updated=0;
+ /* 四轮必须属于同一轮询周期；不把数百毫秒旧轮速拼成新观测。 */
+ if(hi-lo>60000){OdomLive_Fault(s,OL_GAP);return;}
+ if(fabsf(s->speeds[0]-s->speeds[1])>.25f||fabsf(s->speeds[2]-s->speeds[3])>.25f){OdomLive_Fault(s,OL_WHEEL_MISMATCH);return;}
+ left=(s->speeds[0]+s->speeds[1])*.5f;right=(s->speeds[2]+s->speeds[3])*.5f;
+ /* 轮间时间差/接收时间不确定度折入方差；同侧前后差异不被平均成零噪声。 */
+ var=.0004f+(float)(hi-lo)*1e-7f;
+ event(s,hi,2,left,right,var);
+}
+void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){
+ uint8_t i,expected=s->pending_node,sum;uint32_t bits;int32_t value;
+ if(s->pending!=2||t<s->tx_us||t>s->deadline||n>8||!n)return;
+ /* 一个事务只接收期望节点0x2A；片间ID和时间窗口固定，校验前绝不更新反馈。 */
+ for(i=0;i<n;i++){
+  if(!s->used){if(p[i]!=0xC5)continue;s->rx_id=id;}
+  else if(id!=s->rx_id){continue;}
+  s->raw[s->used++]=p[i];
+  if(s->used==2&&s->raw[1]!=expected){s->used=0;continue;}
+  if(s->used==3&&s->raw[2]!=0x2A){s->used=0;continue;}
+  if(s->used==4&&s->raw[3]!=1){s->used=0;continue;}
+  if(s->used==10){
+   sum=0;for(unsigned j=0;j<8;j++)sum=(uint8_t)(sum+s->raw[j]);s->used=0;
+   if(s->raw[8]!=sum||s->raw[9]!=0x5C){s->errors++;continue;}
+   bits=((uint32_t)s->raw[4]<<24)|((uint32_t)s->raw[5]<<16)|((uint32_t)s->raw[6]<<8)|s->raw[7];
+   memcpy(&value,&bits,4);s->pending=0;s->next_query=t+3000;
+   position(s,(uint8_t)(expected-1),value,t);return;
+  }
+ }
+}
+void OdomLive_Process(OdomLive *s,uint64_t now){
+ OdomEvent e;OdomResult rc;
+ if(!s->configured)return;
+ if(s->pending&&now>s->deadline){
+  uint8_t k=(uint8_t)(s->pending_node-1);s->quarantine[k]=now+250000;s->pending=0;s->used=0;
+  /* 尚未齐数据时继续扫描其他节点，绝不被一个离线节点卡住。已有轨迹则锁存断段。 */
+  s->errors++;s->next_query=now+3000;if(s->snapshot.valid)OdomLive_Fault(s,OL_CAN_TIMEOUT);
+ }
+ while(s->count&&s->events[0].t+HOLD_US<=now&&!s->ekf.continuity_lost){
+  e=s->events[0];s->count--;memmove(s->events,s->events+1,s->count*sizeof(e));
+  if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
+  if(e.kind==1)rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
+  else rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
+  if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,OL_GAP);break;}
+ }
+ if(s->ekf.have_gyro&&now-s->ekf.gyro_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
+ if(s->ekf.have_wheel&&now-s->ekf.wheel_us>250000)OdomLive_Fault(s,OL_CAN_TIMEOUT);
+ OdomEKF_Snapshot(&s->ekf,now,&s->snapshot);
+ if(s->snapshot.valid)s->reason=OL_RUNNING;
+}
