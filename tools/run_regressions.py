@@ -28,6 +28,8 @@ tests=[
  ('flash_wait',['F407Project/Bootloader/tests/run_flash_wait_test.py','--out',str(out/'flash_wait')]),
  ('boot',['F407Project/Bootloader/tests/run.py','boot']),
  ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
+ ('odometry',['tools/run_odometry_tests.py','--out',str(out/'odometry')]),
+ ('odometry_reference',['tools/test_odometry_reference.py']),
 ]
 rows=[]
 for name,argv in tests:

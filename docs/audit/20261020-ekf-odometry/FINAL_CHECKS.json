@@ -1,0 +1,44 @@
+[
+  {
+    "stage": "MODIFIED_ACTIVE_EKF",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odometry_tests.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\active_final",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_ARM assertions=24236 result=0 returned=True failure_line=0 physical_IO=0\nTRACE straight_x/y/yaw/bias circle_x/y/yaw/path: (4.00007438659668, 0.00013510555436369032, 4.437255483935587e-05, 0.01999916136264801, -0.7567589282989502, 1.6535989046096802, -2.283116102218628, 4.00007438659668)\n"
+  },
+  {
+    "stage": "MODIFIED_STRICT_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "F407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS\nF103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ACTIVE_DELIVERY_EXISTING_USER_LOG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407 --check",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "FIRMWARE_FOLDER_FAIL: unknown firmware file: OTA/1.jsonl\n"
+  },
+  {
+    "stage": "CANONICAL_CANDIDATE_DELIVERY",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate --check",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "STAGE_PAYLOAD",
+    "command": "git add -- F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Core/Inc/odometry_ekf.h F407Project/Core/Src/odometry_ekf.c F407Project/Tests/odometry_ekf_test.c README.md docs/EKF融合里程计设计.md docs/网页上位机制作交接.md tools/run_odometry_tests.py tools/run_regressions.py tools/test_odometry_reference.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "stage": "WHITESPACE",
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD -- F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Core/Inc/odometry_ekf.h F407Project/Core/Src/odometry_ekf.c F407Project/Tests/odometry_ekf_test.c README.md docs/EKF融合里程计设计.md docs/网页上位机制作交接.md tools/run_odometry_tests.py tools/run_regressions.py tools/test_odometry_reference.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  }
+]

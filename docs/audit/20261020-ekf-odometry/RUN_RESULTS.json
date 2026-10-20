@@ -1,0 +1,37 @@
+[
+  {
+    "stage": "BASELINE_NO_EKF",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odometry_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\baseline --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\baseline_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\baseline",
+    "exit": 2,
+    "output": "ODOMETRY_NOT_IMPLEMENTED: no EKF C core/header; physical_IO=0\n"
+  },
+  {
+    "stage": "MODIFIED_EKF",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\tools\\run_odometry_tests.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\modified_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "ODOMETRY_ARM assertions=24236 result=0 returned=True failure_line=0 physical_IO=0\nTRACE straight_x/y/yaw/bias circle_x/y/yaw/path: (4.00007438659668, 0.00013510555436369032, 4.437255483935587e-05, 0.01999916136264801, -0.7567589282989502, 1.6535989046096802, -2.283116102218628, 4.00007438659668)\n"
+  },
+  {
+    "stage": "MODIFIED_REFERENCE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\tools\\test_odometry_reference.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.088s\n\nOK\n"
+  },
+  {
+    "stage": "MODIFIED_FULL_BUILD",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\F407Project\\Bootloader\\build_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 41 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3420 APP_BYTES 65360 EXIT 0\nF103_IMU BOOT_BYTES 5272 APP_BYTES 50572 EXIT 0\nF103_ARM BOOT_BYTES 5272 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS\nF103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026101903 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "MODIFIED_ALL_REGRESSIONS",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate\\tools\\run_regressions.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\regressions",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\candidate",
+    "exit": 0,
+    "output": "pc EXIT 0\npc_layout EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nodometry EXIT 0\nodometry_reference EXIT 0\nREGRESSION_SUITE 23 FAILURES 0\n"
+  }
+]

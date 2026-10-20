@@ -1,5 +1,12 @@
 # CAR下位机
 
+## 新功能开发：EKF融合里程计（第一阶段，未接入运行固件）
+
+已新增F407可移植六状态EKF核心、编码器实际位置差分及离线ARM测试，目标是输出相对X/Y、航向、累计路程/净位移与速度。**当前尚无在线采集、任务接入和PC里程页面；不能通过刷包启用**。实际轮距仍待量取，IMU轴向已确认X前/Y左/Z上，轮径暂65mm、减速比1，测试0.30m轮距不是实机参数。
+
+PR22已合并。本批单独在 `codex/ekf-odometry-20261020`，不自动合并/连接硬件。核心未链接，九固件仍1903、不变；现有PC驾驶逻辑未改。详见 [唯一完整交接](交接文档.md)、[算法与下一阶段接入](docs/EKF融合里程计设计.md) 与 [验证/回退证据](docs/audit/20261020-ekf-odometry/VERIFICATION.txt)。下方PR22“未合并”等为当时历史说明。
+
+
 ## 最新P1复审修复：旧电机帧超时后禁止再次启动（2026-10-20，PR22追加）
 
 本节接续c387fb4的两项P2修复。GitHub对c387fb4新增的P1“Stop legacy motion when its queued frame expires”成立：原始电机页只登记 `App.pending`，不登记 `VehicleSession.jobs`；writer丢掉超过100ms的控制帧后，poll仅在存在vehicle job时撤权，导致旧连续速度仍可由100ms定时器再次提交。上轮只验证writer不写出旧帧，没有覆盖完整“writer失效→主线程处理→旧motor_tick”链路，此处是已实现代码缺陷，不是未完成功能。

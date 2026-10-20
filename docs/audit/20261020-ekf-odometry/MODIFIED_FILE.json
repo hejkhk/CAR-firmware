@@ -1,0 +1,94 @@
+{
+  "base_commit": "f715ea2c46f72a452fc62e3192a99b70892a6dfa",
+  "branch": "codex/ekf-odometry-20261020",
+  "files": [
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea",
+      "after_sha256": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3"
+    },
+    {
+      "path": "F407Project/Core/Inc/odometry_ekf.h",
+      "before_sha256": null,
+      "after_sha256": "bdf48f815e4082d74efed4ed922c63e88787686636a83644d9d21696a96fc924"
+    },
+    {
+      "path": "F407Project/Core/Src/odometry_ekf.c",
+      "before_sha256": null,
+      "after_sha256": "c6757f9fab86a625d96482ff47e018608e087f063430521e90c52235e61d31b2"
+    },
+    {
+      "path": "F407Project/Tests/odometry_ekf_test.c",
+      "before_sha256": null,
+      "after_sha256": "7733486330ce1f6449193d9030a9cb506322eb89f131e01c01b31142eaf63c42"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "a864409a35e7a66e30b09db12923e888fb636b4378d327eb0ab79df5fadfbce2",
+      "after_sha256": "b9393f38ba67d843f61e6d82a9d310fcf7523f99c3663ee0a37dcfb7d6f5fdb7"
+    },
+    {
+      "path": "docs/EKF融合里程计设计.md",
+      "before_sha256": null,
+      "after_sha256": "85d3a3b89fe20f414e22473f99ebe8b2d949dfa549a95e8d07ecf4a3e7f0f916"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "4260d884c4966aef39bcf6b3b0000ee1fdd2cc2d55dd57352d62508189c16575",
+      "after_sha256": "73f09c9c7288727ed97bd5eba6905a3347ee9f28e5889964b70fbd7d06cd48fb"
+    },
+    {
+      "path": "tools/run_odometry_tests.py",
+      "before_sha256": null,
+      "after_sha256": "1c314074ed4860ce9e66666ff9bf8029c920605aa9ab7a0657e4428da39ea6fe"
+    },
+    {
+      "path": "tools/run_regressions.py",
+      "before_sha256": "e8efaedf9e7b505a9187f96a50e54861adfdae0fa2c74cc8a864925dc1c3b24c",
+      "after_sha256": "9ffc54f983d01eec50826db8d58d6c8c7c15a3a7c6eedcf0cf129b649a589b72"
+    },
+    {
+      "path": "tools/test_odometry_reference.py",
+      "before_sha256": null,
+      "after_sha256": "103301cb6e40c2063b7ec1f4a8cfc1763ecdb580cf85ba04932de89146aa0bb7"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "2609023fa24a7827f58ec9d46f95029faa3ab5b8faa229d9eadd350e652651ba",
+      "after_sha256": "b4f69c1f1d44c7c793d6fa268f687346dfaf0947112de50d62b94bfab6b02f1d"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "e59466013e0629da6f941f78229f49676e24616893ea9de169bc356ffb525346",
+      "after_sha256": "846418cd20d0f6b0a335160d87134578695b5007992f7fec2d8fbd65eed1fb00"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea",
+      "after_sha256": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "71f90dfbf5f3b4cc2939e41390579a7f76e47943674b38646484c9b39efd30f2",
+      "after_sha256": "fcc9d0877470f76e3b21d9b99e08695304c8a562d825eb1144cb1c2db8cffe2c"
+    }
+  ],
+  "added": [
+    "F407Project/Core/Inc/odometry_ekf.h",
+    "F407Project/Core/Src/odometry_ekf.c",
+    "F407Project/Tests/odometry_ekf_test.c",
+    "docs/EKF融合里程计设计.md",
+    "tools/run_odometry_tests.py",
+    "tools/test_odometry_reference.py"
+  ],
+  "original_hashes": {
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea",
+    "README.md": "a864409a35e7a66e30b09db12923e888fb636b4378d327eb0ab79df5fadfbce2",
+    "docs/网页上位机制作交接.md": "4260d884c4966aef39bcf6b3b0000ee1fdd2cc2d55dd57352d62508189c16575",
+    "tools/run_regressions.py": "e8efaedf9e7b505a9187f96a50e54861adfdae0fa2c74cc8a864925dc1c3b24c",
+    "交接文档.md": "2609023fa24a7827f58ec9d46f95029faa3ab5b8faa229d9eadd350e652651ba",
+    "修改.md": "e59466013e0629da6f941f78229f49676e24616893ea9de169bc356ffb525346",
+    "固件/BUILD_MANIFEST.json": "9351476d137d067300e458fa6bb867757fafb0d80647277bee6f676e7b021bea",
+    "固件/SHA256.json": "71f90dfbf5f3b4cc2939e41390579a7f76e47943674b38646484c9b39efd30f2"
+  }
+}
