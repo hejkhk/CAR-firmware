@@ -85,11 +85,14 @@ class FlowTests(unittest.TestCase):
         self.assertFalse(any(p[1][0] == 0x40 for p in self.sent)); self.assertFalse(self.s.transition)
     def test_io_error_is_actionable_and_no_automatic_retry(self):
         self.prepared(); count = len(self.sent); self.reply(b'\x06\x40')
-        self.assertEqual(self.flow.phase, 'error'); self.assertIn('PC0', self.messages[-1][1])
-        self.assertIsNone(self.s.verified_image); self.assertEqual(len(self.sent), count)
-    def test_arm_error_names_pc1_not_pc0(self):
+        self.assertEqual(self.flow.phase, 'error'); self.assertIn('0x40', self.messages[-1][1]); self.assertNotIn('检查 F407 PC0', self.messages[-1][1])
+        self.assertIsNone(self.s.verified_image); self.assertEqual(len(self.sent), count+1)
+        self.assertEqual(self.sent[-1][1], b'\x46')
+        self.assertEqual(sum(p[1][0] == 0x40 for p in self.sent), 1)
+    def test_arm_error_preserves_phase_without_guessing_wiring(self):
         self.package.update(image=ota_image(2, 7), target=2); self.prepared(); self.reply(b'\x06\x40')
-        self.assertIn('PC1', self.messages[-1][1])
+        self.assertIn('0x40', self.messages[-1][1]); self.assertEqual(self.sent[-1][1], b'\x46')
+        self.assertNotIn('检查 F407 PC1', self.messages[-1][1])
     def test_stop_error_never_changes_mode_or_stages(self):
         self.flow.begin(self.package); self.reply(status()); self.reply(b'\x06\x03')
         self.assertEqual(self.flow.phase, 'error'); self.assertEqual(self.sent[-1][1], b'\x03')

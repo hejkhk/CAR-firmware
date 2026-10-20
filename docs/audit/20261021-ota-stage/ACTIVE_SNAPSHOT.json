@@ -1,0 +1,97 @@
+{
+  "source_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "all_other_source_hashes_match": true,
+  "preserved_user_hashes": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  },
+  "PC_sources": 47,
+  "package_version": 2026102101,
+  "images": [
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "delivery": "固件/STLink/F103_ARM_BOOT.hex",
+      "before": "cc7b9e2c22022815a0368cdb314a57299b2040347e8129d183434a2b7b02441b",
+      "after": "4e8acc10cdf430257dcf7d4a117009dd4c67a313f641583983f3aca2a0225e1c",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before": "831982951c8cf08ccae12a6bf1cd6833ba595ff52d588fdf720f2fcee74903a2",
+      "after": "68bec407c56d0d4e5bdc870f9a1102295df4b60c03db2e9e55a1105a9cb9ab3b",
+      "size": 69282
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "delivery": "固件/OTA/F103_ARM_OTA.bin",
+      "before": "707e4fbfd075b8af15854c4931d4a473455871627912a818fb679b92d45f57f2",
+      "after": "39a8615727f31bc3393c550518184c8e33597a9bf1b1aa8b9cebb53675d9d094",
+      "size": 19348
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "delivery": "固件/STLink/F103_IMU_BOOT.hex",
+      "before": "136ac076ba84b2f02f6cd167d1e27225423e0b421b585581ef4f55d6a31c7ba8",
+      "after": "2fc5feb1d0b7e3f65471d9687d1edafd32ffd447b4a5915b2793c95274b2296c",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before": "f9f7d75aab563c3e8c165e534ffb94d33f865dd57ca1cab192bd2cc961104d0c",
+      "after": "e4a537fa91c535a60490ed1b43a3f1953929bc12ad692f5cac1f6ec41a7bb81e",
+      "size": 157302
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "delivery": "固件/OTA/F103_IMU_OTA.bin",
+      "before": "07afc44f581eb73bf949bb5ccf2ddc28b1bed7944d2beb015aecd8d3ecb687c5",
+      "after": "761b28d75f0dcd0ff4f5d4e897de0baa1e019ccf3455bf6c7006a35fdb32e963",
+      "size": 50644
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "delivery": "固件/STLink/F407_BOOT.hex",
+      "before": "e1c30fa107cb11524b763bf483abda748cf17d978bc85a0069ac6fd6b31a7dff",
+      "after": "478cf1eca56b938fff5fa7c74d89ee316c33e6d25d131e3475d6408376f9c9a2",
+      "size": 9660
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F407_FIRST_INSTALL.hex",
+      "before": "193c54b9e21d9a1e2a0b302075fe8f0272f3c6e4954c59ea0a48aeb2e9340674",
+      "after": "895d4d218501c6a31bf8624315bc8ece34a79347bab7ad1fd195e3ff3a70858e",
+      "size": 317335
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "delivery": "固件/OTA/F407_OTA.bin",
+      "before": "dd20480fd7f8b90825b2959ae2915365ca38cf47ae572be372fac04c9d3fdeeb",
+      "after": "e687a522f2eea1959d0a68c5fb33268b448ab33af5ab9ccb9ad7baea5cd0267a",
+      "size": 76612
+    }
+  ],
+  "device_facts": {
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -c \"import serial.tools.list_ports,json;print(json.dumps([dict(port=p.device,description=p.description,hwid=p.hwid) for p in serial.tools.list_ports.comports()],ensure_ascii=False))\"",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "[]\n",
+    "port_opened": false,
+    "flash_written": false,
+    "motor_commands": false,
+    "screenshot": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-b7911bcc-9cc1-4844-b43d-42a96f1a4685.png",
+      "sha256": "c9b38c3a85731031238119b52d2c64d46b60b6af481bd09007133753ccf9b06c",
+      "F407_build": 2026102003,
+      "IMU_build": 2026101902,
+      "target_build": 2026102003,
+      "error": "暂存终止：返回 IO_ERROR",
+      "not_proof_of": "missing RESET / bad W25 / exact failing subcommand"
+    }
+  },
+  "firmware_installed": false
+}

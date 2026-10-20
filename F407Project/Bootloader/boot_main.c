@@ -43,13 +43,14 @@ static void uart_window(int ready) {
    p32(r+4,B_APP_ADDRESS);p32(r+8,B_APP_CAPACITY);p32(r+12,context.valid?context.r.state:0xFFFFFFFF);
    p32(r+16,context.r.current_version);p32(r+20,ready?0xEF4016:0);reply(f[3],r,24);continue;}
   if(!held||!ready){r[0]=3;reply(f[3],r,2);continue;}
-  last=B_Millis();
   if(sub==0x40&&n==13)ok=B_Begin(&context,u32(f+7),u32(f+11),u32(f+15));
   else if(sub==0x41&&n>5)ok=B_Chunk(&context,u32(f+7),f+11,n-5);
   else if(sub==0x42&&n==1)ok=B_Verify(&context);
   else if(sub==0x43&&n==1){ok=B_Activate(&context);activate=ok;}
   else if(sub==0x44&&n==1){r[0]=0;reply(f[3],r,2);break;}
-  r[0]=ok?0:6;reply(f[3],r,2);if(activate)break;
+  r[0]=ok?0:6;reply(f[3],r,2);
+  /* NOR 擦写处理时间不属于主机空闲时间；完成回复后重新计 15s 收包窗口。 */
+  last=B_Millis();if(activate)break;
  }
 }
 #endif

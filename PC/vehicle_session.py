@@ -26,6 +26,8 @@ class VehicleSession:
         self.token = 0
         self.stage = None
         self.stage_generation = 0
+        self.stage_failure = None
+        self.connection_generation = 0
         self.verified_image = None
         self.transition = False
 
@@ -182,6 +184,8 @@ class VehicleSession:
         return self.request(b'\x03')
 
     def disconnect(self):
+        # 只读诊断回调也绑定连接代次，旧串口结果不能写回重连后的界面。
+        self.connection_generation += 1
         self.halt('连接已断开；重新连接后需显式启动')
         for seq in list(self.jobs): self.forget(seq)
         self.jobs.clear()
@@ -235,12 +239,16 @@ class VehicleSession:
         self.verified_image = None
         self.stage_generation += 1
         gen = self.stage_generation
-        self.stage = {'image': bytes(image), 'offset': 0, 'generation': gen, 'target':target, 'version':version}
+        self.stage_failure = None
+        self.stage = {'image': bytes(image), 'offset': 0, 'confirmed': 0,
+                      'command': 0x40, 'pending_offset': 0, 'pending_size': 0,
+                      'generation': gen, 'target':target, 'version':version}
         payload = b'\x40'+struct.pack('<BIII', target, len(image), binascii.crc32(image), version)
         try:
-            self.request(payload, lambda p,e: self._stage_next(gen,e), timeout=600)
-        except Exception:
-            self.stage = None
+            # 远端候选区14次擦除+元数据换bank/两次提交可达51秒；网关55秒，PC留60秒。
+            self.request(payload, lambda p,e: self._stage_next(gen,e), timeout=60 if target else 600)
+        except Exception as exc:
+            self._stage_failed(str(exc), notify=False)
             raise
         self.event('stage', '等待候选区擦除；仅暂存，不激活')
 
@@ -248,29 +256,51 @@ class VehicleSession:
         # 分块回调携带暂存代次，取消后到达的旧回调不得继续提交下一块。
         if self.stage is None or gen != self.stage_generation: return
         if error:
-            self.stage = None
-            self.event('stage', f'暂存终止：{error}'); return
+            self._stage_failed(error); return
         s = self.stage
+        if s['command'] == 0x41:
+            # offset 是已提交水位；只有对应写入ACK成功才推进 confirmed。
+            s['confirmed'] = s['pending_offset'] + s['pending_size']
         off, image = s['offset'], s['image']
         try:
             if off < len(image):
                 block = image[off:off+192]
                 s['offset'] += len(block)
+                s.update(command=0x41, pending_offset=off, pending_size=len(block))
                 self.request(b'\x41'+struct.pack('<I', off)+block,
-                             lambda p,e: self._stage_next(gen,e), timeout=8)
+                             lambda p,e: self._stage_next(gen,e), timeout=10 if s['target'] else 8)
                 self.event('stage', f'已确认 {off}/{len(image)} 字节；正在发送 {len(block)} 字节')
             else:
-                self.request(b'\x42', lambda p,e: self._stage_done(gen,e), timeout=60)
+                s.update(command=0x42, pending_offset=off, pending_size=0)
+                self.request(b'\x42', lambda p,e: self._stage_done(gen,e), timeout=15 if s['target'] else 60)
                 self.event('stage', '全部分块已确认，等待全镜像 CRC 校验')
         except (RuntimeError, ValueError) as exc:
-            self.stage = None
-            self.event('stage', str(exc))
+            self._stage_failed(str(exc))
+
+    def _stage_failed(self, error, notify=True):
+        s = self.stage
+        if s is None: return
+        command = s['command']
+        self.stage_failure = dict(generation=s['generation'], target=s['target'],
+                                  version=s['version'], command=command,
+                                  phase={0x40: 'BEGIN', 0x41: 'WRITE', 0x42: 'VERIFY'}[command],
+                                  offset=s['pending_offset'], confirmed=s['confirmed'],
+                                  total=len(s['image']), error=str(error))
+        self.stage = None
+        label = {0x40: '进入升级程序/准备候选区', 0x41: '分块写入', 0x42: '完整镜像CRC校验'}[command]
+        detail = (f"{label}失败（子命令0x{command:02X}，offset={self.stage_failure['offset']}，"
+                  f"已确认{self.stage_failure['confirmed']}/{self.stage_failure['total']}字节）：{error}")
+        prefix = '暂存失败' if command == 0x42 else '暂存终止'
+        if notify: self.event('stage', f'{prefix}：{detail}')
 
     def _stage_done(self, gen, error):
         if self.stage is None or gen != self.stage_generation: return
-        self.verified_image = None if error else dict(self.stage)
+        if error:
+            self.verified_image = None
+            self._stage_failed(error); return
+        self.verified_image = dict(self.stage)
         self.stage = None
-        self.event('stage', f'暂存失败：{error}' if error else 'CRC 与目标校验完成；请显式激活。F103 会话闲置 10 秒后释放，超时请重新暂存。')
+        self.event('stage', 'CRC 与目标校验完成；请显式激活。F103 会话闲置 10 秒后释放，超时请重新暂存。')
 
     def release_update(self):
         self.cancel_stage()
@@ -300,5 +330,5 @@ class VehicleSession:
             self.verified_image=None
             def activated(p,error):
                 self.event('stage', '激活结果未知：'+error if error else '已接受激活。等待节点启动/确认；F407 会断开 USB，请重新连接并查询启动状态。ACK 不是升级验收。')
-            self.request(b'\x43',activated,timeout=8)
+            self.request(b'\x43',activated,timeout=15 if image['target'] else 8)
         return self.request(b'\x30',checked)

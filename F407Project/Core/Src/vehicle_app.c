@@ -348,8 +348,8 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=1)break;rn=(uint16_t)(2+ArmLink_Diagnostics(r+2));result=APP_OK;break;
  case 0x26:
   if(n!=1) break;rn=(uint16_t)(2+ArmLink_ReadRaw(r+2));result=APP_OK;break;
- case 0x31:case 0x32:case 0x40:case 0x41:case 0x42:case 0x43:case 0x44:case 0x45:
-  if(mode!=APP_MAINTENANCE&&p[0]!=0x32&&p[0]!=0x45) { result=APP_LOCKED;break; }
+ case 0x31:case 0x32:case 0x40:case 0x41:case 0x42:case 0x43:case 0x44:case 0x45:case 0x46:
+  if(mode!=APP_MAINTENANCE&&p[0]!=0x32&&p[0]!=0x45&&p[0]!=0x46) { result=APP_LOCKED;break; }
   result=VehicleStorage_Request(seq,p,n);if(result==APP_OK) return 1;break;
 
  case 0x60: /* 只配置测量/新里程段，不发电机运动、使能或清编码器。 */

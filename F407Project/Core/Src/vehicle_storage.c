@@ -27,13 +27,15 @@ void VehicleStorage_GetStatus(VehicleStorage_Status *s){taskENTER_CRITICAL();*s=
 uint16_t VehicleStorage_GetConfig(uint8_t *p){uint16_t n;taskENTER_CRITICAL();n=config_len;memcpy(p,config,n);taskEXIT_CRITICAL();return n;}
 void VehicleStorage_SpiComplete(uint8_t error){(void)error;}
 uint8_t VehicleStorage_Request(uint8_t seq,const uint8_t *p,uint16_t n){StorageJob j;
- if(!n||n>256)return APP_INVALID;if(!status.ready)return APP_NOT_READY;if(reset_pending)return APP_BUSY;
+ if(!n||n>256)return APP_INVALID;if(p[0]!=0x46&&!status.ready)return APP_NOT_READY;if(reset_pending)return APP_BUSY;
  j.seq=seq;j.n=n;memcpy(j.p,p,n);return xQueueSend(jobs,&j,0)==pdPASS?APP_OK:APP_BUSY;
 }
 static void update_config(void){taskENTER_CRITICAL();config_len=(uint16_t)boot.r.config_length;memcpy(config,boot.r.config,config_len);status.generation=boot.r.config_generation;taskEXIT_CRITICAL();}
 static void local_status(void){status.backend=1;status.jedec=0;status.capacity=0x80000;status.staged_bytes=boot.received;status.image_size=boot.r.new_size;status.image_verified=boot.valid&&boot.r.state==B_VERIFIED;}
 static uint8_t process(StorageJob *j,uint8_t *r,uint16_t *rn){
  const uint8_t *p=j->p;uint16_t n=j->n;int ok=0;*rn=2;
+ /* 只读失败快照不受维护模式/本地Flash就绪限制；清理不抹掉首个故障。 */
+ if(p[0]==0x46){if(n!=1)return APP_INVALID;OtaNode_GetDiagnostics(r);*rn=32;return APP_OK;}
  if(p[0]==0x32){if(n!=1)return APP_INVALID;*rn=2+config_len;memcpy(r+2,config,config_len);return APP_OK;}
  if(p[0]==0x45){if(n!=1)return APP_INVALID;VW_P32(r+2,boot.r.state);VW_P32(r+6,boot.r.current_version);VW_P32(r+10,boot.r.new_version);VW_P32(r+14,boot.r.attempts);VW_P32(r+18,boot.r.backup_version);VW_P32(r+22,boot.r.current_size);VW_P32(r+26,boot.r.current_crc);*rn=30;return APP_OK;}
  if(VehicleApp_Mode()!=APP_MAINTENANCE||VehicleApp_LeaseActive())return APP_LOCKED;
