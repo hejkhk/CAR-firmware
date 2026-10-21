@@ -13,6 +13,8 @@ void VehicleApp_Fatal(uint32_t reason);
 void VehicleApp_Stop(void);
 void VehicleApp_UsbReset(void);
 uint8_t VehicleApp_Mode(void);
+/* DEBUG策略已经排在读请求之前；不表示驱动已回读确认。 */
+uint8_t VehicleApp_OdometryEchoReady(void);
 uint8_t VehicleApp_LeaseActive(void);
 uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n);
 uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n);

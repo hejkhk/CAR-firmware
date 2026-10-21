@@ -1,6 +1,7 @@
 #ifndef ODOMETRY_LIVE_H
 #define ODOMETRY_LIVE_H
 #include "odometry_ekf.h"
+#define ODOM_STARTUP_US 3000000u /* 必需的首个gyro/四轮观测最长等待3s。 */
 enum { OL_WAIT=0, OL_RUNNING=1, OL_CAN_TIMEOUT=2, OL_GYRO_MISSING=3,
        OL_GAP=4, OL_QUEUE_LOSS=5, OL_SOURCE_RESET=6, OL_WHEEL_MISMATCH=7,
        OL_PAUSED=8, OL_UNCONFIGURED=9, OL_NUMERIC=10 };
@@ -9,7 +10,7 @@ typedef struct {
  OdomEKF ekf; OdomSnapshot snapshot;
  float diameter,ratio,speeds[4]; int8_t signs[4];
  uint64_t wheel_t[4],quarantine[4],next_query,tx_us,deadline,gyro_boot,last_gyro;
- uint32_t serial,pending_serial,errors; uint64_t epoch;
+ uint32_t serial,pending_serial,errors; uint64_t epoch,configured_us;
  OdomEvent events[32]; uint8_t count,configured,reason,mask,updated,node,pending,started,pending_node;
  uint8_t raw[8],used,fault_latched; uint32_t rx_id;
 } OdomLive;

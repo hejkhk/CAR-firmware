@@ -17,7 +17,7 @@ uint8_t OdomLive_Configure(OdomLive *s,const uint8_t *p,uint16_t n,uint64_t now)
  if(!(track>=.05f&&track<=3&&d>=.02f&&d<=1&&r>=1&&r<=1000))return 0;
  for(i=0;i<4;i++)if(p[16+i]!=1&&p[16+i]!=255)return 0;
  if(s->configured&&!p[3]&&s->ekf.config.track_m==track&&s->diameter==d&&s->ratio==r&&memcmp(s->signs,p+16,4)==0)return 1;
- epoch=s->epoch+1;if(!epoch)epoch=1;memset(s,0,sizeof(*s));s->epoch=epoch;s->serial=serial;
+ epoch=s->epoch+1;if(!epoch)epoch=1;memset(s,0,sizeof(*s));s->epoch=epoch;s->serial=serial;s->configured_us=now;
  memset(&cfg,0,sizeof(cfg));cfg.track_m=track;cfg.max_speed_mps=1;cfg.max_rate_rads=10;
  cfg.accel_noise=1;cfg.angular_accel_noise=4;cfg.bias_noise=.00001f;
  cfg.wheel_nis_limit=25;cfg.gyro_nis_limit=16;cfg.max_step_us=100000;cfg.sensor_timeout_us=250000;
@@ -111,6 +111,12 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
   if(e.kind==1)rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
   else rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
   if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,rc==ODOM_NUMERIC?OL_NUMERIC:OL_GAP);break;}
+ }
+ /* have_* 尚为0也必须有界终止；重复相同配置不能延长启动预算。
+  * 首次到源后的250ms新鲜度门禁保持，不把启动宽限套给旧数据。 */
+ if(now-s->configured_us>=ODOM_STARTUP_US){
+  if(!s->ekf.have_gyro)OdomLive_Fault(s,OL_GYRO_MISSING);
+  else if(!s->ekf.have_wheel)OdomLive_Fault(s,OL_CAN_TIMEOUT);
  }
  if(s->ekf.have_gyro&&now-s->ekf.gyro_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_wheel&&now-s->ekf.wheel_us>250000)OdomLive_Fault(s,OL_CAN_TIMEOUT);

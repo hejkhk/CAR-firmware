@@ -1,0 +1,29 @@
+[
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6umdZb",
+    "comment_id": 4332413779,
+    "reviewed_commit": "7b2f1139e7c4f1e486eb2b953488e486621d2000",
+    "verified_real": true,
+    "fix": "DEBUG caller readiness requires STOP cleared and four-wheel echo policy queued before RPM in same locked FIFO; BUSY means no transaction accepted",
+    "baseline": "ARM9 fail7; handoff mismatch",
+    "physical_IO": 0
+  },
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6umdZf",
+    "comment_id": 4332413785,
+    "reviewed_commit": "7b2f1139e7c4f1e486eb2b953488e486621d2000",
+    "verified_real": true,
+    "fix": "configured_us + 3s first-source bound, independent of have flags; same config no deadline refresh, rearm new epoch resets; keep250ms post-arrival freshness",
+    "baseline": "ARM9 fail7; handoff mismatch",
+    "physical_IO": 0
+  },
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6umdZj",
+    "comment_id": 4332413790,
+    "reviewed_commit": "7b2f1139e7c4f1e486eb2b953488e486621d2000",
+    "verified_real": true,
+    "fix": "authoritative current paragraph now explicitly tagged unstarted0x29 actualRPM read;0x2A position read not part of odometry transaction",
+    "baseline": "ARM9 fail7; handoff mismatch",
+    "physical_IO": 0
+  }
+]

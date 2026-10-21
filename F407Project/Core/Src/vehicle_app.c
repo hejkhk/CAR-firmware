@@ -37,6 +37,8 @@ static uint32_t drive_received_ms;
 static uint8_t drive_start_pending;
 static uint8_t wheel_control,velocity_dirty,clear_requested,echo_dirty=1;
 static volatile uint8_t ping_active;
+/* Stop先排队，随后四轮回响策略原子入队；DEBUG读才能跟在其后。 */
+uint8_t VehicleApp_OdometryEchoReady(void){return !stop_latch&&!echo_dirty;}
 static uint8_t ping_node,ping_phase,scan_node,scan_fn=0x20u,scan_fast,scan_fast_node;
 static uint32_t ping_next,scan_next,ping_deadline;
 static uint8_t ping_result,can_packet_seq,can_gap;

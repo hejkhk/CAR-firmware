@@ -29,6 +29,7 @@ BaseType_t xQueueReceive(QueueHandle_t handle,void *item,TickType_t wait){
 BaseType_t xQueueGenericReset(QueueHandle_t handle,BaseType_t create){Q *q=(Q*)handle;(void)create;q->head=q->tail=q->count=0;return pdPASS;}
 void VehicleStorage_GetStatus(VehicleStorage_Status *s){memset(s,0,sizeof(*s));s->ready=1;}
 uint8_t VehicleApp_Mode(void){return test_mode;}
+uint8_t VehicleApp_OdometryEchoReady(void){return 1;}
 uint64_t VehicleTime_NowUs(void){return test_now;}
 uint64_t F103Link_BootId(void){return 42;}
 uint8_t F103Link_GetPose(F103Pose *p){*p=fake_pose;return p->valid;}

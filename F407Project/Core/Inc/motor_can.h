@@ -11,7 +11,8 @@ typedef enum
     MOTOR_CAN_NOT_INITIALIZED,
     MOTOR_CAN_INVALID_ARGUMENT,
     MOTOR_CAN_QUEUE_FULL,
-    MOTOR_CAN_HAL_ERROR
+    MOTOR_CAN_HAL_ERROR,
+    MOTOR_CAN_BUSY /* 暂缓入队，未执行，不是HAL故障。 */
 } MotorCAN_Result_t;
 
 typedef struct

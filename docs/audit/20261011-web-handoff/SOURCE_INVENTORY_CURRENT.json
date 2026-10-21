@@ -38,7 +38,7 @@
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
     "PC/test_raw_traffic.py": "3f0f4c35f15eea80d7519e054c87018614ed228b586879a198b16d963217fb78",
-    "PC/test_review2.py": "ca6d397513ec83d00dcf99ae15998fa46951c1fb7aef625cb377d327ab786b62",
+    "PC/test_review2.py": "8a4618656c73e3d06d710fee97581d4b9a7bc325615178f4b41113ef1498ad76",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_send_scheduling.py": "d3e19275b3a805627f78831808d59ce49c0339d5c37e6c9ac9bdf5c528c274f0",
     "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
@@ -866,7 +866,7 @@
       "仅JY901L：震动唤醒阈值0~255"
     ]
   ],
-  "inventory_kind": "2026-10-21 odometry lifecycle and independent telemetry",
+  "inventory_kind": "2026-10-21 startup source deadline and DEBUG FIFO echo ordering",
   "excluded_directory_names": [
     ".git",
     ".venv",
@@ -877,5 +877,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "PR23 2102 candidate; 48 PC Python sources; actual VehicleApp gates and PC lifecycle simulations, no physical IO; latest device failure unconfirmed"
+  "note": "PR23 2103 candidate; 48 PC Python sources; actual motorCAN/EKF/echo helper simulations, no physical IO; latest device failure unconfirmed"
 }

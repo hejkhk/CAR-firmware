@@ -986,6 +986,9 @@ MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
  if(address<1||address>4||!serial)return MOTOR_CAN_INVALID_ARGUMENT;
  key=MotorCAN_Lock();quiet=(uint8_t)(VehicleApp_Mode()!=APP_DEBUG);
  if(VehicleApp_Mode()==APP_MAINTENANCE){MotorCAN_Unlock(key);return MOTOR_CAN_INVALID_ARGUMENT;}
+ /* 模式变量先变DEBUG，不能据此假定6F策略已排入FIFO。
+  * 在同一临界区暂缓，不建pending、不改变回响；策略入队后裸读排在它后面。 */
+ if(!quiet&&!VehicleApp_OdometryEchoReady()){MotorCAN_Unlock(key);return MOTOR_CAN_BUSY;}
  index=quiet?1u:0u;count=quiet?3u:1u;first=g_tx_head;
  if(quiet){MotorCAN_BuildSimpleParam(commands[0],&lengths[0],address,0x6F,0);
            MotorCAN_BuildSimpleParam(commands[2],&lengths[2],address,0x6F,1);}

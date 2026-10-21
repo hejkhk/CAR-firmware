@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,sys,zlib,struct,json,hashlib,re
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=2026102102
+VERSION=2026102103
 DIST=B/'release';DIST.mkdir(exist_ok=True)
 
 def require(condition, message):
@@ -63,7 +63,7 @@ for node,folder in [(0,'F407Project'),(1,'103wit'),(2,'103arm')]:
  if node==0:
   # Weak inert hooks keep independent legacy control tests linkable; a release MUST use the real port.
   link_map=(proj/'MDK-ARM'/folder/(folder+'.map')).read_text(errors='replace')
-  for symbol,owner in [('Odometry_Init','odometry_port'),('Odometry_Start','odometry_port'),('Odometry_Configure','odometry_port'),('Odometry_CanRx','odometry_port'),('Odometry_CanTx','odometry_port'),('Odometry_CanCancelled','odometry_port'),('Odometry_Telemetry','odometry_port'),('OdomEKF_Wheels','odometry_ekf'),('OdomEKF_Gyro','odometry_ekf')]:
+  for symbol,owner in [('VehicleApp_OdometryEchoReady','vehicle_app'),('Odometry_Init','odometry_port'),('Odometry_Start','odometry_port'),('Odometry_Configure','odometry_port'),('Odometry_CanRx','odometry_port'),('Odometry_CanTx','odometry_port'),('Odometry_CanCancelled','odometry_port'),('Odometry_Telemetry','odometry_port'),('OdomEKF_Wheels','odometry_ekf'),('OdomEKF_Gyro','odometry_ekf')]:
    require(re.search(r'^\s*'+symbol+r'\s+0x[0-9a-fA-F]+\s+Thumb Code\s+\d+\s+'+owner+r'\.o',link_map,re.M), 'Live odometry not linked: '+symbol)
  image=raw+struct.pack('<4I',0x3241544F,node,base,VERSION)
  require(len(image)<=(0x20000 if node==0 else 0xDC00), 'Release invariant failed')

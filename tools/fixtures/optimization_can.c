@@ -6,6 +6,7 @@ volatile unsigned submitted,tests_run;
 static unsigned immediate,fail_submit,masked,published,no_mailbox;
 static unsigned echo_debug=1,echo_model,read_replies,motion_commands;static uint8_t driver_echo[5];
 uint8_t VehicleApp_Mode(void){return echo_debug?APP_DEBUG:APP_NORMAL;}
+uint8_t VehicleApp_OdometryEchoReady(void){return 1;}
 static uint64_t test_us=100000;static uint32_t clock_step=2000;
 #define CHECK(x) do { tests_run++; if(!(x)) return __LINE__; } while(0)
 HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,const CAN_TxHeaderTypeDef *header,const uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=CAN_TX_MAILBOX0;submitted++;masked=__get_PRIMASK();published=g_tx_frame_in_flight;if(fail_submit)return HAL_ERROR;
