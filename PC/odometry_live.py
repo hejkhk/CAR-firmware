@@ -47,9 +47,23 @@ def start(panel):
     if not panel.connection():
         panel.model.status='请先连接F407，再开始记录'; return
     status=app.vehicle.session.status
-    if (not status or not 0<=time.monotonic()-app.vehicle.session.status_at<=1.5 or
-            not status['caps']&CAP_ODOMETRY or not getattr(app,'f407_capabilities',0)&CAP_ODOMETRY):
-        panel.model.status='当前F407不支持在线里程计，请更新配套F407固件'; return
+    if not status or not 0<=time.monotonic()-app.vehicle.session.status_at<=1.5:
+        panel.model.status='等待F407新鲜状态，请稍后再开始记录'; return
+    versions=getattr(app.vehicle,'versions',None)
+    if versions is not None:
+        info=versions.info
+        if (not versions.connected or info is None or not 0<=versions.clock()-info['at']<=6):
+            panel.model.status='等待当前连接的协议信息，请稍后再开始记录，无需重复刷写'; return
+        if info.get('f407_compatible') is not True:
+            panel.model.status='F407协议尚未兼容，请核对设备协议报告'; return
+        if getattr(app,'f407_boot_id',None)!=info['boot']:
+            panel.model.status='等待当前F407启动身份与能力信息同步'; return
+    if not getattr(app,'f407_protocol_received',False):
+        panel.model.status='等待F407协议信息，请稍后再开始记录，无需重复刷写'; return
+    if not getattr(app,'f407_protocol_compatible',False):
+        panel.model.status='F407协议尚未兼容，请核对设备协议报告'; return
+    if not status['caps']&CAP_ODOMETRY or not getattr(app,'f407_capabilities',0)&CAP_ODOMETRY:
+        panel.model.status='当前F407未声明在线里程计能力，请更新配套F407固件'; return
     if not getattr(app,'f103_capabilities',0)&CAP_ODOMETRY:
         panel.model.status='103-1缺少精简角速度，请更新配套103-1固件'; return
     # 能力位可能跨节点重启缓存，必须以当前身份/协议兼容状态为准。

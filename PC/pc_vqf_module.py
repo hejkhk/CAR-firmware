@@ -4333,7 +4333,11 @@ class App(tk.Tk):
             if vehicle:
                 stamp = rx_pc_us if rx_pc_us is not None else time.perf_counter_ns()//1000
                 received_at = stamp / 1e6
-                vehicle.versions.receive(cmd, seq, p, context, received_at)
+                accepted = vehicle.versions.receive(cmd, seq, p, context, received_at)
+                if accepted:
+                    # 首页版本盘点与姿态页读取的是同一协议帧；通过事务/代次/接收龄验证后统一更新能力与身份。
+                    # 不启动姿态显示、不额外查询，普通模式直接进小车页也具备里程计能力信息。
+                    self.handle_f407_system_response(seq, p, ("f407_system", SYSTEM_SUB_PROTOCOL_INFO), stamp)
             return
         if context and context[0] == "vehicle":
             if vehicle:

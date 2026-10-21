@@ -11,7 +11,7 @@ class ReviewLifecycleTests(unittest.TestCase):
         model=OdomRecording();model.bind_connection(1)
         drive=NS(confirmed=NS(get=lambda:True),dirs=[NS(get=lambda:0) for _ in range(4)])
         session=NS(status={'caps':0x800},status_at=time.monotonic(),request=Mock())
-        app=NS(f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,drive_ui=drive,vehicle=NS(session=session))
+        app=NS(f407_protocol_received=True,f407_protocol_compatible=True,f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,drive_ui=drive,vehicle=NS(session=session))
         p=NS(model=model,app=app,connection=lambda:1,start_pending=False,start_generation=0,refresh=Mock())
         if hasattr(OdomRecordingPanel,'invalidate_configuration'):
             p.invalidate_configuration=types.MethodType(OdomRecordingPanel.invalidate_configuration,p)

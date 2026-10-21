@@ -1,0 +1,119 @@
+{
+  "base_commit": "b80a9f44a5aae353155a374fb7b9a46e66581682",
+  "branch": "codex/firmware-reconnect-20261021",
+  "version": 2026102103,
+  "changed_fields": "App.handle accepted device_versions receipt updates shared F407/F103 protocol capabilities/boot IDs; odometry.start distinguishes unknown/stale/incompatible/actual missing capability and checks current inventory",
+  "files": [
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db",
+      "after_sha256": "375b48e9ff738c741f4e17a6fdf074b179be1887526d1c1cf8484be3beb8c2dd"
+    },
+    {
+      "path": "PC/odometry_live.py",
+      "before_sha256": "93400a8e8d28150e162489362577a85ac6cfbfd8427f80918726c8c30c54f9f7",
+      "after_sha256": "2d1a4d32446f2f7d1ae0db9eb2bc38e49f8106a17b32e94c0f3cbd1dcf52eb3b"
+    },
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before_sha256": "02659d8db60075e7589473b35ca18bfe90f6d6ac710e3c446c3bdee453855be1",
+      "after_sha256": "ba02dc0805b17c70caa5b6e9335d03638d10738387c28f9b27a47b6aade6dc5a"
+    },
+    {
+      "path": "PC/test_device_versions.py",
+      "before_sha256": "bc5b0cff32953c3ec661148ab784ac45511be60c78ccc5e21f0893c49fe17975",
+      "after_sha256": "6afc3f5b5e013225884c9c544582068f228a6282bcecf193c8e11ba0aa100584"
+    },
+    {
+      "path": "PC/test_odometry_capabilities.py",
+      "before_sha256": null,
+      "after_sha256": "a607080d514cb87b82dc72ac5a66a05322100948be7c22c664fa386127fe4b60"
+    },
+    {
+      "path": "PC/test_odometry_live.py",
+      "before_sha256": "f32edf91b6caa112c27dcbf31e2c7e8fac9dc4928890f4f3cbc0c95275358c86",
+      "after_sha256": "e976dd3999674355844485cce5199a8dad81ff8de10db38fe2d91446b1b0e8c8"
+    },
+    {
+      "path": "PC/test_odometry_review.py",
+      "before_sha256": "7ab34de7dabc5d37a5623139cdf69ea82b8340c9f564514c6974b3974b559ae1",
+      "after_sha256": "2d0ddea4d36a7f7a8b711f84aae1175a92756781a9ad29eef1d92bb44203d2c9"
+    },
+    {
+      "path": "PC/test_odometry_state_review.py",
+      "before_sha256": "7d734a2a8e3f9ad974ae69cb67fe0a92bb26a683c6a3cd73939a790adf1b7499",
+      "after_sha256": "08117325e452ae02d77bc36fb0feab377f31f140b27c3b996a70fb992ba39d57"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "83806430476a3177052432676dc241a269fa6bb26280e4f0c20ec2860b3ff6df",
+      "after_sha256": "d644d27908203142651dc1d2841d3320a8238a7ac22d57c987f7cb2c0b72f8a0"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "4685512aafedf0e67e5ee7d2d34342440616faefe07099153abcd923b579ad24",
+      "after_sha256": "e8bc3a566baf76cb3d2e3e56ead34bbab88403da83d18f9702c2e85367f28cf8"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "db9c4b25c5e3485d05514cc402b235fea7eaaba256b6cd0aa74fcc4c4e21ff03",
+      "after_sha256": "5940cd66924f68af357efec28bbdeca9e2a2bfa6aefecb01c96a19529fb7be41"
+    },
+    {
+      "path": "tools/run_odometry_capability_tests.py",
+      "before_sha256": null,
+      "after_sha256": "9c9a287c164dd688c415068e9ca0135736cff815929ae5f574e6651f14a718fa"
+    },
+    {
+      "path": "tools/run_regressions.py",
+      "before_sha256": "9ea2b359bbd6316fbd25a92608ad88ddafdf04f7e7ffb4143ef2706ed0b702da",
+      "after_sha256": "b1d74fa74d6fc055d9b1b7fbf2a63be01f341e6c318ec33efa5adbb8c4dd8adf"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "7ec2fa68c3198cc90aebe56b334ce54c8f0c4448a079f1d841530251060698ca",
+      "after_sha256": "6db30b6b984b65f36de372a4ef82bb8191b567ace29df305b7eeb875fc3f343c"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "45d3b5c0c237875613c521b7f1cf337dc437b106caa9a19a91494f31340d8a56",
+      "after_sha256": "bc43d4de64ec926bdda772a511a9676019dd0fb15489c4261a675fff94b1345b"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db",
+      "after_sha256": "375b48e9ff738c741f4e17a6fdf074b179be1887526d1c1cf8484be3beb8c2dd"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "552161d3af5994bdc40af124e996fa11ceb73ff25d6ba272a4d716c63e164239",
+      "after_sha256": "5b2c55437bd3f42a33828b56128efa09d6a4a35c1198532ab4364171695d51e6"
+    }
+  ],
+  "original_hashes": {
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db",
+    "PC/odometry_live.py": "93400a8e8d28150e162489362577a85ac6cfbfd8427f80918726c8c30c54f9f7",
+    "PC/pc_vqf_module.py": "02659d8db60075e7589473b35ca18bfe90f6d6ac710e3c446c3bdee453855be1",
+    "PC/test_device_versions.py": "bc5b0cff32953c3ec661148ab784ac45511be60c78ccc5e21f0893c49fe17975",
+    "PC/test_odometry_live.py": "f32edf91b6caa112c27dcbf31e2c7e8fac9dc4928890f4f3cbc0c95275358c86",
+    "PC/test_odometry_review.py": "7ab34de7dabc5d37a5623139cdf69ea82b8340c9f564514c6974b3974b559ae1",
+    "PC/test_odometry_state_review.py": "7d734a2a8e3f9ad974ae69cb67fe0a92bb26a683c6a3cd73939a790adf1b7499",
+    "README.md": "83806430476a3177052432676dc241a269fa6bb26280e4f0c20ec2860b3ff6df",
+    "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "4685512aafedf0e67e5ee7d2d34342440616faefe07099153abcd923b579ad24",
+    "docs/网页上位机制作交接.md": "db9c4b25c5e3485d05514cc402b235fea7eaaba256b6cd0aa74fcc4c4e21ff03",
+    "tools/run_regressions.py": "9ea2b359bbd6316fbd25a92608ad88ddafdf04f7e7ffb4143ef2706ed0b702da",
+    "交接文档.md": "7ec2fa68c3198cc90aebe56b334ce54c8f0c4448a079f1d841530251060698ca",
+    "修改.md": "45d3b5c0c237875613c521b7f1cf337dc437b106caa9a19a91494f31340d8a56",
+    "固件/BUILD_MANIFEST.json": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db",
+    "固件/SHA256.json": "552161d3af5994bdc40af124e996fa11ceb73ff25d6ba272a4d716c63e164239"
+  },
+  "added": [
+    "PC/test_odometry_capabilities.py",
+    "tools/run_odometry_capability_tests.py"
+  ],
+  "preserved_user_hashes": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  }
+}

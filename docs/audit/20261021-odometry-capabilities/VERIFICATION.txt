@@ -1,0 +1,522 @@
+ODOMETRY CAPABILITY ROUTE / 2026-10-21 Asia/Shanghai
+Branch codex/firmware-reconnect-20261021; base b80a9f44a5aae353155a374fb7b9a46e66581682; same PR24 continuation, no merge.
+Changed branch/fields: App.handle accepted device_versions receipt updates shared F407/F103 protocol capabilities/boot IDs; odometry.start distinguishes unknown/stale/incompatible/actual missing capability and checks current inventory
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\DIFF_FILE.zip
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\ROLLBACK.sh
+Payload 17, originals 15, added 2. Original bytes/SHA and modified ZIP reopened; rollback only marked independent copy, active payload retained.
+Firmware source system protocol and status advertise0x800 odometry. User reports latest firmware; this batch does NOT re-open COM or infer current IMU is old from earlier1902 read. No SWD/reset/Flash/motor IO. Root bug reproduced in real productionApp.handle/DeviceVersions shared state: automatic inventory updates homepage but oldearly-return leavesApp.capabilities0 and bootNone until optional pose page queries it. start merged missing/stale/unknown and actual missing capability into same bad update advice.
+Only DeviceVersions.receive accepted report (exact semantic/SEQ/generation/read-window/250ms queue age) is applied to existing full protocol parser. Updates capabilities/boot identities/compatibility and original reboot sync invalidation, no new query/telemetry/display/motion. Invalid/old/error responses not applied. start requires current connected <=6s inventory when actualVehicle has inventory, compatible protocol and matching current F407identity, fresh vehicle status and positive parsed capabilities. Unknown/stale has waiting text; genuine missing0x800 still names correct gateway/IMU for update. Existing wheel direction/clear/ACK checks remain. Three isolated legacy start fixtures now explicitly declare read/compatible protocol, not production defaulttrue.
+12 fresh realApp dispatch cases baseline8 fail/0errors, modified12 pass; fullPC611/30groups pass. First full suite1failure3errors and oldodometry-review group3errors preserved: former inventory isolation assertion deliberately contradicted unified state and renamed to keep zeroIO/no-display checks while asserting capability/identity update; third fakeStart fixture lacked declared protocol. Fixed fixtures,62 relatedtests pass, then clean full3apps+3Boot and full30groups rerun. No assertion of movement authorization was removed. New tests cover normal-direct-drive nonmotion0x60, unknown startup, stale state/inventory, bad receipt age/oldgeneration/error, true oldgateway/oldIMU,nodeincompatibility and reboot IDs.
+All3applications+3Boot full rebuild0error0warning; package stays2103 and all9HEX/BIN identical to b80a9f4. Source snapshot/exactHEX/FF metadata/vectors/tails/canonical delivery pass. PC restart only, no reflash for this change. No physical odometry precision/realOTA acceptance. SamePR24 includes prior firmware waiting-lock fix. Unique交接/修改/README/web specification and50PC fingerprints/table updated. Initial failed logs kept; original Keil/directions/OTAlog preserved, source difference only userKeil, active strict delivery unknownOTA/1.jsonl still reported without deleting log/weakening checker. This-batch explicitCRLF whitespace0; previous originalURDF exception unchanged.
+
+STAGE BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odometry_capability_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\baseline --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\baseline_final
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITY_ROUTE cases=12 failures=8 errors=0 physical_IO=0
+
+STAGE BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\baseline
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76716 chunks=400 requests=402 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 599 tests in 25.985s
+
+OK
+
+STAGE MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\tools\run_odometry_capability_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\modified_final
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITY_ROUTE cases=12 failures=0 errors=0 physical_IO=0
+
+STAGE FULL_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\F407Project\Bootloader\build_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 76716 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 50644 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102103 APP_BYTES 76716 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102103 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102103 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+
+STAGE FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pc EXIT 0
+pc_layout EXIT 0
+odometry_capabilities EXIT 0
+firmware_recovery EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+odometry EXIT 0
+odometry_reference EXIT 0
+ota_node EXIT 0
+odometry_startup EXIT 0
+odometry_state EXIT 0
+odometry_review EXIT 0
+odometry_live EXIT 0
+REGRESSION_SUITE 30 FAILURES 0
+
+STAGE pc
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76716 chunks=400 requests=402 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 611 tests in 27.319s
+
+OK
+
+STAGE pc_layout
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_pc_layout.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.756s
+
+OK
+
+STAGE odometry_capabilities
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_capability_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry_capabilities
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITY_ROUTE cases=12 failures=0 errors=0 physical_IO=0
+
+STAGE firmware_recovery
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_firmware_reconnect_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\firmware_recovery
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_RECOVERY cases=15 failures=0 errors=0 physical_IO=0
+
+STAGE arm_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+
+STAGE imu_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103wit/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+
+STAGE pps_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/check_pps_config.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+
+STAGE pps
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_pps_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pps_core ARM_ASSERTIONS 22887 RESULT 0
+pps_capture ARM_ASSERTIONS 217 RESULT 0
+pps_output ARM_ASSERTIONS 20008 RESULT 0
+
+STAGE sync
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_sync_test.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+SYNC_ARM_ASSERTIONS 44 RESULT 0
+
+STAGE bridge
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0
+
+STAGE node
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/Tests/run_node_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_NODE production ARM_ASSERTIONS 356 RESULT 0
+
+STAGE node_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\node_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0
+LATE_CAN lateness_us=4500 timeouts=1 status=7
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2
+INVALID_REQUEST last_host=123 host_lost=1
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 0
+
+STAGE scanner
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_scanner.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\scanner
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+SCANNER ARM_ASSERTIONS 56 RESULT 0
+
+STAGE release_semantics
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok
+test_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok
+test_boot_hole (__main__.ReleaseSemanticTests) ... ok
+test_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok
+test_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok
+test_deleted_source (__main__.ReleaseSemanticTests) ... ok
+test_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok
+test_extra_f103_address (__main__.ReleaseSemanticTests) ... ok
+test_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok
+test_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_empty (__main__.ReleaseSemanticTests) ... ok
+test_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok
+test_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok
+test_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok
+test_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok
+test_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok
+test_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok
+test_renamed_source (__main__.ReleaseSemanticTests) ... ok
+test_valid_current_package (__main__.ReleaseSemanticTests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 180.790s
+
+OK
+
+STAGE publisher
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_publish_firmware.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.677s
+
+OK
+
+STAGE pr20_review
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_pr20_tests.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\pr20_review
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+flow ASSERTIONS 19 RESULT 0 RETURNED True
+probe ASSERTIONS 13 RESULT 0 RETURNED True
+cache ASSERTIONS 10 RESULT 0 RETURNED True
+PR20_REVIEW_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE drive_profile
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_drive_tests.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\drive_profile
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+profile ASSERTIONS 53 RESULT 0 RETURNED True
+compact ASSERTIONS 35 RESULT 0 RETURNED True
+acks ASSERTIONS 3 RESULT 0 RETURNED True
+DRIVE_PROFILE_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE optimization_fixes
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_optimization_tests.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\optimization_fixes
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+config ASSERTIONS 303 RESULT 0 RETURNED True
+can ASSERTIONS 139 RESULT 0 RETURNED True
+uart ASSERTIONS 21 RESULT 0 RETURNED True
+usb ASSERTIONS 14 RESULT 0 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=4 failures=0 physical_board_IO=0
+
+STAGE link_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_boundaries.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\link_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]
+bridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]
+imu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]
+REVIEW_BOUNDARIES failures 0
+
+STAGE stability
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate 20261008
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+GATEWAY REVIEW assertions=56 failures=0
+IMU REVIEW assertions=12 failures=0
+CLOCK_SOAK REVIEW assertions=863974 failures=0
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
+
+REVIEW 20261008 DETECTED_FAILURES 0
+
+STAGE flash_wait
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\flash_wait
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO
+
+STAGE boot
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000
+PASS: boot actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE storage
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1296 RESULT 0 PC 0x30000000
+PASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE odometry
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_ARM assertions=24236 result=0 returned=True failure_line=0 physical_IO=0
+TRACE straight_x/y/yaw/bias circle_x/y/yaw/path: (4.00007438659668, 0.00013510555436369032, 4.437255483935587e-05, 0.01999916136264801, -0.7567589282989502, 1.6535989046096802, -2.283116102218628, 4.00007438659668)
+
+STAGE odometry_reference
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_odometry_reference.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.093s
+
+OK
+
+STAGE ota_node
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_ota_node_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\ota_node
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+OTA_BOOT_WINDOW assertions=10 failure_line=0 source=actual_uart_window physical_IO=0
+OTA_NODE_ARM assertions=112 result=0 returned=True failure_line=0 diagnostics_supported=True physical_IO=0
+
+STAGE odometry_startup
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_startup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry_startup
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+STARTUP_ARM_CASES=9 FAILURES=0; HANDOFF_RPM=1; physical_IO=0
+
+STAGE odometry_state
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_state_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry_state
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_STATE_ARM failures=0 cases={"position_read_no_fault":0,"independent_topic8":0} physical_IO=0
+ODOMETRY_STATE_PC exit=0 physical_IO=0
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.013s
+
+OK
+
+STAGE odometry_review
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_review_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry_review
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_REVIEW_ARM failures=0 cases={"yield_cancel":0,"halt_cancel":0,"ekf_gap_reason":0,"ekf_numeric_reason":0,"position_reset_not_distance":0,"signed_actual_rpm":0,"serial_across_rearm":0,"cancel_not_freshness":0} physical_IO=0
+ODOMETRY_REVIEW_PC exit=0 physical_IO=0
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 1.309s
+
+OK
+
+STAGE odometry_live
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_live_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\regressions\odometry_live
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_LIVE_ARM assertions=24 result=0 returned=True failure_line=0 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50
+
+STAGE ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITIES_ROLLBACK_PASS restored=15 removed=2 active_tree_untouched=1
+
+STAGE ROLLBACK_REPRODUCE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odometry_capability_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_copy --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_probe
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITY_ROUTE cases=12 failures=8 errors=0 physical_IO=0
+
+STAGE ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76716 chunks=400 requests=402 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 599 tests in 25.749s
+
+OK
+
+STAGE ROLLBACK_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_copy\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026102103 APP_BYTES 76716 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102103 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102103 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE ROLLBACK_REJECT_ACTIVE
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\ROLLBACK.sh C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\rollback.py", line 38, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261021-odometry-capabilities\rollback.py", line 15, in main
+    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')
+RuntimeError: marked validation_runs child required
+
+STAGE OPTIMIZED_CHECK
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\tools\run_odometry_capability_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\optimized_final
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_CAPABILITY_ROUTE cases=12 failures=0 errors=0 physical_IO=0
+
+STAGE CANONICAL_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026102103 APP_BYTES 76716 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102103 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102103 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE CANONICAL_DELIVERY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate --check
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_capabilities_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6
+
+STAGE ACTIVE_DELIVERY_USER_LOG
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407 --check
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_FAIL: unknown firmware file: OTA/1.jsonl
+
+STAGE STAGE_PAYLOAD
+COMMAND: git add -- F407Project/Bootloader/release/BUILD_MANIFEST.json PC/odometry_live.py PC/pc_vqf_module.py PC/test_device_versions.py PC/test_odometry_capabilities.py PC/test_odometry_live.py PC/test_odometry_review.py PC/test_odometry_state_review.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/run_odometry_capability_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE WHITESPACE_THIS_BATCH
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD -- F407Project/Bootloader/release/BUILD_MANIFEST.json PC/odometry_live.py PC/pc_vqf_module.py PC/test_device_versions.py PC/test_odometry_capabilities.py PC/test_odometry_live.py PC/test_odometry_review.py PC/test_odometry_state_review.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/run_odometry_capability_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE GIT_VERSION
+COMMAND: git --version
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+git version 2.54.0.windows.1
+
+RESTORED BEHAVIOR/STATUS: marked copy restored15 originals and removed2 added files. Old capability-route defects reproduced exit1; oldPC599/2103 release check pass0. Active modified17 files retained, nine2103images unchanged; rollback active root rejected1 before writes. Hardware untouched, physicalIO0.

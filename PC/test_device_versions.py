@@ -206,15 +206,18 @@ class IntegrationTests(unittest.TestCase):
         self.assertFalse(App._response_matches_context(0xC0, protocol(), ('device_versions', 3)))
         self.assertTrue(App._response_matches_context(0xFF, b'\x21\1', ('device_versions', 3)))
 
-    def test_dispatch_does_not_touch_pose_protocol_gate(self):
+    def test_dispatch_updates_protocol_without_starting_pose_or_new_io(self):
         a = self.a; v = a.vehicle.versions
         with patch.object(v, 'send', return_value=199):
             v.reset(True); v.tick(True)
         a.pending[199] = ('device_versions', v.generation)
-        before = a.f407_running, a.f407_protocol_received, a.f407_boot_id
+        before = a.f407_running
+        a.f407_protocol_received=False; a.f407_boot_id=None
         a.handle(0xA1, 199, protocol(), __import__('time').perf_counter_ns()//1000)
         self.assertIn('0.10.5', v.text(True))
-        self.assertEqual((a.f407_running, a.f407_protocol_received, a.f407_boot_id), before)
+        self.assertEqual(a.f407_running,before)
+        self.assertTrue(a.f407_protocol_received); self.assertEqual(a.f407_boot_id,12)
+        self.assertEqual(a.f407_capabilities,0x3ff); self.assertFalse(a.vehicle.session.jobs)
         self.assertNotIn(199, a.pending)
         v.reset()
 

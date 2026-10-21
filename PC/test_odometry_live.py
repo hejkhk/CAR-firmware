@@ -76,7 +76,7 @@ class CodecTests(unittest.TestCase):
 class StartTests(unittest.TestCase):
     def panel(self):
         session=NS(status={'caps':0x800},status_at=time.monotonic(),request=Mock())
-        app=NS(f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,vehicle=NS(session=session),
+        app=NS(f407_protocol_received=True,f407_protocol_compatible=True,f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,vehicle=NS(session=session),
                drive_ui=NS(confirmed=NS(get=lambda:True),dirs=[NS(get=lambda:0) for _ in range(4)]))
         return NS(app=app,connection=lambda:1,model=OdomRecording(),start_pending=False,start_generation=0,refresh=Mock())
     def test_setup_is_not_motion(self):
