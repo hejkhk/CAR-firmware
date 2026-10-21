@@ -462,6 +462,8 @@ class ConsolidatedPanelTests(unittest.TestCase):
         self.c.flow.wait_started=100
         self.c.flow.phase='submitted'
         self.a.vehicle.versions.info=dict(at=101,boot=12,build=7,imu_boot=22,imu_valid=True,imu_build=7,f407_compatible=True)
+        self.a.vehicle.session.status=dict(build=7,fatal=0,lease=0)
+        self.a.vehicle.session.status_at=self.a.vehicle.session.clock()
 
     def test_wait_keeps_read_available_but_burn_and_mode_disabled(self):
         self.wait_fixture();self.c.render('submitted','wait')
@@ -499,18 +501,18 @@ class ConsolidatedPanelTests(unittest.TestCase):
         with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
         self.assertTrue(self.c.flow.awaiting_install)
         for bad in ({'state':5},{'pending':8},{'current':8},{'at':99}):
-            self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
+            self.c.boot_status=dict(at=101,queried_at=100.5,connection=self.a.vehicle.session.connection_generation,flow_generation=self.c.flow.generation,identity_boot=12,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
             self.c.boot_status.update(bad)
             with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
             self.assertTrue(self.c.flow.awaiting_install)
-        self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
+        self.c.boot_status=dict(at=101,queried_at=100.5,connection=self.a.vehicle.session.connection_generation,flow_generation=self.c.flow.generation,identity_boot=12,state=0,current=7,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
         with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
         self.assertEqual(self.c.flow.phase,'complete')
 
     def confirmed_boot(self, **changes):
         self.wait_fixture(0)
         image=self.c.flow.package['image']
-        self.c.boot_status=dict(at=101,state=0,current=7,pending=0,size=len(image),crc=binascii.crc32(image))
+        self.c.boot_status=dict(at=101,queried_at=100.5,connection=self.a.vehicle.session.connection_generation,flow_generation=self.c.flow.generation,identity_boot=12,state=0,current=7,pending=0,size=len(image),crc=binascii.crc32(image))
         self.c.boot_status.update(changes)
         with patch('firmware_update.time.perf_counter',return_value=102):self.c.verify_install()
 

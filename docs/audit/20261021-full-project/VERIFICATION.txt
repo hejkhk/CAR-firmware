@@ -1,0 +1,140 @@
+FULL PROJECT AUDIT / 2026-10-21 to 2026-10-22 Asia/Shanghai
+BASE_COMMIT=c359cb22f07325ced0684e1a7725963898d814c7
+BRANCH=codex/firmware-reconnect-20261021
+PR=https://github.com/hejkhk/CAR-firmware/pull/24
+PACKAGE_VERSION=2026102104; built Oct21, audit closeout Oct22; hardware_validated=false
+CHANGED_FIELDS=VehicleApp.Stop.stop_generation; CMD40/0x11,0x12,0x13 admission+commit; motor_step enable enqueue; CMD30 LegacyAllowed+handle_motor_usb atomic section; CMD40/0x20 telemetry_period/mask/deadline; package identity test
+CWD=C:\Users\Administrator\Desktop\407
+PYTHON=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe
+PYTHONPATH=C:\Users\Administrator\Desktop\407\validation_runs\pc_relocation_20261010\test_deps
+PYTHONDONTWRITEBYTECODE=1
+
+BASELINE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\tools\run_full_audit_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\baseline_extended
+INPUT=C:\Users\Administrator\Desktop\407 production vehicle_app.c plus production vehicle_wire.c and peripheral doubles; eight scenarios
+OUTPUT=FULL_AUDIT_CONTROL failures=7 assertions=14 cases={"stop_during_velocity":83,"enable_atomic_gate":91,"invalid_telemetry_no_mutation":103,"drained_stop_velocity":116,"drained_stop_enable":115,"drained_stop_wheels":0,"enable_dispatch_stop":121,"legacy_stop_gate":126} physical_IO=0
+EXIT=1
+COMPILE_EXIT=0
+COMPILE_OUTPUT=''
+
+MODIFIED
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_full_audit_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\active_control
+INPUT=C:\Users\Administrator\Desktop\407 production vehicle_app.c plus production vehicle_wire.c and peripheral doubles; eight scenarios
+OUTPUT=FULL_AUDIT_CONTROL failures=0 assertions=32 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0} physical_IO=0
+EXIT=0
+COMPILE_EXIT=0
+COMPILE_OUTPUT=''
+
+ROLLBACK
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_full_audit_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\rollback_final_control
+INPUT=C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work production vehicle_app.c plus production vehicle_wire.c and peripheral doubles; eight scenarios
+OUTPUT=FULL_AUDIT_CONTROL failures=7 assertions=14 cases={"stop_during_velocity":83,"enable_atomic_gate":91,"invalid_telemetry_no_mutation":103,"drained_stop_velocity":116,"drained_stop_enable":115,"drained_stop_wheels":0,"enable_dispatch_stop":121,"legacy_stop_gate":126} physical_IO=0
+EXIT=1
+COMPILE_EXIT=0
+COMPILE_OUTPUT=''
+
+BASELINE_LEGACY
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\tools\run_full_audit_legacy_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\legacy_baseline
+INPUT=production f103_link.c on_usb_message -> handle_motor_usb; masked admission/queue, reject, caller mask restore
+OUTPUT=FULL_AUDIT_LEGACY failures=3 assertions=9 cases={"legacy_atomic_dispatch":3} physical_IO=0
+EXIT=1
+
+MODIFIED_LEGACY
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_full_audit_legacy_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\active_legacy
+INPUT=production f103_link.c on_usb_message -> handle_motor_usb; masked admission/queue, reject, caller mask restore
+OUTPUT=FULL_AUDIT_LEGACY failures=0 assertions=9 cases={"legacy_atomic_dispatch":0} physical_IO=0
+EXIT=0
+
+ROLLBACK_LEGACY
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_full_audit_legacy_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\rollback_final_legacy
+INPUT=production f103_link.c on_usb_message -> handle_motor_usb; masked admission/queue, reject, caller mask restore
+OUTPUT=FULL_AUDIT_LEGACY failures=3 assertions=9 cases={"legacy_atomic_dispatch":3} physical_IO=0
+EXIT=1
+
+ROLLBACK_ACTION
+COMMAND=PYTHON="C:/Users/Administrator/miniconda3/envs/gemini_yolo/python.exe" "C:/Program Files/Git/bin/bash.exe" docs/audit/20261021-full-project/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/full_audit_20261021/work
+INPUT=marked disposable canonical work copy, MODIFIED_FILE.zip candidate bytes, BASELINE_FILES.zip and DELTA.json
+OUTPUT=ROLLBACK_FILES_RESTORED 40 HASH_MATCH=YES PHYSICAL_IO=0
+EXIT=0
+RESTORED_BEHAVIOR=old 7 control scenario failures and 3 legacy assertion failures restored; official original release 2026102103 passed strict validation; active project remains candidate2026102104. Expected regression failures after rollback prove old behavior, not rollback failure.
+
+BASELINE_FULL_SUITE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\baseline
+INPUT=C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work
+OUTPUT=REGRESSION_SUITE 30 FAILURES 0
+EXIT=0
+Per-group exact commands/cwd/stdout/stderr/exit: BASELINE_SUITE.json
+
+MODIFIED_FULL_SUITE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\complete
+INPUT=C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work
+OUTPUT=REGRESSION_SUITE 32 FAILURES 0
+EXIT=0
+Per-group exact commands/cwd/stdout/stderr/exit: MODIFIED_SUITE.json
+
+ROLLBACK_FULL_SUITE
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\rollback_suite
+INPUT=C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work
+OUTPUT=REGRESSION_SUITE 30 FAILURES 0
+EXIT=0
+Per-group exact commands/cwd/stdout/stderr/exit: ROLLBACK_SUITE.json
+
+BUILD
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work\F407Project\Bootloader\build_release.py
+CWD=C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work
+INPUT=canonical Git Keil configs + changed production/test sources
+OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 76900 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 50644 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102104 APP_BYTES 76900 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102104 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102104 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102104 OTA=3 STLink=6
+
+EXIT=0
+
+BASELINE_STOP_SWEEP
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\interrupt_sweep.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\interrupt_baseline
+INPUT=actual compiled command branches; modeled STOP writes at each unmasked instruction boundary (not hardware IRQ)
+OUTPUT=STOP_INTERRUPT_SWEEP sub=0x11 sites=606 resurrections=461 physical_IO=0
+OUTPUT=STOP_INTERRUPT_SWEEP sub=0x12 sites=133 resurrections=13 physical_IO=0
+EXIT=1
+
+MODIFIED_STOP_SWEEP
+COMMAND=C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\interrupt_sweep.py --root C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\work --out C:\Users\Administrator\Desktop\407\validation_runs\full_audit_20261021\interrupt_complete
+INPUT=actual compiled command branches; modeled STOP writes at each unmasked instruction boundary (not hardware IRQ)
+OUTPUT=STOP_INTERRUPT_SWEEP sub=0x11 sites=606 resurrections=0 physical_IO=0
+OUTPUT=STOP_INTERRUPT_SWEEP sub=0x12 sites=124 resurrections=0 physical_IO=0
+EXIT=0
+
+INITIAL_FAILURES
+FIRST_FULL_RUN.json retains the initial31-group run with1 failure: test_delivered_package_has_new_identity expected2026102103 instead of2104. Corrected to header/manifest/tail identity consistency, kept >=2026102103. Final full suite32 passed.
+The three early cases were extended to eight control cases and one legacy dispatch group. No skipped failing test.
+Git version: git version 2.54.0.windows.1
+DIFF_CHECK_COMMAND=git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check
+DIFF_CHECK_OUTPUT=(empty)
+DIFF_CHECK_EXIT=0
+
+PROTECTED_SHA256 F407Project/MDK-ARM/F407Project.uvprojx df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043
+PROTECTED_SHA256 PC/drive_settings.json 59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c
+PROTECTED_SHA256 固件/OTA/1.jsonl 3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9
+ACTIVE_SOURCE_CHECK=only pre-existing protected F407Project/MDK-ARM/F407Project.uvprojx differs from canonical snapshot; strict checker not relaxed. Source list/targets/scatter/defines/compiler match; debug settings not claimed identical. See ACTIVE_SNAPSHOT.json, KEIL_COMPARISON.json.
+
+MODIFIED_FILE.zip=C:\Users\Administrator\Desktop\407\docs\audit\20261021-full-project\MODIFIED_FILE.zip
+DIFF_FILE.patch=C:\Users\Administrator\Desktop\407\docs\audit\20261021-full-project\DIFF_FILE.patch
+VERIFICATION.txt=C:\Users\Administrator\Desktop\407\docs\audit\20261021-full-project\VERIFICATION.txt
+ROLLBACK.sh=C:\Users\Administrator\Desktop\407\docs\audit\20261021-full-project\ROLLBACK.sh
+DELTA.json stores every changed file original/candidate SHA256. ZIPs reopened and checked; rollback script executed against marked copy, never live checkout.
+REPORT.md coverage is key-owned-code review plus complete existing regression, not all vendor lines or proof of no bugs. No physical_IO this audit.
+Original scripts used work paths retained in logs; work is a disposable copy retained locally: cleanup command was rejected before execution. Not staged, not a second development entry.
+
+STAGED_DIFF_CHECK_COMMAND=git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check
+STAGED_DIFF_INITIAL=14 whitespace reports in patch evidence blank context lines; regenerated zero-context diff without changing candidate bytes.
+STAGED_DIFF_FINAL_OUTPUT=(empty)
+STAGED_DIFF_FINAL_EXIT=0

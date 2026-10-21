@@ -1,0 +1,94 @@
+{
+  "source_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "all_other_source_hashes_match": true,
+  "preserved_user_hashes": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  },
+  "PC_sources": 50,
+  "package_version": 2026102103,
+  "images": [
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "delivery": "固件/STLink/F103_ARM_BOOT.hex",
+      "before": "ee045c52d3aac29f571818c095222d2fb0636e8319a39dbed7271753980380d0",
+      "after": "ee045c52d3aac29f571818c095222d2fb0636e8319a39dbed7271753980380d0",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before": "99f07e315e82246e36a0ac87666fbdd87cb73f28ca8c504a76bbf49c42b5bb35",
+      "after": "99f07e315e82246e36a0ac87666fbdd87cb73f28ca8c504a76bbf49c42b5bb35",
+      "size": 69282
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "delivery": "固件/OTA/F103_ARM_OTA.bin",
+      "before": "c20f9fd6d9fb6cda6bf35952039abc33e01cf84e280a39e441e416de48eea111",
+      "after": "c20f9fd6d9fb6cda6bf35952039abc33e01cf84e280a39e441e416de48eea111",
+      "size": 19348
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "delivery": "固件/STLink/F103_IMU_BOOT.hex",
+      "before": "fcb46212796521c84a6355fc1ba2b9e0b86372560638cd8a8354d24ae1ee0876",
+      "after": "fcb46212796521c84a6355fc1ba2b9e0b86372560638cd8a8354d24ae1ee0876",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before": "aef91332acbdc3bb57062c1053c2763022cfd7365886cb087b9ae4a47d538270",
+      "after": "aef91332acbdc3bb57062c1053c2763022cfd7365886cb087b9ae4a47d538270",
+      "size": 157302
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "delivery": "固件/OTA/F103_IMU_OTA.bin",
+      "before": "9125adb59fca24f74ccf4837d5139eae3d7fee7606edda95052801d1999a31e7",
+      "after": "9125adb59fca24f74ccf4837d5139eae3d7fee7606edda95052801d1999a31e7",
+      "size": 50644
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "delivery": "固件/STLink/F407_BOOT.hex",
+      "before": "a8d85c2fc873aa2c15b6925d984cab0b35e743aaf4d8cc416a00b752be6a96f4",
+      "after": "a8d85c2fc873aa2c15b6925d984cab0b35e743aaf4d8cc416a00b752be6a96f4",
+      "size": 9660
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F407_FIRST_INSTALL.hex",
+      "before": "5bbfb5a273c86d2b1feb686a9ad1923030b6c0649b74e8e643f84a001a1257b5",
+      "after": "5bbfb5a273c86d2b1feb686a9ad1923030b6c0649b74e8e643f84a001a1257b5",
+      "size": 317621
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "delivery": "固件/OTA/F407_OTA.bin",
+      "before": "54767aa8b1895825d9ebaf943f7d1dab56802f34e4b41e6cf1c9311325cbf97a",
+      "after": "54767aa8b1895825d9ebaf943f7d1dab56802f34e4b41e6cf1c9311325cbf97a",
+      "size": 76716
+    }
+  ],
+  "device_facts": {
+    "date": "2026-10-21 Asia/Shanghai",
+    "user_report": "latest firmware still shows F407 unsupported on normal drive recording",
+    "screenshot": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-96ca76dd-bfc0-48ce-b0e0-fa2dab56363c.png",
+      "sha256": "5f72ac0b7e6169734793d05ab7338c51d59b954824736ea327ef24ceee0260f7"
+    },
+    "source_declares_odometry": true,
+    "status_caps_source": "0x00000FFF",
+    "odometry_bit": "0x800",
+    "physical_IO": 0,
+    "flash_written": false,
+    "motor_commands": false,
+    "proof": "Production App.handle inventory receipt updates DeviceVersions but old version did not update shared App protocol state; real App dispatch fixtures reproduce. No current hardware version rejection inferred from previous1902 reading."
+  },
+  "firmware_installed": false
+}

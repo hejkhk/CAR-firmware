@@ -500,14 +500,23 @@ class FirmwareController:
         if self.flow.transferring: return
         if not self.connected():
             self.progress.set('请先连接设备再读取F407启动状态。'); return
-        if self.vehicle.session.has(0x45): return
+        session, flow = self.vehicle.session, self.flow
+        if session.has(0x45): return
+        connection, generation = session.connection_generation, flow.generation
+        queried_at = time.perf_counter()
+        info = self.vehicle.versions.info
+        identity_boot = info.get('boot') if info and 0 <= queried_at-info['at'] <= 6 else None
         def received(payload, error):
+            # 元数据只能证明本连接/本次向导/查询时主控的状态，旧回调不能污染重连核验。
+            if (not self.connected() or session.connection_generation != connection or
+                    self.flow is not flow or flow.generation != generation): return
             if error:
                 self.vehicle.flash_text.set('启动状态读取失败：'+str(error)); return
             values = struct.unpack_from('<7I', payload, 2)
-            self.boot_status = dict(at=time.perf_counter(), state=values[0], current=values[1], pending=values[2],
-                                    size=values[5], crc=values[6])
-        self.vehicle.session.request(b'\x45', received)
+            self.boot_status = dict(at=time.perf_counter(), queried_at=queried_at,
+                                    connection=connection, flow_generation=generation, identity_boot=identity_boot,
+                                    state=values[0], current=values[1], pending=values[2], size=values[5], crc=values[6])
+        session.request(b'\x45', received)
 
     def resolve_wait(self):
         if not self.flow.awaiting_install: return
@@ -535,21 +544,44 @@ class FirmwareController:
             if (not distinct and flow.phase != 'unknown'):
                 flow.show('unknown', '103-1安装前后构建号相同或基线构建号缺失；新启动身份不能排除回退旧镜像。保持等待，请独立核验镜像，未判定成功。')
         elif target == 0:
-            boot = self.boot_status
-            # 目标构建号/新boot不能替代协议兼容；不兼容时继续保持烧录等待锁。
-            valid = (info.get('f407_compatible') is True and baseline.get('boot', 0) and
-                     info['boot'] != baseline['boot'] and info['build'] == version and
-                     boot is not None and flow.wait_started <= boot['at'] <= now and now-boot['at'] <= 3 and
-                     # B_Confirm保留new_version作历史信息；STABLE时它不等于未完成安装。
-                     # 同版本重装也必须核对实际current_size/current_crc，不能只凭日期判断成功。
-                     boot['state'] == 0 and boot['current'] == version and boot['pending'] in (0, version) and
-                     boot.get('size') == len(flow.package['image']) and
-                     boot.get('crc') == binascii.crc32(flow.package['image']))
+            boot, session = self.boot_status, self.vehicle.session
+            status = session.status
+            # 断电可能清除BKP计数，启动标识不是永不重复的安装凭证。
+            # 改为独立只读核验当前已确认镜像：兼容信息+新鲜停止状态+同连接/身份元数据+精确size/CRC。
+            # 这只恢复已核验当前镜像后的操作权限，不重放安装、不宣称观察到了新启动。
+            reason = None
+            if info.get('f407_compatible') is not True or not baseline.get('boot'):
+                reason = '主控协议或安装前身份未确认'
+            elif info['build'] != version:
+                reason = '当前运行构建号与目标不同'
+            elif (not status or not 0 <= session.clock()-session.status_at <= 1.5 or
+                  status.get('build') != version or status.get('fatal') or status.get('lease')):
+                reason = '等待新鲜、无故障且无运动租约的主控状态'
+            elif (boot is None or not flow.wait_started <= boot['at'] <= now or now-boot['at'] > 3 or
+                  not flow.wait_started <= boot.get('queried_at', -1) <= boot['at'] or
+                  boot.get('connection') != session.connection_generation or
+                  boot.get('flow_generation') != flow.generation or boot.get('identity_boot') != info['boot']):
+                reason = '等待本连接、本次向导和当前启动身份的启动元数据'
+            elif boot['state'] != 0:
+                reason = '启动镜像尚未确认稳定'
+            elif boot['current'] != version or boot['pending'] not in (0, version):
+                reason = '启动元数据版本与目标不同'
+            elif boot.get('size') != len(flow.package['image']) or boot.get('crc') != binascii.crc32(flow.package['image']):
+                reason = '已确认镜像的长度/CRC与所选文件不同'
+            valid = reason is None
+            if reason:
+                message = '安装结果待核验：'+reason+'；只读检查，不重复烧录。'
+                if self.progress.get() != message: self.render(flow.phase, message)
         else:
             # 103-2旧诊断版本不绑定boot_id；不能拿网关旧缓存自动确认安装。
             valid = False
         if valid:
-            flow.show('complete', '已核验设备的新启动身份和目标构建号；F407另核对启动元数据。不是Flash全字节读回验收，未恢复运动。')
+            if target == 0:
+                identity = ('启动标识未变化，不据此判定本次重启；' if info['boot'] == baseline['boot'] else '已观察到启动标识变化；')
+                flow.show('complete', '已核验F407当前运行构建号、稳定启动元数据及所选镜像长度/CRC；'+identity+
+                          '已解除本地烧录等待，未恢复运动。不是Flash全字节读回验收。')
+            else:
+                flow.show('complete', '已核验设备的新启动身份和目标构建号；不是Flash全字节读回验收，未恢复运动。')
 
     def interrupt(self):
         """顶部STOP也撤销尚未提交的安装；已发0x43时只标结果未知，绝不假称回退。"""

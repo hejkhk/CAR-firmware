@@ -1651,10 +1651,15 @@ static void on_usb_message(const ProtocolMessage *m)
     }
     if (m->cmd == CMD_MOTOR)
     {
+        /* 旧CMD30的准入和有界CAN入队必须是同一原子区，STOP不能穿插后补发旧动作。
+         * handler只组帧/入队，不等待总线发送；恢复进入前PRIMASK，兼容已有屏蔽上下文。 */
+        uint32_t key = __get_PRIMASK();
+        __disable_irq();
         if (!VehicleApp_LegacyAllowed(m->payload, m->len))
-        { error[0] = CMD_MOTOR; error[1] = STATUS_BUSY;
+        { __set_PRIMASK(key); error[0] = CMD_MOTOR; error[1] = STATUS_BUSY;
           (void)queue_usb_frame(RSP_ERROR, m->seq, error, 2u); return; }
         handle_motor_usb(m);
+        __set_PRIMASK(key);
         return;
     }
 

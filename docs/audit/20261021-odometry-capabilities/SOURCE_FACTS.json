@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-21 Asia/Shanghai",
+  "user_report": "latest firmware still shows F407 unsupported on normal drive recording",
+  "screenshot": {
+    "path": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-96ca76dd-bfc0-48ce-b0e0-fa2dab56363c.png",
+    "sha256": "5f72ac0b7e6169734793d05ab7338c51d59b954824736ea327ef24ceee0260f7"
+  },
+  "source_declares_odometry": true,
+  "status_caps_source": "0x00000FFF",
+  "odometry_bit": "0x800",
+  "physical_IO": 0,
+  "flash_written": false,
+  "motor_commands": false,
+  "proof": "Production App.handle inventory receipt updates DeviceVersions but old version did not update shared App protocol state; real App dispatch fixtures reproduce. No current hardware version rejection inferred from previous1902 reading."
+}

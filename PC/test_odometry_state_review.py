@@ -10,7 +10,7 @@ class StateReviewTests(unittest.TestCase):
     def panel(self):
         session=NS(status={'caps':0x800},status_at=time.monotonic(),request=Mock())
         drive=NS(confirmed=NS(get=lambda:True),dirs=[NS(get=lambda:0) for _ in range(4)])
-        app=NS(f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,
+        app=NS(f407_protocol_received=True,f407_protocol_compatible=True,f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,
                vehicle=NS(session=session),drive_ui=drive,f407_check_sync_freshness=Mock(),
                f407_pc_sync_valid=True,serial_open_token=1,f407_boot_id=42,f407_minus_pc_us=0)
         m=OdomRecording();m.bind_connection(1)

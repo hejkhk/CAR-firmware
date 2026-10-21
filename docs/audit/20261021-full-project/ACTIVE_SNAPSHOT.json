@@ -1,0 +1,9 @@
+{
+  "source_mismatches": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": {
+      "expected": "64fc12b339e7048503be58c0f80b0331c1872ae886d654c37ce5bcf3fbfef29a",
+      "actual": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043"
+    }
+  },
+  "note": "Only pre-existing protected Keil project differs; canonical build passed strict full-source check. This is not an override of check_release.py."
+}
