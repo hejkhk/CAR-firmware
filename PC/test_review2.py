@@ -103,7 +103,12 @@ class InstallTests(unittest.TestCase):
     def test_delivered_package_has_new_identity(self):
         manifest=json.loads((args.root/'固件/BUILD_MANIFEST.json').read_text('utf8'))
         image=(args.root/'固件/OTA/F103_IMU_OTA.bin').read_bytes()
-        self.assertEqual(manifest['package_version'],2026102103)
-        self.assertEqual(struct.unpack_from('<I',image,len(image)-4)[0],2026102103)
+        # 新发布不能被历史日期写死；仍要求清单、编译宏和镜像尾部身份一致。
+        import re
+        header=(args.root/'F407Project/Core/Inc/firmware_version.h').read_text('utf8')
+        version=int(re.search(r'#define\s+CAR_FIRMWARE_BUILD_ID\s+(\d+)u',header).group(1))
+        self.assertGreaterEqual(version,2026102103)
+        self.assertEqual(manifest['package_version'],version)
+        self.assertEqual(struct.unpack_from('<I',image,len(image)-4)[0],version)
 
 if __name__ == '__main__': unittest.main(verbosity=2)

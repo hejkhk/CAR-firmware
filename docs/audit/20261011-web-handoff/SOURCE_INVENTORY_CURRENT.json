@@ -1,5 +1,5 @@
 {
-  "baseline_commit": "cb5be4a980cb226f7f4226c1d3e99764b999d44e",
+  "baseline_commit": "c359cb22f07325ced0684e1a7725963898d814c7",
   "source_sha256": {
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
@@ -40,7 +40,7 @@
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
     "PC/test_raw_traffic.py": "3f0f4c35f15eea80d7519e054c87018614ed228b586879a198b16d963217fb78",
-    "PC/test_review2.py": "8a4618656c73e3d06d710fee97581d4b9a7bc325615178f4b41113ef1498ad76",
+    "PC/test_review2.py": "db32d16ebc3404a6120762d83a1f1d9e498cc363679ccaac93a1aad2db897726",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_send_scheduling.py": "d3e19275b3a805627f78831808d59ce49c0339d5c37e6c9ac9bdf5c528c274f0",
     "PC/test_serial_latency.py": "3b4f9fe4feed5a77d5bac905eca1b1b141ea1860546cf863dcf0c41b6494cb77",
@@ -879,5 +879,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "Current50 PC Python files; validated device inventory updates shared odometry protocol state in NORMAL; firmware2103 unchanged; prior dated sections historical."
+  "note": "Current PC inventory; full-project audit candidate 2026102104. PC production unchanged this batch; test_review2 validates declared build identity instead of a fixed date. Historical entries retain prior versions."
 }

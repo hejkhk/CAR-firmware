@@ -1,0 +1,5 @@
+{
+  "same": true,
+  "different_fields": {},
+  "note": "Focused XML comparison: target/source list/scatter/defines/compiler, not all debug settings"
+}

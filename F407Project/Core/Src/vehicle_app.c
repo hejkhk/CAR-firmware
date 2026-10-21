@@ -28,6 +28,7 @@ static volatile uint32_t beats[HB_COUNT],fatal_reason,stop_latch,lease_ms,lease_
 static volatile uint8_t mode;
 static uint32_t previous_fault,control_epoch=1,last_token,reply_drops,telemetry_drops;
 static volatile uint8_t motion_inhibit;
+static volatile uint32_t stop_generation;
 static uint32_t stack_min[6];
 static uint32_t last_control_ms;
 static uint8_t geometry_valid,velocity_active,enable_requested;
@@ -79,8 +80,9 @@ uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n) {
 }
 /* 高优先级任务/中断只撤销授权并置停止标记，实际总线停止操作交给各业务任务执行。 */
 void VehicleApp_Stop(void) {
- /* No HAL work here: callable from a high-priority supervisor or USB ISR. */
- stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();
+ /* STOP代次不随停车完成清零，防止旧命令在stop_latch已处理后重新提交。 */
+ uint32_t key=__get_PRIMASK();__disable_irq();stop_generation++;
+ stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();__set_PRIMASK(key);
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
 void VehicleApp_Fatal(uint32_t reason) {
@@ -124,7 +126,7 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
  }
- if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit) return 0;
+ if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) return 0;
  refresh_lease();return 1;
 }
 /* 监督任务检查各任务心跳及 350 ms 租约；故障后撤销运动并停止喂狗，不掩盖任务卡死。 */
@@ -173,7 +175,15 @@ static void motor_step(uint32_t now) {
     }
    }
    /* 排队失败必须撤销租约，不能回ACK后默默丢弃使能/失能。 */
-   if(enable_requested&&!echo_dirty&&!ping_active) { if(Chassis_Enable(enable_requested==1)!=MOTOR_CAN_OK)VehicleApp_Stop();else enable_requested=0; }
+   if(enable_requested&&!echo_dirty&&!ping_active) {
+    MotorCAN_Result_t sent=MOTOR_CAN_OK;
+    /* 独立使能也必须在最后入队处检查撤权，不只保护速度批次。 */
+    taskENTER_CRITICAL();
+    if(enable_requested&&lease_active&&!stop_latch&&!fatal_reason&&!motion_inhibit) {
+     sent=Chassis_Enable(enable_requested==1);enable_requested=0;
+    }
+    taskEXIT_CRITICAL();if(sent!=MOTOR_CAN_OK)VehicleApp_Stop();
+   }
    if(velocity_active&&!echo_dirty&&!ping_active&&now-last_control_ms>=10) {
     MotorCAN_Result_t sent=MOTOR_CAN_OK;
     /* 短临界区把最后撤权检查与整批入队绑定；STOP不能夹在检查和入队之间。
@@ -234,6 +244,7 @@ void VehicleApp_Start(void) {
 uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) {
  uint8_t r[256],result=APP_INVALID;uint16_t rn=2;unsigned i;float q[6],lo[6],hi[6],l,rr;
  ArmLink_Status arm;VehicleStorage_Status store;uint32_t token;
+ const uint32_t admitted_stop=stop_generation;
  if(cmd!=0x40) return 0;
  r[1]=n?p[0]:0;
  if(!n) goto reply;
@@ -277,12 +288,22 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0) break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid||stop_latch) { result=APP_LOCKED;break; }
   if(!VW_Differential(VW_F32(p+9),VW_F32(p+13),wheel_radius,track_width,gear_ratio,max_rpm,&l,&rr)) break;
-  taskENTER_CRITICAL();target_left=l;target_right=rr;wheel_control=0;velocity_active=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
+  /* 参数换算期间可能被USB断线/监督STOP抢占；最后门禁与提交必须原子完成。 */
+  taskENTER_CRITICAL();
+  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
+   taskEXIT_CRITICAL();result=APP_LOCKED;break;
+  }
+  target_left=l;target_right=rr;wheel_control=0;velocity_active=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
   F103Link_SetVehicleMotion(VW_F32(p+9),VW_F32(p+13),150);result=APP_OK;break;
  case 0x12:
   if(n!=6||VW_U32(p+1)!=control_epoch||p[5]>1) break;
   if(!VehicleStorage_BootConfirmed()||mode==APP_MAINTENANCE||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
-  enable_requested=p[5]?1:2;refresh_lease();result=APP_OK;break;
+  /* 使能同样不能越过刚发生的撤权；不要只保护四轮速度0x13而漏掉独立0x12。 */
+  taskENTER_CRITICAL();
+  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) {
+   taskEXIT_CRITICAL();result=APP_LOCKED;break;
+  }
+  enable_requested=p[5]?1:2;refresh_lease();taskEXIT_CRITICAL();result=APP_OK;break;
  case 0x13: /* 一次USB事务、四个目标同批入CAN；不按四次串行ACK调度。 */
   if(n!=25||VW_U32(p+1)!=control_epoch)break;
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0)break;
@@ -294,7 +315,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
     if(MotorCAN_YieldQueries()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
    taskENTER_CRITICAL();
    /* USB复位/监督STOP可能发生在上面CAN检查期间；提交前必须再看撤权标记。 */
-   if(stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
+   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
     taskEXIT_CRITICAL();result=APP_LOCKED;break;
    }
    if(!velocity_active||!wheel_control)drive_start_pending=1;
@@ -312,11 +333,14 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x16:
   if(n!=5||VW_U32(p+1)!=control_epoch)break;if(lease_active||velocity_active||mode==APP_MAINTENANCE||fatal_reason){result=APP_LOCKED;break;}
   clear_requested=1;result=APP_OK;break;
- case 0x20:
+ case 0x20: {
+  uint16_t period;
   if(n!=4||p[1]>7) break;
-  telemetry_period=VW_U16(p+2);
-  if(telemetry_period!=0&&(telemetry_period<(mode==APP_DEBUG?10:20)||telemetry_period>1000)) { telemetry_period=0;break; }
-  telemetry_mask=p[1];if(mode!=APP_DEBUG) telemetry_mask&=1;next_telemetry=0;result=APP_OK;break;
+  /* 拒绝非法周期不应顺带关闭正在运行的遥测；所有字段通过后才一起提交。 */
+  period=VW_U16(p+2);
+  if(period!=0&&(period<(mode==APP_DEBUG?10:20)||period>1000)) break;
+  telemetry_period=period;telemetry_mask=p[1];if(mode!=APP_DEBUG) telemetry_mask&=1;next_telemetry=0;result=APP_OK;break;
+ }
  case 0x21:
   if(n!=49||mode!=APP_DEBUG||lease_active) { result=APP_LOCKED;break; }
   for(i=0;i<6;i++) { lo[i]=VW_F32(p+1+i*4);hi[i]=VW_F32(p+25+i*4); }
