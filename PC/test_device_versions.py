@@ -305,7 +305,9 @@ class GatewayInstallCompatibilityTests(unittest.TestCase):
         from test_vehicle import ota_image
         self.c.flow.phase='submitted';self.c.flow.package=dict(target=0,version=20261009,image=ota_image(0,20261009))
         self.c.flow.install_baseline=dict(boot=12,imu_boot=13,imu_build=20261008);self.c.flow.wait_started=100.
-        self.c.boot_status=dict(at=101.,state=0,current=20261009,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
+        self.a.vehicle.session.status=dict(build=20261009,fatal=0,lease=0)
+        self.a.vehicle.session.status_at=self.a.vehicle.session.clock()
+        self.c.boot_status=dict(at=101.,queried_at=100.5,connection=self.a.vehicle.session.connection_generation,flow_generation=self.c.flow.generation,identity_boot=14,state=0,current=20261009,pending=0,size=len(self.c.flow.package['image']),crc=binascii.crc32(self.c.flow.package['image']))
 
     def tearDown(self):
         self.a.ser=None;self.v.clock=self.old_clock;self.v.reset(False)

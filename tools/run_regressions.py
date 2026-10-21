@@ -9,6 +9,7 @@ args=p.parse_args();root=args.root.resolve();out=args.out.resolve();out.mkdir(pa
 tests=[
  ('pc',['-m','unittest','discover','-s','PC','-p','test_*.py']),
  ('pc_layout',['tools/test_pc_layout.py']),
+ ('firmware_recovery',['tools/run_firmware_reconnect_tests.py','--root',str(root),'--out',str(out/'firmware_recovery')]),
  ('arm_config',['103arm/check_cubemx_ota.py']),
  ('imu_config',['103wit/check_cubemx_ota.py']),
  ('pps_config',['F407Project/Tests/check_pps_config.py']),

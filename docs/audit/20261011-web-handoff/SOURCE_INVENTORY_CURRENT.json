@@ -4,7 +4,7 @@
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
     "PC/drive_ui.py": "f69ae513f74782ae3cd80e81c5bbd3e136fb084cfd233097f43477c01bed86dd",
-    "PC/firmware_update.py": "76760cfd268328a7235a3010381ae949d8befba547590639745b1270f86a5bd8",
+    "PC/firmware_update.py": "8e960be230a3ed57ca09b67cba7da006e4ab2d2a7819540f742afa8d5536afeb",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "faf08d0bf3d7c79b89658897810125277c4df1e26cdc5ee9c09a62d529853a6b",
     "PC/odometry_live.py": "93400a8e8d28150e162489362577a85ac6cfbfd8427f80918726c8c30c54f9f7",
@@ -16,11 +16,12 @@
     "PC/smoke_arm_gui.py": "207128640b3f4f938f9e4ca12efc1f8d6059c087a0379ac8732d3e2af88bfaba",
     "PC/test_arm_info.py": "f5ee2bba5bffa3be4e259d2ac516e282c97e34693d9e4e9c8ffacd35030e44d1",
     "PC/test_can_source.py": "cd572dcb1b1be9429fca08cebdd4ba4479d2d20d7e380264a7b9e62365745eb8",
-    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+    "PC/test_device_versions.py": "bc5b0cff32953c3ec661148ab784ac45511be60c78ccc5e21f0893c49fe17975",
     "PC/test_dispatch_age.py": "01ebbb16451defd0b43050be34409969afe0276fd2a07cb6bcb18662a43a306d",
     "PC/test_drive_direct.py": "40ca6f29fa6592752845560b6c6065eb7d3e9f00b1f9f134aba8c7ac9ae6d5ad",
     "PC/test_drive_ui.py": "7e1ba30ae6db8695086e34b3c66a4854c533b90e803c71879bb28b4eff054437",
-    "PC/test_firmware_update.py": "d08e725101641cba70df3f729b37997a8d8b9d9ba505aca75d43cd2fb4cc6550",
+    "PC/test_firmware_reconnect.py": "dd0a842b1e77805b402fc8e0b4cd04769e2abcb2d786dd5ee2021def7ccaf4c6",
+    "PC/test_firmware_update.py": "6fcf4fc2cd93ff1be02f04c538e7c8ccc1bdc6af39d2ddfe1d9add2ad4cd0015",
     "PC/test_legacy_expiry.py": "55bb8598154a3eae0845bd20fbc3f2bb5bb6208040c2e8809dc28713b727016d",
     "PC/test_mode_refresh.py": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031",
     "PC/test_odometry_live.py": "f32edf91b6caa112c27dcbf31e2c7e8fac9dc4928890f4f3cbc0c95275358c86",
@@ -877,5 +878,5 @@
     "node_modules",
     "venv"
   ],
-  "note": "PR23 2103 candidate; 48 PC Python sources; actual motorCAN/EKF/echo helper simulations, no physical IO; latest device failure unconfirmed"
+  "note": "Current49 PC Python files; firmware reconnect identity-bound confirmed-image reconciliation after PR23 merge; MCU version2026102103 unchanged. Dated prior baselines retained."
 }

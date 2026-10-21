@@ -1,0 +1,101 @@
+{
+  "base_commit": "4c0cbda1a9f86aa3e7b15dbc25637ee887d3efaa",
+  "branch": "codex/firmware-reconnect-20261021",
+  "version": 2026102103,
+  "changed_fields": "PC FirmwareController.read_boot_state connection/flow/identity/queried_at binding; verify_install current confirmed-image size/CRC+compatible/fresh zero-lease status instead of mandatory changed boot ID; concrete wait reason",
+  "files": [
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "951ceb4434868b4a09cc47d0299d6bed3698ba4be5dd3d3996589c5c9aa6d965",
+      "after_sha256": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db"
+    },
+    {
+      "path": "PC/firmware_update.py",
+      "before_sha256": "76760cfd268328a7235a3010381ae949d8befba547590639745b1270f86a5bd8",
+      "after_sha256": "8e960be230a3ed57ca09b67cba7da006e4ab2d2a7819540f742afa8d5536afeb"
+    },
+    {
+      "path": "PC/test_device_versions.py",
+      "before_sha256": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+      "after_sha256": "bc5b0cff32953c3ec661148ab784ac45511be60c78ccc5e21f0893c49fe17975"
+    },
+    {
+      "path": "PC/test_firmware_reconnect.py",
+      "before_sha256": null,
+      "after_sha256": "dd0a842b1e77805b402fc8e0b4cd04769e2abcb2d786dd5ee2021def7ccaf4c6"
+    },
+    {
+      "path": "PC/test_firmware_update.py",
+      "before_sha256": "d08e725101641cba70df3f729b37997a8d8b9d9ba505aca75d43cd2fb4cc6550",
+      "after_sha256": "6fcf4fc2cd93ff1be02f04c538e7c8ccc1bdc6af39d2ddfe1d9add2ad4cd0015"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "6108cc1c921130673043abded47a1945f0fd4d8f09045d31c1bfa7c4975f861c",
+      "after_sha256": "83806430476a3177052432676dc241a269fa6bb26280e4f0c20ec2860b3ff6df"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "f52d7f3291270664b47cd7e356944ef55927102621a3192c502b9392fc169b21",
+      "after_sha256": "4685512aafedf0e67e5ee7d2d34342440616faefe07099153abcd923b579ad24"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "03df43a405af414db4a9fd1843c8c4da017279344e35226832c23bda0c77964d",
+      "after_sha256": "db9c4b25c5e3485d05514cc402b235fea7eaaba256b6cd0aa74fcc4c4e21ff03"
+    },
+    {
+      "path": "tools/run_firmware_reconnect_tests.py",
+      "before_sha256": null,
+      "after_sha256": "186859a96fce502eb40238834205f9fb2ef3ca6bcdfc7d184dec4b69a5fbff78"
+    },
+    {
+      "path": "tools/run_regressions.py",
+      "before_sha256": "a9bceb1b728325b30e5abbf42f22a62efff72e151b1bd6c84df288008bdfaa79",
+      "after_sha256": "9ea2b359bbd6316fbd25a92608ad88ddafdf04f7e7ffb4143ef2706ed0b702da"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "0d7dc99472d509ac2aaaf4a69db7b83e285646247bb408de0bc1d01202277f24",
+      "after_sha256": "7ec2fa68c3198cc90aebe56b334ce54c8f0c4448a079f1d841530251060698ca"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "9deae6550437a46e2c84f440e4ef9e9d3fca91dc106763640c4ca44d7afad470",
+      "after_sha256": "45d3b5c0c237875613c521b7f1cf337dc437b106caa9a19a91494f31340d8a56"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "951ceb4434868b4a09cc47d0299d6bed3698ba4be5dd3d3996589c5c9aa6d965",
+      "after_sha256": "561203146cbf6f98d6344bd434cd89317709204747926436effd3aa171a940db"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "9b93280ebccb86b70ad1ea201a5ca96d91d6677921ffd60b629b6de353feb26c",
+      "after_sha256": "552161d3af5994bdc40af124e996fa11ceb73ff25d6ba272a4d716c63e164239"
+    }
+  ],
+  "original_hashes": {
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "951ceb4434868b4a09cc47d0299d6bed3698ba4be5dd3d3996589c5c9aa6d965",
+    "PC/firmware_update.py": "76760cfd268328a7235a3010381ae949d8befba547590639745b1270f86a5bd8",
+    "PC/test_device_versions.py": "2f1a497ecb6a48cdb06c29080d62556bf591d54ef94014abd05b91c21f8c24d6",
+    "PC/test_firmware_update.py": "d08e725101641cba70df3f729b37997a8d8b9d9ba505aca75d43cd2fb4cc6550",
+    "README.md": "6108cc1c921130673043abded47a1945f0fd4d8f09045d31c1bfa7c4975f861c",
+    "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "f52d7f3291270664b47cd7e356944ef55927102621a3192c502b9392fc169b21",
+    "docs/网页上位机制作交接.md": "03df43a405af414db4a9fd1843c8c4da017279344e35226832c23bda0c77964d",
+    "tools/run_regressions.py": "a9bceb1b728325b30e5abbf42f22a62efff72e151b1bd6c84df288008bdfaa79",
+    "交接文档.md": "0d7dc99472d509ac2aaaf4a69db7b83e285646247bb408de0bc1d01202277f24",
+    "修改.md": "9deae6550437a46e2c84f440e4ef9e9d3fca91dc106763640c4ca44d7afad470",
+    "固件/BUILD_MANIFEST.json": "951ceb4434868b4a09cc47d0299d6bed3698ba4be5dd3d3996589c5c9aa6d965",
+    "固件/SHA256.json": "9b93280ebccb86b70ad1ea201a5ca96d91d6677921ffd60b629b6de353feb26c"
+  },
+  "added": [
+    "PC/test_firmware_reconnect.py",
+    "tools/run_firmware_reconnect_tests.py"
+  ],
+  "preserved_user_hashes": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  }
+}

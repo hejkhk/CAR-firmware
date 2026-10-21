@@ -1,0 +1,195 @@
+{
+  "source_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "all_other_source_hashes_match": true,
+  "preserved_user_hashes": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  },
+  "PC_sources": 49,
+  "package_version": 2026102103,
+  "images": [
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "delivery": "固件/STLink/F103_ARM_BOOT.hex",
+      "before": "ee045c52d3aac29f571818c095222d2fb0636e8319a39dbed7271753980380d0",
+      "after": "ee045c52d3aac29f571818c095222d2fb0636e8319a39dbed7271753980380d0",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before": "99f07e315e82246e36a0ac87666fbdd87cb73f28ca8c504a76bbf49c42b5bb35",
+      "after": "99f07e315e82246e36a0ac87666fbdd87cb73f28ca8c504a76bbf49c42b5bb35",
+      "size": 69282
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "delivery": "固件/OTA/F103_ARM_OTA.bin",
+      "before": "c20f9fd6d9fb6cda6bf35952039abc33e01cf84e280a39e441e416de48eea111",
+      "after": "c20f9fd6d9fb6cda6bf35952039abc33e01cf84e280a39e441e416de48eea111",
+      "size": 19348
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "delivery": "固件/STLink/F103_IMU_BOOT.hex",
+      "before": "fcb46212796521c84a6355fc1ba2b9e0b86372560638cd8a8354d24ae1ee0876",
+      "after": "fcb46212796521c84a6355fc1ba2b9e0b86372560638cd8a8354d24ae1ee0876",
+      "size": 14856
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before": "aef91332acbdc3bb57062c1053c2763022cfd7365886cb087b9ae4a47d538270",
+      "after": "aef91332acbdc3bb57062c1053c2763022cfd7365886cb087b9ae4a47d538270",
+      "size": 157302
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "delivery": "固件/OTA/F103_IMU_OTA.bin",
+      "before": "9125adb59fca24f74ccf4837d5139eae3d7fee7606edda95052801d1999a31e7",
+      "after": "9125adb59fca24f74ccf4837d5139eae3d7fee7606edda95052801d1999a31e7",
+      "size": 50644
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "delivery": "固件/STLink/F407_BOOT.hex",
+      "before": "a8d85c2fc873aa2c15b6925d984cab0b35e743aaf4d8cc416a00b752be6a96f4",
+      "after": "a8d85c2fc873aa2c15b6925d984cab0b35e743aaf4d8cc416a00b752be6a96f4",
+      "size": 9660
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "delivery": "固件/STLink/F407_FIRST_INSTALL.hex",
+      "before": "5bbfb5a273c86d2b1feb686a9ad1923030b6c0649b74e8e643f84a001a1257b5",
+      "after": "5bbfb5a273c86d2b1feb686a9ad1923030b6c0649b74e8e643f84a001a1257b5",
+      "size": 317621
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "delivery": "固件/OTA/F407_OTA.bin",
+      "before": "54767aa8b1895825d9ebaf943f7d1dab56802f34e4b41e6cf1c9311325cbf97a",
+      "after": "54767aa8b1895825d9ebaf943f7d1dab56802f34e4b41e6cf1c9311325cbf97a",
+      "size": 76716
+    }
+  ],
+  "device_facts": {
+    "ports": [
+      {
+        "device": "COM8",
+        "description": "USB 串行设备 (COM8)"
+      }
+    ],
+    "port_opened": true,
+    "status": {
+      "cmd": 192,
+      "seq": 208,
+      "payload_hex": "00 01 01 00 57 dd c3 78 01 b9 3a 11 00 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 20 32 00 00 00 00 00 00 e7 01 00 00 77 03 00 00 4f 06 00 00 e2 03 00 00 1c 05 00 00 eb 01 00 00 00 00 00 00 00 00 01 00 00 00 00 00 ff 0f 00 00",
+      "decoded": {
+        "build": 2026102103,
+        "time_us": 289061121,
+        "epoch": 2,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 12832,
+        "free_heap": 0,
+        "mode": 0,
+        "stack_words": [
+          487,
+          887,
+          1615,
+          994,
+          1308,
+          491
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 4095
+      }
+    },
+    "identity": {
+      "cmd": 161,
+      "seq": 209,
+      "payload_hex": "00 01 01 04 00 0a 05 02 ff 0f 00 00 57 dd c3 78 01 00 00 00 5c 78 e3 04 f1 1d 01 00 00 00 00 00 01 03 01 01 08 02 01 01 ff 06 00 00 e8 00 00 01 03 00 00 0e 8e dc c3 78 03 00 80 08 02 01 e8 00",
+      "decoded": {
+        "build": 2026102103,
+        "boot": 352257532397355009,
+        "imu_boot": 73201,
+        "imu_build": 2026101902
+      }
+    },
+    "boot": {
+      "cmd": 192,
+      "seq": 210,
+      "payload_hex": "00 45 00 00 00 00 57 dd c3 78 57 dd c3 78 00 00 00 00 f3 dc c3 78 ac 2b 01 00 92 58 33 35",
+      "decoded": {
+        "state": 0,
+        "current": 2026102103,
+        "pending": 2026102103,
+        "attempts": 0,
+        "backup": 2026102003,
+        "size": 76716,
+        "crc": 892557458
+      }
+    },
+    "ota_diagnostic": {
+      "cmd": 192,
+      "seq": 211,
+      "payload_hex": "00 46 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+      "decoded": {
+        "node": 0,
+        "stage": 0,
+        "error": 0,
+        "command": 0,
+        "remote_status": 0,
+        "expected_seq": 0,
+        "received_seq": 0,
+        "received_cmd": 0,
+        "received_sub": 0,
+        "received_len": 0,
+        "flags": 0,
+        "rx_bytes": 0,
+        "elapsed_ms": 0,
+        "detail": 0,
+        "last_hal_error": 0
+      }
+    },
+    "staging": {
+      "cmd": 192,
+      "seq": 212,
+      "payload_hex": "00 30 01 00 00 01 00 00 00 00 00 00 08 00 00 00 00 00 00 00 00 00 00 00 00 00 ac 2b 01 00",
+      "decoded": {
+        "ready": 1,
+        "busy": 0,
+        "verified": 0,
+        "backend": 1,
+        "backend_name": "F407 内部 Flash",
+        "jedec": 0,
+        "capacity": 524288,
+        "errors": 0,
+        "generation": 0,
+        "staged": 0,
+        "image_size": 76716
+      }
+    },
+    "selected_bundle": {
+      "size": 76716,
+      "crc": 892557458,
+      "version": 2026102103
+    },
+    "flash_written": false,
+    "motion_commands": false,
+    "readonly": true
+  },
+  "firmware_installed": false
+}
