@@ -1,38 +1,38 @@
 {
   "F103_ARM_BOOT.hex": {
     "size": 14856,
-    "sha256": "4e8acc10cdf430257dcf7d4a117009dd4c67a313f641583983f3aca2a0225e1c"
+    "sha256": "cfd60b13a8c1bf5afa7c5c8dac82f27902ce6bc920da952676e2d8a4f7d3f151"
   },
   "F103_ARM_FIRST_INSTALL.hex": {
     "size": 69282,
-    "sha256": "68bec407c56d0d4e5bdc870f9a1102295df4b60c03db2e9e55a1105a9cb9ab3b"
+    "sha256": "88c69ccdffd888c8c8ec165b1fa33ac2cdc7e1f01a8e8b5206071771765b2c54"
   },
   "F103_ARM_OTA.bin": {
     "size": 19348,
-    "sha256": "39a8615727f31bc3393c550518184c8e33597a9bf1b1aa8b9cebb53675d9d094"
+    "sha256": "79ff9d59b6c51e38f94a690a0ca70533806dc34ea059b1265a017a535390777c"
   },
   "F103_IMU_BOOT.hex": {
     "size": 14856,
-    "sha256": "2fc5feb1d0b7e3f65471d9687d1edafd32ffd447b4a5915b2793c95274b2296c"
+    "sha256": "80896e477959f54ae5307b667295bcc62cbc1c7109bde57514ac78ee468d5ec6"
   },
   "F103_IMU_FIRST_INSTALL.hex": {
     "size": 157302,
-    "sha256": "e4a537fa91c535a60490ed1b43a3f1953929bc12ad692f5cac1f6ec41a7bb81e"
+    "sha256": "aba2eb4c60d0132d4654b133debaeaf37fd9aa6b3dd6ab2e0b1e0f302ae34813"
   },
   "F103_IMU_OTA.bin": {
     "size": 50644,
-    "sha256": "761b28d75f0dcd0ff4f5d4e897de0baa1e019ccf3455bf6c7006a35fdb32e963"
+    "sha256": "9dc6017ec3d2ed30ff5eb9202dd83ebd379b1b1007671cb97d89c391b1127e56"
   },
   "F407_BOOT.hex": {
     "size": 9660,
-    "sha256": "478cf1eca56b938fff5fa7c74d89ee316c33e6d25d131e3475d6408376f9c9a2"
+    "sha256": "7eec25f07dc74acad3278cf981b6c8c6143f146cec1fa7b356dab36b5d535584"
   },
   "F407_FIRST_INSTALL.hex": {
-    "size": 317335,
-    "sha256": "895d4d218501c6a31bf8624315bc8ece34a79347bab7ad1fd195e3ff3a70858e"
+    "size": 317359,
+    "sha256": "cc5b06500121c382681cb47e8b5b3da54b0046af4931fda25768804d43e193f8"
   },
   "F407_OTA.bin": {
-    "size": 76612,
-    "sha256": "e687a522f2eea1959d0a68c5fb33268b448ab33af5ab9ccb9ad7baea5cd0267a"
+    "size": 76624,
+    "sha256": "03072746998d22b3d51ae52ba12f145147563e50e28d1351449350347db9ac91"
   }
 }

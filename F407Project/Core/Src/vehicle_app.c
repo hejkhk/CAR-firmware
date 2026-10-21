@@ -116,7 +116,8 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
  if((p[0]==4&&n>=7)||(p[0]==6&&n>=11)) {
   fn=p[(p[0]==4)?4:8];
   /* Original driver's read commands remain usable in NORMAL. */
-  if(fn==0x29u||fn==0x2Au||fn<0x10u)Odometry_Invalidate();
+  /* 只读累计位置不与RPM回复竞争；仅RPM查询/可能复位状态的操作断段。 */
+  if(fn==0x29u||fn<0x10u)Odometry_Invalidate();
   if(fn>=0x20&&fn<=0x3F) return 1;
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
@@ -420,10 +421,11 @@ void VehicleApp_GatewayTick(void) {
   }
  }
  else {unsigned budget=8;while(budget--&&xQueueReceive(can_samples,&c,0)==pdPASS){telemetry_drops++;can_gap=1;}}
+ /* 里程topic8独立10Hz；停止通用遥测不停止记录数据，仍给ACK保留队列槽。 */
+ {static uint64_t next_odometry;if(now>=next_odometry&&F103Link_UsbFree()>=4u){uint16_t z;next_odometry=now+100000u;z=Odometry_Telemetry(p);if(z&&!F103Link_QueueUsb(0xE0,0,p,z))telemetry_drops++;}}
  if(!telemetry_period||now<next_telemetry) return;
  next_telemetry=now+(uint64_t)telemetry_period*1000;
  if(F103Link_UsbFree()<4) { telemetry_drops++;return; }
- {static uint64_t next_odometry;if(now>=next_odometry&&F103Link_UsbFree()>=4u){uint16_t z;next_odometry=now+100000u;z=Odometry_Telemetry(p);if(z&&!F103Link_QueueUsb(0xE0,0,p,z))telemetry_drops++;}}
  if((telemetry_mask&1)&&mode==APP_NORMAL) {
   uint16_t size=F103Link_CompactPose(p);if(!F103Link_QueueUsb(0xE0,0,p,size))telemetry_drops++;
  }

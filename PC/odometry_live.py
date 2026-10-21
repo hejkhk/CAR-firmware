@@ -52,6 +52,9 @@ def start(panel):
         panel.model.status='当前F407不支持在线里程计，请更新配套F407固件'; return
     if not getattr(app,'f103_capabilities',0)&CAP_ODOMETRY:
         panel.model.status='103-1缺少精简角速度，请更新配套103-1固件'; return
+    # 能力位可能跨节点重启缓存，必须以当前身份/协议兼容状态为准。
+    if not getattr(app,'f103_protocol_compatible',False):
+        panel.model.status='103-1当前离线或协议未确认，恢复兼容后再开始记录'; return
     drive=app.drive_ui
     if not drive.confirmed.get():
         panel.model.status='请先按原轮向设置确认四轮向前方向'; return
@@ -69,7 +72,9 @@ def start(panel):
         if not drive.confirmed.get() or tuple(v.get() for v in drive.dirs)!=directions:
             panel.invalidate_configuration();return
         panel.start_pending=False
-        if error:panel.model.status='里程计准备失败：'+str(error)
+        if not getattr(app,'f103_protocol_compatible',False):
+            panel.model.status='103-1当前离线或协议未确认，本次记录准备已撤销'
+        elif error:panel.model.status='里程计准备失败：'+str(error)
         else:panel.model.start()
         panel.refresh()
     try:app.vehicle.session.request(payload,prepared)
@@ -90,7 +95,16 @@ def receive(app,stamp,payload):
         return False
     if not s.valid:
         reason=REASONS[payload[3]]
-        if panel.model.recording:
+        # 暂停统计并未暂停固件采集；故障epoch必须锁存，旧ACK也不得再启动。
+        if not s.continuous:
+            # 同一故障epoch只锁存一次，显式清零后旧快照不得撤销新的rearm。
+            identity=(s.boot,s.epoch)
+            if getattr(panel,'last_fault_identity',None)!=identity:
+                panel.last_fault_identity=identity
+                panel.start_generation+=1;panel.start_pending=False
+                panel.model.stop(reason+'；数据断段，请清零后重新开始')
+                panel.model.clear_required=True
+        elif panel.model.recording:
             if panel.model.have_data:panel.model.stop(reason+'；数据断段，请清零后重新开始');panel.model.clear_required=True
             else:panel.model.status=reason
         panel.refresh();return False
