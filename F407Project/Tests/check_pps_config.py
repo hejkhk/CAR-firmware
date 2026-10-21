@@ -28,6 +28,7 @@ for folder,port,base,size in [("F407Project","pps_output.c",0x08020000,0x20000),
     xml=ET.fromstring(read(folder+"/MDK-ARM/"+folder+".uvprojx"))
     names={x.text for x in xml.findall(".//FileName")}
     check({port,"pps_core.c"}<=names,folder+" Keil PPS sources")
+    if folder=="F407Project":check({"odometry_ekf.c","odometry_live.c","odometry_port.c"}<=names,"F407 live odometry sources")
     for tag in ("IROM","OCR_RVCT4"):
         el=xml.find(".//"+tag)
         region=(int(el.findtext("StartAddress"),16),int(el.findtext("Size"),16)) if el is not None else None

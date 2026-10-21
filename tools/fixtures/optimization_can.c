@@ -4,9 +4,18 @@ static CAN_TypeDef instance;
 static CAN_HandleTypeDef handle;
 volatile unsigned submitted,tests_run;
 static unsigned immediate,fail_submit,masked,published,no_mailbox;
+static unsigned echo_debug=1,echo_model,read_replies,motion_commands;static uint8_t driver_echo[5];
+uint8_t VehicleApp_Mode(void){return echo_debug?APP_DEBUG:APP_NORMAL;}
+uint8_t VehicleApp_OdometryEchoReady(void){return 1;}
 static uint64_t test_us=100000;static uint32_t clock_step=2000;
 #define CHECK(x) do { tests_run++; if(!(x)) return __LINE__; } while(0)
-HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,const CAN_TxHeaderTypeDef *header,const uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=CAN_TX_MAILBOX0;submitted++;masked=__get_PRIMASK();published=g_tx_frame_in_flight;if(fail_submit)return HAL_ERROR;if(immediate)HAL_CAN_TxMailbox0CompleteCallback(h);return HAL_OK;}
+HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *h,const CAN_TxHeaderTypeDef *header,const uint8_t data[],uint32_t *mailbox){(void)header;(void)data;*mailbox=CAN_TX_MAILBOX0;submitted++;masked=__get_PRIMASK();published=g_tx_frame_in_flight;if(fail_submit)return HAL_ERROR;
+ if(echo_model&&data[0]==0xc5&&data[1]>=1&&data[1]<=4){
+  if(header->DLC==6&&data[2]==0x6f)driver_echo[data[1]]=(uint8_t)(data[3]==0);
+  if(header->DLC==5&&data[2]==0x29&&driver_echo[data[1]])read_replies++;
+  if(data[2]==0xf1||data[2]==0xfa)motion_commands++;
+ }
+ if(immediate)HAL_CAN_TxMailbox0CompleteCallback(h);return HAL_OK;}
 uint32_t HAL_CAN_GetTxMailboxesFreeLevel(const CAN_HandleTypeDef *h){(void)h;return no_mailbox?0:3;}
 
 int main(void){
@@ -99,6 +108,68 @@ int main(void){
   g_app_rx_tail=0;g_app_rx_head=2;g_app_rx_queue[0].received_ms=(uint32_t)(100u-251u);
   g_app_rx_queue[1].received_ms=100;g_app_rx_queue[1].data[0]=0xc5;
   {MotorCAN_RxFrame_t f;CHECK(MotorCAN_PopRxFrame(&f));CHECK(f.received_ms==100&&g_app_rx_tail==2);CHECK(!MotorCAN_PopRxFrame(&f));}
+ }
+ /* 里程查询带独立标签；取消它不误删STOP/配置，更不改既有2ms调度。 */
+ {g_tx_count=g_tx_head=g_tx_tail=0;g_tx_frame_in_flight=g_command_gap_valid=0;
+  CHECK(MotorCAN_QueueOdometry(0,1)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(1,0)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(5,1)==MOTOR_CAN_INVALID_ARGUMENT);
+  CHECK(MotorCAN_QueueOdometry(1,123)==MOTOR_CAN_OK);
+  CHECK(g_tx_queue[0].odometry_serial==123&&g_tx_queue[0].length==5&&g_tx_queue[0].data[2]==0x29);
+  CHECK(!MotorCAN_QueueRawCommand(a,5));CHECK(g_tx_queue[1].odometry_serial==0);
+  MotorCAN_CancelOdometry();CHECK(g_tx_count==1&&g_tx_queue[g_tx_tail].data[2]==0xFC);
+  MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  CHECK(!MotorCAN_QueueOdometry(4,456));MotorCAN_TryTransmit();CHECK(g_tx_count==0&&g_tx_frame_in_flight);
+  MotorCAN_CancelOdometry();CHECK(g_tx_frame_in_flight);HAL_CAN_TxMailbox0CompleteCallback(&handle);
+ }
+ /* 按手册模拟不回响电机：旧版裸读在NORMAL收不到转速，新版三帧读后恢复。 */
+ {unsigned i,before;uint8_t id=1;
+  g_tx_count=g_tx_head=g_tx_tail=0;g_tx_frame_in_flight=g_command_gap_valid=0;
+  echo_debug=0;echo_model=1;memset(driver_echo,0,sizeof(driver_echo));read_replies=motion_commands=0;immediate=0;clock_step=0;test_us+=100000;
+  CHECK(!MotorCAN_QueueOdometry(1,800));
+  for(i=0;i<3;i++){MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;}
+  CHECK(read_replies==1);CHECK(driver_echo[1]==0&&motion_commands==0&&g_tx_count==0);
+#ifdef MOTOR_ODOMETRY_ECHO_TRANSACTION
+  CHECK(g_odometry_echo_restore==0);
+  /* DEBUG不关原有回响、不额外插配置。 */
+  echo_debug=1;driver_echo[1]=1;before=read_replies;
+  CHECK(!MotorCAN_QueueOdometry(1,801));CHECK(g_tx_count==1);
+  MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  CHECK(read_replies==before+1&&driver_echo[1]&&g_odometry_echo_restore==0);
+  echo_debug=0;
+  /* 三槽原子预留，空间不足不遗留孤立的开回响。 */
+  g_tx_count=30;g_tx_head=30;g_tx_tail=0;
+  CHECK(MotorCAN_QueueOdometry(1,802)==MOTOR_CAN_QUEUE_FULL&&g_tx_count==30);
+  g_tx_count=g_tx_head=g_tx_tail=0;
+  CHECK(!MotorCAN_QueueOdometry(1,803));MotorCAN_CancelOdometry();
+  CHECK(g_tx_count==2&&g_tx_queue[0].data[2]==0x6f&&g_tx_queue[1].data[3]==1);
+  before=read_replies;
+  for(i=0;i<2;i++){MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;}
+  CHECK(read_replies==before&&driver_echo[1]==0&&g_odometry_echo_restore==0);
+  /* 已经发出开启，STOP清旧查询后仍在停车之后保留关闭收尾。 */
+  CHECK(!MotorCAN_QueueOdometry(1,804));MotorCAN_TryTransmit();CHECK(g_odometry_echo_restore==1&&driver_echo[1]);
+  CHECK(!MotorCAN_StopNow(&id,1,true));CHECK(g_tx_count==2&&g_tx_queue[0].data[2]==0xfc&&g_tx_queue[1].data[2]==0x6f&&g_tx_queue[1].data[3]==1);
+  HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  for(i=0;i<2;i++){MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;}
+  CHECK(!driver_echo[1]&&!g_odometry_echo_restore&&read_replies==before);
+  /* 关闭帧中止时不能冒称恢复；空闲补收尾，不重发运动/读取。 */
+  CHECK(!MotorCAN_QueueOdometry(1,805));
+  for(i=0;i<2;i++){MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;}
+  MotorCAN_TryTransmit();driver_echo[1]=1;HAL_CAN_TxMailbox0AbortCallback(&handle);
+  CHECK(g_odometry_echo_restore==1&&g_tx_count==0);before=read_replies;
+  MotorCAN_Process();CHECK(g_tx_frame_in_flight&&g_tx_count==0);
+  HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  CHECK(!driver_echo[1]&&!g_odometry_echo_restore&&read_replies==before);
+  /* 显式DEBUG回响策略可接管收尾，避免旧NORMAL收尾反盖新模式。 */
+  g_odometry_echo_restore=1;echo_debug=1;CHECK(!MotorCAN_SetCommandEcho(&id,1,true));
+  MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;
+  CHECK(driver_echo[1]&&!g_odometry_echo_restore);before=submitted;MotorCAN_Process();CHECK(submitted==before);
+  /* HAL拒绝开启不改变已确认/待恢复状态，仍保留完整三帧供取消。 */
+  echo_debug=0;CHECK(!MotorCAN_QueueOdometry(1,806));fail_submit=1;MotorCAN_TryTransmit();
+  CHECK(!g_odometry_echo_restore&&g_tx_count==3&&!g_tx_frame_in_flight);fail_submit=0;MotorCAN_CancelOdometry();
+  for(i=0;i<2;i++){MotorCAN_TryTransmit();HAL_CAN_TxMailbox0CompleteCallback(&handle);test_us+=2000;}
+  CHECK(!driver_echo[1]&&!g_odometry_echo_restore&&!motion_commands);
+#endif
  }
  return 0;
 }

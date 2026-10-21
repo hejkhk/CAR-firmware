@@ -1,0 +1,106 @@
+{
+  "package_version": 2026102001,
+  "symbols": {
+    "Odometry_Init": {
+      "address": "0x0802760d",
+      "owner": "odometry_port.o"
+    },
+    "Odometry_Start": {
+      "address": "0x08027681",
+      "owner": "odometry_port.o"
+    },
+    "Odometry_Configure": {
+      "address": "0x080275b5",
+      "owner": "odometry_port.o"
+    },
+    "Odometry_CanRx": {
+      "address": "0x08027549",
+      "owner": "odometry_port.o"
+    },
+    "Odometry_CanTx": {
+      "address": "0x0802758d",
+      "owner": "odometry_port.o"
+    },
+    "Odometry_Telemetry": {
+      "address": "0x080276c9",
+      "owner": "odometry_port.o"
+    },
+    "OdomEKF_Wheels": {
+      "address": "0x08026bf5",
+      "owner": "odometry_ekf.o"
+    },
+    "OdomEKF_Gyro": {
+      "address": "0x08026511",
+      "owner": "odometry_ekf.o"
+    }
+  },
+  "images": [
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F103_ARM_BOOT.hex",
+      "before_sha256": "3f68df07c9390c5aeb9da29cfd0d2874bec8b7b7f5826d4f8e74744b30ba7ec4",
+      "after_sha256": "c16623bdd9060232606002eb498d331062536cec9dd409dd99264b0864894734",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before_sha256": "9bca91469d581be7154c056071d498252d6a57f0cf8673fb1614ee445a0913c8",
+      "after_sha256": "42e61ae965a3108ec52e3b6448db0fedad02d9a3b6b1e2c594d2db5e587b0a3c",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "delivery": "\u56fa\u4ef6/OTA/F103_ARM_OTA.bin",
+      "before_sha256": "a35040f0dc7a1c754993e044b2333864b1fb3bd22ef265252fc98a04545830ca",
+      "after_sha256": "bab1cf0ec304a3707ab1e9b699da3f30bcfebff97e77942a77bd7ab0b5b474d3",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F103_IMU_BOOT.hex",
+      "before_sha256": "539f938fa3d5af9041dcab1399a196bc2337e490be38cb56be0b59e62b931325",
+      "after_sha256": "2aa6eb24ab5d1c37dfc64fb1d91ff18d7e78dae9499232a07e86a247eed7f17b",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before_sha256": "f6ac18a1d0731285aeb579dc90660a71edee6f490da11be7dcc88b189cd7adb9",
+      "after_sha256": "d475fd7e9df1ae6ef42d673ad02401d01fb80beb134fe08261cf3fb2a3f380db",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "delivery": "\u56fa\u4ef6/OTA/F103_IMU_OTA.bin",
+      "before_sha256": "99e0671083b3667e751f69906cc433dc4a120587fd557e8a55ae12bab76ecb89",
+      "after_sha256": "be0ad9859d5a5b8750820b7974f794d4be9637e74a2881aeffdcec373cb11894",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F407_BOOT.hex",
+      "before_sha256": "8f4bd07ccd87b1de9166fecf698c0b19614f07716f570d519d453ad7a9e4a7b2",
+      "after_sha256": "39b7e2ae920ad57df69c321dfd92104a6c0c76eb555f8d74ec26eb7e9c321352",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "delivery": "\u56fa\u4ef6/STLink/F407_FIRST_INSTALL.hex",
+      "before_sha256": "f479b1383c00d05e347fcf0434e2ae344fdfa1a513d16efaf32b13b848ae2c97",
+      "after_sha256": "5abcc6c9e3066608ff4ea69708a65db484cfc69d1f20a885c37836337f5d18aa",
+      "changed": true
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "delivery": "\u56fa\u4ef6/OTA/F407_OTA.bin",
+      "before_sha256": "199e85647f36f213137c9d1741c9c0c4e2ddd125a8ee118b179fe07b85c5aef6",
+      "after_sha256": "0d23a027cd647411655e9ab8f1fd5fe5478055d0fbe474c5377c717da5775e1f",
+      "changed": true
+    }
+  ],
+  "IMU_compact_gyro_cap": "0x800",
+  "runtime_topic": 8,
+  "URDF_sha256": "f27a6bc1d0a2424423b9236e0b4c76ba363d550a956ee6db369cdbc42a919558",
+  "physical_IO": 0
+}

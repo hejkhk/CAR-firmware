@@ -1,0 +1,16 @@
+[
+  {
+    "stage": "PC_OTA_OPTIMIZED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -OO -X utf8 -m unittest test_ota_stage_diagnostics",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_stage_20261021\\candidate\\PC",
+    "exit": 0,
+    "output": "............................\n----------------------------------------------------------------------\nRan 28 tests in 0.004s\n\nOK\n"
+  },
+  {
+    "stage": "ALL_STAGED_WHITESPACE",
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  }
+]

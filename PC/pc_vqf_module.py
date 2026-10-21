@@ -2946,6 +2946,7 @@ class App(tk.Tk):
             f103_fw_major, f103_fw_minor, f103_fw_patch = p[34:37]
             f103_schema, f103_info_valid, chain_sync = p[37:40]
             f103_caps = struct.unpack_from("<I", p, 40)[0]
+            self.f103_capabilities = f103_caps
             pose_len, p3_len = struct.unpack_from("<HH", p, 44)
             f407_reset, f103_build, f103_reset = struct.unpack_from("<III", p, 48)
             diag_schema = p[60]

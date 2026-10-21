@@ -1,4 +1,5 @@
 from tx_scheduler import ReadDeferred
+from odometry_recording import OdomRecordingPanel
 """普通轮四轮差速驾驶；不打开第二个串口，不猜实际电机安装方向。"""
 import math
 import struct
@@ -88,7 +89,7 @@ class DriveUI:
             ttk.Label(self.setup,text='向前 DIR').grid(row=i//2,column=(i%2)*3+1)
             box=ttk.Combobox(self.setup,textvariable=self.dirs[i],values=(0,1),state='readonly',width=3)
             box.grid(row=i//2,column=(i%2)*3+2,padx=8)
-            box.bind('<<ComboboxSelected>>',lambda e:self.invalidate_direction())
+            self.dirs[i].trace_add('write',lambda *args:self.invalidate_direction())
         ttk.Checkbutton(self.setup,text='已架空验证并保存四轮方向',variable=self.confirmed,
                         command=self.confirm_changed).grid(row=2,column=0,columnspan=6,sticky='w')
         if saved is None:self.setup.pack(fill='x',padx=18)
@@ -102,6 +103,8 @@ class DriveUI:
                 b.bind('<ButtonPress-1>',lambda e,k=key:self.action(lambda:self.press(k)))
                 b.bind('<ButtonRelease-1>',lambda e:self.action(self.release))
             else:b.configure(command=lambda:self.action(self.stop))
+        self.recording_panel=OdomRecordingPanel(app,pad,auto_pack=False)
+        self.recording_panel.frame.grid(row=0,column=3,rowspan=3,padx=(12,0),sticky='n')
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
         for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
             ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
@@ -118,6 +121,10 @@ class DriveUI:
         bar=ttk.Scrollbar(app.t_debug,command=self.debug_text.yview);bar.pack(side='right',fill='y')
         self.debug_text.configure(yscrollcommand=bar.set);self.debug_text.pack(fill='both',expand=True,padx=12)
         app.after(100,self.tick)
+
+    def on_odometry_sample(self,sample):
+        # 接收odometry_live解码的生产topic8；能力、时间和启动身份已先验证。
+        return self.recording_panel.feed(sample)
 
     def action(self,fn):
         try:fn()
@@ -138,6 +145,8 @@ class DriveUI:
             self.confirmed.set(False);self.feedback.set('轮向保存失败：'+str(exc));return
         self.feedback.set('轮向已保存；以后按住方向即可启动，不再逐次勾选或手动使能')
     def invalidate_direction(self):
+        panel=getattr(self,'recording_panel',None)
+        if panel is not None:panel.invalidate_configuration()
         self.confirmed.set(False);self.action(self.stop)
         # 清掉磁盘上的旧确认；重开软件也不能用已修改但尚未验证的方向。
         try:SETTINGS.unlink(missing_ok=True)
@@ -254,6 +263,8 @@ class DriveUI:
         text='\n'.join(lines);self.debug_text.configure(state='normal')
         self.debug_text.delete('1.0','end');self.debug_text.insert('end',text);self.debug_text.configure(state='disabled')
     def tick(self):
+        panel=self.__dict__.get('recording_panel')
+        if panel is not None:panel.refresh()  # 复用现有100ms刷新，不新增轮询或串口任务。
         try:
             self.render_debug()
             if self.active and (not self.vehicle.session.lease_until or not self.vehicle.unlocked.get()):self.release()

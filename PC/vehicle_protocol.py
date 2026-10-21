@@ -9,7 +9,7 @@ MODES = ('NORMAL', 'DEBUG', 'MAINTENANCE')
 LENGTHS = {1: 80, 2: 2, 3: 2, 4: 2, 5: 2, 0x10: 2, 0x11: 2,
            0x12: 2, 0x13: 2, 0x14: 2, 0x15: 40, 0x16: 2, 0x20: 2, 0x21: 2, 0x22: 2, 0x23: 2, 0x24: 100,
            0x25: 2, 0x27: 46, 0x30: 30, 0x31: 2, 0x40: 2, 0x41: 2, 0x42: 2,
-           0x43: 2, 0x44: 2, 0x45: 30, 0x50: 3}
+           0x43: 2, 0x44: 2, 0x45: 30, 0x46: 32, 0x50: 3, 0x60: 2}
 
 def floats(values, count):
     v = tuple(float(x) for x in values)
@@ -77,6 +77,7 @@ def response_matches(cmd, p, request):
         if sub == 0x15:
             from drive_ui import drive_status
             drive_status(p)
+        if sub == 0x46: return p[2] == 1 and p[3] <= 2 and p[4] <= 8 and p[5] <= 7 and not (struct.unpack_from("<H", p, 14)[0] & ~15)
         if sub == 0x50: return len(request) == 2 and p[2] == request[1]
         if sub == 0x24: floats(struct.unpack_from('<12f', p, 52), 12)
         return True

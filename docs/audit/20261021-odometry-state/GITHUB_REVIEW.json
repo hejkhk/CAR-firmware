@@ -1,0 +1,138 @@
+{
+  "reviewed_commit": "1a01bfb3675bb09921e39b31dd07d53beec81a86",
+  "review": {
+    "id": "PRR_kwDOU_sx5c8AAAABTV4gTg",
+    "state": "COMMENTED",
+    "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `1a01bfb367`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+    "submitted_at": "2026-10-20T23:14:51Z",
+    "author": {
+      "login": "chatgpt-codex-connector",
+      "name": "chatgpt-codex-connector",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+      "id": null
+    }
+  },
+  "threads": [
+    {
+      "id": "PRRT_kwDOU_sx5c6uj9y_",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "PC/odometry_live.py",
+      "line": 95,
+      "diff_side": "RIGHT",
+      "start_line": 93,
+      "start_diff_side": "RIGHT",
+      "original_line": 95,
+      "original_start_line": 93,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c8AAAABAirjAw",
+          "database_id": 4331332355,
+          "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Latch inactive odometry faults before restarting**\n\nWhen topic 8 reports a continuity fault while recording is stopped but an earlier segment set `have_data`, this branch ignores the fault because it updates state only when `recording` is true. The next Start therefore sends `rearm=False` (`rearm=not panel.model.have_data`), and `OdomLive_Configure()` accepts the unchanged configuration without resetting its latched `continuity_lost`; the UI enters recording and waits forever for data that the firmware can no longer produce. Mark the model as requiring clear/rearm whenever an invalid faulted epoch is observed, even outside an active recording.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-20T23:14:51Z",
+          "updated_at": "2026-10-20T23:14:52Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOU_sx5c6uj9zG",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "line": 119,
+      "diff_side": "RIGHT",
+      "start_line": 119,
+      "start_diff_side": null,
+      "original_line": 119,
+      "original_start_line": null,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c8AAAABAirjDg",
+          "database_id": 4331332366,
+          "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Do not invalidate odometry for a position read**\n\nA legacy `0x2A` actual-position read in NORMAL mode now calls `Odometry_Invalidate()` and permanently faults an otherwise healthy RPM-based recording, even though production odometry was changed to consume only `0x29` and `OdomLive_Rx()` explicitly rejects every function except `0x29`. This is also inconsistent with the internal DEBUG scan, which still reads `0x2A` without invalidating the filter. Restrict this invalidation to operations that can reset state or compete for the `0x29` response.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-20T23:14:51Z",
+          "updated_at": "2026-10-20T23:14:52Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOU_sx5c6uj9zM",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "PC/odometry_live.py",
+      "line": 53,
+      "diff_side": "RIGHT",
+      "start_line": 53,
+      "start_diff_side": null,
+      "original_line": 53,
+      "original_start_line": null,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c8AAAABAirjFQ",
+          "database_id": 4331332373,
+          "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Require a currently compatible F103 before recording**\n\nWhen 103-1 previously advertised the odometry capability and then restarts, goes offline, or becomes incompatible, F407 clears its info-valid and compatibility state but leaves `g_f103_capabilities` cached and continues reporting that value. This check therefore passes even after the PC has set `f103_protocol_compatible` to false; pressing Start can ACK the configuration and enter recording without a synchronized gyro source, leaving the UI waiting indefinitely for valid fused data. Gate recording on the current F103 protocol compatibility state rather than the cached capability bit alone.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-20T23:14:51Z",
+          "updated_at": "2026-10-20T23:14:52Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOU_sx5c6uj9zR",
+      "is_resolved": false,
+      "is_outdated": false,
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "line": 426,
+      "diff_side": "RIGHT",
+      "start_line": 426,
+      "start_diff_side": null,
+      "original_line": 426,
+      "original_start_line": null,
+      "resolved_by": null,
+      "comments": [
+        {
+          "id": "PRRC_kwDOU_sx5c8AAAABAirjHQ",
+          "database_id": 4331332381,
+          "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Decouple odometry output from the telemetry subscription**\n\nThe new topic-8 send remains behind the existing `!telemetry_period` early return. If the user clicks the existing “停止遥测” action, which sets the period to zero, and then starts odometry, the `0x60` configuration is acknowledged and the UI enters recording but no topic-8 packets are emitted while the period remains zero; because the recording model has no first-sample timeout, it waits indefinitely. Publish configured odometry independently of the generic telemetry subscription, or explicitly restore a nonzero period when recording starts.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+          "created_at": "2026-10-20T23:14:51Z",
+          "updated_at": "2026-10-20T23:14:52Z",
+          "author": {
+            "login": "chatgpt-codex-connector",
+            "name": "chatgpt-codex-connector",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": null
+          },
+          "viewer_did_author": false
+        }
+      ]
+    }
+  ]
+}

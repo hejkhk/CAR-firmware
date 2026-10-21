@@ -11,7 +11,8 @@ typedef enum
     MOTOR_CAN_NOT_INITIALIZED,
     MOTOR_CAN_INVALID_ARGUMENT,
     MOTOR_CAN_QUEUE_FULL,
-    MOTOR_CAN_HAL_ERROR
+    MOTOR_CAN_HAL_ERROR,
+    MOTOR_CAN_BUSY /* 暂缓入队，未执行，不是HAL故障。 */
 } MotorCAN_Result_t;
 
 typedef struct
@@ -65,6 +66,9 @@ typedef struct
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan);
 void MotorCAN_Process(void);
+/* NORMAL临时开/读/关三条原子入队，DEBUG只读；不改变运动授权。 */
+MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial);
+void MotorCAN_CancelOdometry(void);
 
 MotorCAN_Result_t MotorCAN_QueueSpeed(uint8_t address, uint8_t direction,
                                       uint8_t acceleration, float rpm);

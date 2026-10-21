@@ -1,8 +1,8 @@
 from pathlib import Path
-import subprocess,sys,zlib,struct,json,hashlib
+import subprocess,sys,zlib,struct,json,hashlib,re
 ROOT=Path(__file__).resolve().parents[2] # sibling F407Project and 103wit projects
 B=ROOT/'F407Project/Bootloader';K=Path(r'C:\Keil_v5\ARM\ARMCC\bin')
-VERSION=2026101903
+VERSION=2026102103
 DIST=B/'release';DIST.mkdir(exist_ok=True)
 
 def require(condition, message):
@@ -10,6 +10,13 @@ def require(condition, message):
     if not condition:
         raise AssertionError(message)
 
+
+# 构建号统一到共享头；任何对外回报/包版本漏同步都在编译前拒绝。
+version_header=(ROOT/'F407Project/Core/Inc/firmware_version.h').read_text(encoding='utf8')
+require(int(re.search(r'#define CAR_FIRMWARE_BUILD_ID\s+(\d+)u',version_header)[1])==VERSION,'Shared C build ID differs from package')
+require('#define F407_BUILD_ID            CAR_FIRMWARE_BUILD_ID' in (ROOT/'F407Project/Core/Src/f103_link.c').read_text(encoding='utf8'),'F407 protocol build must use shared ID')
+require('VW_P32(r+4,CAR_FIRMWARE_BUILD_ID)' in (ROOT/'F407Project/Core/Src/vehicle_app.c').read_text(encoding='utf8'),'F407 status build must use shared ID')
+require('#define GW_BUILD_ID             CAR_FIRMWARE_BUILD_ID' in (ROOT/'103wit/Core/Src/module_gateway.c').read_text(encoding='utf8'),'IMU protocol build must use shared ID')
 
 # 生成前先核对 CubeMX/Keil 的正式配置，不能用旧 AXF 掩盖正式工程的缺源或分区错误。
 for guard in [ROOT/'103arm/check_cubemx_ota.py',ROOT/'103wit/check_cubemx_ota.py',ROOT/'F407Project/Tests/check_pps_config.py']:
@@ -53,6 +60,11 @@ for node,folder in [(0,'F407Project'),(1,'103wit'),(2,'103arm')]:
  rawpath=proj/'MDK-ARM'/folder/'application.raw.bin'
  run([K/'fromelf.exe','--bin','--output',rawpath,proj/'MDK-ARM'/folder/(folder+'.axf')])
  raw=rawpath.read_bytes();base=0x08020000 if node==0 else 0x08002000
+ if node==0:
+  # Weak inert hooks keep independent legacy control tests linkable; a release MUST use the real port.
+  link_map=(proj/'MDK-ARM'/folder/(folder+'.map')).read_text(errors='replace')
+  for symbol,owner in [('VehicleApp_OdometryEchoReady','vehicle_app'),('Odometry_Init','odometry_port'),('Odometry_Start','odometry_port'),('Odometry_Configure','odometry_port'),('Odometry_CanRx','odometry_port'),('Odometry_CanTx','odometry_port'),('Odometry_CanCancelled','odometry_port'),('Odometry_Telemetry','odometry_port'),('OdomEKF_Wheels','odometry_ekf'),('OdomEKF_Gyro','odometry_ekf')]:
+   require(re.search(r'^\s*'+symbol+r'\s+0x[0-9a-fA-F]+\s+Thumb Code\s+\d+\s+'+owner+r'\.o',link_map,re.M), 'Live odometry not linked: '+symbol)
  image=raw+struct.pack('<4I',0x3241544F,node,base,VERSION)
  require(len(image)<=(0x20000 if node==0 else 0xDC00), 'Release invariant failed')
  sp,pc=struct.unpack_from('<II',image);require(base<pc<base+len(raw) and pc&1 and not sp&7, 'Release invariant failed')

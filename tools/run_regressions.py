@@ -28,6 +28,13 @@ tests=[
  ('flash_wait',['F407Project/Bootloader/tests/run_flash_wait_test.py','--out',str(out/'flash_wait')]),
  ('boot',['F407Project/Bootloader/tests/run.py','boot']),
  ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
+ ('odometry',['tools/run_odometry_tests.py','--out',str(out/'odometry')]),
+ ('odometry_reference',['tools/test_odometry_reference.py']),
+ ('ota_node',['tools/run_ota_node_tests.py','--root',str(root),'--out',str(out/'ota_node')]),
+ ('odometry_startup',['tools/run_odometry_startup_tests.py','--root',str(root),'--out',str(out/'odometry_startup')]),
+ ('odometry_state',['tools/run_odometry_state_tests.py','--root',str(root),'--out',str(out/'odometry_state')]),
+ ('odometry_review',['tools/run_odometry_review_tests.py','--out',str(out/'odometry_review')]),
+ ('odometry_live',['tools/run_odometry_live_tests.py','--out',str(out/'odometry_live')]),
 ]
 rows=[]
 for name,argv in tests:

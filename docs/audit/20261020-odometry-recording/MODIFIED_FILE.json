@@ -1,0 +1,83 @@
+{
+  "base_commit": "7db12ccc6e000828e02dcc8dedb12d38b20a9c9e",
+  "branch": "codex/ekf-odometry-20261020",
+  "changed_fields": "DriveUI.recording_panel; OdomRecording.recording/distance_m/dx_m/dy_m/heading_rad/duration_s/source_identity/boundary_pc_us; no online producer",
+  "files": [
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before_sha256": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3",
+      "after_sha256": "921087c0bfc1cc32673c4615a49a939802450366899ae3cce190d988b8834df8"
+    },
+    {
+      "path": "PC/drive_ui.py",
+      "before_sha256": "e55a94af175afc152f54e92c192fb8ff0ba8e6a73ee479899ec8d1c1841571c5",
+      "after_sha256": "f9ae8452cb13f1b9886cfc0ff2e60cdfed827e2ac5de94ebcfba233c8549521f"
+    },
+    {
+      "path": "PC/odometry_recording.py",
+      "before_sha256": null,
+      "after_sha256": "396f1c044e37e41adad9090a972924791a6243edb99a73af6bb06a04138cdc3f"
+    },
+    {
+      "path": "PC/test_odometry_recording.py",
+      "before_sha256": null,
+      "after_sha256": "468ccf609012a16cab7586c20fea80864d687cc7e3c3787f3bdd8294b0550150"
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "b9393f38ba67d843f61e6d82a9d310fcf7523f99c3663ee0a37dcfb7d6f5fdb7",
+      "after_sha256": "a271b8c0a7adb006d1e9a3670ab35ad31b9260da2b66884313c4a8e9fab304d7"
+    },
+    {
+      "path": "docs/EKF融合里程计设计.md",
+      "before_sha256": "85d3a3b89fe20f414e22473f99ebe8b2d949dfa549a95e8d07ecf4a3e7f0f916",
+      "after_sha256": "e78866a5928d99fd238e6e8a98577ae9754836d51e2c49dacb36a5b3d854c6e5"
+    },
+    {
+      "path": "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json",
+      "before_sha256": "05621c6a513e420233a6d7bb24b2dcca6309110900c9885a4a474b1beb28ac66",
+      "after_sha256": "1c7f39c80f371c0e494a37cd56a06c15483e031681ef33e2d47aed3554f5f49a"
+    },
+    {
+      "path": "docs/网页上位机制作交接.md",
+      "before_sha256": "73f09c9c7288727ed97bd5eba6905a3347ee9f28e5889964b70fbd7d06cd48fb",
+      "after_sha256": "9a8688fbe8080624902c94a18a81d5f22bec2bfdfd882e80eab742fbbb30dcef"
+    },
+    {
+      "path": "交接文档.md",
+      "before_sha256": "b4f69c1f1d44c7c793d6fa268f687346dfaf0947112de50d62b94bfab6b02f1d",
+      "after_sha256": "349500c461933239386bca50e5d6e48c3b3ea94001a232708f5e75fabb115627"
+    },
+    {
+      "path": "修改.md",
+      "before_sha256": "846418cd20d0f6b0a335160d87134578695b5007992f7fec2d8fbd65eed1fb00",
+      "after_sha256": "e80fb0f63eebf4a64e2a5373247dac65a931c775542c79c5463eaa14dcc949ce"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before_sha256": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3",
+      "after_sha256": "921087c0bfc1cc32673c4615a49a939802450366899ae3cce190d988b8834df8"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before_sha256": "fcc9d0877470f76e3b21d9b99e08695304c8a562d825eb1144cb1c2db8cffe2c",
+      "after_sha256": "41840bf6ab95428a192fe9b1ea7fd802d75119115ae56194823e669c293e3b89"
+    }
+  ],
+  "added": [
+    "PC/odometry_recording.py",
+    "PC/test_odometry_recording.py"
+  ],
+  "original_hashes": {
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3",
+    "PC/drive_ui.py": "e55a94af175afc152f54e92c192fb8ff0ba8e6a73ee479899ec8d1c1841571c5",
+    "README.md": "b9393f38ba67d843f61e6d82a9d310fcf7523f99c3663ee0a37dcfb7d6f5fdb7",
+    "docs/EKF融合里程计设计.md": "85d3a3b89fe20f414e22473f99ebe8b2d949dfa549a95e8d07ecf4a3e7f0f916",
+    "docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json": "05621c6a513e420233a6d7bb24b2dcca6309110900c9885a4a474b1beb28ac66",
+    "docs/网页上位机制作交接.md": "73f09c9c7288727ed97bd5eba6905a3347ee9f28e5889964b70fbd7d06cd48fb",
+    "交接文档.md": "b4f69c1f1d44c7c793d6fa268f687346dfaf0947112de50d62b94bfab6b02f1d",
+    "修改.md": "846418cd20d0f6b0a335160d87134578695b5007992f7fec2d8fbd65eed1fb00",
+    "固件/BUILD_MANIFEST.json": "b6c6414e30bd5040e71f380c0e4fe3b403111f4df6b21d679f4d8ed7fabf67c3",
+    "固件/SHA256.json": "fcc9d0877470f76e3b21d9b99e08695304c8a562d825eb1144cb1c2db8cffe2c"
+  }
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261021-odometry-startup\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_STARTUP_ROLLBACK_PASS restored=42 removed=1 active_tree_untouched=1\n"
+  },
+  {
+    "stage": "ROLLBACK_REPRODUCE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\summary_probe.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "STARTUP_ARM_CASES=9 FAILURES=7; HANDOFF_RPM=0; physical_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_copy",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=76624 chunks=400 requests=402 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 584 tests in 25.090s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_copy\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\rollback_copy",
+    "exit": 0,
+    "output": "F407 VERSION 2026102102 APP_BYTES 76624 VECTOR 0x20015630 0x8020329 HEX PASS\nF103_IMU VERSION 2026102102 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026102102 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_REJECT_ACTIVE",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261021-odometry-startup\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261021-odometry-startup\\rollback.py\", line 38, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261021-odometry-startup\\rollback.py\", line 15, in main\n    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')\nRuntimeError: marked validation_runs child required\n"
+  },
+  {
+    "stage": "CANONICAL_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\candidate\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\candidate",
+    "exit": 0,
+    "output": "F407 VERSION 2026102103 APP_BYTES 76716 VECTOR 0x20015638 0x8020329 HEX PASS\nF103_IMU VERSION 2026102103 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026102103 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "CANONICAL_DELIVERY",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\candidate\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\candidate --check",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_startup_20261021\\candidate",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 2026102103 OTA=3 STLink=6\n"
+  },
+  {
+    "stage": "ACTIVE_DELIVERY_USER_LOG",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\publish_firmware.py --root C:\\Users\\Administrator\\Desktop\\407 --check",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "FIRMWARE_FOLDER_FAIL: unknown firmware file: OTA/1.jsonl\n"
+  },
+  {
+    "stage": "STAGE_PAYLOAD",
+    "command": "git add -- F407Project/Bootloader/build_release.py F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Bootloader/release/F103_ARM_BOOT.hex F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_ARM_OTA.bin F407Project/Bootloader/release/F103_IMU_BOOT.hex F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_IMU_OTA.bin F407Project/Bootloader/release/F407_BOOT.hex F407Project/Bootloader/release/F407_FIRST_INSTALL.hex F407Project/Bootloader/release/F407_OTA.bin F407Project/Bootloader/release/SHA256.json F407Project/Core/Inc/firmware_version.h F407Project/Core/Inc/motor_can.h F407Project/Core/Inc/odometry_live.h F407Project/Core/Inc/vehicle_app.h F407Project/Core/Src/motor_can.c F407Project/Core/Src/odometry_live.c F407Project/Core/Src/vehicle_app.c F407Project/Tests/odometry_review_test.c PC/test_review2.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/fixtures/optimization_can.c tools/run_odometry_startup_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/OTA/F103_ARM_OTA.bin 固件/OTA/F103_IMU_OTA.bin 固件/OTA/F407_OTA.bin 固件/OTA/SHA256.json 固件/README.md 固件/SHA256.json 固件/STLink/F103_ARM_BOOT.hex 固件/STLink/F103_ARM_FIRST_INSTALL.hex 固件/STLink/F103_IMU_BOOT.hex 固件/STLink/F103_IMU_FIRST_INSTALL.hex 固件/STLink/F407_BOOT.hex 固件/STLink/F407_FIRST_INSTALL.hex 固件/STLink/SHA256.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "stage": "WHITESPACE_THIS_BATCH",
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD -- F407Project/Bootloader/build_release.py F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Bootloader/release/F103_ARM_BOOT.hex F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_ARM_OTA.bin F407Project/Bootloader/release/F103_IMU_BOOT.hex F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_IMU_OTA.bin F407Project/Bootloader/release/F407_BOOT.hex F407Project/Bootloader/release/F407_FIRST_INSTALL.hex F407Project/Bootloader/release/F407_OTA.bin F407Project/Bootloader/release/SHA256.json F407Project/Core/Inc/firmware_version.h F407Project/Core/Inc/motor_can.h F407Project/Core/Inc/odometry_live.h F407Project/Core/Inc/vehicle_app.h F407Project/Core/Src/motor_can.c F407Project/Core/Src/odometry_live.c F407Project/Core/Src/vehicle_app.c F407Project/Tests/odometry_review_test.c PC/test_review2.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/fixtures/optimization_can.c tools/run_odometry_startup_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/OTA/F103_ARM_OTA.bin 固件/OTA/F103_IMU_OTA.bin 固件/OTA/F407_OTA.bin 固件/OTA/SHA256.json 固件/README.md 固件/SHA256.json 固件/STLink/F103_ARM_BOOT.hex 固件/STLink/F103_ARM_FIRST_INSTALL.hex 固件/STLink/F103_IMU_BOOT.hex 固件/STLink/F103_IMU_FIRST_INSTALL.hex 固件/STLink/F407_BOOT.hex 固件/STLink/F407_FIRST_INSTALL.hex 固件/STLink/SHA256.json",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "stage": "GIT_VERSION",
+    "command": "git --version",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "git version 2.54.0.windows.1\n"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-ekf-odometry\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "EKF_ODOMETRY_ROLLBACK_PASS restored=8 removed=6 active_tree_untouched=1\n"
+  },
+  {
+    "stage": "ROLLBACK_NO_EKF",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odometry_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final",
+    "exit": 2,
+    "output": "ODOMETRY_NOT_IMPLEMENTED: no EKF C core/header; physical_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_ORIGINAL_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=65360 chunks=341 requests=343 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50572 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 489 tests in 22.631s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK_STRICT_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ekf_odometry_20261020\\rollback_copy_final",
+    "exit": 0,
+    "output": "F407 VERSION 2026101903 APP_BYTES 65360 VECTOR 0x20012a48 0x8020329 HEX PASS\nF103_IMU VERSION 2026101903 APP_BYTES 50572 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026101903 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_REJECT_ACTIVE",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-ekf-odometry\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-ekf-odometry\\rollback.py\", line 38, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-ekf-odometry\\rollback.py\", line 15, in main\n    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')\nRuntimeError: marked validation_runs child required\n"
+  }
+]

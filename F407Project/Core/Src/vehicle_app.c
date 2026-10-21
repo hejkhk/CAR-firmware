@@ -1,7 +1,15 @@
+#include "firmware_version.h"
 #include "vehicle_app.h"
 #include "config.h"
 #include "vehicle_wire.h"
 #include "vehicle_time.h"
+#include "odometry_port.h"
+__weak void Odometry_Init(void){}
+__weak void Odometry_Start(void){}
+__weak uint8_t Odometry_Configure(const uint8_t *p,uint16_t n){(void)p;(void)n;return APP_UNSUPPORTED;}
+__weak uint16_t Odometry_Telemetry(uint8_t *p){(void)p;return 0;}
+__weak void Odometry_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){(void)id;(void)p;(void)n;(void)t;}
+__weak void Odometry_Invalidate(void){}
 #include "pps_output.h"
 #include "vehicle_storage.h"
 #include "arm_link.h"
@@ -29,6 +37,8 @@ static uint32_t drive_received_ms;
 static uint8_t drive_start_pending;
 static uint8_t wheel_control,velocity_dirty,clear_requested,echo_dirty=1;
 static volatile uint8_t ping_active;
+/* Stop先排队，随后四轮回响策略原子入队；DEBUG读才能跟在其后。 */
+uint8_t VehicleApp_OdometryEchoReady(void){return !stop_latch&&!echo_dirty;}
 static uint8_t ping_node,ping_phase,scan_node,scan_fn=0x20u,scan_fast,scan_fast_node;
 static uint32_t ping_next,scan_next,ping_deadline;
 static uint8_t ping_result,can_packet_seq,can_gap;
@@ -86,6 +96,7 @@ void VehicleApp_Reply(uint8_t seq,const uint8_t *p,uint16_t n) {
 }
 void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp) {
  CanSample s;
+ Odometry_CanRx(id,p,n,stamp);
  /* MotorCAN_Process任务调用；只认带校验和的本次版本回复，不把USB ACK当电机在线。 */
  if(n==8u&&p[0]==0xC5u&&p[1]>=1u&&p[1]<=4u&&p[2]==0x20u&&p[3]==1u&&p[7]==0x5Cu) {
   uint8_t k,sum=0;for(k=0;k<6;k++)sum=(uint8_t)(sum+p[k]);
@@ -107,6 +118,8 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
  if((p[0]==4&&n>=7)||(p[0]==6&&n>=11)) {
   fn=p[(p[0]==4)?4:8];
   /* Original driver's read commands remain usable in NORMAL. */
+  /* 只读累计位置不与RPM回复竞争；仅RPM查询/可能复位状态的操作断段。 */
+  if(fn==0x29u||fn<0x10u)Odometry_Invalidate();
   if(fn>=0x20&&fn<=0x3F) return 1;
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
@@ -151,6 +164,7 @@ static void motor_step(uint32_t now) {
    if(mode==APP_DEBUG&&!velocity_dirty&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
     /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
     uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
+    if(fn==0x29u)fn=0x2Cu; /* 0x29由独立里程事务所有，不能与DEBUG扫描争抢无ID回复。 */
     if(drive_native(address,fn,0,0)) {
      scan_next=now+5u;
      if(scan_fast)scan_fast_node=(uint8_t)((scan_fast_node+1u)%4u);
@@ -203,11 +217,12 @@ void VehicleApp_Init(void) {
  unsigned i;telemetry_mask=1;telemetry_period=20;VehicleTime_Init();PpsOutput_Init();F103Link_Init();previous_fault=RTC->BKP1R;RTC->BKP1R=0;
  replies=xQueueCreateStatic(8,sizeof(AppReply),replies_mem,&replies_cb);
  can_samples=xQueueCreateStatic(32,sizeof(CanSample),can_mem,&can_cb);configASSERT(replies&&can_samples);
- ArmLink_Init();VehicleStorage_Init();for(i=0;i<HB_COUNT;i++) beats[i]=HAL_GetTick();
+ Odometry_Init();ArmLink_Init();VehicleStorage_Init();for(i=0;i<HB_COUNT;i++) beats[i]=HAL_GetTick();
 }
 /* 栈数组单位是 StackType_t，不是字节；任务和队列静态分配，优先级高的监督任务不做长耗时总线事务。 */
 void VehicleApp_Start(void) {
  /* defaultTask is only a bootstrap. All application allocations are static. */
+ Odometry_Start();
  handles[0]=xTaskCreateStatic(supervisor,"Supervisor",512,0,11,supervisor_stack,&tcbs[0]);
  handles[1]=xTaskCreateStatic(motor_task,"MotorControl",1024,0,10,motor_stack,&tcbs[1]);
  handles[2]=xTaskCreateStatic(gateway_task,"ImuUsbGateway",2048,0,9,gateway_stack,&tcbs[2]);
@@ -225,14 +240,14 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  switch(p[0]) {
  case 1:
   if(n!=1) break;
-  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,2026101903);VW_P64(r+8,VehicleTime_NowUs());
+  memset(r,0,96);r[1]=1;r[2]=1;r[3]=mode;VW_P32(r+4,CAR_FIRMWARE_BUILD_ID);VW_P64(r+8,VehicleTime_NowUs());
   VW_P32(r+16,control_epoch);VW_P32(r+20,fatal_reason);VW_P32(r+24,previous_fault);
   VW_P32(r+28,reply_drops);VW_P32(r+32,telemetry_drops);VW_P32(r+36,(uint32_t)xPortGetFreeHeapSize());
   for(i=0;i<6;i++) VW_P32(r+40+i*4,stack_min[i]);
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x000007FFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x00000FFFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
@@ -336,10 +351,13 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=1)break;rn=(uint16_t)(2+ArmLink_Diagnostics(r+2));result=APP_OK;break;
  case 0x26:
   if(n!=1) break;rn=(uint16_t)(2+ArmLink_ReadRaw(r+2));result=APP_OK;break;
- case 0x31:case 0x32:case 0x40:case 0x41:case 0x42:case 0x43:case 0x44:case 0x45:
-  if(mode!=APP_MAINTENANCE&&p[0]!=0x32&&p[0]!=0x45) { result=APP_LOCKED;break; }
+ case 0x31:case 0x32:case 0x40:case 0x41:case 0x42:case 0x43:case 0x44:case 0x45:case 0x46:
+  if(mode!=APP_MAINTENANCE&&p[0]!=0x32&&p[0]!=0x45&&p[0]!=0x46) { result=APP_LOCKED;break; }
   result=VehicleStorage_Request(seq,p,n);if(result==APP_OK) return 1;break;
 
+ case 0x60: /* 只配置测量/新里程段，不发电机运动、使能或清编码器。 */
+  if(mode==APP_MAINTENANCE){result=APP_LOCKED;break;}
+  result=Odometry_Configure(p,n);break;
  case 0x50:
   if(n!=2||p[1]<1||p[1]>2) break;
   VehicleStorage_GetStatus(&store);
@@ -405,6 +423,8 @@ void VehicleApp_GatewayTick(void) {
   }
  }
  else {unsigned budget=8;while(budget--&&xQueueReceive(can_samples,&c,0)==pdPASS){telemetry_drops++;can_gap=1;}}
+ /* 里程topic8独立10Hz；停止通用遥测不停止记录数据，仍给ACK保留队列槽。 */
+ {static uint64_t next_odometry;if(now>=next_odometry&&F103Link_UsbFree()>=4u){uint16_t z;next_odometry=now+100000u;z=Odometry_Telemetry(p);if(z&&!F103Link_QueueUsb(0xE0,0,p,z))telemetry_drops++;}}
  if(!telemetry_period||now<next_telemetry) return;
  next_telemetry=now+(uint64_t)telemetry_period*1000;
  if(F103Link_UsbFree()<4) { telemetry_drops++;return; }

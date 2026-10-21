@@ -1,3 +1,4 @@
+#include "../../../F407Project/Core/Inc/firmware_version.h"
 #include "module_gateway.h"
 #include "imu_vqf.h"
 #include "module_config.h"
@@ -76,9 +77,9 @@ extern UART_HandleTypeDef huart1;
 #define GW_FIRMWARE_MINOR       1u
 #define GW_FIRMWARE_PATCH       8u
 #define GW_VQF_SCHEMA_VERSION   2u
-#define GW_BUILD_ID             2026101903u
+#define GW_BUILD_ID             CAR_FIRMWARE_BUILD_ID
 #define GW_CAP_UART_RECOVERY_DIAG 0x00000080u
-#define GW_CAPABILITIES         (0x0000007Fu | GW_CAP_UART_RECOVERY_DIAG | 0x00000200u | 0x00000400u)
+#define GW_CAPABILITIES         (0x0000007Fu | GW_CAP_UART_RECOVERY_DIAG | 0x00000200u | 0x00000400u | 0x00000800u)
 #define GW_UART_RECOVERY_SCHEMA_VERSION 1u
 #define GW_UART_RX_RETRY_MS      10u
 
@@ -1178,7 +1179,7 @@ jy_write_done:
         return;
     }
 
-    if (sub == JY_SUB_VQF_GET || sub == 0x11u)
+    if (sub == JY_SUB_VQF_GET || sub == 0x11u || sub == 0x12u)
     {
         ImuVqfStatus status;
         uint8_t flags = 0u;
@@ -1200,14 +1201,16 @@ jy_write_done:
         if (status.timing_overrun) flags |= 0x40u;
         if (status.use_magnetometer) flags |= 0x80u;
 
-        if(sub==0x11u) {
+        if(sub==0x11u||sub==0x12u) {
             /* 源采样时刻原样传递，绝不改成串口发送/407接收时刻。 */
-            rsp[0]=GW_STATUS_OK;rsp[1]=0x11u;rsp[2]=flags;rsp[3]=status.addr7;
+            rsp[0]=GW_STATUS_OK;rsp[1]=sub;rsp[2]=flags;rsp[3]=status.addr7;
             wr_u32_le(rsp+4,status.sample_count);wr_u64_le(rsp+8,status.sample_time_us);
             for(i=0;i<4;i++)wr_f32_le(rsp+16+i*4,status.quat_wxyz[i]);
             wr_f32_le(rsp+32,status.roll_rad);wr_f32_le(rsp+36,status.pitch_rad);
             wr_f32_le(rsp+40,status.yaw_rad);wr_f32_le(rsp+44,status.yaw_unwrapped_rad);
-            send_frame(GW_RSP_JY901B,seq,rsp,48u);return;
+            /* 0x12仅追加真实采样同刻的Z角速度；旧0x11长度/布局完全不变。 */
+            if(sub==0x12u)wr_f32_le(rsp+48,(float)status.raw_gyr[2]*0.0010652644360316953f*status.gyro_scale[2]);
+            send_frame(GW_RSP_JY901B,seq,rsp,sub==0x12u?52u:48u);return;
         }
         rsp[0] = GW_STATUS_OK;
         rsp[1] = JY_SUB_VQF_GET;

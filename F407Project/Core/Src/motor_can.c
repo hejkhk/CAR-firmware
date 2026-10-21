@@ -2,6 +2,10 @@
 #include "config.h"
 #include "vehicle_app.h"
 #include "vehicle_time.h"
+#include "odometry_port.h"
+/* Standalone driver tests use this inert hook; production links the strong RTOS port. */
+__weak void Odometry_CanTx(uint8_t a,uint32_t s,uint64_t t){(void)a;(void)s;(void)t;}
+__weak void Odometry_CanCancelled(uint8_t a,uint32_t s,uint64_t t){(void)a;(void)s;(void)t;}
 
 #include <string.h>
 
@@ -14,6 +18,7 @@
 #define MOTOR_FCT_CLEAR_STATE            0xFBu
 #define MOTOR_FCT_STOP_NOW               0xFCu
 #define MOTOR_COMMAND_MAX_BYTES          64u
+#define MOTOR_ODOMETRY_ECHO_TRANSACTION 1
 #define MOTOR_RX_QUEUE_DEPTH             16u
 #define MOTOR_RECOVERY_RETRY_MS          100u
 
@@ -22,6 +27,8 @@ typedef struct
     uint8_t length;
     uint8_t offset;
     uint32_t ext_id;
+    uint32_t odometry_serial;
+    uint8_t odometry_echo_open;
     uint8_t data[MOTOR_COMMAND_MAX_BYTES];
 } MotorTxCommand_t;
 
@@ -54,6 +61,8 @@ static volatile uint8_t g_tx_frame_in_flight;
 /* 手册4.1：完整C5指令之间至少2ms；分片之间不插入该间隔。
  * 以最后分片TX完成IRQ为起点，而非入队/邮箱提交或毫秒Tick边界。 */
 static volatile uint8_t g_tx_finishes_command,g_command_gap_valid;
+/* 仅跟踪里程查询临时打开的回响；STOP清队列/发送中止后仍须收尾。 */
+static volatile uint8_t g_odometry_echo_restore,g_tx_echo_clear;
 static volatile uint64_t g_command_complete_us;
 
 static const uint8_t g_safety_stop_addresses[4] =
@@ -89,6 +98,7 @@ uint16_t MotorCAN_YieldQueries(void)
         uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
         MotorTxCommand_t *item=&g_tx_queue[src];
         if(item->offset==0u&&item->length==5u&&item->data[0]==0xC5u&&item->data[2]>=0x20u&&item->data[2]<=0x32u) {
+            if(item->odometry_serial)Odometry_CanCancelled(item->data[1],item->odometry_serial,VehicleTime_NowUs());
             ++g_diag.tx_queries_yielded;continue;
         }
         if(kept!=i)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=*item;
@@ -252,6 +262,8 @@ static MotorCAN_Result_t MotorCAN_QueueBatchOnIds(
         }
         slot->length = lengths[index];
         slot->offset = 0u;
+        slot->odometry_serial = 0u;
+        slot->odometry_echo_open = 0u;
         slot->ext_id = ext_id;
         memcpy(slot->data, commands[index], lengths[index]);
         g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
@@ -374,6 +386,7 @@ static void MotorCAN_TryRecovery(void)
     {
         (void)HAL_CAN_ActivateNotification(g_can, MotorCAN_Notifications());
         g_tx_frame_in_flight = 0u;
+        g_tx_echo_clear = 0u;
         ++g_diag.restart_count;
     }
 }
@@ -382,11 +395,13 @@ static void MotorCAN_TryTransmit(void)
 {
     CAN_TxHeaderTypeDef header = {0};
     MotorTxCommand_t command;
+    uint32_t odom_serial=0;uint8_t odom_address=0;uint64_t odom_stamp=0;
     uint8_t remaining;
     uint8_t chunk;
     uint8_t payload[8] = {0u};
     uint32_t mailbox;
     uint32_t primask;
+    uint8_t old_echo_restore;
 
     /* 提交、忙标记和队列进度属于一个短临界区；完成IRQ只能看见完整状态。
      * HAL仅检查状态并写邮箱，不在这里等待总线。保留调用者原PRIMASK。 */
@@ -416,17 +431,29 @@ static void MotorCAN_TryTransmit(void)
         chunk = (remaining > 8u) ? 8u : remaining;
         memcpy(payload, &command.data[command.offset], chunk);
         header.DLC = chunk;
+        old_echo_restore = g_odometry_echo_restore;
+        g_tx_echo_clear = 0u;
+        if (command.offset == 0u && command.length == 6u &&
+            command.data[2] == MOTOR_FCT_SET_CMD_ECHO && command.data[1] >= 1u && command.data[1] <= 4u)
+        {
+            uint8_t bit = (uint8_t)(1u << (command.data[1]-1u));
+            if (command.odometry_echo_open) g_odometry_echo_restore |= bit;
+            else g_tx_echo_clear = bit; /* 显式模式策略也可接管该电机的回响状态。 */
+        }
         g_tx_finishes_command = (uint8_t)(chunk == remaining);
         g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
         {
             g_tx_frame_in_flight = 0u;
+            g_odometry_echo_restore = old_echo_restore;
+            g_tx_echo_clear = 0u;
             g_tx_finishes_command = 0u;
             ++g_diag.tx_hal_errors;
             g_diag.last_hal_error = HAL_CAN_GetError(g_can);
             MotorCAN_Unlock(primask);
             return;
         }
+        if(command.odometry_serial&&command.offset==0u){odom_serial=command.odometry_serial;odom_address=command.data[1];odom_stamp=VehicleTime_NowUs();}
         ++g_diag.tx_frames_submitted;
         command.offset = (uint8_t)(command.offset + chunk);
         g_tx_queue[g_tx_tail].offset = command.offset;
@@ -437,6 +464,7 @@ static void MotorCAN_TryTransmit(void)
         }
     }
     MotorCAN_Unlock(primask);
+    if(odom_serial)Odometry_CanTx(odom_address,odom_serial,odom_stamp);
 }
 
 MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
@@ -461,6 +489,7 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_tx_frame_in_flight = 0u;
     g_tx_finishes_command = g_command_gap_valid = 0u;
     g_command_complete_us = 0u;
+    g_odometry_echo_restore = g_tx_echo_clear = 0u;
     g_can = hcan;
 
     filter.FilterBank = 0u;
@@ -510,6 +539,18 @@ void MotorCAN_Process(void)
             g_safety_stop_pending = 0u;
             ++g_diag.safety_stop_count;
         }
+    }
+    /* 空闲时补发被STOP清队列/中止丢掉的关闭操作，不插到停车指令前面。 */
+    {
+    uint32_t key=MotorCAN_Lock();
+    if (!g_tx_count && !g_tx_frame_in_flight && g_odometry_echo_restore)
+    {
+        uint8_t address;
+        for (address=1u; address<=4u; address++)
+            if (g_odometry_echo_restore & (1u << (address-1u)))
+            { (void)MotorCAN_SetCommandEcho(&address,1u,false); break; }
+    }
+    MotorCAN_Unlock(key);
     }
     MotorCAN_TryTransmit();
 }
@@ -659,6 +700,11 @@ static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
         partial = g_tx_queue[g_tx_tail];
         keep_partial = true;
     }
+    {
+        uint16_t i;
+        for(i=0;i<g_tx_count;i++){MotorTxCommand_t *x=&g_tx_queue[(g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH];
+            if(!x->offset&&x->odometry_serial)Odometry_CanCancelled(x->data[1],x->odometry_serial,VehicleTime_NowUs());}
+    }
     g_tx_head = 0u;
     g_tx_tail = 0u;
     g_tx_count = 0u;
@@ -673,11 +719,25 @@ static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
         MotorTxCommand_t *slot = &g_tx_queue[g_tx_head];
         slot->length = lengths[index];
         slot->offset = 0u;
+        slot->odometry_serial = 0u;
+        slot->odometry_echo_open = 0u;
         slot->ext_id = MOTOR_CAN_EXT_ID;
         memcpy(slot->data, commands[index], lengths[index]);
         g_tx_head = (uint16_t)((g_tx_head + 1u) % MOTOR_CAN_TX_QUEUE_DEPTH);
         ++g_tx_count;
         ++g_diag.tx_commands_queued;
+    }
+    /* STOP优先清旧动作，但已经临时打开的回响必须在停车帧之后关闭。 */
+    for (index=1u; index<=4u; index++)
+    {
+        if (g_odometry_echo_restore & (1u << (index-1u)))
+        {
+            MotorTxCommand_t *slot=&g_tx_queue[g_tx_head];
+            memset(slot,0,sizeof(*slot));slot->ext_id=MOTOR_CAN_EXT_ID;
+            MotorCAN_BuildSimpleParam(slot->data,&slot->length,index,0x6F,1u);
+            g_tx_head=(uint16_t)((g_tx_head+1u)%MOTOR_CAN_TX_QUEUE_DEPTH);
+            ++g_tx_count;++g_diag.tx_commands_queued;
+        }
     }
     if (g_tx_count > g_diag.tx_queue_peak)
     {
@@ -802,6 +862,8 @@ static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
             g_command_complete_us = VehicleTime_NowUs();
             g_command_gap_valid = 1u;
         }
+        g_odometry_echo_restore &= (uint8_t)~g_tx_echo_clear;
+        g_tx_echo_clear = 0u;
         g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_frames_completed;
@@ -827,6 +889,7 @@ void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        g_tx_echo_clear = 0u;
         g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
         ++g_diag.tx_abort_count;
@@ -911,4 +974,37 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
         g_recovery_requested = 1u;
         g_safety_stop_pending = 1u;
     }
+}
+
+/* 手册4.3.35的0x6F会关闭应答，不能假定0x29读取仍会回包。
+ * NORMAL一次原子保留三槽：开回响 -> 读实测RPM -> 关回响。
+ * 只给RPM读取打serial，40ms窗口仍从读取实际入邮箱起算；不等待运动ACK。
+ * DEBUG保持既有回响策略，模式读取与整批入队在同一短临界区内。 */
+MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
+ uint8_t commands[3][MOTOR_COMMAND_MAX_BYTES]={{0}},lengths[3]={0};
+ uint8_t quiet,index,count;uint16_t first;uint32_t key;MotorCAN_Result_t rc;
+ if(address<1||address>4||!serial)return MOTOR_CAN_INVALID_ARGUMENT;
+ key=MotorCAN_Lock();quiet=(uint8_t)(VehicleApp_Mode()!=APP_DEBUG);
+ if(VehicleApp_Mode()==APP_MAINTENANCE){MotorCAN_Unlock(key);return MOTOR_CAN_INVALID_ARGUMENT;}
+ /* 模式变量先变DEBUG，不能据此假定6F策略已排入FIFO。
+  * 在同一临界区暂缓，不建pending、不改变回响；策略入队后裸读排在它后面。 */
+ if(!quiet&&!VehicleApp_OdometryEchoReady()){MotorCAN_Unlock(key);return MOTOR_CAN_BUSY;}
+ index=quiet?1u:0u;count=quiet?3u:1u;first=g_tx_head;
+ if(quiet){MotorCAN_BuildSimpleParam(commands[0],&lengths[0],address,0x6F,0);
+           MotorCAN_BuildSimpleParam(commands[2],&lengths[2],address,0x6F,1);}
+ MotorCAN_BuildSimple(commands[index],&lengths[index],address,0x29);
+ rc=MotorCAN_QueueBatch(commands,lengths,count);
+ if(rc==MOTOR_CAN_OK){
+  g_tx_queue[(first+index)%MOTOR_CAN_TX_QUEUE_DEPTH].odometry_serial=serial;
+  if(quiet)g_tx_queue[first].odometry_echo_open=1u;
+ }
+ MotorCAN_Unlock(key);return rc;
+}
+void MotorCAN_CancelOdometry(void) {
+ uint32_t key=MotorCAN_Lock();uint16_t used=g_tx_count,i,kept=0;
+ for(i=0;i<used;i++){uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
+  if(g_tx_queue[src].odometry_serial&&g_tx_queue[src].offset==0){
+   Odometry_CanCancelled(g_tx_queue[src].data[1],g_tx_queue[src].odometry_serial,VehicleTime_NowUs());continue;}
+  if(i!=kept)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=g_tx_queue[src];kept++;}
+ g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);MotorCAN_Unlock(key);
 }

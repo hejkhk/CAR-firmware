@@ -1,0 +1,21 @@
+{
+  "source_sha256": "2d53c17cb5f46ee518aa995f8df3a5c9a5e62e0618f2a043d5ae418d624c1f24",
+  "document": "PD42S1 V1.2",
+  "actual_position_code": "0x2A",
+  "counts_per_motor_revolution": 51200,
+  "feedback_rpm_code": "0x29",
+  "feedback_rpm_type": "int16",
+  "matching_pdf_pages": [
+    40,
+    84
+  ],
+  "full_PDF_and_full_text_not_redistributed": true,
+  "section": "4.3.10",
+  "pdf_page": 39,
+  "printed_page": 33,
+  "production_feedback_code": "0x29",
+  "production_feedback_type": "signed int16 big endian RPM, resolution1RPM",
+  "position_helper_production": false,
+  "driver_boot_id_available": false,
+  "physical_IO": 0
+}

@@ -1,0 +1,15 @@
+{
+  "source_difference": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "all_other_source_hashes_match": true,
+  "Keil_sha256": "cff137b3b96925b0379789c79479ba5eeec9744d954ce165acffad376fe6b344",
+  "drive_settings_sha256": "8d1380ba1d6e7110f80122eb361607bc63236c65f185e2bd551259d2c63f5a4e",
+  "user_log_sha256": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9",
+  "PC_inventory_files": 43,
+  "runtime_EKF_linked": false,
+  "live_odometry_producer": false,
+  "physical_IO": 0,
+  "active_delivery_exception": "existing OTA/1.jsonl log preserved; strict checker reports FAIL",
+  "canonical_candidate_delivery_check": "PASS"
+}

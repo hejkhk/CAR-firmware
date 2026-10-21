@@ -1,0 +1,495 @@
+103-1 OTA STAGE REPAIR / 2026-10-21 Asia/Shanghai
+Branch codex/ekf-odometry-20261020; base d23337d9db4087bcaac06b07c5eed162c7a6881e; same PR23; no merge.
+Changed branch/fields: HELLO bounded read-only resend; per-command55/8/12/12/6s gateway budgets; Boot.last refreshed after reply; CMD40/46 diagnostic schema1 firstfailure; PC stage_failure command/offset/confirmed and connection generation
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\DIFF_FILE.zip
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\ROLLBACK.sh
+Payload 49, original hashes 46, added 3. Original hashes and exact bytes archived; modified active payload remains changed after rollback test on independent marked copy.
+User screenshot: F4072003 / IMU1902 / wanted2003, stage IO_ERROR. Generic RESET/W25 advice was not a hardware diagnostic. Serial enumeration literal [] exit0; no COM opened, no SWD/flash/device writes or motor commands. Latest physical IO_ERROR root cause and eventual install success NOT confirmed.
+Baseline actual old ota_node.c runs under HAL/DMA mock, not merely a missing-getter link failure. It independently flags late HELLO failure and BEGIN6001 failure; actual extracted old uart_window fails after long BEGIN and never consumes next CHUNK. Modified actual C:112 transport assertions +10 Boot-window assertions pass, strict fields/CRC/matching/HAL failures, firstfailure latch/cleanup and tick rollover tested. Only HELLO read-only replays (same seq/DMA,max7,1s); writes remain one attempt. Gateway BEGIN55s/CHUNK8s/VERIFY12s/ACTIVATE12s/CANCEL6s with PC60/10/15/15/8; BEGIN maximum NOR busy allowances51s derived from14 candidate-sector erase+metadata bank erase+2 page programs, not a claim normal hardware takes51s.
+PC stage_failure records BEGIN/WRITE/VERIFY command/offset/ACK-confirmed/total. One read-only46 appended after IO_ERROR, no write/reset/activation retry. 32B schema1, enums/reserved bits strict. Late callbacks tied to flow and connection generations/failure identity. Unsupported old46 retains original failure. BEGIN HELLO internalcommand01 handled. New28 PC tests + old544 =572; full26groups pass. Old PC0/PC1 generic-wiring text tests adapted to exact phase and unique readonly46, not removed correctness checks.
+Three applications +threeBoot fully rebuilt0error0warning; package2026102101 all tails match, exact HEX ranges/FF metadata/source and canonical delivery pass. OtaNode_GetDiagnostics strong symbol checked real linker map. 103-2 has no new motion. OTA.bin updates APP ONLY, NOT Bootloader. Long-command idle-window fix in103 Boot requires paired SWD install once to deploy; no claim that two app OTA updates deploy Boot. FIRST_INSTALL is not a day-to-day OTA input. No physical install performed, old1902 node may still exist until user/device validation.
+Unique root交接文档.md + chronological修改.md + README/web spec/fingerprints47PC updated. Original user Keil/directions/OTA1.jsonl hashes preserved. Active source differs solely existing userKeil project; active strict firmware folder intentionally fails on preserved OTA/1.jsonl, canonical candidate passes, checker unchanged. This-batch explicit whitespace exit0; previous raw original URDFline2 trailing-space exception persists in earlier PR range and is not hidden.
+
+STAGE BASELINE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\summary_probe.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\baseline --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\baseline_probe
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+OTA_NODE_PASS=0; PC_STAGE_CONTEXT=0; physical_IO=0
+
+STAGE BASELINE_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\baseline
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=75864 chunks=396 requests=398 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 544 tests in 25.292s
+
+OK
+
+STAGE MODIFIED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\summary_probe.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\modified_probe
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+OTA_NODE_PASS=1; PC_STAGE_CONTEXT=1; physical_IO=0
+
+STAGE FULL_BUILD
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate\F407Project\Bootloader\build_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 76612 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 50644 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102101 APP_BYTES 76612 VECTOR 0x20015630 0x8020329 HEX PASS
+F103_IMU VERSION 2026102101 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102101 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+
+STAGE FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate\tools\run_regressions.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pc EXIT 0
+pc_layout EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+odometry EXIT 0
+odometry_reference EXIT 0
+ota_node EXIT 0
+odometry_review EXIT 0
+odometry_live EXIT 0
+REGRESSION_SUITE 26 FAILURES 0
+
+STAGE pc
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76612 chunks=400 requests=402 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 572 tests in 25.375s
+
+OK
+
+STAGE pc_layout
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_pc_layout.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.791s
+
+OK
+
+STAGE arm_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+
+STAGE imu_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103wit/check_cubemx_ota.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+
+STAGE pps_config
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/check_pps_config.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+
+STAGE pps
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_pps_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+pps_core ARM_ASSERTIONS 22887 RESULT 0
+pps_capture ARM_ASSERTIONS 217 RESULT 0
+pps_output ARM_ASSERTIONS 20008 RESULT 0
+
+STAGE sync
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_sync_test.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+SYNC_ARM_ASSERTIONS 44 RESULT 0
+
+STAGE bridge
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0
+
+STAGE node
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 103arm/Tests/run_node_tests.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_NODE production ARM_ASSERTIONS 356 RESULT 0
+
+STAGE node_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_node.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\node_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0
+CURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0
+LATE_CAN lateness_us=4500 timeouts=1 status=7
+REPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2
+INVALID_REQUEST last_host=123 host_lost=1
+ON_TIME_LATE_DISPATCH status=0 timeouts=0
+REVIEW_NODE failures 0
+
+STAGE scanner
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_scanner.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\scanner
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+SCANNER ARM_ASSERTIONS 56 RESULT 0
+
+STAGE release_semantics
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok
+test_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok
+test_boot_hole (__main__.ReleaseSemanticTests) ... ok
+test_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok
+test_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok
+test_deleted_source (__main__.ReleaseSemanticTests) ... ok
+test_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok
+test_extra_f103_address (__main__.ReleaseSemanticTests) ... ok
+test_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok
+test_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok
+test_hex_empty (__main__.ReleaseSemanticTests) ... ok
+test_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok
+test_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok
+test_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok
+test_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok
+test_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok
+test_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok
+test_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok
+test_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok
+test_renamed_source (__main__.ReleaseSemanticTests) ... ok
+test_valid_current_package (__main__.ReleaseSemanticTests) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 183.682s
+
+OK
+
+STAGE publisher
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_publish_firmware.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.717s
+
+OK
+
+STAGE pr20_review
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_pr20_tests.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\pr20_review
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+flow ASSERTIONS 19 RESULT 0 RETURNED True
+probe ASSERTIONS 13 RESULT 0 RETURNED True
+cache ASSERTIONS 10 RESULT 0 RETURNED True
+PR20_REVIEW_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE drive_profile
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_drive_tests.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\drive_profile
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+profile ASSERTIONS 53 RESULT 0 RETURNED True
+compact ASSERTIONS 35 RESULT 0 RETURNED True
+acks ASSERTIONS 3 RESULT 0 RETURNED True
+DRIVE_PROFILE_ARM suites=3 failures=0 physical_board_IO=0
+
+STAGE optimization_fixes
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_optimization_tests.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\optimization_fixes
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+config ASSERTIONS 303 RESULT 0 RETURNED True
+can ASSERTIONS 139 RESULT 0 RETURNED True
+uart ASSERTIONS 21 RESULT 0 RETURNED True
+usb ASSERTIONS 14 RESULT 0 RETURNED True
+OPTIMIZATION_ARM_FIXES suites=4 failures=0 physical_board_IO=0
+
+STAGE link_boundaries
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_review_boundaries.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\link_boundaries
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]
+bridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]
+imu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]
+REVIEW_BOUNDARIES failures 0
+
+STAGE stability
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate 20261008
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+GATEWAY REVIEW assertions=56 failures=0
+IMU REVIEW assertions=12 failures=0
+CLOCK_SOAK REVIEW assertions=863974 failures=0
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.009s
+
+OK
+
+REVIEW 20261008 DETECTED_FAILURES 0
+
+STAGE flash_wait
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\flash_wait
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO
+
+STAGE boot
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000
+PASS: boot actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE storage
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+
+ARM_BOOT_ASSERTIONS 1296 RESULT 0 PC 0x30000000
+PASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios
+
+STAGE odometry
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\odometry
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_ARM assertions=24236 result=0 returned=True failure_line=0 physical_IO=0
+TRACE straight_x/y/yaw/bias circle_x/y/yaw/path: (4.00007438659668, 0.00013510555436369032, 4.437255483935587e-05, 0.01999916136264801, -0.7567589282989502, 1.6535989046096802, -2.283116102218628, 4.00007438659668)
+
+STAGE odometry_reference
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/test_odometry_reference.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.153s
+
+OK
+
+STAGE ota_node
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_ota_node_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\ota_node
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+OTA_BOOT_WINDOW assertions=10 failure_line=0 source=actual_uart_window physical_IO=0
+OTA_NODE_ARM assertions=112 result=0 returned=True failure_line=0 diagnostics_supported=True physical_IO=0
+
+STAGE odometry_review
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_review_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\odometry_review
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_REVIEW_ARM failures=0 cases={"yield_cancel":0,"halt_cancel":0,"ekf_gap_reason":0,"ekf_numeric_reason":0,"position_reset_not_distance":0,"signed_actual_rpm":0,"serial_across_rearm":0,"cancel_not_freshness":0} physical_IO=0
+ODOMETRY_REVIEW_PC exit=0 physical_IO=0
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 1.338s
+
+OK
+
+STAGE odometry_live
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -X utf8 tools/run_odometry_live_tests.py --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\regressions\odometry_live
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+ODOMETRY_LIVE_ARM assertions=24 result=0 returned=True failure_line=0 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50
+
+STAGE ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_copy
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+OTA_STAGE_ROLLBACK_PASS restored=46 removed=3 active_tree_untouched=1
+
+STAGE ROLLBACK_REPRODUCE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\summary_probe.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_copy --out C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_probe
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+OTA_NODE_PASS=0; PC_STAGE_CONTEXT=0; physical_IO=0
+
+STAGE ROLLBACK_PC
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=75864 chunks=396 requests=398 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 544 tests in 26.148s
+
+OK
+
+STAGE ROLLBACK_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_copy\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\rollback_copy
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026102003 APP_BYTES 75864 VECTOR 0x20015610 0x8020329 HEX PASS
+F103_IMU VERSION 2026102003 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102003 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE ROLLBACK_REJECT_ACTIVE
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\ROLLBACK.sh C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\rollback.py", line 38, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+  File "C:\Users\Administrator\Desktop\407\docs\audit\20261021-ota-stage\rollback.py", line 15, in main
+    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')
+RuntimeError: marked validation_runs child required
+
+STAGE CANONICAL_RELEASE
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate\tools\check_release.py
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026102101 APP_BYTES 76612 VECTOR 0x20015630 0x8020329 HEX PASS
+F103_IMU VERSION 2026102101 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS
+F103_ARM VERSION 2026102101 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+STAGE CANONICAL_DELIVERY
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate --check
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026102101 OTA=3 STLink=6
+
+STAGE ACTIVE_DELIVERY_USER_LOG
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\publish_firmware.py --root C:\Users\Administrator\Desktop\407 --check
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 1
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_FAIL: unknown firmware file: OTA/1.jsonl
+
+STAGE STAGE_PAYLOAD
+COMMAND: git add -- F407Project/Bootloader/boot_main.c F407Project/Bootloader/build_release.py F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Bootloader/release/F103_ARM_BOOT.hex F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_ARM_OTA.bin F407Project/Bootloader/release/F103_IMU_BOOT.hex F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_IMU_OTA.bin F407Project/Bootloader/release/F407_BOOT.hex F407Project/Bootloader/release/F407_FIRST_INSTALL.hex F407Project/Bootloader/release/F407_OTA.bin F407Project/Bootloader/release/SHA256.json F407Project/Bootloader/tests/storage_bridge_test.c F407Project/Core/Inc/firmware_version.h F407Project/Core/Inc/ota_node.h F407Project/Core/Src/ota_node.c F407Project/Core/Src/vehicle_app.c F407Project/Core/Src/vehicle_storage.c F407Project/Tests/ota_node_test.c PC/firmware_update.py PC/test_firmware_update.py PC/test_ota_stage_diagnostics.py PC/test_review2.py PC/test_vehicle.py PC/tx_scheduler.py PC/vehicle_protocol.py PC/vehicle_session.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/run_ota_node_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/OTA/F103_ARM_OTA.bin 固件/OTA/F103_IMU_OTA.bin 固件/OTA/F407_OTA.bin 固件/OTA/SHA256.json 固件/README.md 固件/SHA256.json 固件/STLink/F103_ARM_BOOT.hex 固件/STLink/F103_ARM_FIRST_INSTALL.hex 固件/STLink/F103_IMU_BOOT.hex 固件/STLink/F103_IMU_FIRST_INSTALL.hex 固件/STLink/F407_BOOT.hex 固件/STLink/F407_FIRST_INSTALL.hex 固件/STLink/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE WHITESPACE_THIS_BATCH
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD -- F407Project/Bootloader/boot_main.c F407Project/Bootloader/build_release.py F407Project/Bootloader/release/BUILD_MANIFEST.json F407Project/Bootloader/release/F103_ARM_BOOT.hex F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_ARM_OTA.bin F407Project/Bootloader/release/F103_IMU_BOOT.hex F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex F407Project/Bootloader/release/F103_IMU_OTA.bin F407Project/Bootloader/release/F407_BOOT.hex F407Project/Bootloader/release/F407_FIRST_INSTALL.hex F407Project/Bootloader/release/F407_OTA.bin F407Project/Bootloader/release/SHA256.json F407Project/Bootloader/tests/storage_bridge_test.c F407Project/Core/Inc/firmware_version.h F407Project/Core/Inc/ota_node.h F407Project/Core/Src/ota_node.c F407Project/Core/Src/vehicle_app.c F407Project/Core/Src/vehicle_storage.c F407Project/Tests/ota_node_test.c PC/firmware_update.py PC/test_firmware_update.py PC/test_ota_stage_diagnostics.py PC/test_review2.py PC/test_vehicle.py PC/tx_scheduler.py PC/vehicle_protocol.py PC/vehicle_session.py README.md docs/audit/20261011-web-handoff/SOURCE_INVENTORY_CURRENT.json docs/网页上位机制作交接.md tools/run_ota_node_tests.py tools/run_regressions.py 交接文档.md 修改.md 固件/BUILD_MANIFEST.json 固件/OTA/F103_ARM_OTA.bin 固件/OTA/F103_IMU_OTA.bin 固件/OTA/F407_OTA.bin 固件/OTA/SHA256.json 固件/README.md 固件/SHA256.json 固件/STLink/F103_ARM_BOOT.hex 固件/STLink/F103_ARM_FIRST_INSTALL.hex 固件/STLink/F103_IMU_BOOT.hex 固件/STLink/F103_IMU_FIRST_INSTALL.hex 固件/STLink/F407_BOOT.hex 固件/STLink/F407_FIRST_INSTALL.hex 固件/STLink/SHA256.json
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+
+STAGE GIT_VERSION
+COMMAND: git --version
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:
+git version 2.54.0.windows.1
+
+RESTORED BEHAVIOR/STATUS: marked copy restores46 originals, removes3 new files, baseline slowHELLO/lateBEGIN/Boot idle failure and absentPCstagecontext reproduce exit1; oldPC544/release2003 pass0. Active modified49 files +2101 packages retained, active-root rollback rejected1 before writes. Hardware unchanged.
+
+STAGE PC_OTA_OPTIMIZED
+COMMAND: C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -OO -X utf8 -m unittest test_ota_stage_diagnostics
+INPUT/CWD: C:\Users\Administrator\Desktop\407\validation_runs\ota_stage_20261021\candidate\PC
+EXIT: 0
+LITERAL OUTPUT:
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.004s
+
+OK
+
+STAGE ALL_STAGED_WHITESPACE
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+EXIT: 0
+LITERAL OUTPUT:

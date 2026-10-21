@@ -1,0 +1,38 @@
+[
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6uj9y_",
+    "comment_id": 4331332355,
+    "reviewed_commit": "1a01bfb3675bb09921e39b31dd07d53beec81a86",
+    "verified_real": true,
+    "fix": "PC receive latches faulted epochs while paused, invalidates pending start; same fault epoch deduplicated after clear; new epoch relatches",
+    "baseline": "ARM2 failures, PC12 failures10",
+    "physical_IO": 0
+  },
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6uj9zG",
+    "comment_id": 4331332366,
+    "reviewed_commit": "1a01bfb3675bb09921e39b31dd07d53beec81a86",
+    "verified_real": true,
+    "fix": "VehicleApp legacy0x2A no longer invalidates actualRPM0x29 producer; conflictingRPM/reset still invalidate",
+    "baseline": "ARM2 failures, PC12 failures10",
+    "physical_IO": 0
+  },
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6uj9zM",
+    "comment_id": 4331332373,
+    "reviewed_commit": "1a01bfb3675bb09921e39b31dd07d53beec81a86",
+    "verified_real": true,
+    "fix": "current f103_protocol_compatible checked before setup and at ACK; missing/false does not start",
+    "baseline": "ARM2 failures, PC12 failures10",
+    "physical_IO": 0
+  },
+  {
+    "thread_id": "PRRT_kwDOU_sx5c6uj9zR",
+    "comment_id": 4331332381,
+    "reviewed_commit": "1a01bfb3675bb09921e39b31dd07d53beec81a86",
+    "verified_real": true,
+    "fix": "topic8 published independently before telemetry_period/next_telemetry guards, own100ms rate/USB>=4",
+    "baseline": "ARM2 failures, PC12 failures10",
+    "physical_IO": 0
+  }
+]

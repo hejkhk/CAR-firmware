@@ -1,0 +1,39 @@
+{
+  "pr": "https://github.com/hejkhk/CAR-firmware/pull/23",
+  "review_fixed_commit": "d23337d9db4087bcaac06b07c5eed162c7a6881e",
+  "replied_and_resolved": [
+    {
+      "comment_id": 4324624966,
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzO",
+      "api_isError": false
+    },
+    {
+      "comment_id": 4324624975,
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzU",
+      "api_isError": false
+    },
+    {
+      "comment_id": 4324624983,
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzb",
+      "api_isError": false
+    },
+    {
+      "comment_id": 4324624985,
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzd",
+      "api_isError": false
+    },
+    {
+      "comment_id": 4324624994,
+      "thread_id": "PRRT_kwDOU_sx5c6uUKzi",
+      "api_isError": false
+    },
+    {
+      "comment_id": 4324824971,
+      "thread_id": "PRRT_kwDOU_sx5c6uUpA7",
+      "api_isError": false
+    }
+  ],
+  "merged": false,
+  "new_ota_code": "needs review of final head",
+  "fetched_comments_again": false
+}

@@ -13,6 +13,36 @@ from vehicle_protocol import validate_image
 TARGETS = ('F407 主控', '103-1 惯导模块', '103-2 机械臂模块')
 PACKAGES = ('F407_OTA.bin', 'F103_IMU_OTA.bin', 'F103_ARM_OTA.bin')
 RELEASE = Path(__file__).resolve().parents[1] / '固件' / 'OTA'
+OTA_STAGES = ('空闲', '中止UART', '硬件复位', 'Bootloader握手', '准备/擦除候选区',
+              '写入固件分块', '校验完整镜像', '请求激活', '释放升级会话')
+OTA_ERRORS = ('无错误', 'UART中止失败', '接收DMA启动失败', 'UART发送失败',
+              '等待Bootloader回复超时', 'HELLO字段不匹配', 'Bootloader返回错误', 'Bootloader回复格式错误')
+
+
+def decode_ota_diagnostics(payload):
+    """CMD40/46只读最近失败快照；不把它解释成新的升级执行或接线结论。"""
+    p = bytes(payload)
+    if (len(p) != 32 or p[:3] != b'\0\x46\1' or p[3] > 2 or
+            p[4] >= len(OTA_STAGES) or p[5] >= len(OTA_ERRORS)):
+        raise ValueError('OTA诊断长度/schema/枚举不匹配')
+    received_len, flags = struct.unpack_from('<HH', p, 12)
+    if flags & ~0x0F:
+        raise ValueError('OTA诊断保留位不为零')
+    result = dict(zip(('node', 'stage', 'error', 'command', 'remote_status', 'expected_seq',
+                       'received_seq', 'received_cmd', 'received_sub'), p[3:12]))
+    result.update(received_len=received_len, flags=flags)
+    result.update(zip(('rx_bytes', 'elapsed_ms', 'detail', 'last_hal_error'),
+                      struct.unpack_from('<4I', p, 16)))
+    return result
+
+
+def ota_diagnostic_text(d):
+    return (f"设备最近OTA诊断：103-{d['node']}；阶段={OTA_STAGES[d['stage']]}；"
+            f"错误={OTA_ERRORS[d['error']]}（{d['error']}）；命令=0x{d['command']:02X}；"
+            f"已收{d['rx_bytes']}字节；耗时{d['elapsed_ms']}ms。\n"
+            f"远端状态=0x{d['remote_status']:02X}；SEQ期望/收到={d['expected_seq']}/{d['received_seq']}；"
+            f"回包CMD/sub=0x{d['received_cmd']:02X}/0x{d['received_sub']:02X}；"
+            f"回包长度={d['received_len']}；detail=0x{d['detail']:08X}；HAL=0x{d['last_hal_error']:08X}。")
 
 
 def read_image(path, expected=None, bundled=False):
@@ -50,6 +80,7 @@ class UpgradeFlow:
         self.package = None
         self.stage_generation = None
         self.owns_transition = False
+        self.failure = None
 
     def release_transition(self):
         if self.owns_transition:
@@ -79,6 +110,7 @@ class UpgradeFlow:
         gen = self.generation
         self.package = package
         self.stage_generation = None
+        self.failure = None
         self.owns_transition = True
         self.session.transition = True
         self.show('prepare', '1/4 正在读取设备状态…')
@@ -127,11 +159,51 @@ class UpgradeFlow:
     def fail(self, error):
         self.release_transition()
         target = self.package['target'] if self.package else 0
-        hint = ''
-        if 'IO_ERROR' in str(error) and target:
-            pin = 'PC0' if target == 1 else 'PC1'
-            hint = f'\n检查 F407 {pin} → {TARGETS[target]} RESET、公共地及 W25Q32。'
-        self.show('error', '升级已停止，未激活新固件。' + hint + '\n详细原因：' + str(error))
+        recorded = getattr(self.session, 'stage_failure', None)
+        failure = dict(error=str(error), target=target, phase=self.phase,
+                       command=None, offset=None, confirmed=None)
+        if (isinstance(recorded, dict) and recorded['generation'] == self.stage_generation and
+                recorded['target'] == target):
+            failure.update(recorded)
+        self.failure = failure
+        base = '升级已停止，未激活新固件。\n详细原因：' + str(error)
+        self.show('error', base)
+        if target and failure['command'] is not None and 'IO_ERROR' in str(error):
+            self.read_failure_diagnostics(failure, base)
+
+    def read_failure_diagnostics(self, failure, base):
+        generation = self.generation
+        connection = getattr(self.session, 'connection_generation', 0)
+        failure['connection_generation'] = connection
+
+        def received(payload, error):
+            # 失败后仅追加一条只读请求；旧代次/旧连接结果不能覆盖后续操作。
+            if (self.generation != generation or self.phase != 'error' or self.failure is not failure or
+                    getattr(self.session, 'connection_generation', 0) != connection): return
+            if error:
+                failure['diagnostic_error'] = str(error)
+                return  # 老固件不支持46/查询失败时保留原始升级错误，不补发任何写入。
+            try:
+                d = decode_ota_diagnostics(payload)
+            except (ValueError, TypeError, struct.error) as exc:
+                failure['diagnostic_error'] = str(exc)
+                return
+            # PC的BEGIN(40)包含内部HELLO(01)，不能因子命令不同丢掉握手诊断。
+            if failure['command'] == 0x40:
+                matching = ((d['stage'] in (1, 2, 4) and d['command'] == 0x40) or
+                            (d['stage'] == 3 and d['command'] == 1))
+            else:
+                matching = (d['command'] == failure['command'] and
+                            d['stage'] == {0x41: 5, 0x42: 6}.get(failure['command']))
+            if not d['flags'] & 1 or d['node'] != failure['target'] or not matching:
+                failure['diagnostic_error'] = '设备没有与本次失败匹配的OTA失败快照'
+                return
+            failure['diagnostic'] = d
+            self.show('error', base + '\n' + ota_diagnostic_text(d))
+        try:
+            self.session.request(b'\x46', received, timeout=2)
+        except (ValueError, RuntimeError, OSError) as exc:
+            failure['diagnostic_error'] = str(exc)
 
     def event(self, kind, value):
         if kind != 'stage' or self.phase != 'upload': return

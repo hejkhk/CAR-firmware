@@ -21,6 +21,7 @@ uint32_t HAL_GetTick(void){return tick;}
 void vTaskDelay(TickType_t n){tick+=n;}
 void vPortEnterCritical(void){}
 void vPortExitCritical(void){}
+void OtaNode_GetDiagnostics(uint8_t out[32]){memset(out,0,32);out[1]=0x46;out[2]=1;}
 uint8_t OtaNode_Owns(uint8_t node){return node==node_owner;}
 int OtaNode_Begin(uint8_t node,const uint8_t *p){(void)p;node_owner=node;return 1;}
 int OtaNode_Command(const uint8_t *p,uint16_t n){(void)p;(void)n;return node_owner!=0;}
@@ -31,6 +32,10 @@ int main(void){StorageJob j;uint8_t r[256];uint16_t n;unsigned off;int rc=engine
  memset(&j,0,sizeof(j));j.n=69;j.p[0]=0x31;j.p[1]=1;CHECK(process(&j,r,&n)==APP_OK);CHECK(config_len==68&&status.generation==1);
  mode=APP_NORMAL;CHECK(process(&j,r,&n)==APP_LOCKED);mode=APP_MAINTENANCE;lease=1;CHECK(process(&j,r,&n)==APP_LOCKED);lease=0;
  confirmed=0;CHECK(process(&j,r,&n)==APP_NOT_READY);confirmed=1;
+ /* 诊断在NORMAL、租约存在/未确认、本地存储未就绪时仍只读可用。 */
+ mode=APP_NORMAL;lease=1;confirmed=0;status.ready=0;j.n=1;j.p[0]=0x46;
+ CHECK(VehicleStorage_Request(1,j.p,j.n)==APP_OK);CHECK(process(&j,r,&n)==APP_OK&&n==32&&r[1]==0x46&&r[2]==1&&!node_owner);
+ j.n=2;CHECK(process(&j,r,&n)==APP_INVALID);mode=APP_MAINTENANCE;lease=0;confirmed=1;status.ready=1;
  j.n=1;j.p[0]=0x45;CHECK(process(&j,r,&n)==APP_OK&&n==30&&VW_U32(r+6)==1);
  j.p[0]=0x43;CHECK(process(&j,r,&n)==APP_NOT_READY);
  j.n=14;j.p[0]=0x40;j.p[1]=0;VW_P32(j.p+2,512);VW_P32(j.p+6,B_Crc(new_image,512));VW_P32(j.p+10,2);CHECK(process(&j,r,&n)==APP_OK);

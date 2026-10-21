@@ -1,0 +1,37 @@
+[
+  {
+    "stage": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-odometry-echo\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_ECHO_ROLLBACK_PASS restored=38 removed=0 active_tree_untouched=1\n"
+  },
+  {
+    "stage": "ROLLBACK_ECHO_REPRODUCED",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_probe",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy",
+    "exit": 1,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 115 RESULT 130 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nusb ASSERTIONS 14 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=4 failures=1 physical_board_IO=0\n"
+  },
+  {
+    "stage": "ROLLBACK_PC",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=75636 chunks=394 requests=396 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=50644 chunks=264 requests=266 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 535 tests in 26.774s\n\nOK\n"
+  },
+  {
+    "stage": "ROLLBACK_STRICT_RELEASE",
+    "command": "C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy\\tools\\check_release.py",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_echo_20261020\\rollback_copy",
+    "exit": 0,
+    "output": "F407 VERSION 2026102001 APP_BYTES 75636 VECTOR 0x20015608 0x8020329 HEX PASS\nF103_IMU VERSION 2026102001 APP_BYTES 50644 VECTOR 0x20001e58 0x800218d HEX PASS\nF103_ARM VERSION 2026102001 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "stage": "ROLLBACK_REJECT_ACTIVE",
+    "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-odometry-echo\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 1,
+    "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-odometry-echo\\rollback.py\", line 38, in <module>\n    if __name__=='__main__':main(sys.argv[1])\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261020-odometry-echo\\rollback.py\", line 15, in main\n    if not dst.is_relative_to(allowed) or dst==allowed or raw!=dst:raise RuntimeError('marked validation_runs child required')\nRuntimeError: marked validation_runs child required\n"
+  }
+]

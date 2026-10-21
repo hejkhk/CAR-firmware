@@ -1,38 +1,38 @@
 {
   "F103_ARM_BOOT.hex": {
-    "size": 14864,
-    "sha256": "3f68df07c9390c5aeb9da29cfd0d2874bec8b7b7f5826d4f8e74744b30ba7ec4"
+    "size": 14856,
+    "sha256": "ee045c52d3aac29f571818c095222d2fb0636e8319a39dbed7271753980380d0"
   },
   "F103_ARM_FIRST_INSTALL.hex": {
-    "size": 69290,
-    "sha256": "9bca91469d581be7154c056071d498252d6a57f0cf8673fb1614ee445a0913c8"
+    "size": 69282,
+    "sha256": "99f07e315e82246e36a0ac87666fbdd87cb73f28ca8c504a76bbf49c42b5bb35"
   },
   "F103_ARM_OTA.bin": {
     "size": 19348,
-    "sha256": "a35040f0dc7a1c754993e044b2333864b1fb3bd22ef265252fc98a04545830ca"
+    "sha256": "c20f9fd6d9fb6cda6bf35952039abc33e01cf84e280a39e441e416de48eea111"
   },
   "F103_IMU_BOOT.hex": {
-    "size": 14864,
-    "sha256": "539f938fa3d5af9041dcab1399a196bc2337e490be38cb56be0b59e62b931325"
+    "size": 14856,
+    "sha256": "fcb46212796521c84a6355fc1ba2b9e0b86372560638cd8a8354d24ae1ee0876"
   },
   "F103_IMU_FIRST_INSTALL.hex": {
-    "size": 157101,
-    "sha256": "f6ac18a1d0731285aeb579dc90660a71edee6f490da11be7dcc88b189cd7adb9"
+    "size": 157302,
+    "sha256": "aef91332acbdc3bb57062c1053c2763022cfd7365886cb087b9ae4a47d538270"
   },
   "F103_IMU_OTA.bin": {
-    "size": 50572,
-    "sha256": "99e0671083b3667e751f69906cc433dc4a120587fd557e8a55ae12bab76ecb89"
+    "size": 50644,
+    "sha256": "9125adb59fca24f74ccf4837d5139eae3d7fee7606edda95052801d1999a31e7"
   },
   "F407_BOOT.hex": {
-    "size": 9652,
-    "sha256": "8f4bd07ccd87b1de9166fecf698c0b19614f07716f570d519d453ad7a9e4a7b2"
+    "size": 9660,
+    "sha256": "a8d85c2fc873aa2c15b6925d984cab0b35e743aaf4d8cc416a00b752be6a96f4"
   },
   "F407_FIRST_INSTALL.hex": {
-    "size": 285654,
-    "sha256": "f479b1383c00d05e347fcf0434e2ae344fdfa1a513d16efaf32b13b848ae2c97"
+    "size": 317621,
+    "sha256": "5bbfb5a273c86d2b1feb686a9ad1923030b6c0649b74e8e643f84a001a1257b5"
   },
   "F407_OTA.bin": {
-    "size": 65360,
-    "sha256": "199e85647f36f213137c9d1741c9c0c4e2ddd125a8ee118b179fe07b85c5aef6"
+    "size": 76716,
+    "sha256": "54767aa8b1895825d9ebaf943f7d1dab56802f34e4b41e6cf1c9311325cbf97a"
   }
 }

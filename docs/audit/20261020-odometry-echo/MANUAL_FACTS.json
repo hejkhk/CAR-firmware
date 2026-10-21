@@ -1,0 +1,15 @@
+{
+  "document": "PD42S1 V1.2",
+  "sha256": "2d53c17cb5f46ee518aa995f8df3a5c9a5e62e0618f2a043d5ae418d624c1f24",
+  "pdf_page": 54,
+  "printed_page": 48,
+  "section": "4.3.35",
+  "function": "0x6F",
+  "values": {
+    "0": "echo/answer enabled",
+    "1": "echo/answer disabled"
+  },
+  "read_reply_exemption_documented": false,
+  "implementation": "NORMAL atomic 6F0,2A,6F1; DEBUG single2A; abort/STOP cleanup",
+  "physical_IO": 0
+}

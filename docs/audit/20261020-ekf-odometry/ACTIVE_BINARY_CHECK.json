@@ -1,0 +1,61 @@
+{
+  "version": 2026101903,
+  "matched": 9,
+  "items": [
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_ARM_BOOT.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F103_ARM_BOOT.hex",
+      "sha256": "3f68df07c9390c5aeb9da29cfd0d2874bec8b7b7f5826d4f8e74744b30ba7ec4",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_ARM_FIRST_INSTALL.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F103_ARM_FIRST_INSTALL.hex",
+      "sha256": "9bca91469d581be7154c056071d498252d6a57f0cf8673fb1614ee445a0913c8",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_ARM_OTA.bin",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\OTA\\F103_ARM_OTA.bin",
+      "sha256": "a35040f0dc7a1c754993e044b2333864b1fb3bd22ef265252fc98a04545830ca",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_IMU_BOOT.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F103_IMU_BOOT.hex",
+      "sha256": "539f938fa3d5af9041dcab1399a196bc2337e490be38cb56be0b59e62b931325",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_IMU_FIRST_INSTALL.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F103_IMU_FIRST_INSTALL.hex",
+      "sha256": "f6ac18a1d0731285aeb579dc90660a71edee6f490da11be7dcc88b189cd7adb9",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F103_IMU_OTA.bin",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\OTA\\F103_IMU_OTA.bin",
+      "sha256": "99e0671083b3667e751f69906cc433dc4a120587fd557e8a55ae12bab76ecb89",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F407_BOOT.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F407_BOOT.hex",
+      "sha256": "8f4bd07ccd87b1de9166fecf698c0b19614f07716f570d519d453ad7a9e4a7b2",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F407_FIRST_INSTALL.hex",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\STLink\\F407_FIRST_INSTALL.hex",
+      "sha256": "f479b1383c00d05e347fcf0434e2ae344fdfa1a513d16efaf32b13b848ae2c97",
+      "match": true
+    },
+    {
+      "release_path": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Bootloader\\release\\F407_OTA.bin",
+      "delivery_path": "C:\\Users\\Administrator\\Desktop\\407\\固件\\OTA\\F407_OTA.bin",
+      "sha256": "199e85647f36f213137c9d1741c9c0c4e2ddd125a8ee118b179fe07b85c5aef6",
+      "match": true
+    }
+  ],
+  "extra_log_untouched": true
+}
