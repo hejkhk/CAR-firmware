@@ -564,8 +564,3 @@ class MotorOfficialUI:
         elif c==0x94:
             self.values["power_home"].set(str(d[1])); self._setout("home_status",str(d[2])); self.values["home_current"].set(str(_i16(d,3))); self.values["left_origin"].set(str(_i32(d,5))); self.values["home_timeout"].set(str(_u32(d,9))); self.values["right_origin"].set(str(_i32(d,13))); self.values["limit_enable"].set(str(d[17]))
         elif c==0x96: self._setout("home_status",d[1])
-
-    @staticmethod
-    def response_total_length(code):
-        n=RESPONSE_DATA_LENGTHS.get(code)
-        return None if n is None else n+5

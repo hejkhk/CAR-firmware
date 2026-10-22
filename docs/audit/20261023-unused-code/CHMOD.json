@@ -1,0 +1,8 @@
+{
+  "label": "CHMOD",
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" -c \"chmod +x \\\"$1\\\"\" chmod C:/Users/Administrator/Desktop/407/docs/audit/20261023-unused-code/ROLLBACK.sh",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "marked independent copy; offline only",
+  "exit": 0,
+  "output": ""
+}

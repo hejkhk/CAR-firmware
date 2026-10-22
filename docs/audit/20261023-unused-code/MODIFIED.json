@@ -1,0 +1,8 @@
+{
+  "label": "MODIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 -m unittest discover -s PC -p test_unused_cleanup.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "offline fixtures; physical_IO=0",
+  "exit": 0,
+  "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.736s\n\nOK\n"
+}

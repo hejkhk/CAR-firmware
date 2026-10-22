@@ -1,0 +1,8 @@
+{
+  "label": "REFERENCES",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261023-unused-code\\check_references.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "marked independent copy; offline only",
+  "exit": 0,
+  "output": "REMAINING_ATTRIBUTE_OR_EXACT_STRING_REFERENCES []\nREMOVED_DEFINITIONS 17 DEFINITION_BYTES 14538\n"
+}
