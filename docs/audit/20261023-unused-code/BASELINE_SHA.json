@@ -1,0 +1,11 @@
+{
+  "PC/pc_vqf_module.py": "5b793e75a9d14b8db84dc92aa768faa101ba5ee276d21b2338981bbc727e7088",
+  "PC/motor_official_ui.py": "faf08d0bf3d7c79b89658897810125277c4df1e26cdc5ee9c09a62d529853a6b",
+  "PC/vehicle_ui.py": "df92b9d1455853f3383bb484ab8f98f2d24fa039fb8cda610d376d472d32a9f5",
+  "README.md": "680417b4ad50ac49e15a7104b8cded7b50f9f50781e2d6de37b5bba291c13dca",
+  "交接文档.md": "5ebbd941f44e751bec43ea6598d8a389ba141e874f73a8993ec86c7b5583788f",
+  "修改.md": "3f8479d75214ee55edc7760ea670cafe863b08aee2f4996b4c81c92f7640d52c",
+  "F407Project/Bootloader/release/BUILD_MANIFEST.json": "b82843a50a26217e078d4bc7a968ba40ee4f2a4a8f38c2ee3ab2c020b855593f",
+  "固件/BUILD_MANIFEST.json": "b82843a50a26217e078d4bc7a968ba40ee4f2a4a8f38c2ee3ab2c020b855593f",
+  "固件/SHA256.json": "0a5f710882cefa7aa757393e8fa3d554238c0971f64d8bf5e5ba04910a5196bb"
+}

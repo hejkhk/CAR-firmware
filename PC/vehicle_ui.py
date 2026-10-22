@@ -352,14 +352,6 @@ class VehicleUI:
     def open_upgrade(self):
         self.app.main_tabs.select(self.app.t_firmware)
 
-    def pick_image(self):
-        from firmware_update import read_image, RELEASE
-        path=filedialog.askopenfilename(filetypes=[('OTA firmware','*.bin')],initialdir=RELEASE,parent=self.app)
-        if path:
-            package=read_image(path)
-            self.image_path.set(package['path'])
-            self.image_target.set(('0:F407','1:IMU F103','2:ARM F103')[package['target']])
-            self.image_version.set(str(package['version']))
 
     def stage_image(self):
         from firmware_update import read_image
@@ -370,10 +362,6 @@ class VehicleUI:
         if messagebox.askyesno('候选镜像暂存','确认覆盖现有候选镜像？此操作不激活固件。',parent=self.app):
             self.session.begin_stage(package['image'],package['target'],package['version'])
 
-    def activate_image(self):
-        self.session.ready(2)
-        if messagebox.askyesno('激活固件','确认停止整车并激活本次已校验固件？节点会重启；启动未确认将自动回滚。',parent=self.app):
-            self.session.activate()
 
     def start_record(self):
         path=filedialog.asksaveasfilename(defaultextension='.jsonl',filetypes=[('Telemetry','*.jsonl')],parent=self.app)

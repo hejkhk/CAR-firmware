@@ -1,0 +1,8 @@
+{
+  "label": "BASELINE_SUITE",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\unused_code_20261023\\baseline",
+  "input": "offline fixtures; physical_IO=0",
+  "exit": 0,
+  "output": ".....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=76980 chunks=401 requests=403 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=51032 chunks=266 requests=268 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\n.POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\n.STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n..................................................................................................................................\n----------------------------------------------------------------------\nRan 649 tests in 25.257s\n\nOK\n"
+}

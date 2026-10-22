@@ -108,13 +108,6 @@ STATUS = {
     15: "F407 CAN电机网关未就绪",
 }
 
-# 通用 I2C OP
-I2C_OP_WRITE = 0
-I2C_OP_READ = 1
-I2C_OP_WRITE_READ = 2
-I2C_OP_MEM_READ8 = 3
-I2C_OP_MEM_WRITE8 = 4
-
 # JY901B 子命令
 JY_SUB_SCAN = 0x01
 JY_SUB_READ_REGS = 0x02
@@ -726,9 +719,6 @@ class App(tk.Tk):
         nb = self.main_tabs = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=10, pady=5)
 
-        self.t_echo = ttk.Frame(nb)
-        self.t_i2c = ttk.Frame(nb)
-        self.t_can = ttk.Frame(nb)
         self.t_jy = ttk.Frame(nb)
         self.t_pose = ttk.Frame(nb)
         self.t_f407 = ttk.Frame(nb)
@@ -849,111 +839,6 @@ class App(tk.Tk):
             self.stop_notice.set("停止请求已入队；请以设备反馈确认停机")
         except (ValueError, RuntimeError, OSError) as exc:
             self.stop_notice.set(f"停止发送失败：{exc}；硬件停止未确认")
-
-    # ========================================================
-    # ECHO
-    # ========================================================
-    def _echo_ui(self):
-        f = ttk.LabelFrame(self.t_echo, text="发送")
-        f.pack(fill="x", padx=10, pady=10)
-        r = ttk.Frame(f)
-        r.pack(fill="x", padx=8, pady=8)
-        ttk.Label(r, text="格式：").pack(side="left")
-        self.echo_mode = tk.StringVar(value="文本")
-        ttk.Combobox(r, textvariable=self.echo_mode, values=["文本", "HEX"], width=8, state="readonly").pack(side="left")
-        ttk.Button(r, text="发送 ECHO", command=self.send_echo).pack(side="right")
-        self.echo_in = ScrolledText(f, height=7, font=("Consolas", 11))
-        self.echo_in.pack(fill="x", padx=8, pady=(0, 8))
-        self.echo_in.insert("1.0", "Hello STM32F407")
-
-        f2 = ttk.LabelFrame(self.t_echo, text="返回")
-        f2.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.echo_out = ScrolledText(f2, height=8, font=("Consolas", 11))
-        self.echo_out.pack(fill="both", expand=True, padx=8, pady=8)
-        self.echo_out.configure(state="disabled")
-
-    # ========================================================
-    # 通用 I2C
-    # ========================================================
-    def _i2c_ui(self):
-        f = ttk.LabelFrame(self.t_i2c, text="I2C 请求")
-        f.pack(fill="x", padx=10, pady=10)
-        g = ttk.Frame(f)
-        g.pack(fill="x", padx=10, pady=10)
-
-        ttk.Label(g, text="7位地址：").grid(row=0, column=0, sticky="e", padx=4, pady=5)
-        self.i2c_addr = tk.StringVar(value="0x50")
-        ttk.Entry(g, textvariable=self.i2c_addr, width=12).grid(row=0, column=1)
-
-        ttk.Label(g, text="模式：").grid(row=0, column=2, sticky="e", padx=(20, 4))
-        self.i2c_mode = tk.StringVar(value="Register Read")
-        ttk.Combobox(
-            g,
-            textvariable=self.i2c_mode,
-            values=["Write", "Read", "Write + Read", "Register Read", "Register Write"],
-            state="readonly",
-            width=17,
-        ).grid(row=0, column=3)
-
-        ttk.Label(g, text="读取长度：").grid(row=0, column=4, sticky="e", padx=(20, 4))
-        self.i2c_rx = tk.StringVar(value="2")
-        ttk.Entry(g, textvariable=self.i2c_rx, width=8).grid(row=0, column=5)
-
-        ttk.Label(g, text="发送HEX：").grid(row=1, column=0, sticky="ne", padx=4, pady=5)
-        self.i2c_tx = ScrolledText(g, height=5, width=70, font=("Consolas", 10))
-        self.i2c_tx.grid(row=1, column=1, columnspan=5, sticky="ew", pady=5)
-        self.i2c_tx.insert("1.0", "34")
-
-        ttk.Label(
-            g,
-            text="Register Read: 发送HEX第1字节=寄存器地址；Register Write: 第1字节=寄存器地址，后面=数据。"
-        ).grid(row=2, column=0, columnspan=5, sticky="w")
-        ttk.Button(g, text="发送 I2C 请求", command=self.send_i2c).grid(row=2, column=5, sticky="e", pady=8)
-
-        f2 = ttk.LabelFrame(self.t_i2c, text="I2C 返回")
-        f2.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.i2c_out = ScrolledText(f2, height=9, font=("Consolas", 11))
-        self.i2c_out.pack(fill="both", expand=True, padx=8, pady=8)
-        self.i2c_out.configure(state="disabled")
-
-    # ========================================================
-    # CAN
-    # ========================================================
-    def _can_ui(self):
-        f = ttk.LabelFrame(self.t_can, text="CAN 请求")
-        f.pack(fill="x", padx=10, pady=10)
-        g = ttk.Frame(f)
-        g.pack(fill="x", padx=10, pady=10)
-
-        ttk.Label(g, text="帧类型：").grid(row=0, column=0, sticky="e", padx=4)
-        self.can_type = tk.StringVar(value="标准帧")
-        ttk.Combobox(g, textvariable=self.can_type, values=["标准帧", "扩展帧"], state="readonly", width=10).grid(row=0, column=1)
-
-        ttk.Label(g, text="TX ID：").grid(row=0, column=2, sticky="e", padx=(20, 4))
-        self.can_txid = tk.StringVar(value="0x201")
-        ttk.Entry(g, textvariable=self.can_txid, width=12).grid(row=0, column=3)
-
-        ttk.Label(g, text="等待RX ID：").grid(row=0, column=4, sticky="e", padx=(20, 4))
-        self.can_rxid = tk.StringVar(value="0x181")
-        ttk.Entry(g, textvariable=self.can_rxid, width=12).grid(row=0, column=5)
-
-        ttk.Label(g, text="超时ms：").grid(row=0, column=6, sticky="e", padx=(20, 4))
-        self.can_to = tk.StringVar(value="500")
-        ttk.Entry(g, textvariable=self.can_to, width=8).grid(row=0, column=7)
-
-        ttk.Label(g, text="DATA HEX：").grid(row=1, column=0, sticky="ne", padx=4, pady=5)
-        self.can_data = ScrolledText(g, height=5, width=70, font=("Consolas", 10))
-        self.can_data.grid(row=1, column=1, columnspan=7, sticky="ew", pady=5)
-        self.can_data.insert("1.0", "01 02 03 04")
-
-        ttk.Label(g, text="经典CAN单帧最多8字节；RX ID填0xFFFFFFFF表示接受第一帧同类型回复").grid(row=2, column=0, columnspan=7, sticky="w", pady=5)
-        ttk.Button(g, text="发送 CAN 请求", command=self.send_can).grid(row=2, column=7, sticky="e")
-
-        f2 = ttk.LabelFrame(self.t_can, text="CAN 返回")
-        f2.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.can_out = ScrolledText(f2, height=9, font=("Consolas", 11))
-        self.can_out.pack(fill="both", expand=True, padx=8, pady=8)
-        self.can_out.configure(state="disabled")
 
     # ========================================================
     # VQF姿态可视化
@@ -2098,73 +1983,7 @@ class App(tk.Tk):
             self.log(f"TX CMD=0x{cmd:02X} SEQ={seq} LEN={len(payload)}\n   {hx(frame)}")
         return seq
 
-    # ========================================================
-    # 原通用命令
-    # ========================================================
-    def send_echo(self):
-        try:
-            s = self.echo_in.get("1.0", "end-1c")
-            p = parse_hex(s) if self.echo_mode.get() == "HEX" else s.encode("utf-8")
-            self.send_frame(CMD_ECHO, p)
-        except Exception as e:
-            messagebox.showerror("ECHO输入错误", str(e))
 
-    def send_i2c(self):
-        try:
-            addr = int(self.i2c_addr.get(), 0)
-            mode_map = {
-                "Write": I2C_OP_WRITE,
-                "Read": I2C_OP_READ,
-                "Write + Read": I2C_OP_WRITE_READ,
-                "Register Read": I2C_OP_MEM_READ8,
-                "Register Write": I2C_OP_MEM_WRITE8,
-            }
-            op = mode_map[self.i2c_mode.get()]
-            rx = int(self.i2c_rx.get(), 0)
-            tx = parse_hex(self.i2c_tx.get("1.0", "end-1c"))
-
-            if not 0 <= addr <= 0x7F:
-                raise ValueError("I2C地址必须是7位0x00~0x7F")
-            if not 0 <= rx <= 252:
-                raise ValueError("读取长度范围0~252")
-            if op == I2C_OP_READ:
-                tx = b""
-            if op == I2C_OP_MEM_READ8 and len(tx) != 1:
-                raise ValueError("Register Read 的发送HEX必须恰好1字节：寄存器地址")
-            if op == I2C_OP_MEM_WRITE8 and len(tx) < 2:
-                raise ValueError("Register Write 至少需要：寄存器地址 + 1字节数据")
-
-            p = bytes([addr, op]) + struct.pack("<HH", rx, len(tx)) + tx
-            self.send_frame(CMD_I2C, p)
-        except Exception as e:
-            messagebox.showerror("I2C输入错误", str(e))
-
-    def send_can(self):
-        try:
-            typ = 0 if self.can_type.get() == "标准帧" else 1
-            txid = int(self.can_txid.get(), 0)
-            rxid = int(self.can_rxid.get(), 0)
-            tout = int(self.can_to.get(), 0)
-            data = parse_hex(self.can_data.get("1.0", "end-1c"))
-
-            if len(data) > 8:
-                raise ValueError("经典CAN单帧最多8字节")
-            if typ == 0 and not 0 <= txid <= 0x7FF:
-                raise ValueError("标准帧TX ID范围0~0x7FF")
-            if typ == 1 and not 0 <= txid <= 0x1FFFFFFF:
-                raise ValueError("扩展帧TX ID范围0~0x1FFFFFFF")
-            if rxid != 0xFFFFFFFF:
-                if typ == 0 and not 0 <= rxid <= 0x7FF:
-                    raise ValueError("标准帧RX ID范围0~0x7FF或0xFFFFFFFF")
-                if typ == 1 and not 0 <= rxid <= 0x1FFFFFFF:
-                    raise ValueError("扩展帧RX ID范围0~0x1FFFFFFF或0xFFFFFFFF")
-            if not 0 <= tout <= 65535:
-                raise ValueError("超时范围0~65535ms")
-
-            p = bytes([typ]) + struct.pack("<IIH", txid, rxid, tout) + bytes([len(data)]) + data
-            self.send_frame(CMD_CAN, p)
-        except Exception as e:
-            messagebox.showerror("CAN输入错误", str(e))
 
     # ========================================================
     # JY901B 命令发送
@@ -3782,63 +3601,8 @@ class App(tk.Tk):
         return self.send_frame(CMD_MOTOR, payload,
                                context=("motor_cmd", sub, detail))
 
-    def motor_start_chassis(self):
-        try:
-            left = float(self.motor_left_rpm.get())
-            right = float(self.motor_right_rpm.get())
-            accel = int(self.motor_accel.get(), 0)
-            if not math.isfinite(left) or not math.isfinite(right):
-                raise ValueError("RPM必须是有限数")
-            if abs(left) > 6000 or abs(right) > 6000:
-                raise ValueError("左右RPM必须在-6000~6000")
-            if not 0 <= accel <= 200:
-                raise ValueError("加速度必须在0~200")
-            moving = abs(left) > 0.001 or abs(right) > 0.001
-            if not self.motor_require_connection(moving=moving):
-                return
-            self.motor_run_kind = "chassis" if moving else None
-            self.motor_running = moving
-            self.motor_tick_generation += 1
-            payload = bytes([MOTOR_SUB_CHASSIS_SPEED, accel]) + struct.pack("<ff", left, right)
-            self.motor_send_payload(payload, MOTOR_SUB_CHASSIS_SPEED, accel)
-            if moving:
-                generation = self.motor_tick_generation
-                self.after(100, lambda: self.motor_tick(generation))
-            self.motor_status.set(f"已下发左右轮 {left:+.1f}/{right:+.1f} RPM；{'持续刷新' if moving else '停止'}")
-        except Exception as exc:
-            messagebox.showerror("参数错误", str(exc))
 
-    def motor_direction(self, direction):
-        try:
-            rpm = abs(float(self.motor_drive_rpm.get()))
-            if not math.isfinite(rpm) or rpm > 6000:
-                raise ValueError("快捷RPM必须在0~6000")
-            values = {
-                "forward": (rpm, rpm), "backward": (-rpm, -rpm),
-                "left": (-rpm, rpm), "right": (rpm, -rpm),
-            }
-            left, right = values[direction]
-            self.motor_left_rpm.set(f"{left:g}")
-            self.motor_right_rpm.set(f"{right:g}")
-            self.motor_start_chassis()
-        except Exception as exc:
-            messagebox.showerror("参数错误", str(exc))
 
-    def motor_control(self, action):
-        if not self.motor_require_connection():
-            return
-        if action in (1, 2, 3):
-            self.motor_running = False
-            self.motor_run_kind = None
-            self.motor_run_raw = None
-            self.motor_tick_generation += 1
-            self.motor_left_rpm.set("0")
-            self.motor_right_rpm.set("0")
-        names = {0: "使能", 1: "失能", 2: "减速停车", 3: "立即停止",
-                 4: "清除状态", 5: "开启回传", 6: "关闭回传"}
-        self.motor_send_payload(bytes([MOTOR_SUB_CONTROL, action]),
-                                MOTOR_SUB_CONTROL, action)
-        self.motor_status.set(f"正在执行：{names.get(action, action)}")
 
     @staticmethod
     def motor_build_command(address, function, params=b""):
@@ -3850,8 +3614,6 @@ class App(tk.Tk):
             raise ValueError("官方协议指令超过F407当前64字节上限")
         return frame
 
-    def motor_selected_address(self):
-        return int(self.motor_address.get(), 0)
 
     def motor_send_raw(self, raw, repeat_continuous=False, can_id=None):
         if len(raw) < 5 or len(raw) > 64 or raw[0] != 0xC5 or raw[-1] != 0x5C:
@@ -3897,60 +3659,9 @@ class App(tk.Tk):
             generation = self.motor_tick_generation
             self.after(100, lambda: self.motor_tick(generation))
 
-    def motor_send_raw_from_ui(self):
-        try:
-            raw = parse_hex(self.motor_raw_hex.get())
-            self.motor_send_raw(raw, repeat_continuous=(len(raw) > 2 and raw[2] in (0xE0, 0xF0, 0xF1)))
-        except Exception as exc:
-            messagebox.showerror("原始协议错误", str(exc))
 
-    def motor_send_simple(self, function, parameter=None):
-        try:
-            params = b"" if parameter is None else bytes([parameter])
-            raw = self.motor_build_command(self.motor_selected_address(), function, params)
-            if function in (0xFC, 0xFA) and (function == 0xFC or parameter == 1):
-                self.motor_running = False
-                self.motor_run_kind = None
-                self.motor_run_raw = None
-                self.motor_tick_generation += 1
-            self.motor_send_raw(raw)
-        except Exception as exc:
-            messagebox.showerror("电机指令错误", str(exc))
 
-    def motor_start_single_speed(self):
-        try:
-            rpm = float(self.motor_single_rpm.get())
-            accel = int(self.motor_accel.get(), 0)
-            if not math.isfinite(rpm) or not 0 <= rpm <= 6000:
-                raise ValueError("RPM必须在0~6000")
-            if not 0 <= accel <= 200:
-                raise ValueError("加速度必须在0~200")
-            direction = 0 if self.motor_direction_var.get() == "正转" else 1
-            raw = self.motor_build_command(
-                self.motor_selected_address(), 0xF1,
-                bytes([direction, accel]) + struct.pack(">f", rpm),
-            )
-            self.motor_send_raw(raw, repeat_continuous=True)
-        except Exception as exc:
-            messagebox.showerror("速度模式参数错误", str(exc))
 
-    def motor_send_relative(self):
-        try:
-            rpm = int(float(self.motor_single_rpm.get()))
-            pulses = int(self.motor_single_pulses.get(), 0)
-            accel = int(self.motor_accel.get(), 0)
-            if not 0 <= rpm <= 6000 or not 0 <= pulses <= 0xFFFFFFFF or not 0 <= accel <= 200:
-                raise ValueError("RPM 0~6000、脉冲0~4294967295、加速度0~200")
-            if not self.motor_require_connection(moving=(pulses != 0)):
-                return
-            direction = 0 if self.motor_direction_var.get() == "正转" else 1
-            raw = self.motor_build_command(
-                self.motor_selected_address(), 0xF3,
-                bytes([direction, accel]) + struct.pack(">HI", rpm, pulses) + b"\x00",
-            )
-            self.motor_send_raw(raw)
-        except Exception as exc:
-            messagebox.showerror("相对位置参数错误", str(exc))
 
     def motor_tick(self, generation):
         if not self.motor_running or generation != self.motor_tick_generation:
@@ -4359,34 +4070,8 @@ class App(tk.Tk):
                 "motor_cmd", "motor_status", "motor_rx", "vehicle"):
             self.log(f"RX CMD=0x{cmd:02X} SEQ={seq} LEN={len(p)}\n   {hx(p)}")
 
-        if cmd == RSP_ECHO:
-            try:
-                txt = p.decode("utf-8")
-                body = f"SEQ={seq}\nTEXT:\n{txt}\n\nHEX:\n{hx(p)}"
-            except UnicodeDecodeError:
-                body = f"SEQ={seq}\nHEX:\n{hx(p)}"
-            self.setbox(self.echo_out, body)
-            return
-
-        if cmd == RSP_I2C and len(p) >= 4:
-            st, addr = p[0], p[1]
-            ln = struct.unpack_from("<H", p, 2)[0]
-            data = p[4:4 + ln]
-            self.setbox(
-                self.i2c_out,
-                f"SEQ: {seq}\nSTATUS: {st} ({STATUS.get(st, '未知')})\nADDR: 0x{addr:02X}\nRX_LEN: {ln}\nDATA: {hx(data)}"
-            )
-            return
-
-        if cmd == RSP_CAN and len(p) >= 7:
-            st, typ = p[0], p[1]
-            rid = struct.unpack_from("<I", p, 2)[0]
-            dlc = p[6]
-            data = p[7:7 + dlc]
-            self.setbox(
-                self.can_out,
-                f"SEQ: {seq}\nSTATUS: {st} ({STATUS.get(st, '未知')})\nTYPE: {'STD' if typ == 0 else 'EXT'}\nRX_ID: 0x{rid:X}\nDLC: {dlc}\nDATA: {hx(data)}"
-            )
+        # 旧通用页面已移除；兼容回包保留上方原始RX日志，不再访问不存在的控件。
+        if cmd in (RSP_ECHO, RSP_I2C, RSP_CAN):
             return
 
         if cmd == RSP_JY901B:

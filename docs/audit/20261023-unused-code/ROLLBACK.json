@@ -1,0 +1,8 @@
+{
+  "label": "ROLLBACK",
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261023-unused-code/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/unused_code_20261023/rollback",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "marked independent copy; offline only",
+  "exit": 0,
+  "output": "ROLLBACK_HASH_MATCH 10\n"
+}

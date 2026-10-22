@@ -1,0 +1,387 @@
+2026-10-23 未使用代码精简验证
+Branch: codex/remove-unused-code-20261023
+Base: 9f5c9b0a0cefab6460b25ccbc47c90ed6f5b340c
+Changed: remove 17 unused Python function definitions, 3 unused Tk Frames, 5 page-only constants; App.handle legacy RSP_ECHO/RSP_I2C/RSP_CAN log-and-return replaces nonexistent-widget writes.
+Firmware C/H and control guards unchanged; 18 BIN/HEX byte-identical; package_version=2026102201; no physical IO, no flash, no merge.
+Preserved: current motor official/drive controls, handshake CMD_ECHO, FirmwareController, odometry, STOP/lease/epoch guards, HAL callbacks, FreeRTOS task entries, reserved 103-2 interfaces.
+Four artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-unused-code\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-unused-code\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-unused-code\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-unused-code\ROLLBACK.sh
+
+BASELINE input is Git main 9f5c9b0 with the new 8-case regression added. Original 649-case suite passes. New tests produce structural-removal assertion failures plus actual legacy-response widget exceptions; not all failures are functional bugs.
+Initial incomplete baseline fixture omitted release files/URDF; BASELINE_FIXTURE_INCOMPLETE.json preserves that attempt. Dependencies were restored from Git and BASELINE_SUITE rerun successfully.
+Final EOF-only cleanup after FULL_SUITE: motor_official_ui.py AST and bytes after stripping terminal CR/LF equal; final rebuild, 657 PC cases and release/folder checks rerun. Final snapshots use final bytes.
+Rollback input: independent marked copy populated with MODIFIED_FILE.zip; no git checkout. All 10 files restored to baseline (new test removed); external new regression then reproduces original 3 failures/5 subtest errors. Desktop407 stays modified. ROLLBACK.sh requires PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+
+BASELINE_SUITE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline
+INPUT: offline fixtures; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+.....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76980 chunks=401 requests=403 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=51032 chunks=266 requests=268 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+.POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+.STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..................................................................................................................................
+----------------------------------------------------------------------
+Ran 649 tests in 25.257s
+
+OK
+
+BASELINE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_unused_cleanup.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline
+INPUT: offline fixtures; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+.F.FF
+======================================================================
+ERROR: test_can_reply_logs_without_missing_widget (test_unused_cleanup.UnusedCleanupTests) (payload=b'\x00\x00\x00\x00\x00\x00\x00\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 52, in test_can_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_CAN, payload)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\pc_vqf_module.py", line 4386, in handle
+    self.setbox(
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (test_unused_cleanup.UnusedCleanupTests) (payload=b'hello')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (test_unused_cleanup.UnusedCleanupTests) (payload=b'\xff\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (test_unused_cleanup.UnusedCleanupTests) (payload=b'')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_i2c_reply_logs_without_missing_widget (test_unused_cleanup.UnusedCleanupTests) (payload=b'\x00\x01\x02\x03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 47, in test_i2c_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_I2C, payload)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\pc_vqf_module.py", line 4375, in handle
+    self.setbox(
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+FAIL: test_actual_gui_has_no_unused_frames (test_unused_cleanup.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 75, in test_actual_gui_has_no_unused_frames
+    self.assertNotIn(name, app.__dict__)
+AssertionError: 't_echo' unexpectedly found in {'master': None, 'children': {'!labelframe': <tkinter.ttk.Labelframe object .!labelframe>, '!frame': <tkinter.ttk.Frame object .!frame>, '!notebook': <tkinter.ttk.Notebook object .!notebook>, '!trafficpanel': <raw_traffic.TrafficPanel object .!trafficpanel>, '!labelframe2': <tkinter.ttk.Labelframe object .!labelframe2>}, '_tkloaded': True, 'tk': <_tkinter.tkapp object at 0x00000273E16730B0>, '_tclCommands': ['tkerror', 'exit', '2696725840896destroy', '2696776510272tick', '2696776576960focus_out', '2696776577088<lambda>', '2696776577216<lambda>', '2696776577344<lambda>', '2696776578048tick', '2696776619520refresh', '2696776627712resize', '2696776627776refresh', '2696776648576poll', '2696776648832close_app'], 'ser': None, 'traffic_log': <raw_traffic.TrafficBuffer object at 0x00000273E1757430>, 'serial_opening': False, 'serial_open_token': 0, 'serial_open_deadline': 0.0, 'serial_open_results': <queue.Queue object at 0x00000273E1756320>, 'serial_tx_queue': None, 'serial_tx_results': <queue.Queue object at 0x00000273E1754730>, 'serial_rx_frames': <queue.Queue object at 0x00000273E1754940>, 'serial_rx_results': <queue.Queue object at 0x00000273E1754A90>, 'seq': 0, 'parser': <pc_vqf_module.FrameParser object at 0x00000273E1754BE0>, 'pending': {}, '_pending_since': {}, 'jy_live_running': False, 'pose_running': False, 'pose_request_pending': False, 'pose_pending_seq': None, 'pose_pending_since': 0.0, 'pose_tick_generation': 0, 'pose_last_yaw_cont': None, 'pose_cal_start_yaw': None, 'vqf_settings_path': 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\unused_code_20261023\\baseline\\PC\\vqf_settings.json', 'vqf_gyro_scale': [1.0, 1.0, 1.0], 'jy_version_loaded': False, 'jy_reg_last_values': {}, 'acc_cal_dialog': None, 'mag_cal_window': None, 'pose_diag_running': False, 'pose_diag_points': [], 'pose_diag_started': 0.0, 'pose_last_perf': None, 'f407_running': False, 'f407_request_pending': False, 'f407_pending_seq': None, 'f407_pending_since': 0.0, 'f407_tick_generation': 0, 'f407_pc_sync_pending': False, 'f407_pc_sync_seq': None, 'f407_pc_sync_since': 0.0, 'f407_pc_sync_next': 0.0, 'f407_pc_sync_warmup': 0, 'f407_pc_sync_samples': [], 'f407_pc_sync_last_good_at': 0.0, 'f407_pc_sync_rebase_samples': [], 'f407_pc_sync_valid': False, 'f407_pc_sync_rtt_rejects': 0, 'f407_pc_sync_offset_rejects': 0, 'f407_minus_pc_us': 0.0, 'f407_pc_sync_rtt_us': 0.0, 'f407_sample_pc_us': None, 'f407_last_sync_clock_us': None, 'f407_boot_id': None, 'f407_protocol_received': False, 'f407_protocol_compatible': False, 'f103_protocol_compatible': False, 'f407_system_pending': False, 'f407_system_seq': None, 'f407_system_since': 0.0, 'f407_diag_next': 0.0, 'f407_recovery_diag_next': 0.0, 'f407_info_next': 0.0, 'f407_diag_summary': '诊断：等待版本与健康数据', 'f407_pps_supported': False, 'f407_pps_next': 0.0, 'f407_pps_received_at': 0.0, 'f407_pps_summary': 'PPS：等待能力协商', 'f407_recovery_diag_supported': False, 'f407_recovery_diag_summary': 'UART恢复：等待能力协商', 'f407_protocol_summary': '协议/固件：等待查询\u3000启动纪元：--', 'f103_boot_id': None, 'f407_capabilities': 0, 'motor_running': False, 'motor_tick_generation': 0, 'motor_status_pending': False, 'motor_status_seq': None, 'motor_rx_pending': False, 'motor_rx_seq': None, 'motor_last_status_request': 0.0, 'motor_last_rx_request': 0.0, 'motor_rx_streams': {}, 'motor_gateway_ready': False, 'motor_run_kind': None, 'motor_run_raw': None, 'motor_run_can_id': None, '_last_child_ids': {'labelframe': 2, 'frame': 1, 'notebook': 1, 'trafficpanel': 1}, 'port': <tkinter.StringVar object at 0x00000273E1754C40>, 'cb_port': <tkinter.ttk.Combobox object .!labelframe.!combobox>, 'btn_conn': <tkinter.ttk.Button object .!labelframe.!button2>, 'lbl_conn': <tkinter.ttk.Label object .!labelframe.!label3>, 'advanced_ui': <tkinter.BooleanVar object at 0x00000273E1754EE0>, 'run_mode': <tkinter.StringVar object at 0x00000273E1754F70>, 'mode_selector': <tkinter.ttk.Combobox object .!frame.!combobox>, 'mode_actual': <tkinter.StringVar object at 0x00000273E17554B0>, 'show_logs': <tkinter.BooleanVar object at 0x00000273E1755420>, 'stop_notice': <tkinter.StringVar object at 0x00000273E17552A0>, 'stop_button': <tkinter.Button object .!frame.!button>, 'main_tabs': <tkinter.ttk.Notebook object .!notebook>, 't_echo': <tkinter.ttk.Frame object .!notebook.!frame>, 't_i2c': <tkinter.ttk.Frame object .!notebook.!frame2>, 't_can': <tkinter.ttk.Frame object .!notebook.!frame3>, 't_jy': <tkinter.ttk.Frame object .!notebook.!frame4>, 't_pose': <tkinter.ttk.Frame object .!notebook.!frame5>, 't_f407': <tkinter.ttk.Frame object .!notebook.!frame6>, 't_motor': <tkinter.ttk.Frame object .!notebook.!frame7>, 't_home': <tkinter.ttk.Frame object .!notebook.!frame8>, 'jy_addr': <tkinter.StringVar object at 0x00000273E1756EC0>, 'jy_device_status': <tkinter.StringVar object at 0x00000273E17553F0>, 'jy_live_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame>, 'jy_quick_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame2>, 'jy_regs_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame3>, 'jy_live_btn': <tkinter.ttk.Button object .!notebook.!frame4.!notebook.!frame.!frame.!button2>, 'jy_interval': <tkinter.StringVar object at 0x00000273E1754490>, 'live_vars': {'ax': <tkinter.StringVar object at 0x00000273E179FC40>, 'ay': <tkinter.StringVar object at 0x00000273E179FB50>, 'az': <tkinter.StringVar object at 0x00000273E179FEE0>, 'gx': <tkinter.StringVar object at 0x00000273E179C790>, 'gy': <tkinter.StringVar object at 0x00000273E179C6A0>, 'gz': <tkinter.StringVar object at 0x00000273E179C5B0>, 'roll': <tkinter.StringVar object at 0x00000273E179C490>, 'pitch': <tkinter.StringVar object at 0x00000273E179C370>, 'yaw': <tkinter.StringVar object at 0x00000273E179C220>, 'temp': <tkinter.StringVar object at 0x00000273E179C0D0>, 'hx': <tkinter.StringVar object at 0x00000273E179E950>, 'hy': <tkinter.StringVar object at 0x00000273E179EA70>, 'hz': <tkinter.StringVar object at 0x00000273E179FD90>, 'q0': <tkinter.StringVar object at 0x00000273E179FE80>, 'q1': <tkinter.StringVar object at 0x00000273E179E890>, 'q2': <tkinter.StringVar object at 0x00000273E179EB90>, 'q3': <tkinter.StringVar object at 0x00000273E179EC80>, 'pressure': <tkinter.StringVar object at 0x00000273E179EDA0>, 'height': <tkinter.StringVar object at 0x00000273E179EE90>, 'd0': <tkinter.StringVar object at 0x00000273E179EFB0>, 'd1': <tkinter.StringVar object at 0x00000273E179F0A0>, 'd2': <tkinter.StringVar object at 0x00000273E179F280>, 'd3': <tkinter.StringVar object at 0x00000273E179F370>}, 'jy_info': <tkinter.StringVar object at 0x00000273E179F430>, 'jy_auto_save': <tkinter.BooleanVar object at 0x00000273E179F9A0>, 'quick_vars': {'输出速率 RRATE': <tkinter.StringVar object at 0x00000273E1726C20>, '串口波特率 BAUD': <tkinter.StringVar object at 0x00000273E1726AA0>, '带宽 BANDWIDTH': <tkinter.StringVar object at 0x00000273E1726770>, '安装方向 ORIENT': <tkinter.StringVar object at 0x00000273E1724670>, '算法 AXIS6': <tkinter.StringVar object at 0x00000273E1725960>, 'D0MODE': <tkinter.StringVar object at 0x00000273E1725720>, 'D1MODE': <tkinter.StringVar object at 0x00000273E17254E0>, 'D2MODE': <tkinter.StringVar object at 0x00000273E17252A0>, 'D3MODE': <tkinter.StringVar object at 0x00000273E1725060>, 'FILTK': <tkinter.StringVar object at 0x00000273E1725B10>, 'ACCFILT': <tkinter.StringVar object at 0x00000273E1725D50>, 'WZTIME': <tkinter.StringVar object at 0x00000273E1725F90>, 'WZSTATIC': <tkinter.StringVar object at 0x00000273E17261D0>}, 'gyro_auto_manage': <tkinter.BooleanVar object at 0x00000273E1726380>, 'gyro_auto_thr': <tkinter.StringVar object at 0x00000273E1726440>, 'gyro_auto_time': <tkinter.StringVar object at 0x00000273E1726500>, 'gyro_auto_status': <tkinter.StringVar object at 0x00000273E1727F40>, 'jy_new_addr': <tkinter.StringVar object at 0x00000273E1727DC0>, 'rsw_vars': {0: <tkinter.BooleanVar object at 0x00000273E1727BE0>, 1: <tkinter.BooleanVar object at 0x00000273E1727B50>, 2: <tkinter.BooleanVar object at 0x00000273E1727AC0>, 3: <tkinter.BooleanVar object at 0x00000273E1727A30>, 4: <tkinter.BooleanVar object at 0x00000273E17279A0>, 5: <tkinter.BooleanVar object at 0x00000273E1727910>, 6: <tkinter.BooleanVar object at 0x00000273E1727880>, 7: <tkinter.BooleanVar object at 0x00000273E17277F0>, 8: <tkinter.BooleanVar object at 0x00000273E1727760>, 9: <tkinter.BooleanVar object at 0x00000273E17276D0>, 10: <tkinter.BooleanVar object at 0x00000273E1727640>}, 'reg_tree': <tkinter.ttk.Treeview object .!notebook.!frame4.!notebook.!frame3.!frame.!treeview>, 'reg_selected': <tkinter.StringVar object at 0x00000273E1727310>, 'reg_value': <tkinter.StringVar object at 0x00000273E1727250>, 'pose_btn': <tkinter.ttk.Button object .!notebook.!frame5.!frame.!button>, 'pose_mode': <tkinter.StringVar object at 0x00000273E1724AF0>, 'pose_status': <tkinter.StringVar object at 0x00000273E1724EB0>, 'pose_scale_text': <tkinter.StringVar object at 0x00000273E1724100>, 'pose_cal_text': <tkinter.StringVar object at 0x00000273E17241F0>, 'pose_diag_duration': <tkinter.StringVar object at 0x00000273E17242B0>, 'pose_diag_btn': <tkinter.ttk.Button object .!notebook.!frame5.!labelframe2.!button>, 'pose_diag_text': <tkinter.StringVar object at 0x00000273E1724370>, 'pose_canvas': <pc_vqf_module.PoseCanvas object .!notebook.!frame5.!frame2.!labelframe.!posecanvas>, 'pose_values_canvas': <tkinter.Canvas object .!notebook.!frame5.!frame2.!frame.!canvas>, 'pose_vars': {'roll': <tkinter.StringVar object at 0x00000273E16ECE80>, 'pitch': <tkinter.StringVar object at 0x00000273E16EE770>, 'yaw': <tkinter.StringVar object at 0x00000273E16EE980>, 'yaw_cont': <tkinter.StringVar object at 0x00000273E16EF580>, 'direction': <tkinter.StringVar object at 0x00000273E16ECF10>, 'gx': <tkinter.StringVar object at 0x00000273E16ED060>, 'gy': <tkinter.StringVar object at 0x00000273E16ED150>, 'gz': <tkinter.StringVar object at 0x00000273E16ED240>}, 'pose_health': <tkinter.StringVar object at 0x00000273E16ED300>, 'f407_btn': <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button>, 'f407_mode': <tkinter.StringVar object at 0x00000273E16ED540>, '_f407_debug_widgets': [<tkinter.ttk.Label object .!notebook.!frame6.!frame.!label>, <tkinter.ttk.Combobox object .!notebook.!frame6.!frame.!combobox>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button2>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button3>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button4>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!labelframe>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe2>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe3>], 'f407_status': <tkinter.StringVar object at 0x00000273E16ED720>, 'f407_link_text': <tkinter.StringVar object at 0x00000273E16ED7B0>, 'f407_system_text': <tkinter.StringVar object at 0x00000273E16ED8D0>, 'f407_canvas': <pc_vqf_module.PoseCanvas object .!notebook.!frame6.!frame2.!labelframe.!posecanvas>, 'f407_vars': {'roll': <tkinter.StringVar object at 0x00000273E16EDD80>, 'pitch': <tkinter.StringVar object at 0x00000273E16EDE70>, 'yaw': <tkinter.StringVar object at 0x00000273E16EDF60>, 'yaw_cont': <tkinter.StringVar object at 0x00000273E16EE050>, 'direction': <tkinter.StringVar object at 0x00000273E16EE140>, 'gx': <tkinter.StringVar object at 0x00000273E16EE260>, 'gy': <tkinter.StringVar object at 0x00000273E16EC550>, 'gz': <tkinter.StringVar object at 0x00000273E16EC3A0>}, '_f407_debug_pack': {'.!notebook.!frame6.!frame.!label': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': (14, 2), 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!combobox': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button2': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 5, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button3': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 6, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button4': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!labelframe': {'in': <tkinter.ttk.Frame object .!notebook.!frame6>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 10, 'pady': (0, 5), 'side': 'top'}, '.!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe2': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame2.!frame.!canvas.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 8, 'side': 'top'}, '.!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe3': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame2.!frame.!canvas.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 8, 'side': 'top'}}, 'f407_health': <tkinter.StringVar object at 0x00000273E16EC280>, 'motor_status': <tkinter.StringVar object at 0x00000273E16EC160>, 'motor_armed': <tkinter.BooleanVar object at 0x00000273E16EC040>, 'motor_log': <tkinter.scrolledtext.ScrolledText object .!notebook.!frame7.!labelframe3.!frame2.!scrolledtext>, 'motor_address': <tkinter.StringVar object at 0x00000273E16EC190>, 'motor_ui': <motor_official_ui.MotorOfficialUI object at 0x00000273E16EC1C0>, 'vehicle': <vehicle_ui.VehicleUI object at 0x00000273E1718C10>, 't_firmware': <tkinter.ttk.Frame object .!notebook.!frame10>, 'firmware_panel': <firmware_update.FirmwarePanel object .!notebook.!frame10.!firmwarepanel>, 't_drive': <tkinter.ttk.Frame object .!notebook.!frame11>, 't_debug': <tkinter.ttk.Frame object .!notebook.!frame12>, 'drive_ui': <drive_ui.DriveUI object at 0x00000273E17165C0>, 'advanced_pages': (<tkinter.ttk.Frame object .!notebook.!frame5>,), '_motor_can_push_source': False, '_profile_signature': (False, False), 'home': <simple_ui.SimpleHome object at 0x00000273E175B1C0>, 'traffic_panel': <raw_traffic.TrafficPanel object .!trafficpanel>, 'communication_log': <tkinter.ttk.Labelframe object .!labelframe2>, 'logbox': <tkinter.scrolledtext.ScrolledText object .!labelframe2.!frame.!scrolledtext>}
+
+======================================================================
+FAIL: test_retired_app_entrypoints_removed (test_unused_cleanup.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 18, in test_retired_app_entrypoints_removed
+    self.assertEqual([n for n in names if n in pc.App.__dict__], [])
+AssertionError: Lists differ: ['_echo_ui', '_i2c_ui', '_can_ui', 'send_e[207 chars]ess'] != []
+
+First list contains 14 additional elements.
+First extra element 0:
+'_echo_ui'
+
++ []
+- ['_echo_ui',
+-  '_i2c_ui',
+-  '_can_ui',
+-  'send_echo',
+-  'send_i2c',
+-  'send_can',
+-  'motor_direction',
+-  'motor_control',
+-  'motor_send_raw_from_ui',
+-  'motor_send_simple',
+-  'motor_start_single_speed',
+-  'motor_send_relative',
+-  'motor_start_chassis',
+-  'motor_selected_address']
+
+======================================================================
+FAIL: test_retired_duplicate_helpers_removed (test_unused_cleanup.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\baseline\PC\test_unused_cleanup.py", line 21, in test_retired_duplicate_helpers_removed
+    self.assertNotIn('response_total_length', MotorOfficialUI.__dict__)
+AssertionError: 'response_total_length' unexpectedly found in mappingproxy({'__module__': 'motor_official_ui', '__init__': <function MotorOfficialUI.__init__ at 0x00000273E16DA7A0>, '_scroll_page': <function MotorOfficialUI._scroll_page at 0x00000273E16DA830>, '_build': <function MotorOfficialUI._build at 0x00000273E16DA8C0>, '_build_basic': <function MotorOfficialUI._build_basic at 0x00000273E16DA950>, 'attach_vehicle_controls': <function MotorOfficialUI.attach_vehicle_controls at 0x00000273E16DA9E0>, 'enter_debug': <function MotorOfficialUI.enter_debug at 0x00000273E16DAA70>, 'basic_speed': <function MotorOfficialUI.basic_speed at 0x00000273E16DAB00>, 'set_advanced': <function MotorOfficialUI.set_advanced at 0x00000273E16DAB90>, '_slot_changed': <function MotorOfficialUI._slot_changed at 0x00000273E16DAC20>, 'slot_index': <function MotorOfficialUI.slot_index at 0x00000273E16DACB0>, 'slot_can_id': <function MotorOfficialUI.slot_can_id at 0x00000273E16DAD40>, 'address': <function MotorOfficialUI.address at 0x00000273E16DADD0>, '_section': <function MotorOfficialUI._section at 0x00000273E16DAE60>, '_var': <function MotorOfficialUI._var at 0x00000273E16DAEF0>, '_out': <function MotorOfficialUI._out at 0x00000273E16DAF80>, '_field': <function MotorOfficialUI._field at 0x00000273E16DB010>, '_output': <function MotorOfficialUI._output at 0x00000273E16DB0A0>, '_build_system': <function MotorOfficialUI._build_system at 0x00000273E16DB130>, '_build_motion': <function MotorOfficialUI._build_motion at 0x00000273E16DB1C0>, 'vs': <function MotorOfficialUI.vs at 0x00000273E16DB250>, 'intv': <function MotorOfficialUI.intv at 0x00000273E16DB2E0>, 'iv': <function MotorOfficialUI.iv at 0x00000273E16DB370>, 'fv': <function MotorOfficialUI.fv at 0x00000273E16DB400>, 'dirv': <function MotorOfficialUI.dirv at 0x00000273E16DB490>, 'accv': <function MotorOfficialUI.accv at 0x00000273E16DB520>, 'guard': <function MotorOfficialUI.guard at 0x00000273E16DB5B0>, 'append': <function MotorOfficialUI.append at 0x00000273E16DB640>, 'clear_log': <function MotorOfficialUI.clear_log at 0x00000273E16DB6D0>, 'send': <function MotorOfficialUI.send at 0x00000273E16DB760>, 'run_sequence': <function MotorOfficialUI.run_sequence at 0x00000273E16DB7F0>, 'ping': <function MotorOfficialUI.ping at 0x00000273E16DB880>, '_ping_read_version': <function MotorOfficialUI._ping_read_version at 0x00000273E16DB910>, '_ping_timeout': <function MotorOfficialUI._ping_timeout at 0x00000273E16DB9A0>, 'send_raw_text': <function MotorOfficialUI.send_raw_text at 0x00000273E16DBA30>, 'on_protocol_frame': <function MotorOfficialUI.on_protocol_frame at 0x00000273E16DBAC0>, '_setout': <function MotorOfficialUI._setout at 0x00000273E16DBB50>, '_decode': <function MotorOfficialUI._decode at 0x00000273E16DBBE0>, 'response_total_length': <staticmethod(<function MotorOfficialUI.response_total_length at 0x00000273E16DBC70>)>, '__dict__': <attribute '__dict__' of 'MotorOfficialUI' objects>, '__weakref__': <attribute '__weakref__' of 'MotorOfficialUI' objects>, '__doc__': None})
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.770s
+
+FAILED (failures=3, errors=5)
+
+MODIFIED
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_unused_cleanup.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline fixtures; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.736s
+
+OK
+
+BUILD
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline fixtures; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 76980 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102201 APP_BYTES 76980 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102201 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102201 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102201 OTA=3 STLink=6
+
+FINAL_BUILD
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 76980 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102201 APP_BYTES 76980 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102201 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102201 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102201 OTA=3 STLink=6
+
+FINAL_PC
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_*.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+.....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=76980 chunks=401 requests=403 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=51032 chunks=266 requests=268 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+.POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+.STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+..........................................................................................................................................
+----------------------------------------------------------------------
+Ran 657 tests in 26.026s
+
+OK
+
+FINAL_RELEASE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/check_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026102201 APP_BYTES 76980 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102201 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102201 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+FINAL_FOLDER
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/publish_firmware.py --check
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+FIRMWARE_FOLDER_CHECK_PASS 2026102201 OTA=3 STLink=6
+
+CHMOD
+COMMAND: "C:\Program Files\Git\bin\bash.exe" -c "chmod +x \"$1\"" chmod C:/Users/Administrator/Desktop/407/docs/audit/20261023-unused-code/ROLLBACK.sh
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline only
+EXIT: 0
+LITERAL OUTPUT:
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261023-unused-code/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/unused_code_20261023/rollback
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline only
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 10
+
+ROLLBACK_BEHAVIOR
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -c "import sys,runpy;sys.path.insert(0,'PC');sys.argv=['test_unused_cleanup'];runpy.run_path('C:\\Users\\Administrator\\Desktop\\407\\PC\\test_unused_cleanup.py',run_name='__main__')"
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback
+INPUT: marked independent copy; offline only
+EXIT: 1
+LITERAL OUTPUT:
+.F.FF
+======================================================================
+ERROR: test_can_reply_logs_without_missing_widget (__main__.UnusedCleanupTests) (payload=b'\x00\x00\x00\x00\x00\x00\x00\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 52, in test_can_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_CAN, payload)
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback\PC\pc_vqf_module.py", line 4386, in handle
+    self.setbox(
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (__main__.UnusedCleanupTests) (payload=b'hello')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (__main__.UnusedCleanupTests) (payload=b'\xff\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_echo_reply_logs_without_missing_widget (__main__.UnusedCleanupTests) (payload=b'')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 42, in test_echo_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_ECHO, payload)
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback\PC\pc_vqf_module.py", line 4368, in handle
+    self.setbox(self.echo_out, body)
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+ERROR: test_i2c_reply_logs_without_missing_widget (__main__.UnusedCleanupTests) (payload=b'\x00\x01\x02\x03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 47, in test_i2c_reply_logs_without_missing_widget
+    self.check_legacy_reply(pc.RSP_I2C, payload)
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 34, in check_legacy_reply
+    pc.App.handle(app, cmd, 23, payload, 123456)
+  File "C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback\PC\pc_vqf_module.py", line 4375, in handle
+    self.setbox(
+AttributeError: 'types.SimpleNamespace' object has no attribute 'setbox'
+
+======================================================================
+FAIL: test_actual_gui_has_no_unused_frames (__main__.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 75, in test_actual_gui_has_no_unused_frames
+    self.assertNotIn(name, app.__dict__)
+AssertionError: 't_echo' unexpectedly found in {'master': None, 'children': {'!labelframe': <tkinter.ttk.Labelframe object .!labelframe>, '!frame': <tkinter.ttk.Frame object .!frame>, '!notebook': <tkinter.ttk.Notebook object .!notebook>, '!trafficpanel': <raw_traffic.TrafficPanel object .!trafficpanel>, '!labelframe2': <tkinter.ttk.Labelframe object .!labelframe2>}, '_tkloaded': True, 'tk': <_tkinter.tkapp object at 0x00000204965E81B0>, '_tclCommands': ['tkerror', 'exit', '2218726944000destroy', '2218775725184tick', '2218775807936focus_out', '2218775808640<lambda>', '2218775808768<lambda>', '2218775808960<lambda>', '2218775809536tick', '2218775818688refresh', '2218775875904resize', '2218775875776refresh', '2218775880320poll', '2218775880576close_app'], 'ser': None, 'traffic_log': <raw_traffic.TrafficBuffer object at 0x000002049661F4F0>, 'serial_opening': False, 'serial_open_token': 0, 'serial_open_deadline': 0.0, 'serial_open_results': <queue.Queue object at 0x000002049661F3D0>, 'serial_tx_queue': None, 'serial_tx_results': <queue.Queue object at 0x000002049661E0E0>, 'serial_rx_frames': <queue.Queue object at 0x000002049661EF20>, 'serial_rx_results': <queue.Queue object at 0x000002049661EDD0>, 'seq': 0, 'parser': <pc_vqf_module.FrameParser object at 0x000002049661E830>, 'pending': {}, '_pending_since': {}, 'jy_live_running': False, 'pose_running': False, 'pose_request_pending': False, 'pose_pending_seq': None, 'pose_pending_since': 0.0, 'pose_tick_generation': 0, 'pose_last_yaw_cont': None, 'pose_cal_start_yaw': None, 'vqf_settings_path': 'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\unused_code_20261023\\rollback\\PC\\vqf_settings.json', 'vqf_gyro_scale': [1.0, 1.0, 1.0], 'jy_version_loaded': False, 'jy_reg_last_values': {}, 'acc_cal_dialog': None, 'mag_cal_window': None, 'pose_diag_running': False, 'pose_diag_points': [], 'pose_diag_started': 0.0, 'pose_last_perf': None, 'f407_running': False, 'f407_request_pending': False, 'f407_pending_seq': None, 'f407_pending_since': 0.0, 'f407_tick_generation': 0, 'f407_pc_sync_pending': False, 'f407_pc_sync_seq': None, 'f407_pc_sync_since': 0.0, 'f407_pc_sync_next': 0.0, 'f407_pc_sync_warmup': 0, 'f407_pc_sync_samples': [], 'f407_pc_sync_last_good_at': 0.0, 'f407_pc_sync_rebase_samples': [], 'f407_pc_sync_valid': False, 'f407_pc_sync_rtt_rejects': 0, 'f407_pc_sync_offset_rejects': 0, 'f407_minus_pc_us': 0.0, 'f407_pc_sync_rtt_us': 0.0, 'f407_sample_pc_us': None, 'f407_last_sync_clock_us': None, 'f407_boot_id': None, 'f407_protocol_received': False, 'f407_protocol_compatible': False, 'f103_protocol_compatible': False, 'f407_system_pending': False, 'f407_system_seq': None, 'f407_system_since': 0.0, 'f407_diag_next': 0.0, 'f407_recovery_diag_next': 0.0, 'f407_info_next': 0.0, 'f407_diag_summary': '诊断：等待版本与健康数据', 'f407_pps_supported': False, 'f407_pps_next': 0.0, 'f407_pps_received_at': 0.0, 'f407_pps_summary': 'PPS：等待能力协商', 'f407_recovery_diag_supported': False, 'f407_recovery_diag_summary': 'UART恢复：等待能力协商', 'f407_protocol_summary': '协议/固件：等待查询\u3000启动纪元：--', 'f103_boot_id': None, 'f407_capabilities': 0, 'motor_running': False, 'motor_tick_generation': 0, 'motor_status_pending': False, 'motor_status_seq': None, 'motor_rx_pending': False, 'motor_rx_seq': None, 'motor_last_status_request': 0.0, 'motor_last_rx_request': 0.0, 'motor_rx_streams': {}, 'motor_gateway_ready': False, 'motor_run_kind': None, 'motor_run_raw': None, 'motor_run_can_id': None, '_last_child_ids': {'labelframe': 2, 'frame': 1, 'notebook': 1, 'trafficpanel': 1}, 'port': <tkinter.StringVar object at 0x000002049661DC90>, 'cb_port': <tkinter.ttk.Combobox object .!labelframe.!combobox>, 'btn_conn': <tkinter.ttk.Button object .!labelframe.!button2>, 'lbl_conn': <tkinter.ttk.Label object .!labelframe.!label3>, 'advanced_ui': <tkinter.BooleanVar object at 0x000002049661D9F0>, 'run_mode': <tkinter.StringVar object at 0x000002049661D960>, 'mode_selector': <tkinter.ttk.Combobox object .!frame.!combobox>, 'mode_actual': <tkinter.StringVar object at 0x000002049661D810>, 'show_logs': <tkinter.BooleanVar object at 0x000002049661D780>, 'stop_notice': <tkinter.StringVar object at 0x000002049661D6F0>, 'stop_button': <tkinter.Button object .!frame.!button>, 'main_tabs': <tkinter.ttk.Notebook object .!notebook>, 't_echo': <tkinter.ttk.Frame object .!notebook.!frame>, 't_i2c': <tkinter.ttk.Frame object .!notebook.!frame2>, 't_can': <tkinter.ttk.Frame object .!notebook.!frame3>, 't_jy': <tkinter.ttk.Frame object .!notebook.!frame4>, 't_pose': <tkinter.ttk.Frame object .!notebook.!frame5>, 't_f407': <tkinter.ttk.Frame object .!notebook.!frame6>, 't_motor': <tkinter.ttk.Frame object .!notebook.!frame7>, 't_home': <tkinter.ttk.Frame object .!notebook.!frame8>, 'jy_addr': <tkinter.StringVar object at 0x000002049661D360>, 'jy_device_status': <tkinter.StringVar object at 0x000002049661CF70>, 'jy_live_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame>, 'jy_quick_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame2>, 'jy_regs_tab': <tkinter.ttk.Frame object .!notebook.!frame4.!notebook.!frame3>, 'jy_live_btn': <tkinter.ttk.Button object .!notebook.!frame4.!notebook.!frame.!frame.!button2>, 'jy_interval': <tkinter.StringVar object at 0x000002049661E890>, 'live_vars': {'ax': <tkinter.StringVar object at 0x000002049661E230>, 'ay': <tkinter.StringVar object at 0x000002049661FAC0>, 'az': <tkinter.StringVar object at 0x000002049661F9D0>, 'gx': <tkinter.StringVar object at 0x000002049661EA10>, 'gy': <tkinter.StringVar object at 0x000002049661C5B0>, 'gz': <tkinter.StringVar object at 0x000002049661C4F0>, 'roll': <tkinter.StringVar object at 0x000002049661E920>, 'pitch': <tkinter.StringVar object at 0x000002049661C700>, 'yaw': <tkinter.StringVar object at 0x000002049661F910>, 'temp': <tkinter.StringVar object at 0x000002049662D780>, 'hx': <tkinter.StringVar object at 0x000002049662D8A0>, 'hy': <tkinter.StringVar object at 0x000002049662D990>, 'hz': <tkinter.StringVar object at 0x000002049662DA80>, 'q0': <tkinter.StringVar object at 0x000002049662DBA0>, 'q1': <tkinter.StringVar object at 0x000002049662DC90>, 'q2': <tkinter.StringVar object at 0x000002049662DD80>, 'q3': <tkinter.StringVar object at 0x000002049662DE70>, 'pressure': <tkinter.StringVar object at 0x000002049662E6E0>, 'height': <tkinter.StringVar object at 0x000002049662E7D0>, 'd0': <tkinter.StringVar object at 0x000002049662E8F0>, 'd1': <tkinter.StringVar object at 0x000002049662E9E0>, 'd2': <tkinter.StringVar object at 0x000002049662EAD0>, 'd3': <tkinter.StringVar object at 0x000002049662EBC0>}, 'jy_info': <tkinter.StringVar object at 0x000002049662EC80>, 'jy_auto_save': <tkinter.BooleanVar object at 0x000002049662F010>, 'quick_vars': {'输出速率 RRATE': <tkinter.StringVar object at 0x000002049662FB50>, '串口波特率 BAUD': <tkinter.StringVar object at 0x000002049662F910>, '带宽 BANDWIDTH': <tkinter.StringVar object at 0x000002049662F6D0>, '安装方向 ORIENT': <tkinter.StringVar object at 0x000002049662C190>, '算法 AXIS6': <tkinter.StringVar object at 0x000002049662D270>, 'D0MODE': <tkinter.StringVar object at 0x000002049662D030>, 'D1MODE': <tkinter.StringVar object at 0x000002049662CDF0>, 'D2MODE': <tkinter.StringVar object at 0x000002049662CBB0>, 'D3MODE': <tkinter.StringVar object at 0x000002049662C970>, 'FILTK': <tkinter.StringVar object at 0x000002049662C520>, 'ACCFILT': <tkinter.StringVar object at 0x000002049662E0E0>, 'WZTIME': <tkinter.StringVar object at 0x000002049662E320>, 'WZSTATIC': <tkinter.StringVar object at 0x000002049662E560>}, 'gyro_auto_manage': <tkinter.BooleanVar object at 0x000002049662F550>, 'gyro_auto_thr': <tkinter.StringVar object at 0x000002049662C460>, 'gyro_auto_time': <tkinter.StringVar object at 0x000002049662C3A0>, 'gyro_auto_status': <tkinter.StringVar object at 0x00000204966A2EC0>, 'jy_new_addr': <tkinter.StringVar object at 0x00000204966A01F0>, 'rsw_vars': {0: <tkinter.BooleanVar object at 0x00000204966A05E0>, 1: <tkinter.BooleanVar object at 0x00000204966A0670>, 2: <tkinter.BooleanVar object at 0x00000204966A0700>, 3: <tkinter.BooleanVar object at 0x00000204966A0790>, 4: <tkinter.BooleanVar object at 0x00000204966A0820>, 5: <tkinter.BooleanVar object at 0x00000204966A08B0>, 6: <tkinter.BooleanVar object at 0x00000204966A0940>, 7: <tkinter.BooleanVar object at 0x00000204966A09D0>, 8: <tkinter.BooleanVar object at 0x00000204966A0CD0>, 9: <tkinter.BooleanVar object at 0x00000204966A0D60>, 10: <tkinter.BooleanVar object at 0x00000204966A3F70>}, 'reg_tree': <tkinter.ttk.Treeview object .!notebook.!frame4.!notebook.!frame3.!frame.!treeview>, 'reg_selected': <tkinter.StringVar object at 0x00000204966A3040>, 'reg_value': <tkinter.StringVar object at 0x00000204966A02B0>, 'pose_btn': <tkinter.ttk.Button object .!notebook.!frame5.!frame.!button>, 'pose_mode': <tkinter.StringVar object at 0x00000204966A3850>, 'pose_status': <tkinter.StringVar object at 0x00000204966A3A30>, 'pose_scale_text': <tkinter.StringVar object at 0x00000204966A3CA0>, 'pose_cal_text': <tkinter.StringVar object at 0x00000204966A3D90>, 'pose_diag_duration': <tkinter.StringVar object at 0x00000204966A3E50>, 'pose_diag_btn': <tkinter.ttk.Button object .!notebook.!frame5.!labelframe2.!button>, 'pose_diag_text': <tkinter.StringVar object at 0x00000204966A3F10>, 'pose_canvas': <pc_vqf_module.PoseCanvas object .!notebook.!frame5.!frame2.!labelframe.!posecanvas>, 'pose_values_canvas': <tkinter.Canvas object .!notebook.!frame5.!frame2.!frame.!canvas>, 'pose_vars': {'roll': <tkinter.StringVar object at 0x000002049665A350>, 'pitch': <tkinter.StringVar object at 0x000002049665A260>, 'yaw': <tkinter.StringVar object at 0x000002049665A170>, 'yaw_cont': <tkinter.StringVar object at 0x000002049665A050>, 'direction': <tkinter.StringVar object at 0x000002049665B820>, 'gx': <tkinter.StringVar object at 0x000002049665B940>, 'gy': <tkinter.StringVar object at 0x000002049665BA30>, 'gz': <tkinter.StringVar object at 0x000002049665BB20>}, 'pose_health': <tkinter.StringVar object at 0x000002049665BBE0>, 'f407_btn': <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button>, 'f407_mode': <tkinter.StringVar object at 0x000002049665BE20>, '_f407_debug_widgets': [<tkinter.ttk.Label object .!notebook.!frame6.!frame.!label>, <tkinter.ttk.Combobox object .!notebook.!frame6.!frame.!combobox>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button2>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button3>, <tkinter.ttk.Button object .!notebook.!frame6.!frame.!button4>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!labelframe>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe2>, <tkinter.ttk.Labelframe object .!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe3>], 'f407_status': <tkinter.StringVar object at 0x000002049665B7C0>, 'f407_link_text': <tkinter.StringVar object at 0x000002049665B730>, 'f407_system_text': <tkinter.StringVar object at 0x000002049665B610>, 'f407_canvas': <pc_vqf_module.PoseCanvas object .!notebook.!frame6.!frame2.!labelframe.!posecanvas>, 'f407_vars': {'roll': <tkinter.StringVar object at 0x0000020496659270>, 'pitch': <tkinter.StringVar object at 0x0000020496659360>, 'yaw': <tkinter.StringVar object at 0x0000020496659450>, 'yaw_cont': <tkinter.StringVar object at 0x0000020496659540>, 'direction': <tkinter.StringVar object at 0x0000020496659630>, 'gx': <tkinter.StringVar object at 0x0000020496659750>, 'gy': <tkinter.StringVar object at 0x0000020496659840>, 'gz': <tkinter.StringVar object at 0x0000020496659930>}, '_f407_debug_pack': {'.!notebook.!frame6.!frame.!label': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': (14, 2), 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!combobox': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button2': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 5, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button3': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 6, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!frame.!button4': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'none', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 0, 'side': 'left'}, '.!notebook.!frame6.!labelframe': {'in': <tkinter.ttk.Frame object .!notebook.!frame6>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 10, 'pady': (0, 5), 'side': 'top'}, '.!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe2': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame2.!frame.!canvas.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 8, 'side': 'top'}, '.!notebook.!frame6.!frame2.!frame.!canvas.!frame.!labelframe3': {'in': <tkinter.ttk.Frame object .!notebook.!frame6.!frame2.!frame.!canvas.!frame>, 'anchor': 'center', 'expand': 0, 'fill': 'x', 'ipadx': 0, 'ipady': 0, 'padx': 0, 'pady': 8, 'side': 'top'}}, 'f407_health': <tkinter.StringVar object at 0x00000204966599F0>, 'motor_status': <tkinter.StringVar object at 0x0000020496659B10>, 'motor_armed': <tkinter.BooleanVar object at 0x0000020496659B70>, 'motor_log': <tkinter.scrolledtext.ScrolledText object .!notebook.!frame7.!labelframe3.!frame2.!scrolledtext>, 'motor_address': <tkinter.StringVar object at 0x0000020496659AE0>, 'motor_ui': <motor_official_ui.MotorOfficialUI object at 0x0000020496659AB0>, 'vehicle': <vehicle_ui.VehicleUI object at 0x00000204965EC3A0>, 't_firmware': <tkinter.ttk.Frame object .!notebook.!frame10>, 'firmware_panel': <firmware_update.FirmwarePanel object .!notebook.!frame10.!firmwarepanel>, 't_drive': <tkinter.ttk.Frame object .!notebook.!frame11>, 't_debug': <tkinter.ttk.Frame object .!notebook.!frame12>, 'drive_ui': <drive_ui.DriveUI object at 0x00000204965D5030>, 'advanced_pages': (<tkinter.ttk.Frame object .!notebook.!frame5>,), '_motor_can_push_source': False, '_profile_signature': (False, False), 'home': <simple_ui.SimpleHome object at 0x0000020496636B60>, 'traffic_panel': <raw_traffic.TrafficPanel object .!trafficpanel>, 'communication_log': <tkinter.ttk.Labelframe object .!labelframe2>, 'logbox': <tkinter.scrolledtext.ScrolledText object .!labelframe2.!frame.!scrolledtext>}
+
+======================================================================
+FAIL: test_retired_app_entrypoints_removed (__main__.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 18, in test_retired_app_entrypoints_removed
+    self.assertEqual([n for n in names if n in pc.App.__dict__], [])
+AssertionError: Lists differ: ['_echo_ui', '_i2c_ui', '_can_ui', 'send_e[207 chars]ess'] != []
+
+First list contains 14 additional elements.
+First extra element 0:
+'_echo_ui'
+
++ []
+- ['_echo_ui',
+-  '_i2c_ui',
+-  '_can_ui',
+-  'send_echo',
+-  'send_i2c',
+-  'send_can',
+-  'motor_direction',
+-  'motor_control',
+-  'motor_send_raw_from_ui',
+-  'motor_send_simple',
+-  'motor_start_single_speed',
+-  'motor_send_relative',
+-  'motor_start_chassis',
+-  'motor_selected_address']
+
+======================================================================
+FAIL: test_retired_duplicate_helpers_removed (__main__.UnusedCleanupTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_unused_cleanup.py", line 21, in test_retired_duplicate_helpers_removed
+    self.assertNotIn('response_total_length', MotorOfficialUI.__dict__)
+AssertionError: 'response_total_length' unexpectedly found in mappingproxy({'__module__': 'motor_official_ui', '__init__': <function MotorOfficialUI.__init__ at 0x00000204965B3F40>, '_scroll_page': <function MotorOfficialUI._scroll_page at 0x0000020496630040>, '_build': <function MotorOfficialUI._build at 0x00000204966300D0>, '_build_basic': <function MotorOfficialUI._build_basic at 0x0000020496630160>, 'attach_vehicle_controls': <function MotorOfficialUI.attach_vehicle_controls at 0x00000204966301F0>, 'enter_debug': <function MotorOfficialUI.enter_debug at 0x0000020496630280>, 'basic_speed': <function MotorOfficialUI.basic_speed at 0x0000020496630310>, 'set_advanced': <function MotorOfficialUI.set_advanced at 0x00000204966303A0>, '_slot_changed': <function MotorOfficialUI._slot_changed at 0x0000020496630430>, 'slot_index': <function MotorOfficialUI.slot_index at 0x00000204966304C0>, 'slot_can_id': <function MotorOfficialUI.slot_can_id at 0x0000020496630550>, 'address': <function MotorOfficialUI.address at 0x00000204966305E0>, '_section': <function MotorOfficialUI._section at 0x0000020496630670>, '_var': <function MotorOfficialUI._var at 0x0000020496630700>, '_out': <function MotorOfficialUI._out at 0x0000020496630790>, '_field': <function MotorOfficialUI._field at 0x0000020496630820>, '_output': <function MotorOfficialUI._output at 0x00000204966308B0>, '_build_system': <function MotorOfficialUI._build_system at 0x0000020496630940>, '_build_motion': <function MotorOfficialUI._build_motion at 0x00000204966309D0>, 'vs': <function MotorOfficialUI.vs at 0x0000020496630A60>, 'intv': <function MotorOfficialUI.intv at 0x0000020496630AF0>, 'iv': <function MotorOfficialUI.iv at 0x0000020496630B80>, 'fv': <function MotorOfficialUI.fv at 0x0000020496630C10>, 'dirv': <function MotorOfficialUI.dirv at 0x0000020496630CA0>, 'accv': <function MotorOfficialUI.accv at 0x0000020496630D30>, 'guard': <function MotorOfficialUI.guard at 0x0000020496630DC0>, 'append': <function MotorOfficialUI.append at 0x0000020496630E50>, 'clear_log': <function MotorOfficialUI.clear_log at 0x0000020496630EE0>, 'send': <function MotorOfficialUI.send at 0x0000020496630F70>, 'run_sequence': <function MotorOfficialUI.run_sequence at 0x0000020496631000>, 'ping': <function MotorOfficialUI.ping at 0x0000020496631090>, '_ping_read_version': <function MotorOfficialUI._ping_read_version at 0x0000020496631120>, '_ping_timeout': <function MotorOfficialUI._ping_timeout at 0x00000204966311B0>, 'send_raw_text': <function MotorOfficialUI.send_raw_text at 0x0000020496631240>, 'on_protocol_frame': <function MotorOfficialUI.on_protocol_frame at 0x00000204966312D0>, '_setout': <function MotorOfficialUI._setout at 0x0000020496631360>, '_decode': <function MotorOfficialUI._decode at 0x00000204966313F0>, 'response_total_length': <staticmethod(<function MotorOfficialUI.response_total_length at 0x0000020496631480>)>, '__dict__': <attribute '__dict__' of 'MotorOfficialUI' objects>, '__weakref__': <attribute '__weakref__' of 'MotorOfficialUI' objects>, '__doc__': None})
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.984s
+
+FAILED (failures=3, errors=5)
+
+REFERENCES
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261023-unused-code\check_references.py
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline only
+EXIT: 0
+LITERAL OUTPUT:
+REMAINING_ATTRIBUTE_OR_EXACT_STRING_REFERENCES []
+REMOVED_DEFINITIONS 17 DEFINITION_BYTES 14538
+
+FULL_SUITE: 33 / 33 exit 0. Exact per-command outputs: FULL_SUITE.json. Includes 657 PC tests and 7 layout tests.
+FIRMWARE_IDENTICAL.json: 18 original BIN/HEX SHA256 values checked after final build.
+Patch check command: git apply --check --unidiff-zero C:/Users/Administrator/Desktop/407/docs/audit/20261023-unused-code/DIFF_FILE.patch
+Patch check cwd: C:\Users\Administrator\Desktop\407\validation_runs\unused_code_20261023\rollback; output empty; exit 0.
+Protected user files unchanged: PROTECTED_FILES.json. User Keil config is intentionally not included; canonical Git config used for rebuilding.
+
+INDEX_SOURCE_SNAPSHOT_MATCH 3246; ROLLBACK_MODE=100755; UNSTAGED_ONLY=F407Project/MDK-ARM/F407Project.uvprojx
+Git whitespace check: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check; output empty; exit 0.
+git version 2.54.0.windows.1
