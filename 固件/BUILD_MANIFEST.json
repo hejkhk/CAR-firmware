@@ -1,6 +1,6 @@
 {
   "package_version": 2026102201,
-  "git_base_commit": "75be3d7966fce3247f54ab506bc7753da7b62781",
+  "git_base_commit": "1b895226f8a9ecc53c7806fc872b1dc4198f9b68",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -3158,9 +3158,9 @@
     "PC/firmware_update.py": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "faf08d0bf3d7c79b89658897810125277c4df1e26cdc5ee9c09a62d529853a6b",
-    "PC/odometry_journal.py": "135380c82bd724841c7161ee60ac25fb3f25acede853f2bb323f4e85c975aee9",
+    "PC/odometry_journal.py": "48c44c104d8cb50e6b972cee868b4084f176e9aede8aef2babaa7dfbbb2d0f8d",
     "PC/odometry_live.py": "86967ba44f70c9a1d1d66f0d729d8f2cb04ede234d8ca2c40e9a51dfb775b670",
-    "PC/odometry_recording.py": "5623fba70d501bf0199d44ac263d81d22b7c9f7063a3d22f80857616e66abcb7",
+    "PC/odometry_recording.py": "3f71c18b161ec4871bb111ae196af437993087c82db68fd7757254da80d70881",
     "PC/pc_vqf_module.py": "5b793e75a9d14b8db84dc92aa768faa101ba5ee276d21b2338981bbc727e7088",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
@@ -3174,6 +3174,7 @@
     "PC/test_drive_ui.py": "7e1ba30ae6db8695086e34b3c66a4854c533b90e803c71879bb28b4eff054437",
     "PC/test_firmware_reconnect.py": "dd0a842b1e77805b402fc8e0b4cd04769e2abcb2d786dd5ee2021def7ccaf4c6",
     "PC/test_firmware_update.py": "6fcf4fc2cd93ff1be02f04c538e7c8ccc1bdc6af39d2ddfe1d9add2ad4cd0015",
+    "PC/test_journal_recovery.py": "78f196b9a881787fd2bcfbda69d1256a594a2922d8a4150640acb1d2a5c86abb",
     "PC/test_legacy_expiry.py": "55bb8598154a3eae0845bd20fbc3f2bb5bb6208040c2e8809dc28713b727016d",
     "PC/test_mode_refresh.py": "7215f00a7f0aaf9351bf3eb656bb75dea6861eb0d4009dd85c97e404529a3031",
     "PC/test_odometry_capabilities.py": "a607080d514cb87b82dc72ac5a66a05322100948be7c22c664fa386127fe4b60",
@@ -3249,9 +3250,9 @@
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "251934e18571125fc06bcaf84c7c404bbf90a8ed39e9ce7aeb224a8679d961cc",
-    "103wit": "a5cbac9097b1c88a7606266ea5086a6ca6594b3c4bff5a1b45c0e9a4e7d6b20c",
-    "103arm": "545a23711c6f3132adcbd3d280c46a4a0e66656cdf0e83e3932be506deaa83ea"
+    "F407Project": "b56353fb09f243570e32a52ec5c11b1ae4a44b39fd9cde4693a1a5234a54a60b",
+    "103wit": "54b32385a0926e7dff7e37515ac2232dce5232b9822cea3da19d03cddba466f3",
+    "103arm": "07930e78eb934faa7546dd141ebd670a3cc5b17c8e301945a5a1bbb97baf344a"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {

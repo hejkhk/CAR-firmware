@@ -45,14 +45,15 @@ class OdomJournal:
                     line = json.dumps(row, ensure_ascii=False, allow_nan=False) + '\n'
                     size += len(line.encode('utf8'))
                     if size > self.MAX_BYTES:
-                        raise OSError('单份分段日志已达64MiB，请结束并重开上位机记录')
+                        raise OSError('单份分段日志已达64MiB，请点击“新开日志”后显式新建记录段')
                     f.write(line); f.flush()
         except (OSError, ValueError) as exc:
             self.error = '分段日志写入失败：' + str(exc)
 
-    def close(self):
+    def close(self, wait=True):
         self.closed.set()
-        if self.worker is not None:
+        # Tk只请求排空，不在GUI线程join；离线调用者仍可等待排空。
+        if wait and self.worker is not None:
             self.worker.join(timeout=1)
             if self.worker.is_alive():
                 self.error = '分段日志关闭超时，末尾数据持久化未确认'

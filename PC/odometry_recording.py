@@ -218,6 +218,7 @@ class OdomRecordingPanel:
         self.model = OdomRecording()
         from odometry_journal import OdomJournal
         self.journal = OdomJournal()
+        self.journal_error_handled = False
         self.model.event_sink = self.journal.emit
         self.frame = ttk.LabelFrame(parent, text='行驶记录 · EKF融合里程计')
         if auto_pack: self.frame.pack(fill='x', padx=18, pady=4)
@@ -231,6 +232,7 @@ class OdomRecordingPanel:
         self.segment_button = ttk.Button(more, text='新建记录段（保留旧段）', command=self.new_segment)
         self.segment_button.pack(side='left', padx=3)
         ttk.Button(more, text='日志位置', command=self.show_journal).pack(side='left', padx=3)
+        ttk.Button(more, text='新开日志', command=self.new_journal).pack(side='left', padx=3)
         self.frame.bind('<Destroy>', self.close_journal, add='+')
         self.status = tk.StringVar(master=self.frame)
         self.values = tk.StringVar(master=self.frame)
@@ -240,6 +242,8 @@ class OdomRecordingPanel:
         self.refresh()
 
     def new_segment(self):
+        if self.journal.error or self.journal.closed.is_set():
+            self.model.status = '日志已停止，请先新开日志，再新建记录段'; self.refresh(); return
         self.model.bind_connection(self.connection())
         from odometry_live import start
         start(self, resegment=True); self.refresh()
@@ -249,15 +253,38 @@ class OdomRecordingPanel:
         messagebox.showinfo('分段日志', str(self.journal.path)+'\n'+
                             (self.journal.error or 'JSONL：SEGMENT / SAMPLE / BREAK；新段之间不连线。'), parent=self.frame)
 
+    def new_journal(self):
+        from odometry_journal import OdomJournal
+        old = self.journal
+        # 先撤销在途记录准备并封存旧段；绝不清掉统计或重放运动指令。
+        self.start_generation += 1; self.start_pending = False; self.segment_wait = None
+        self.model.break_segment('更换日志；旧段保留，跨文件期间位移未知')
+        old.close(wait=False)
+        # 慢磁盘线程未退出前不反复创建线程；用户可在排空后再次点击。
+        if old.worker is not None and old.worker.is_alive():
+            self.model.status = '旧日志正在结束写入，请稍后再点新开日志；记录保持停止'
+            self.refresh(); return
+        self.journal = OdomJournal()
+        self.journal_error_handled = False
+        self.model.event_sink = self.journal.emit
+        self.model.emit_event('JOURNAL_OPEN', previous_file=str(old.path), previous_error=old.error,
+                              total_distance_m=self.model.distance_m, duration_s=self.model.duration_s,
+                              cross_segment_displacement=None)
+        self.model.status = '已请求新开日志；请点新建记录段恢复，旧统计保留'
+        self.refresh()
+
     def close_journal(self, event):
         if event.widget == self.frame:
-            self.journal.close()
+            self.start_generation += 1; self.start_pending = False
+            self.journal.close(wait=False)
 
     def connection(self):
         ser = getattr(self.app, 'ser', None)
         return getattr(self.app, 'serial_open_token', None) if ser is not None and ser.is_open else None
 
     def start(self):
+        if self.journal.error or self.journal.closed.is_set():
+            self.model.status = '日志已停止，请先新开日志，再新建记录段'; self.refresh(); return
         self.model.bind_connection(self.connection())
         from odometry_live import start
         start(self); self.refresh()
@@ -288,8 +315,9 @@ class OdomRecordingPanel:
     def refresh(self):
         from odometry_live import check_segment_wait
         check_segment_wait(self)
-        if self.journal.error:
-            self.start_generation+=1; self.start_pending=False
+        if self.journal.error and not self.journal_error_handled:
+            self.journal_error_handled = True
+            self.start_generation+=1; self.start_pending=False; self.segment_wait=None
             self.model.break_segment(self.journal.error)
         if self.start_pending and self.pending_connection!=self.connection():
             self.start_generation+=1;self.start_pending=False
@@ -301,9 +329,10 @@ class OdomRecordingPanel:
                 f'第{m.segment_id}段 X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
         if self.values.get() != text: self.values.set(text)
         if self.status.get() != m.status: self.status.set(m.status)
-        start_state = 'disabled' if m.recording or m.clear_required or self.start_pending else 'normal'
+        log_stopped = bool(self.journal.error) or self.journal.closed.is_set()
+        start_state = 'disabled' if m.recording or m.clear_required or self.start_pending or log_stopped else 'normal'
         stop_state = 'normal' if m.recording or self.start_pending else 'disabled'
         if str(self.start_button['state']) != start_state: self.start_button.configure(state=start_state)
         if str(self.stop_button['state']) != stop_state: self.stop_button.configure(state=stop_state)
-        segment_state = 'disabled' if self.start_pending or self.journal.error else 'normal'
+        segment_state = 'disabled' if self.start_pending or log_stopped else 'normal'
         if str(self.segment_button['state']) != segment_state: self.segment_button.configure(state=segment_state)
