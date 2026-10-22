@@ -1,0 +1,610 @@
+Branch: codex/review-hardening-20261022
+Base: 75be3d7966fce3247f54ab506bc7753da7b62781
+Changed: PC segment_wait expected epoch / OdomRecording BREAK and local anchor / async JSONL / health confirmation documentation
+Hardware IO: none; no flash, no motors. Firmware bytes unchanged (18 artifact copies).
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\DIFF_FILE.patch
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\VERIFICATION.txt
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\ROLLBACK.sh
+
+Original and changed SHA256 in DELTA.json. BASELINE uses 75be3d7; absent new APIs are not hardware failures.
+
+BASELINE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\verify_segments.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\baseline
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests) ... ERROR
+test_cancelled_ack_cannot_start (segment_regression.SegmentTests) ... ERROR
+test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ERROR
+test_epoch_change_never_auto_resumes (segment_regression.SegmentTests) ... ERROR
+test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests) ... FAIL
+test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests) ... ERROR
+test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests) ... ERROR
+test_failure_preserves_old_statistics (segment_regression.SegmentTests) ... ERROR
+test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests) ... ERROR
+test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests) ... ERROR
+test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests) ... ERROR
+test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests) ... ERROR
+test_journal_failure_is_not_silent (segment_regression.SegmentTests) ... ERROR
+test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests) ... ERROR
+test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests) ... ERROR
+test_maintenance_does_not_submit (segment_regression.SegmentTests) ... ERROR
+test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ERROR
+test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests) ... ERROR
+test_rearm_has_bounded_timeout (segment_regression.SegmentTests) ... ERROR
+test_repeated_break_is_idempotent (segment_regression.SegmentTests) ... ERROR
+test_stale_fault_publication_cannot_rearm (segment_regression.SegmentTests) ... ok
+test_stale_identity_does_not_submit (segment_regression.SegmentTests) ... ERROR
+test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests) ... ERROR
+
+======================================================================
+ERROR: test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 59, in test_ack_is_not_new_epoch_confirmation
+    cb=self.request(p);self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],1)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_cancelled_ack_cannot_start (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 71, in test_cancelled_ack_cannot_start
+    p=self.panel();cb=self.request(p);p.start_generation+=1;p.start_pending=False
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 123, in test_direction_changes_before_sample_cancel_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_epoch_change_never_auto_resumes (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 40, in test_epoch_change_never_auto_resumes
+    self.assertTrue(any(e['event']=='BREAK' for e in m.events))
+AttributeError: 'OdomRecording' object has no attribute 'events'
+
+======================================================================
+ERROR: test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 20, in test_explicit_segment_preserves_distance_not_coordinates
+    m.break_segment('轮速不一致')
+AttributeError: 'OdomRecording' object has no attribute 'break_segment'
+
+======================================================================
+ERROR: test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 133, in test_explicit_segment_requests_only_measurement_configuration
+    p=self.panel();self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_failure_preserves_old_statistics (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 75, in test_failure_preserves_old_statistics
+    p=self.panel();p.model.distance_m=.6;cb=self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 128, in test_fault_in_new_epoch_does_not_hide_failure
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 107, in test_invalid_anchor_does_not_reset_previous_coordinates
+    self.assertFalse(m.begin_segment(sample(valid=False),1000000))
+AttributeError: 'OdomRecording' object has no attribute 'begin_segment'
+
+======================================================================
+ERROR: test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 161, in test_journal_break_and_sample_are_real_json
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 145, in test_journal_close_drains_order_and_never_overwrites
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_failure_is_not_silent (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 171, in test_journal_failure_is_not_silent
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 155, in test_journal_size_limit_reports_incomplete_record
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 95, in test_late_old_fault_cannot_cancel_explicit_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_maintenance_does_not_submit (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 91, in test_maintenance_does_not_submit
+    with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 117, in test_mode_changes_before_sample_cancel_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 66, in test_new_epoch_before_ack_waits_for_next_fresh_sample
+    p=self.panel();cb=self.request(p);self.assertFalse(self.receive(p))
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_rearm_has_bounded_timeout (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 100, in test_rearm_has_bounded_timeout
+    p=self.panel();self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_repeated_break_is_idempotent (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 31, in test_repeated_break_is_idempotent
+    m=OdomRecording();m.break_segment('断段');m.break_segment('断段')
+AttributeError: 'OdomRecording' object has no attribute 'break_segment'
+
+======================================================================
+ERROR: test_stale_identity_does_not_submit (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 86, in test_stale_identity_does_not_submit
+    with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 80, in test_wrong_new_epoch_is_not_accepted
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+FAIL: test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 141, in test_epoch_change_while_paused_is_logged
+    self.assertTrue(p.model.clear_required);self.assertEqual(p.model.distance_m,.25)
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.017s
+
+FAILED (failures=1, errors=21)
+
+EXIT: 1
+
+MODIFIED
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\verify_segments.py --root C:\Users\Administrator\Desktop\407
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests) ... ok
+test_cancelled_ack_cannot_start (segment_regression.SegmentTests) ... ok
+test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_epoch_change_never_auto_resumes (segment_regression.SegmentTests) ... ok
+test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests) ... ok
+test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests) ... ok
+test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests) ... ok
+test_failure_preserves_old_statistics (segment_regression.SegmentTests) ... ok
+test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests) ... ok
+test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests) ... ok
+test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests) ... ok
+test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests) ... ok
+test_journal_failure_is_not_silent (segment_regression.SegmentTests) ... ok
+test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests) ... ok
+test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests) ... ok
+test_maintenance_does_not_submit (segment_regression.SegmentTests) ... ok
+test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests) ... ok
+test_rearm_has_bounded_timeout (segment_regression.SegmentTests) ... ok
+test_repeated_break_is_idempotent (segment_regression.SegmentTests) ... ok
+test_stale_fault_publication_cannot_rearm (segment_regression.SegmentTests) ... ok
+test_stale_identity_does_not_submit (segment_regression.SegmentTests) ... ok
+test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.037s
+
+OK
+
+EXIT: 0
+
+MODIFIED_COPY
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\verify_segments.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\rollback
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests) ... ok
+test_cancelled_ack_cannot_start (segment_regression.SegmentTests) ... ok
+test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_epoch_change_never_auto_resumes (segment_regression.SegmentTests) ... ok
+test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests) ... ok
+test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests) ... ok
+test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests) ... ok
+test_failure_preserves_old_statistics (segment_regression.SegmentTests) ... ok
+test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests) ... ok
+test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests) ... ok
+test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests) ... ok
+test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests) ... ok
+test_journal_failure_is_not_silent (segment_regression.SegmentTests) ... ok
+test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests) ... ok
+test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests) ... ok
+test_maintenance_does_not_submit (segment_regression.SegmentTests) ... ok
+test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests) ... ok
+test_rearm_has_bounded_timeout (segment_regression.SegmentTests) ... ok
+test_repeated_break_is_idempotent (segment_regression.SegmentTests) ... ok
+test_stale_fault_publication_cannot_rearm (segment_regression.SegmentTests) ... ok
+test_stale_identity_does_not_submit (segment_regression.SegmentTests) ... ok
+test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.036s
+
+OK
+
+EXIT: 0
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\rollback
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 10
+
+EXIT: 0
+
+RESTORED
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-odometry-segments\verify_segments.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\rollback
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests) ... ERROR
+test_cancelled_ack_cannot_start (segment_regression.SegmentTests) ... ERROR
+test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ERROR
+test_epoch_change_never_auto_resumes (segment_regression.SegmentTests) ... ERROR
+test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests) ... FAIL
+test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests) ... ERROR
+test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests) ... ERROR
+test_failure_preserves_old_statistics (segment_regression.SegmentTests) ... ERROR
+test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests) ... ERROR
+test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests) ... ERROR
+test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests) ... ERROR
+test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests) ... ERROR
+test_journal_failure_is_not_silent (segment_regression.SegmentTests) ... ERROR
+test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests) ... ERROR
+test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests) ... ERROR
+test_maintenance_does_not_submit (segment_regression.SegmentTests) ... ERROR
+test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ERROR
+test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests) ... ERROR
+test_rearm_has_bounded_timeout (segment_regression.SegmentTests) ... ERROR
+test_repeated_break_is_idempotent (segment_regression.SegmentTests) ... ERROR
+test_stale_fault_publication_cannot_rearm (segment_regression.SegmentTests) ... ok
+test_stale_identity_does_not_submit (segment_regression.SegmentTests) ... ERROR
+test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests) ... ERROR
+
+======================================================================
+ERROR: test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 59, in test_ack_is_not_new_epoch_confirmation
+    cb=self.request(p);self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],1)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_cancelled_ack_cannot_start (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 71, in test_cancelled_ack_cannot_start
+    p=self.panel();cb=self.request(p);p.start_generation+=1;p.start_pending=False
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 123, in test_direction_changes_before_sample_cancel_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_epoch_change_never_auto_resumes (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 40, in test_epoch_change_never_auto_resumes
+    self.assertTrue(any(e['event']=='BREAK' for e in m.events))
+AttributeError: 'OdomRecording' object has no attribute 'events'
+
+======================================================================
+ERROR: test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 20, in test_explicit_segment_preserves_distance_not_coordinates
+    m.break_segment('轮速不一致')
+AttributeError: 'OdomRecording' object has no attribute 'break_segment'
+
+======================================================================
+ERROR: test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 133, in test_explicit_segment_requests_only_measurement_configuration
+    p=self.panel();self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_failure_preserves_old_statistics (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 75, in test_failure_preserves_old_statistics
+    p=self.panel();p.model.distance_m=.6;cb=self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 128, in test_fault_in_new_epoch_does_not_hide_failure
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 107, in test_invalid_anchor_does_not_reset_previous_coordinates
+    self.assertFalse(m.begin_segment(sample(valid=False),1000000))
+AttributeError: 'OdomRecording' object has no attribute 'begin_segment'
+
+======================================================================
+ERROR: test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 161, in test_journal_break_and_sample_are_real_json
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 145, in test_journal_close_drains_order_and_never_overwrites
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_failure_is_not_silent (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 171, in test_journal_failure_is_not_silent
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 155, in test_journal_size_limit_reports_incomplete_record
+    from odometry_journal import OdomJournal
+ModuleNotFoundError: No module named 'odometry_journal'
+
+======================================================================
+ERROR: test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 95, in test_late_old_fault_cannot_cancel_explicit_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_maintenance_does_not_submit (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 91, in test_maintenance_does_not_submit
+    with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 117, in test_mode_changes_before_sample_cancel_rearm
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 66, in test_new_epoch_before_ack_waits_for_next_fresh_sample
+    p=self.panel();cb=self.request(p);self.assertFalse(self.receive(p))
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_rearm_has_bounded_timeout (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 100, in test_rearm_has_bounded_timeout
+    p=self.panel();self.request(p)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_repeated_break_is_idempotent (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 31, in test_repeated_break_is_idempotent
+    m=OdomRecording();m.break_segment('断段');m.break_segment('断段')
+AttributeError: 'OdomRecording' object has no attribute 'break_segment'
+
+======================================================================
+ERROR: test_stale_identity_does_not_submit (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 86, in test_stale_identity_does_not_submit
+    with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+ERROR: test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 80, in test_wrong_new_epoch_is_not_accepted
+    p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 50, in request
+    live.start(p,resegment=True)
+TypeError: start() got an unexpected keyword argument 'resegment'
+
+======================================================================
+FAIL: test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_odometry_segments.py", line 141, in test_epoch_change_while_paused_is_logged
+    self.assertTrue(p.model.clear_required);self.assertEqual(p.model.distance_m,.25)
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.018s
+
+FAILED (failures=1, errors=21)
+
+EXIT: 1
+
+CANONICAL_SOURCE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work\tools\test_environment.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work --check-source
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT MATCH 0
+
+EXIT: 0
+
+LOCAL_SOURCE
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\test_environment.py --root C:\Users\Administrator\Desktop\407 --check-source
+INPUT/CWD: C:\Users\Administrator\Desktop\407
+ENV: {'PYTHON': 'C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe', 'PYTHONPATH': 'unset'}
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT DIFF 1
+  CHANGED/ADDED/REMOVED F407Project/MDK-ARM/F407Project.uvprojx
+Keep local settings. Build/check a canonical Git snapshot, or intentionally rebuild the package; do not omit project files from verification.
+
+EXIT: 1
+
+Full canonical suite: REGRESSION_SUITE 33 FAILURES 0; PC Ran 641 tests / OK. Exact commands/output: FULL_SUITE.json.
+Production ARM port: 24 assertions, epoch reset included; ARM_PORT.log.
+Local source differs only in preserved user F407Project.uvprojx; canonical source passes.
+Restored copy reproduces prior missing-feature behavior. Live source and MODIFIED_FILE remain modified.
+
+FINAL PRE-COMMIT CHECK
+INDEX_SOURCE_SNAPSHOT_MATCH 3244; DELTA_HASH_MATCH 10; ZIP_REOPEN_OK 2.
+DIFF_FILE.patch regenerated with git diff --cached --binary --unified=0 for the 10 DELTA paths, avoiding context-only blank-line whitespace in the evidence file.
+DIFF SHA256: 1fe1138c52bc925ee4218bdc2c1003aa235c475da252f21535ff50775127898e
+Git: git version 2.54.0.windows.1
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check
+INPUT: staged changes vs HEAD 75be3d7
+OUTPUT: (empty)
+EXIT: 0

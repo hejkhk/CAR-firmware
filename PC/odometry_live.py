@@ -39,11 +39,12 @@ def decode(payload, connection, expected_boot, offset_us, received_us, now_us):
     return OdomSample(connection,boot,epoch,source,mapped,received_us,
                       values[0],values[1],values[2],values[3],bool(p[2]&1),not bool(p[2]&2))
 
-def start(panel):
+def start(panel, resegment=False):
     app=panel.app
     # Pure widget tests have no physical App/protocol layer; retain their explicitly injected sample API.
     if not hasattr(app,'f407_capabilities'):
-        panel.model.start(); return
+        if not resegment: panel.model.start()
+        return
     if not panel.connection():
         panel.model.status='请先连接F407，再开始记录'; return
     status=app.vehicle.session.status
@@ -72,14 +73,29 @@ def start(panel):
     drive=app.drive_ui
     if not drive.confirmed.get():
         panel.model.status='请先按原轮向设置确认四轮向前方向'; return
-    if panel.model.clear_required:
+    if panel.model.clear_required and not resegment:
         panel.model.status='来源已重置，请先清零再开始'; return
-    if panel.model.recording or panel.start_pending:return
+    if panel.start_pending or (panel.model.recording and not resegment):return
+    if resegment:
+        if status.get('mode') not in (0,1) or status.get('fatal',0):
+            panel.model.status='请先退出维护并确认主控无致命故障，再新建记录段';return
+        observed=getattr(panel,'observed_identity',None)
+        now=time.perf_counter_ns()//1000
+        if (observed is None or observed[0]!=getattr(app,'f407_boot_id',None) or
+                not 0<=now-getattr(panel,'observed_at_us',0)<=250000 or not app.f407_pc_sync_valid):
+            panel.model.status='等待当前启动身份的新鲜里程状态，再新建记录段';return
+        panel.model.break_segment('显式新建记录段；旧统计已保留，中断期间位移未知')
+        panel.segment_wait=dict(old=observed, expected=(observed[0],(observed[1]+1)%(2**64) or 1),
+                                deadline=now+3_500_000, boundary=now, ack=False,
+                                directions=tuple(v.get() for v in drive.dirs), mode=status['mode'],
+                                connection=panel.connection())
+    else:
+        panel.segment_wait=None
     panel.start_generation+=1; generation=panel.start_generation; token=panel.connection()
     panel.pending_connection=token
     panel.start_pending=True; panel.model.status='正在准备实际轮反馈采集（不会驱动电机）'
     directions=tuple(v.get() for v in drive.dirs)
-    payload=configuration(directions,rearm=not panel.model.have_data)
+    payload=configuration(directions,rearm=resegment or not panel.model.have_data)
     def prepared(response,error):
         if generation!=panel.start_generation or token!=panel.connection():return
         # 等ACK期间轮向仍可能变化；即使UI事件漏到，旧符号配置也不能启动记录。
@@ -89,11 +105,24 @@ def start(panel):
         if not getattr(app,'f103_protocol_compatible',False):
             panel.model.status='103-1当前离线或协议未确认，本次记录准备已撤销'
         elif error:panel.model.status='里程计准备失败：'+str(error)
+        elif resegment:
+            panel.segment_wait['ack']=True
+            panel.start_pending=True
+            panel.model.status='配置已排队，等待新epoch的有效四轮/IMU观测；不会自动驾驶'
         else:panel.model.start()
         panel.refresh()
     try:app.vehicle.session.request(payload,prepared)
     except (ValueError,RuntimeError,OSError) as exc:
         panel.start_pending=False;panel.model.status='里程计准备失败：'+str(exc)
+
+def check_segment_wait(panel, now=None):
+    w=getattr(panel,'segment_wait',None)
+    if not w or not panel.start_pending:return
+    now=time.perf_counter_ns()//1000 if now is None else now
+    if now>w['deadline']:
+        panel.start_generation+=1;panel.start_pending=False
+        panel.model.break_segment('新段准备超时；旧段保留，请检查轮速/IMU后重新显式新建')
+
 
 def receive(app,stamp,payload):
     panel=app.drive_ui.recording_panel
@@ -107,6 +136,42 @@ def receive(app,stamp,payload):
     except ValueError as exc:
         if panel.model.recording:panel.model.status=str(exc)
         return False
+    # 故障帧的source允许为0，但发布时刻仍必须新鲜，不能用旧排队帧确认epoch。
+    now=time.perf_counter_ns()//1000
+    device_now=struct.unpack_from('<Q',payload,28)[0]
+    published_pc=int(round(device_now-app.f407_minus_pc_us))
+    if not 0<=now-published_pc<=250000 or published_pc>stamp:return False
+    identity=(s.boot,s.epoch)
+    observed=getattr(panel,'observed_identity',None)
+    # 同一启动内epoch单调；64位回绕仅允许最大值到1。
+    if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
+    panel.observed_identity=identity;panel.observed_at_us=published_pc
+    check_segment_wait(panel,now)
+    w=getattr(panel,'segment_wait',None)
+    if w and panel.start_pending:
+        if identity==w['old']:return False  # 旧段迟到故障不撤销显式rearm。
+        status=app.vehicle.session.status
+        drive=app.drive_ui
+        if (identity!=w['expected'] or panel.connection()!=w['connection'] or
+                not status or status.get('mode')!=w['mode'] or status.get('fatal',0) or
+                not 0<=time.monotonic()-app.vehicle.session.status_at<=1.5 or
+                not getattr(app,'f103_protocol_compatible',False) or
+                not drive.confirmed.get() or tuple(v.get() for v in drive.dirs)!=w['directions']):
+            panel.start_generation+=1;panel.start_pending=False
+            panel.model.break_segment('新段身份/模式/轮向已变化，本次准备撤销；请重新显式新建')
+            panel.refresh();return False
+        if not s.continuous:
+            panel.start_generation+=1;panel.start_pending=False
+            panel.model.break_segment(REASONS[payload[3]]+'；新段采集失败，旧统计已保留')
+            panel.refresh();return False
+        if not w['ack'] or not s.valid or s.source_pc_us<w['boundary']:return False
+        panel.start_pending=False;panel.segment_wait=None
+        accepted=panel.model.begin_segment(s,now)
+        panel.refresh();return accepted
+    # 非显式授权的epoch变化即使发生在暂停期间，也必须留BREAK并锁住续记。
+    if panel.model.source_identity is not None and identity!=panel.model.source_identity:
+        panel.model.break_segment('设备重启或里程epoch变化；请新建记录段，或清零后开始')
+        panel.refresh();return False
     if not s.valid:
         reason=REASONS[payload[3]]
         # 暂停统计并未暂停固件采集；故障epoch必须锁存，旧ACK也不得再启动。
@@ -116,10 +181,9 @@ def receive(app,stamp,payload):
             if getattr(panel,'last_fault_identity',None)!=identity:
                 panel.last_fault_identity=identity
                 panel.start_generation+=1;panel.start_pending=False
-                panel.model.stop(reason+'；数据断段，请清零后重新开始')
-                panel.model.clear_required=True
+                panel.model.break_segment(reason+'；数据断段，请新建记录段，或清零后重新开始')
         elif panel.model.recording:
-            if panel.model.have_data:panel.model.stop(reason+'；数据断段，请清零后重新开始');panel.model.clear_required=True
+            if panel.model.have_data:panel.model.break_segment(reason+'；数据断段，请新建记录段，或清零后重新开始')
             else:panel.model.status=reason
         panel.refresh();return False
     return app.drive_ui.on_odometry_sample(s)

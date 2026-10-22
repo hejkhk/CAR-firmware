@@ -1,5 +1,6 @@
 """只统计已经验证的融合测量；不打开串口、不发运动或编码器清零命令。"""
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
+from collections import deque
 import math
 import time
 
@@ -34,7 +35,7 @@ class OdomRecording:
 
     坐标旋转到本次记录初始车头；累计位移只相加记录段内的位移，段间不连线。
     相对航向是当前相对首次记录的朝向，不是累计转圈计数。
-    所有调用由Tk线程串行完成；本类不创建线程/定时器或永久文件。
+    模型由Tk线程串行调用；可选event_sink异步写分段日志，模型不执行磁盘I/O。
     """
     MAX_AGE_US = 250_000
 
@@ -44,6 +45,11 @@ class OdomRecording:
             raise ValueError('记录速度/角速度边界无效')
         self.max_speed = max_speed_mps
         self.max_rate = max_rate_rads
+        self.event_sink = None
+        self.events = deque(maxlen=256)
+        self.segment_id = 1
+        self.break_logged = False
+        self.segment_base_distance = self.segment_base_duration = 0.0
         self.connection = None
         self.recording = False
         self.clear_required = False
@@ -51,6 +57,11 @@ class OdomRecording:
 
     def clear(self, stamp=None):
         """只清PC这一份统计；若正在记录，下一有效样本重新建基准。"""
+        if getattr(self, 'have_data', False):
+            self.emit_event('CLEAR', distance_m=self.distance_m, duration_s=self.duration_s)
+            self.segment_id += 1
+        self.break_logged = False
+        self.segment_base_distance = self.segment_base_duration = 0.0
         self.boundary_pc_us = now_us() if stamp is None else stamp
         self.distance_m = self.dx_m = self.dy_m = self.heading_rad = self.duration_s = 0.0
         self.origin_yaw = None
@@ -60,6 +71,44 @@ class OdomRecording:
         self.have_data = False
         self.clear_required = False
         self.status = '已清零，等待有效里程数据' if self.recording else '未记录；点击开始记录'
+
+    def emit_event(self, kind, **fields):
+        event = dict(event=kind, segment=self.segment_id, pc_us=now_us(), **fields)
+        self.events.append(event)
+        if self.event_sink is not None:
+            self.event_sink(event)
+
+    def break_segment(self, reason):
+        # BREAK只封存已知量；缺测期间的位移/转角不填零，也不连线。
+        if not self.break_logged:
+            self.emit_event('BREAK', reason=reason, identity=self.source_identity,
+                            distance_m=self.distance_m-self.segment_base_distance,
+                            duration_s=self.duration_s-self.segment_base_duration,
+                            total_distance_m=self.distance_m, x_m=self.dx_m, y_m=self.dy_m)
+            self.break_logged = True
+        self.stop(reason)
+        self.clear_required = True
+
+    def begin_segment(self, sample, stamp):
+        # 先以同一生产校验器验证锚点，坏样本不得先清掉旧段坐标。
+        probe = OdomRecording(self.max_speed, self.max_rate)
+        probe.bind_connection(self.connection); probe.start(sample.source_pc_us)
+        if not probe.feed(sample, stamp):
+            return False
+        self.break_segment('显式新建记录段；跨段位移未知')
+        self.segment_id += 1
+        self.segment_base_distance = self.distance_m
+        self.segment_base_duration = self.duration_s
+        self.dx_m = self.dy_m = self.heading_rad = 0.0
+        self.origin_yaw = None
+        self.source_identity = None
+        self.last_source_us = self.last_source_pc_us = None
+        self.previous = None
+        self.have_data = False
+        self.clear_required = self.break_logged = False
+        self.recording = False
+        self.start(sample.source_pc_us)
+        return self.feed(sample, stamp)
 
     def start(self, stamp=None):
         if self.clear_required:
@@ -71,9 +120,12 @@ class OdomRecording:
         self.previous = None
         self.recording = True
         self.status = '记录中：等待新的有效融合里程数据'
+        self.emit_event('RECORD_START', boundary_pc_us=self.boundary_pc_us)
         return True
 
     def stop(self, reason='记录已停止，统计已保留；再次开始可续记'):
+        if self.recording:
+            self.emit_event('PAUSE', reason=reason)
         self.recording = False
         self.previous = None
         self.status = reason
@@ -111,12 +163,11 @@ class OdomRecording:
             self.stop('融合数据格式/数值异常，记录停止；统计已保留')
             return False
         if not s.valid or not s.continuous:
-            self.stop('融合里程数据无效/断段，记录停止；统计已保留')
+            self.break_segment('融合里程数据无效/断段，记录停止；统计已保留')
             return False
         identity = (s.boot, s.epoch)
         if self.source_identity is not None and identity != self.source_identity:
-            self.stop('设备重启或里程起点变化，记录停止；请清零后重新开始')
-            self.clear_required = True
+            self.break_segment('设备重启或里程起点变化；请新建记录段，或清零后重新开始')
             return False
         if self.last_source_us is not None and (s.source_us <= self.last_source_us or
                                                s.source_pc_us <= self.last_source_pc_us):
@@ -140,11 +191,15 @@ class OdomRecording:
             self.duration_s += dt
         if self.origin_yaw is None:
             self.origin_yaw = s.yaw_rad
+            self.emit_event('SEGMENT', boot=s.boot, epoch=s.epoch, connection=s.connection,
+                            source_us=s.source_us, origin_x=s.x_m, origin_y=s.y_m,
+                            origin_yaw=s.yaw_rad, cross_segment_displacement=None)
         self.heading_rad = angle(s.yaw_rad-self.origin_yaw)
         self.previous = s
         self.source_identity = identity
         self.last_source_us, self.last_source_pc_us = s.source_us, s.source_pc_us
         self.have_data = True
+        self.emit_event('SAMPLE', **asdict(s))
         self.status = '记录中：仅统计有效融合数据；停止记录不会停车'
         return True
 
@@ -154,27 +209,49 @@ class OdomRecording:
 
 
 class OdomRecordingPanel:
-    """小车移动页三按钮，无第二串口、无运动授权、无编码器清零。"""
+    """记录与显式新段入口，无第二串口、无运动授权、无编码器清零。"""
     def __init__(self, app, parent, auto_pack=True):
         import tkinter as tk
         from tkinter import ttk
         self.app = app
         self.start_pending=False; self.start_generation=0; self.pending_connection=None
         self.model = OdomRecording()
+        from odometry_journal import OdomJournal
+        self.journal = OdomJournal()
+        self.model.event_sink = self.journal.emit
         self.frame = ttk.LabelFrame(parent, text='行驶记录 · EKF融合里程计')
         if auto_pack: self.frame.pack(fill='x', padx=18, pady=4)
-        row = ttk.Frame(self.frame); row.pack(fill='x', padx=6, pady=2)
+        row = ttk.Frame(self.frame); row.pack(fill='x', padx=6, pady=0)
         self.start_button = ttk.Button(row, text='开始记录', width=9, command=self.start)
         self.stop_button = ttk.Button(row, text='停止记录', width=9, command=self.stop)
         self.clear_button = ttk.Button(row, text='清零', width=9, command=self.clear)
         for button in (self.start_button, self.stop_button, self.clear_button):
             button.pack(side='left', padx=3)
+        more = ttk.Frame(self.frame); more.pack(fill='x', padx=6, pady=0)
+        self.segment_button = ttk.Button(more, text='新建记录段（保留旧段）', command=self.new_segment)
+        self.segment_button.pack(side='left', padx=3)
+        ttk.Button(more, text='日志位置', command=self.show_journal).pack(side='left', padx=3)
+        self.frame.bind('<Destroy>', self.close_journal, add='+')
         self.status = tk.StringVar(master=self.frame)
         self.values = tk.StringVar(master=self.frame)
         ttk.Label(self.frame, textvariable=self.status, wraplength=380, width=49).pack(anchor='w', padx=9)
         ttk.Label(self.frame, textvariable=self.values).pack(anchor='w', padx=9, pady=1)
-        ttk.Label(self.frame, text='记录停止不停车 · 清零只清PC统计').pack(anchor='w', padx=9, pady=1)
+        ttk.Label(self.frame, text='记录停止不停车 · 坐标为本段局部坐标').pack(anchor='w', padx=9, pady=1)
         self.refresh()
+
+    def new_segment(self):
+        self.model.bind_connection(self.connection())
+        from odometry_live import start
+        start(self, resegment=True); self.refresh()
+
+    def show_journal(self):
+        from tkinter import messagebox
+        messagebox.showinfo('分段日志', str(self.journal.path)+'\n'+
+                            (self.journal.error or 'JSONL：SEGMENT / SAMPLE / BREAK；新段之间不连线。'), parent=self.frame)
+
+    def close_journal(self, event):
+        if event.widget == self.frame:
+            self.journal.close()
 
     def connection(self):
         ser = getattr(self.app, 'ser', None)
@@ -209,6 +286,11 @@ class OdomRecordingPanel:
         return accepted
 
     def refresh(self):
+        from odometry_live import check_segment_wait
+        check_segment_wait(self)
+        if self.journal.error:
+            self.start_generation+=1; self.start_pending=False
+            self.model.break_segment(self.journal.error)
         if self.start_pending and self.pending_connection!=self.connection():
             self.start_generation+=1;self.start_pending=False
             self.model.status='连接已变化，已取消本次记录准备'
@@ -216,10 +298,12 @@ class OdomRecordingPanel:
         self.model.tick()
         m = self.model
         text = (f'累计 {m.distance_m:.3f} m   净位移 {m.displacement_m:.3f} m   有效 {m.duration_s:.1f} s\n'
-                f'X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
+                f'第{m.segment_id}段 X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
         if self.values.get() != text: self.values.set(text)
         if self.status.get() != m.status: self.status.set(m.status)
         start_state = 'disabled' if m.recording or m.clear_required or self.start_pending else 'normal'
         stop_state = 'normal' if m.recording or self.start_pending else 'disabled'
         if str(self.start_button['state']) != start_state: self.start_button.configure(state=start_state)
         if str(self.stop_button['state']) != stop_state: self.stop_button.configure(state=stop_state)
+        segment_state = 'disabled' if self.start_pending or self.journal.error else 'normal'
+        if str(self.segment_button['state']) != segment_state: self.segment_button.configure(state=segment_state)

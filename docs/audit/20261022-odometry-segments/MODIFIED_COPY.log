@@ -1,0 +1,28 @@
+test_ack_is_not_new_epoch_confirmation (segment_regression.SegmentTests) ... ok
+test_cancelled_ack_cannot_start (segment_regression.SegmentTests) ... ok
+test_direction_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_epoch_change_never_auto_resumes (segment_regression.SegmentTests) ... ok
+test_epoch_change_while_paused_is_logged (segment_regression.SegmentTests) ... ok
+test_explicit_segment_preserves_distance_not_coordinates (segment_regression.SegmentTests) ... ok
+test_explicit_segment_requests_only_measurement_configuration (segment_regression.SegmentTests) ... ok
+test_failure_preserves_old_statistics (segment_regression.SegmentTests) ... ok
+test_fault_in_new_epoch_does_not_hide_failure (segment_regression.SegmentTests) ... ok
+test_invalid_anchor_does_not_reset_previous_coordinates (segment_regression.SegmentTests) ... ok
+test_journal_break_and_sample_are_real_json (segment_regression.SegmentTests) ... ok
+test_journal_close_drains_order_and_never_overwrites (segment_regression.SegmentTests) ... ok
+test_journal_failure_is_not_silent (segment_regression.SegmentTests) ... ok
+test_journal_size_limit_reports_incomplete_record (segment_regression.SegmentTests) ... ok
+test_late_old_fault_cannot_cancel_explicit_rearm (segment_regression.SegmentTests) ... ok
+test_maintenance_does_not_submit (segment_regression.SegmentTests) ... ok
+test_mode_changes_before_sample_cancel_rearm (segment_regression.SegmentTests) ... ok
+test_new_epoch_before_ack_waits_for_next_fresh_sample (segment_regression.SegmentTests) ... ok
+test_rearm_has_bounded_timeout (segment_regression.SegmentTests) ... ok
+test_repeated_break_is_idempotent (segment_regression.SegmentTests) ... ok
+test_stale_fault_publication_cannot_rearm (segment_regression.SegmentTests) ... ok
+test_stale_identity_does_not_submit (segment_regression.SegmentTests) ... ok
+test_wrong_new_epoch_is_not_accepted (segment_regression.SegmentTests) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.036s
+
+OK
