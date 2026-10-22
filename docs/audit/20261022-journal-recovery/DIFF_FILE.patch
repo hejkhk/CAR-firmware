@@ -1,0 +1,309 @@
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index 6f7be62..3ad6666 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "75be3d7966fce3247f54ab506bc7753da7b62781",
++  "git_base_commit": "1b895226f8a9ecc53c7806fc872b1dc4198f9b68",
+@@ -3161 +3161 @@
+-    "PC/odometry_journal.py": "135380c82bd724841c7161ee60ac25fb3f25acede853f2bb323f4e85c975aee9",
++    "PC/odometry_journal.py": "48c44c104d8cb50e6b972cee868b4084f176e9aede8aef2babaa7dfbbb2d0f8d",
+@@ -3163 +3163 @@
+-    "PC/odometry_recording.py": "5623fba70d501bf0199d44ac263d81d22b7c9f7063a3d22f80857616e66abcb7",
++    "PC/odometry_recording.py": "3f71c18b161ec4871bb111ae196af437993087c82db68fd7757254da80d70881",
+@@ -3176,0 +3177 @@
++    "PC/test_journal_recovery.py": "78f196b9a881787fd2bcfbda69d1256a594a2922d8a4150640acb1d2a5c86abb",
+@@ -3252,3 +3253,3 @@
+-    "F407Project": "251934e18571125fc06bcaf84c7c404bbf90a8ed39e9ce7aeb224a8679d961cc",
+-    "103wit": "a5cbac9097b1c88a7606266ea5086a6ca6594b3c4bff5a1b45c0e9a4e7d6b20c",
+-    "103arm": "545a23711c6f3132adcbd3d280c46a4a0e66656cdf0e83e3932be506deaa83ea"
++    "F407Project": "b56353fb09f243570e32a52ec5c11b1ae4a44b39fd9cde4693a1a5234a54a60b",
++    "103wit": "54b32385a0926e7dff7e37515ac2232dce5232b9822cea3da19d03cddba466f3",
++    "103arm": "07930e78eb934faa7546dd141ebd670a3cc5b17c8e301945a5a1bbb97baf344a"
+diff --git a/PC/odometry_journal.py b/PC/odometry_journal.py
+index 7b9145d..b1f79cf 100644
+--- a/PC/odometry_journal.py
++++ b/PC/odometry_journal.py
+@@ -48 +48 @@ class OdomJournal:
+-                        raise OSError('单份分段日志已达64MiB，请结束并重开上位机记录')
++                        raise OSError('单份分段日志已达64MiB，请点击“新开日志”后显式新建记录段')
+@@ -53 +53 @@ class OdomJournal:
+-    def close(self):
++    def close(self, wait=True):
+@@ -55 +55,2 @@ class OdomJournal:
+-        if self.worker is not None:
++        # Tk只请求排空，不在GUI线程join；离线调用者仍可等待排空。
++        if wait and self.worker is not None:
+diff --git a/PC/odometry_recording.py b/PC/odometry_recording.py
+index 441379d..73d64ec 100644
+--- a/PC/odometry_recording.py
++++ b/PC/odometry_recording.py
+@@ -220,0 +221 @@ class OdomRecordingPanel:
++        self.journal_error_handled = False
+@@ -233,0 +235 @@ class OdomRecordingPanel:
++        ttk.Button(more, text='新开日志', command=self.new_journal).pack(side='left', padx=3)
+@@ -242,0 +245,2 @@ class OdomRecordingPanel:
++        if self.journal.error or self.journal.closed.is_set():
++            self.model.status = '日志已停止，请先新开日志，再新建记录段'; self.refresh(); return
+@@ -251,0 +256,20 @@ class OdomRecordingPanel:
++    def new_journal(self):
++        from odometry_journal import OdomJournal
++        old = self.journal
++        # 先撤销在途记录准备并封存旧段；绝不清掉统计或重放运动指令。
++        self.start_generation += 1; self.start_pending = False; self.segment_wait = None
++        self.model.break_segment('更换日志；旧段保留，跨文件期间位移未知')
++        old.close(wait=False)
++        # 慢磁盘线程未退出前不反复创建线程；用户可在排空后再次点击。
++        if old.worker is not None and old.worker.is_alive():
++            self.model.status = '旧日志正在结束写入，请稍后再点新开日志；记录保持停止'
++            self.refresh(); return
++        self.journal = OdomJournal()
++        self.journal_error_handled = False
++        self.model.event_sink = self.journal.emit
++        self.model.emit_event('JOURNAL_OPEN', previous_file=str(old.path), previous_error=old.error,
++                              total_distance_m=self.model.distance_m, duration_s=self.model.duration_s,
++                              cross_segment_displacement=None)
++        self.model.status = '已请求新开日志；请点新建记录段恢复，旧统计保留'
++        self.refresh()
++
+@@ -254 +278,2 @@ class OdomRecordingPanel:
+-            self.journal.close()
++            self.start_generation += 1; self.start_pending = False
++            self.journal.close(wait=False)
+@@ -260 +285,3 @@ class OdomRecordingPanel:
+-    def start(self):
++    def start(self):
++        if self.journal.error or self.journal.closed.is_set():
++            self.model.status = '日志已停止，请先新开日志，再新建记录段'; self.refresh(); return
+@@ -291,2 +318,3 @@ class OdomRecordingPanel:
+-        if self.journal.error:
+-            self.start_generation+=1; self.start_pending=False
++        if self.journal.error and not self.journal_error_handled:
++            self.journal_error_handled = True
++            self.start_generation+=1; self.start_pending=False; self.segment_wait=None
+@@ -304 +332,2 @@ class OdomRecordingPanel:
+-        start_state = 'disabled' if m.recording or m.clear_required or self.start_pending else 'normal'
++        log_stopped = bool(self.journal.error) or self.journal.closed.is_set()
++        start_state = 'disabled' if m.recording or m.clear_required or self.start_pending or log_stopped else 'normal'
+@@ -308 +337 @@ class OdomRecordingPanel:
+-        segment_state = 'disabled' if self.start_pending or self.journal.error else 'normal'
++        segment_state = 'disabled' if self.start_pending or log_stopped else 'normal'
+diff --git a/README.md b/README.md
+index 181f16f..69eb561 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,5 @@
++## PR #25 追加：日志可运行时重开
++
++行驶记录新增“新开日志”：日志满或I/O异常后保留旧文件与累计统计，更换日志后显式新建记录段。Tk关闭不再join磁盘线程；PC649项、全量33组回归通过。固件仍2026102201，本批仅PC行为改变。详见[唯一交接](交接文档.md)及[修改日志](修改.md)。
++
++
+diff --git a/交接文档.md b/交接文档.md
+index e7a0706..672174c 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -5141,0 +5142,26 @@ F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还
++
++
++## 2026-10-23：PR #25 日志故障恢复与非阻塞关闭（延续10月22日修复）
++
++### 已修复及实际作用
++
++- `PC/odometry_recording.py` 新增“新开日志”。文件达到64MiB、磁盘I/O失败或队列满后，操作者可在当前程序内更换日志，不必退出上位机；旧文件保持原样，累计距离/有效时长保留。新文件的 `JOURNAL_OPEN` 记录旧文件路径、旧错误、累计摘要与 `cross_segment_displacement=null`；跨文件期间的物理位移仍未知。
++- 更换前递增 `start_generation`、取消 `start_pending/segment_wait` 并封存当前段，迟到ACK不会重新启动旧准备。新日志之后必须点击“新建记录段（保留旧段）”，通过原有身份/epoch/有效观测门禁才恢复统计；不自动驾驶，不清编码器，不向硬件发送运动操作。
++- 日志故障只在首次发现时执行取消/断段，避免每次UI刷新都递增代次。故障或已关闭日志会禁用开始/新段入口；即使清零或直接调用入口，也不会绕过日志状态继续记录。新日志自身写入失败仍会显式停止。
++- `PC/odometry_journal.py` 的 `close(wait=False)` 只发出排空请求。Tk Destroy与新开日志均使用该非阻塞入口，不再在GUI线程执行最长1秒的join。离线调用者保留默认有界等待，以便测试和显式关闭验证。
++- 旧线程仍在慢磁盘上结束写入时，新开操作提示稍后再次点击，暂不创建替代线程；重复点击不会产生无界后台线程。记录保持停止。线程退出后可重新点击新开日志；不自动恢复统计。
++
++### 日志与界面边界
++
++- 单文件仍为64MiB、有界队列1024项；选择显式新开文件而非自动分卷。新文件独占创建，不覆盖旧日志。
++- `PC/recordings` 为默认路径。`JOURNAL_OPEN` 与 BREAK/SEGMENT/PAUSE/CLEAR 一样是消费者必须断开轨迹的边界，禁止跨文件直接差分相邻SAMPLE。
++- GUI关闭只请求异步排空；进程退出、强制结束或断电仍可能损失未落盘尾部。daemon线程不是持久化保证，flush也不是fsync；本修复不宣称退出时尾部零丢失。
++- topic8固件发布节拍为100ms（最高约10Hz），不是报告估算的50Hz；64MiB写满时间还依赖有效样本和每行实际字节数。100ms目标龄是入队前的滞留门禁，不据此添加50ms速度洪泛。
++
++### 验证、发布与部署
++
++- 新增 `PC/test_journal_recovery.py` 8项通过：容量上限、I/O故障、新文件失败、累计保留、故障仅处理一次、清零不绕过、取消旧准备、慢线程重复点击、Destroy不join、真实线程有序排空均覆盖于这些测试用例。
++- 同一新增测试作用于原提交1b89522：2项失败、6项错误；修复版8项通过。完整PC649项通过，全量33组回归0失败，最小窗口布局通过；均为离线测试。
++- 三应用三Boot使用Git规范Keil配置在独立验证副本重建，发布检查通过，包号保持2026102201。本次PC修复不改变下位机运行逻辑，18份BIN/HEX与1b89522逐字节一致；源码清单刷新到3245项。用户本地UV4配置、轮向配置与OTA/1.jsonl未覆盖或提交。
++- 证据集中在 `docs/audit/20261022-journal-recovery/VERIFICATION.txt`：基线/修改版/回滚副本的命令、输出和退出码，原始/修改哈希、差异及修改文件包。回滚只在独立标记副本测试，桌面407保留修复版。
++- 用户本轮明确要求“修复确认的问题，然后合并”；本批沿用PR #25，测试后提交推送并执行该合并要求，实际合并结果以GitHub PR状态及最终交付记录为准。未进行串口/SWD操作、烧录或电机实测。此前PR的F407/103-1功能修复仍需部署对应OTA；本次日志修复只需更新并重开PC。
+diff --git a/修改.md b/修改.md
+index 6f74cf9..5a75b3c 100644
+--- a/修改.md
++++ b/修改.md
+@@ -1215,0 +1216,26 @@ F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还
++
++
++## 2026-10-23：PR #25 日志故障恢复与非阻塞关闭（延续10月22日修复）
++
++### 已修复及实际作用
++
++- `PC/odometry_recording.py` 新增“新开日志”。文件达到64MiB、磁盘I/O失败或队列满后，操作者可在当前程序内更换日志，不必退出上位机；旧文件保持原样，累计距离/有效时长保留。新文件的 `JOURNAL_OPEN` 记录旧文件路径、旧错误、累计摘要与 `cross_segment_displacement=null`；跨文件期间的物理位移仍未知。
++- 更换前递增 `start_generation`、取消 `start_pending/segment_wait` 并封存当前段，迟到ACK不会重新启动旧准备。新日志之后必须点击“新建记录段（保留旧段）”，通过原有身份/epoch/有效观测门禁才恢复统计；不自动驾驶，不清编码器，不向硬件发送运动操作。
++- 日志故障只在首次发现时执行取消/断段，避免每次UI刷新都递增代次。故障或已关闭日志会禁用开始/新段入口；即使清零或直接调用入口，也不会绕过日志状态继续记录。新日志自身写入失败仍会显式停止。
++- `PC/odometry_journal.py` 的 `close(wait=False)` 只发出排空请求。Tk Destroy与新开日志均使用该非阻塞入口，不再在GUI线程执行最长1秒的join。离线调用者保留默认有界等待，以便测试和显式关闭验证。
++- 旧线程仍在慢磁盘上结束写入时，新开操作提示稍后再次点击，暂不创建替代线程；重复点击不会产生无界后台线程。记录保持停止。线程退出后可重新点击新开日志；不自动恢复统计。
++
++### 日志与界面边界
++
++- 单文件仍为64MiB、有界队列1024项；选择显式新开文件而非自动分卷。新文件独占创建，不覆盖旧日志。
++- `PC/recordings` 为默认路径。`JOURNAL_OPEN` 与 BREAK/SEGMENT/PAUSE/CLEAR 一样是消费者必须断开轨迹的边界，禁止跨文件直接差分相邻SAMPLE。
++- GUI关闭只请求异步排空；进程退出、强制结束或断电仍可能损失未落盘尾部。daemon线程不是持久化保证，flush也不是fsync；本修复不宣称退出时尾部零丢失。
++- topic8固件发布节拍为100ms（最高约10Hz），不是报告估算的50Hz；64MiB写满时间还依赖有效样本和每行实际字节数。100ms目标龄是入队前的滞留门禁，不据此添加50ms速度洪泛。
++
++### 验证、发布与部署
++
++- 新增 `PC/test_journal_recovery.py` 8项通过：容量上限、I/O故障、新文件失败、累计保留、故障仅处理一次、清零不绕过、取消旧准备、慢线程重复点击、Destroy不join、真实线程有序排空均覆盖于这些测试用例。
++- 同一新增测试作用于原提交1b89522：2项失败、6项错误；修复版8项通过。完整PC649项通过，全量33组回归0失败，最小窗口布局通过；均为离线测试。
++- 三应用三Boot使用Git规范Keil配置在独立验证副本重建，发布检查通过，包号保持2026102201。本次PC修复不改变下位机运行逻辑，18份BIN/HEX与1b89522逐字节一致；源码清单刷新到3245项。用户本地UV4配置、轮向配置与OTA/1.jsonl未覆盖或提交。
++- 证据集中在 `docs/audit/20261022-journal-recovery/VERIFICATION.txt`：基线/修改版/回滚副本的命令、输出和退出码，原始/修改哈希、差异及修改文件包。回滚只在独立标记副本测试，桌面407保留修复版。
++- 用户本轮明确要求“修复确认的问题，然后合并”；本批沿用PR #25，测试后提交推送并执行该合并要求，实际合并结果以GitHub PR状态及最终交付记录为准。未进行串口/SWD操作、烧录或电机实测。此前PR的F407/103-1功能修复仍需部署对应OTA；本次日志修复只需更新并重开PC。
+diff --git a/固件/BUILD_MANIFEST.json b/固件/BUILD_MANIFEST.json
+index 6f7be62..3ad6666 100644
+--- a/固件/BUILD_MANIFEST.json
++++ b/固件/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "75be3d7966fce3247f54ab506bc7753da7b62781",
++  "git_base_commit": "1b895226f8a9ecc53c7806fc872b1dc4198f9b68",
+@@ -3161 +3161 @@
+-    "PC/odometry_journal.py": "135380c82bd724841c7161ee60ac25fb3f25acede853f2bb323f4e85c975aee9",
++    "PC/odometry_journal.py": "48c44c104d8cb50e6b972cee868b4084f176e9aede8aef2babaa7dfbbb2d0f8d",
+@@ -3163 +3163 @@
+-    "PC/odometry_recording.py": "5623fba70d501bf0199d44ac263d81d22b7c9f7063a3d22f80857616e66abcb7",
++    "PC/odometry_recording.py": "3f71c18b161ec4871bb111ae196af437993087c82db68fd7757254da80d70881",
+@@ -3176,0 +3177 @@
++    "PC/test_journal_recovery.py": "78f196b9a881787fd2bcfbda69d1256a594a2922d8a4150640acb1d2a5c86abb",
+@@ -3252,3 +3253,3 @@
+-    "F407Project": "251934e18571125fc06bcaf84c7c404bbf90a8ed39e9ce7aeb224a8679d961cc",
+-    "103wit": "a5cbac9097b1c88a7606266ea5086a6ca6594b3c4bff5a1b45c0e9a4e7d6b20c",
+-    "103arm": "545a23711c6f3132adcbd3d280c46a4a0e66656cdf0e83e3932be506deaa83ea"
++    "F407Project": "b56353fb09f243570e32a52ec5c11b1ae4a44b39fd9cde4693a1a5234a54a60b",
++    "103wit": "54b32385a0926e7dff7e37515ac2232dce5232b9822cea3da19d03cddba466f3",
++    "103arm": "07930e78eb934faa7546dd141ebd670a3cc5b17c8e301945a5a1bbb97baf344a"
+diff --git a/固件/SHA256.json b/固件/SHA256.json
+index 9cffe05..5226703 100644
+--- a/固件/SHA256.json
++++ b/固件/SHA256.json
+@@ -3,2 +3,2 @@
+-    "sha256": "b03d016395eb1d2bb283f72fac293568b27dbe9da28feb66eac4de4b7e6ce19f",
+-    "size": 480513
++    "sha256": "b82843a50a26217e078d4bc7a968ba40ee4f2a4a8f38c2ee3ab2c020b855593f",
++    "size": 480617
+diff --git a/PC/test_journal_recovery.py b/PC/test_journal_recovery.py
+new file mode 100644
+index 0000000..81c140e
+--- /dev/null
++++ b/PC/test_journal_recovery.py
+@@ -0,0 +1,110 @@
++"""日志故障恢复及Tk退出不等待磁盘；不连接硬件。"""
++import json
++from pathlib import Path
++import tempfile
++import threading
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock, patch
++
++from odometry_journal import OdomJournal
++from odometry_recording import OdomRecordingPanel
++
++
++class JournalRecoveryTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        import tkinter as tk
++        cls.root = tk.Tk(); cls.root.withdraw()
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.root.destroy()
++
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.app = SimpleNamespace(ser=SimpleNamespace(is_open=True), serial_open_token=1,
++                                   vehicle=SimpleNamespace(session=Mock(), stop=Mock()))
++        self.p = OdomRecordingPanel(self.app, self.root)
++        self.p.journal = OdomJournal(Path(self.tmp.name)/'old.jsonl')
++        self.p.model.event_sink = self.p.journal.emit
++
++    def tearDown(self):
++        self.p.frame.destroy(); self.p.journal.close(); self.tmp.cleanup()
++
++    def reopen(self):
++        new = OdomJournal(Path(self.tmp.name)/'new.jsonl')
++        with patch('odometry_journal.OdomJournal', return_value=new):
++            self.p.new_journal()
++        return new
++
++    def test_limit_reopens_without_resetting_distance_or_automatic_resume(self):
++        p=self.p; old=p.journal;old.MAX_BYTES=1
++        old.emit({'event':'SAMPLE'});old.close();self.assertTrue(old.error)
++        before=old.path.read_bytes();p.model.distance_m=2.5;p.model.duration_s=3
++        p.refresh();new=self.reopen();new.close()
++        self.assertIs(p.journal,new);self.assertFalse(new.error)
++        self.assertEqual(old.path.read_bytes(),before)
++        self.assertEqual((p.model.distance_m,p.model.duration_s),(2.5,3))
++        self.assertTrue(p.model.clear_required);self.assertFalse(p.model.recording)
++        rows=[json.loads(s) for s in new.path.read_text(encoding='utf8').splitlines()]
++        self.assertEqual(rows[0]['event'],'JOURNAL_OPEN')
++        self.assertEqual(rows[0]['previous_file'],str(old.path))
++        self.assertTrue(rows[0]['previous_error'])
++        self.assertIsNone(rows[0]['cross_segment_displacement'])
++        self.app.vehicle.session.request.assert_not_called();self.app.vehicle.stop.assert_not_called()
++
++    def test_io_failure_reopens_and_enables_explicit_segment(self):
++        p=self.p;p.journal.path=Path(self.tmp.name)
++        p.journal.emit({'event':'BREAK'});p.journal.close();p.refresh()
++        new=self.reopen()
++        self.assertEqual(str(p.segment_button['state']),'normal')
++        self.assertEqual(str(p.start_button['state']),'disabled')
++        new.close();self.assertFalse(new.error)
++
++    def test_error_is_handled_once_and_clear_cannot_bypass(self):
++        p=self.p;p.journal.error='disk full';p.refresh();generation=p.start_generation
++        p.refresh();p.refresh();self.assertEqual(p.start_generation,generation)
++        p.clear();p.start();p.new_segment()
++        self.assertFalse(p.model.recording)
++        self.app.vehicle.session.request.assert_not_called()
++
++    def test_reopen_cancels_pending_generation(self):
++        p=self.p;p.start_pending=True;p.segment_wait={'ack':False};g=p.start_generation
++        p.journal.error='disk full';self.reopen()
++        self.assertGreater(p.start_generation,g);self.assertFalse(p.start_pending)
++        self.assertIsNone(p.segment_wait)
++
++    def test_slow_old_worker_does_not_spawn_unbounded_replacements(self):
++        p=self.p;p.journal.worker=Mock();p.journal.worker.is_alive.return_value=True
++        with patch('odometry_journal.OdomJournal') as factory:
++            for _ in range(10):p.new_journal()
++            factory.assert_not_called()
++        p.journal.worker.join.assert_not_called()
++        self.assertTrue(p.journal.closed.is_set());self.assertFalse(p.model.recording)
++        p.journal.worker=None
++
++    def test_destroy_requests_close_without_join(self):
++        p=self.p;worker=Mock();p.journal.worker=worker
++        p.close_journal(SimpleNamespace(widget=p.frame))
++        worker.join.assert_not_called();self.assertTrue(p.journal.closed.is_set())
++        p.journal.worker=None
++
++    def test_nonblocking_close_still_drains_real_worker(self):
++        j=self.p.journal
++        for i in range(100):j.emit({'event':'SAMPLE','i':i})
++        j.close(wait=False);j.worker.join(timeout=2)
++        self.assertFalse(j.worker.is_alive());self.assertFalse(j.error)
++        rows=[json.loads(x) for x in j.path.read_text(encoding='utf8').splitlines()]
++        self.assertEqual([x['i'] for x in rows],list(range(100)))
++
++    def test_new_file_failure_stays_visible(self):
++        p=self.p;p.journal.error='old error'
++        new=OdomJournal(Path(self.tmp.name))
++        with patch('odometry_journal.OdomJournal',return_value=new):p.new_journal()
++        new.close();p.refresh()
++        self.assertTrue(new.error);self.assertFalse(p.model.recording)
++        self.assertEqual(str(p.segment_button['state']),'disabled')
++
++
++if __name__=='__main__':unittest.main()

@@ -411,7 +411,10 @@ class VehicleUI:
     def legacy_motion_guard(self, repeating=False):
         """四电机共用运动门禁；重复帧只校验原租约，不续期或自动新建租约。"""
         try:
-            if repeating: self.session.tick()
+            if repeating:
+                drained = self.app.drain_serial_frames()
+                if drained: self.session.tick()
+                else: self.session.tick(defer_response_timeouts=True)
             if self.session._check_lease(self.session.clock()):
                 raise ValueError('运行上限/界面停顿/状态过期；请重新确认后启动')
             status = self.session.ready(1)
@@ -582,10 +585,11 @@ class VehicleUI:
     def tick(self):
         try:
             # 即使本50ms回调先于20ms串口poll运行，也先消费已收回复，不误删及时事务。
-            self.app.drain_serial_frames()
+            drained = self.app.drain_serial_frames()
             now=time.monotonic()
             self.app.f407_check_sync_freshness(now)
-            self.session.tick()
+            if drained: self.session.tick()
+            else: self.session.tick(defer_response_timeouts=True)
             gateway_fresh = (self.online and self.session.status is not None and
                              0 <= now-self.session.status_at <= 1.5)
             # 上传/安装期间不插入额外版本查询；状态过期或断开即撤下旧版本。

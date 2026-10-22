@@ -12,7 +12,7 @@ typedef struct {
  uint64_t wheel_t[4],quarantine[4],next_query,tx_us,deadline,gyro_boot,last_gyro;
  uint32_t serial,pending_serial,errors; uint64_t epoch,configured_us;
  OdomEvent events[32]; uint8_t count,configured,reason,mask,updated,node,pending,started,pending_node;
- uint8_t raw[8],used,fault_latched; uint32_t rx_id;
+ uint8_t raw[8],used,fault_latched,mismatch_cycles; uint32_t rx_id;
 } OdomLive;
 uint8_t OdomLive_Configure(OdomLive *s,const uint8_t *p,uint16_t n,uint64_t now);
 uint8_t OdomLive_Query(OdomLive *s,uint64_t now,uint32_t *serial);

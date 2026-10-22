@@ -1,0 +1,645 @@
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index 6295335..6f7be62 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "78b2480dc988388fff43be8a4274c323c89eed34",
++  "git_base_commit": "75be3d7966fce3247f54ab506bc7753da7b62781",
+@@ -3161,2 +3161,3 @@
+-    "PC/odometry_live.py": "2d1a4d32446f2f7d1ae0db9eb2bc38e49f8106a17b32e94c0f3cbd1dcf52eb3b",
+-    "PC/odometry_recording.py": "b25409456e3b4890ea5e9f20c57ffaf11599b95676ba2b9f829b8a8cb2f02f64",
++    "PC/odometry_journal.py": "135380c82bd724841c7161ee60ac25fb3f25acede853f2bb323f4e85c975aee9",
++    "PC/odometry_live.py": "86967ba44f70c9a1d1d66f0d729d8f2cb04ede234d8ca2c40e9a51dfb775b670",
++    "PC/odometry_recording.py": "5623fba70d501bf0199d44ac263d81d22b7c9f7063a3d22f80857616e66abcb7",
+@@ -3181,0 +3183 @@
++    "PC/test_odometry_segments.py": "6e40c873a455e70305185a49ed00d2611d1267465503c314cb83e26cad3668a1",
+@@ -3250,3 +3252,3 @@
+-    "F407Project": "030cbe1a06fa958f111cf6dcf1dc1752ad89bbf28b23a95f9938b12e49eaee37",
+-    "103wit": "05e2fe4baa91fa132c06863448fadec2bc1b7ddda472353d8fe5a19215a8d861",
+-    "103arm": "2ca5c2f59e2cd701745aec2f8cca423695f67f25a2def87c00d3aa5821370292"
++    "F407Project": "251934e18571125fc06bcaf84c7c404bbf90a8ed39e9ce7aeb224a8679d961cc",
++    "103wit": "a5cbac9097b1c88a7606266ea5086a6ca6594b3c4bff5a1b45c0e9a4e7d6b20c",
++    "103arm": "545a23711c6f3132adcbd3d280c46a4a0e66656cdf0e83e3932be506deaa83ea"
+diff --git a/PC/odometry_journal.py b/PC/odometry_journal.py
+new file mode 100644
+index 0000000..7b9145d
+--- /dev/null
++++ b/PC/odometry_journal.py
+@@ -0,0 +1,58 @@
++"""单写线程JSONL：Tk只入有界队列，不等待磁盘；故障交给记录UI显式展示。"""
++import json
++import queue
++import threading
++from datetime import datetime, timezone
++from pathlib import Path
++from uuid import uuid4
++
++
++class OdomJournal:
++    MAX_BYTES = 64 * 1024 * 1024
++
++    def __init__(self, path=None):
++        self.path = Path(path) if path else Path(__file__).resolve().parent / 'recordings' / (
++            datetime.now().strftime('%Y%m%d-%H%M%S-') + uuid4().hex[:8] + '.jsonl')
++        self.error = ''
++        self.q = queue.Queue(maxsize=1024)
++        self.closed = threading.Event()
++        self.worker = None
++
++    def emit(self, event):
++        if self.error or self.closed.is_set():
++            return False
++        # 事件中的数据都是不可变标量；不要把之后还会变化的模型字典交给线程。
++        row = dict(event, schema=1, utc=datetime.now(timezone.utc).isoformat())
++        try:
++            self.q.put_nowait(row)
++        except queue.Full:
++            self.error = '分段日志写入队列已满，记录已中止'
++            return False
++        if self.worker is None:
++            self.worker = threading.Thread(target=self._run, name='OdomJournal', daemon=True)
++            self.worker.start()
++        return True
++
++    def _run(self):
++        try:
++            self.path.parent.mkdir(parents=True, exist_ok=True)
++            # 独占新文件，不覆盖此前的记录；正常关闭会排空并flush，不承诺断电原子持久化。
++            with self.path.open('x', encoding='utf8', newline='\n') as f:
++                size = 0
++                while not self.closed.is_set() or not self.q.empty():
++                    try: row = self.q.get(timeout=.1)
++                    except queue.Empty: continue
++                    line = json.dumps(row, ensure_ascii=False, allow_nan=False) + '\n'
++                    size += len(line.encode('utf8'))
++                    if size > self.MAX_BYTES:
++                        raise OSError('单份分段日志已达64MiB，请结束并重开上位机记录')
++                    f.write(line); f.flush()
++        except (OSError, ValueError) as exc:
++            self.error = '分段日志写入失败：' + str(exc)
++
++    def close(self):
++        self.closed.set()
++        if self.worker is not None:
++            self.worker.join(timeout=1)
++            if self.worker.is_alive():
++                self.error = '分段日志关闭超时，末尾数据持久化未确认'
+diff --git a/PC/odometry_live.py b/PC/odometry_live.py
+index 50ac9f3..c420003 100644
+--- a/PC/odometry_live.py
++++ b/PC/odometry_live.py
+@@ -42 +42 @@ def decode(payload, connection, expected_boot, offset_us, received_us, now_us):
+-def start(panel):
++def start(panel, resegment=False):
+@@ -46 +46,2 @@ def start(panel):
+-        panel.model.start(); return
++        if not resegment: panel.model.start()
++        return
+@@ -75 +76 @@ def start(panel):
+-    if panel.model.clear_required:
++    if panel.model.clear_required and not resegment:
+@@ -77 +78,16 @@ def start(panel):
+-    if panel.model.recording or panel.start_pending:return
++    if panel.start_pending or (panel.model.recording and not resegment):return
++    if resegment:
++        if status.get('mode') not in (0,1) or status.get('fatal',0):
++            panel.model.status='请先退出维护并确认主控无致命故障，再新建记录段';return
++        observed=getattr(panel,'observed_identity',None)
++        now=time.perf_counter_ns()//1000
++        if (observed is None or observed[0]!=getattr(app,'f407_boot_id',None) or
++                not 0<=now-getattr(panel,'observed_at_us',0)<=250000 or not app.f407_pc_sync_valid):
++            panel.model.status='等待当前启动身份的新鲜里程状态，再新建记录段';return
++        panel.model.break_segment('显式新建记录段；旧统计已保留，中断期间位移未知')
++        panel.segment_wait=dict(old=observed, expected=(observed[0],(observed[1]+1)%(2**64) or 1),
++                                deadline=now+3_500_000, boundary=now, ack=False,
++                                directions=tuple(v.get() for v in drive.dirs), mode=status['mode'],
++                                connection=panel.connection())
++    else:
++        panel.segment_wait=None
+@@ -82 +98 @@ def start(panel):
+-    payload=configuration(directions,rearm=not panel.model.have_data)
++    payload=configuration(directions,rearm=resegment or not panel.model.have_data)
+@@ -91,0 +108,4 @@ def start(panel):
++        elif resegment:
++            panel.segment_wait['ack']=True
++            panel.start_pending=True
++            panel.model.status='配置已排队，等待新epoch的有效四轮/IMU观测；不会自动驾驶'
+@@ -96,0 +117,9 @@ def start(panel):
++
++def check_segment_wait(panel, now=None):
++    w=getattr(panel,'segment_wait',None)
++    if not w or not panel.start_pending:return
++    now=time.perf_counter_ns()//1000 if now is None else now
++    if now>w['deadline']:
++        panel.start_generation+=1;panel.start_pending=False
++        panel.model.break_segment('新段准备超时；旧段保留，请检查轮速/IMU后重新显式新建')
++
+@@ -109,0 +139,36 @@ def receive(app,stamp,payload):
++    # 故障帧的source允许为0，但发布时刻仍必须新鲜，不能用旧排队帧确认epoch。
++    now=time.perf_counter_ns()//1000
++    device_now=struct.unpack_from('<Q',payload,28)[0]
++    published_pc=int(round(device_now-app.f407_minus_pc_us))
++    if not 0<=now-published_pc<=250000 or published_pc>stamp:return False
++    identity=(s.boot,s.epoch)
++    observed=getattr(panel,'observed_identity',None)
++    # 同一启动内epoch单调；64位回绕仅允许最大值到1。
++    if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
++    panel.observed_identity=identity;panel.observed_at_us=published_pc
++    check_segment_wait(panel,now)
++    w=getattr(panel,'segment_wait',None)
++    if w and panel.start_pending:
++        if identity==w['old']:return False  # 旧段迟到故障不撤销显式rearm。
++        status=app.vehicle.session.status
++        drive=app.drive_ui
++        if (identity!=w['expected'] or panel.connection()!=w['connection'] or
++                not status or status.get('mode')!=w['mode'] or status.get('fatal',0) or
++                not 0<=time.monotonic()-app.vehicle.session.status_at<=1.5 or
++                not getattr(app,'f103_protocol_compatible',False) or
++                not drive.confirmed.get() or tuple(v.get() for v in drive.dirs)!=w['directions']):
++            panel.start_generation+=1;panel.start_pending=False
++            panel.model.break_segment('新段身份/模式/轮向已变化，本次准备撤销；请重新显式新建')
++            panel.refresh();return False
++        if not s.continuous:
++            panel.start_generation+=1;panel.start_pending=False
++            panel.model.break_segment(REASONS[payload[3]]+'；新段采集失败，旧统计已保留')
++            panel.refresh();return False
++        if not w['ack'] or not s.valid or s.source_pc_us<w['boundary']:return False
++        panel.start_pending=False;panel.segment_wait=None
++        accepted=panel.model.begin_segment(s,now)
++        panel.refresh();return accepted
++    # 非显式授权的epoch变化即使发生在暂停期间，也必须留BREAK并锁住续记。
++    if panel.model.source_identity is not None and identity!=panel.model.source_identity:
++        panel.model.break_segment('设备重启或里程epoch变化；请新建记录段，或清零后开始')
++        panel.refresh();return False
+@@ -119,2 +184 @@ def receive(app,stamp,payload):
+-                panel.model.stop(reason+'；数据断段，请清零后重新开始')
+-                panel.model.clear_required=True
++                panel.model.break_segment(reason+'；数据断段，请新建记录段，或清零后重新开始')
+@@ -122 +186 @@ def receive(app,stamp,payload):
+-            if panel.model.have_data:panel.model.stop(reason+'；数据断段，请清零后重新开始');panel.model.clear_required=True
++            if panel.model.have_data:panel.model.break_segment(reason+'；数据断段，请新建记录段，或清零后重新开始')
+diff --git a/PC/odometry_recording.py b/PC/odometry_recording.py
+index 1d54d16..441379d 100644
+--- a/PC/odometry_recording.py
++++ b/PC/odometry_recording.py
+@@ -2 +2,2 @@
+-from dataclasses import dataclass
++from dataclasses import dataclass, asdict
++from collections import deque
+@@ -37 +38 @@ class OdomRecording:
+-    所有调用由Tk线程串行完成；本类不创建线程/定时器或永久文件。
++    模型由Tk线程串行调用；可选event_sink异步写分段日志，模型不执行磁盘I/O。
+@@ -46,0 +48,5 @@ class OdomRecording:
++        self.event_sink = None
++        self.events = deque(maxlen=256)
++        self.segment_id = 1
++        self.break_logged = False
++        self.segment_base_distance = self.segment_base_duration = 0.0
+@@ -53,0 +60,5 @@ class OdomRecording:
++        if getattr(self, 'have_data', False):
++            self.emit_event('CLEAR', distance_m=self.distance_m, duration_s=self.duration_s)
++            self.segment_id += 1
++        self.break_logged = False
++        self.segment_base_distance = self.segment_base_duration = 0.0
+@@ -62,0 +74,38 @@ class OdomRecording:
++
++    def emit_event(self, kind, **fields):
++        event = dict(event=kind, segment=self.segment_id, pc_us=now_us(), **fields)
++        self.events.append(event)
++        if self.event_sink is not None:
++            self.event_sink(event)
++
++    def break_segment(self, reason):
++        # BREAK只封存已知量；缺测期间的位移/转角不填零，也不连线。
++        if not self.break_logged:
++            self.emit_event('BREAK', reason=reason, identity=self.source_identity,
++                            distance_m=self.distance_m-self.segment_base_distance,
++                            duration_s=self.duration_s-self.segment_base_duration,
++                            total_distance_m=self.distance_m, x_m=self.dx_m, y_m=self.dy_m)
++            self.break_logged = True
++        self.stop(reason)
++        self.clear_required = True
++
++    def begin_segment(self, sample, stamp):
++        # 先以同一生产校验器验证锚点，坏样本不得先清掉旧段坐标。
++        probe = OdomRecording(self.max_speed, self.max_rate)
++        probe.bind_connection(self.connection); probe.start(sample.source_pc_us)
++        if not probe.feed(sample, stamp):
++            return False
++        self.break_segment('显式新建记录段；跨段位移未知')
++        self.segment_id += 1
++        self.segment_base_distance = self.distance_m
++        self.segment_base_duration = self.duration_s
++        self.dx_m = self.dy_m = self.heading_rad = 0.0
++        self.origin_yaw = None
++        self.source_identity = None
++        self.last_source_us = self.last_source_pc_us = None
++        self.previous = None
++        self.have_data = False
++        self.clear_required = self.break_logged = False
++        self.recording = False
++        self.start(sample.source_pc_us)
++        return self.feed(sample, stamp)
+@@ -73,0 +123 @@ class OdomRecording:
++        self.emit_event('RECORD_START', boundary_pc_us=self.boundary_pc_us)
+@@ -76,0 +127,2 @@ class OdomRecording:
++        if self.recording:
++            self.emit_event('PAUSE', reason=reason)
+@@ -114 +166 @@ class OdomRecording:
+-            self.stop('融合里程数据无效/断段，记录停止；统计已保留')
++            self.break_segment('融合里程数据无效/断段，记录停止；统计已保留')
+@@ -118,2 +170 @@ class OdomRecording:
+-            self.stop('设备重启或里程起点变化，记录停止；请清零后重新开始')
+-            self.clear_required = True
++            self.break_segment('设备重启或里程起点变化；请新建记录段，或清零后重新开始')
+@@ -142,0 +194,3 @@ class OdomRecording:
++            self.emit_event('SEGMENT', boot=s.boot, epoch=s.epoch, connection=s.connection,
++                            source_us=s.source_us, origin_x=s.x_m, origin_y=s.y_m,
++                            origin_yaw=s.yaw_rad, cross_segment_displacement=None)
+@@ -147,0 +202 @@ class OdomRecording:
++        self.emit_event('SAMPLE', **asdict(s))
+@@ -157 +212 @@ class OdomRecordingPanel:
+-    """小车移动页三按钮，无第二串口、无运动授权、无编码器清零。"""
++    """记录与显式新段入口，无第二串口、无运动授权、无编码器清零。"""
+@@ -163,0 +219,3 @@ class OdomRecordingPanel:
++        from odometry_journal import OdomJournal
++        self.journal = OdomJournal()
++        self.model.event_sink = self.journal.emit
+@@ -166 +224 @@ class OdomRecordingPanel:
+-        row = ttk.Frame(self.frame); row.pack(fill='x', padx=6, pady=2)
++        row = ttk.Frame(self.frame); row.pack(fill='x', padx=6, pady=0)
+@@ -171,0 +230,5 @@ class OdomRecordingPanel:
++        more = ttk.Frame(self.frame); more.pack(fill='x', padx=6, pady=0)
++        self.segment_button = ttk.Button(more, text='新建记录段（保留旧段）', command=self.new_segment)
++        self.segment_button.pack(side='left', padx=3)
++        ttk.Button(more, text='日志位置', command=self.show_journal).pack(side='left', padx=3)
++        self.frame.bind('<Destroy>', self.close_journal, add='+')
+@@ -176 +239 @@ class OdomRecordingPanel:
+-        ttk.Label(self.frame, text='记录停止不停车 · 清零只清PC统计').pack(anchor='w', padx=9, pady=1)
++        ttk.Label(self.frame, text='记录停止不停车 · 坐标为本段局部坐标').pack(anchor='w', padx=9, pady=1)
+@@ -177,0 +241,14 @@ class OdomRecordingPanel:
++
++    def new_segment(self):
++        self.model.bind_connection(self.connection())
++        from odometry_live import start
++        start(self, resegment=True); self.refresh()
++
++    def show_journal(self):
++        from tkinter import messagebox
++        messagebox.showinfo('分段日志', str(self.journal.path)+'\n'+
++                            (self.journal.error or 'JSONL：SEGMENT / SAMPLE / BREAK；新段之间不连线。'), parent=self.frame)
++
++    def close_journal(self, event):
++        if event.widget == self.frame:
++            self.journal.close()
+@@ -211,0 +289,5 @@ class OdomRecordingPanel:
++        from odometry_live import check_segment_wait
++        check_segment_wait(self)
++        if self.journal.error:
++            self.start_generation+=1; self.start_pending=False
++            self.model.break_segment(self.journal.error)
+@@ -219 +301 @@ class OdomRecordingPanel:
+-                f'X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
++                f'第{m.segment_id}段 X {m.dx_m:+.3f} m   Y {m.dy_m:+.3f} m   航向 {math.degrees(m.heading_rad):+.1f}°')
+@@ -225,0 +308,2 @@ class OdomRecordingPanel:
++        segment_state = 'disabled' if self.start_pending or self.journal.error else 'normal'
++        if str(self.segment_button['state']) != segment_state: self.segment_button.configure(state=segment_state)
+diff --git a/PC/test_odometry_segments.py b/PC/test_odometry_segments.py
+new file mode 100644
+index 0000000..e67f406
+--- /dev/null
++++ b/PC/test_odometry_segments.py
+@@ -0,0 +1,177 @@
++"""显式分段、异步确认及落盘边界；模拟协议，不连接硬件。"""
++import json
++import tempfile
++import time
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++from dataclasses import replace
++import test_odometry_state_review as state_review
++from test_odometry_live import packet
++from test_odometry_recording import sample
++from odometry_recording import OdomRecording
++import odometry_live as live
++
++
++class SegmentTests(unittest.TestCase):
++    def test_explicit_segment_preserves_distance_not_coordinates(self):
++        m=OdomRecording();m.bind_connection(1);m.start(1_000_000)
++        m.feed(sample(),1_000_000);m.feed(sample(50_000,x=.01,path=.01),1_050_000)
++        m.break_segment('轮速不一致')
++        s=sample(100_000,x=50,y=70,path=20,epoch=2,yaw=1.5)
++        self.assertTrue(m.begin_segment(s,1_100_000))
++        self.assertEqual(m.segment_id,2);self.assertAlmostEqual(m.distance_m,.01)
++        self.assertEqual((m.dx_m,m.dy_m,m.heading_rad),(0,0,0))
++        self.assertEqual(m.events[-2]['event'],'SEGMENT')
++        self.assertTrue(m.feed(replace(s,source_us=s.source_us+50000,source_pc_us=1150000,
++                                     received_pc_us=1150000,path_m=20.01),1150000))
++        self.assertAlmostEqual(m.distance_m,.02)
++
++    def test_repeated_break_is_idempotent(self):
++        m=OdomRecording();m.break_segment('断段');m.break_segment('断段')
++        self.assertEqual(sum(e['event']=='BREAK' for e in m.events),1)
++        self.assertFalse(m.recording);self.assertTrue(m.clear_required)
++
++    def test_epoch_change_never_auto_resumes(self):
++        m=OdomRecording();m.bind_connection(1);m.start(1000000)
++        m.feed(sample(),1000000)
++        self.assertFalse(m.feed(sample(50000,epoch=2),1050000))
++        self.assertTrue(m.clear_required);self.assertFalse(m.recording)
++        self.assertTrue(any(e['event']=='BREAK' for e in m.events))
++
++    def panel(self):
++        p=state_review.StateReviewTests().panel();p.app.vehicle.session.status['mode']=0
++        p.observed_identity=(42,1);p.observed_at_us=1_060_000
++        p.app.drive_ui.on_odometry_sample=lambda s:p.model.feed(s,1_160_000)
++        return p
++
++    def request(self,p):
++        with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):
++            live.start(p,resegment=True)
++        return p.app.vehicle.session.request.call_args.args[1]
++
++    def receive(self,p,epoch=2,flags=5):
++        with patch('odometry_live.time.perf_counter_ns',return_value=1_160_000_000):
++            return live.receive(p.app,1_160_000,packet(t=1_100_000,epoch=epoch,flags=flags))
++
++    def test_ack_is_not_new_epoch_confirmation(self):
++        p=self.panel();p.model.distance_m=.4;p.model.clear_required=True
++        cb=self.request(p);self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],1)
++        cb(b'\0\x60',None);self.assertFalse(p.model.recording);self.assertTrue(p.start_pending)
++        self.assertFalse(self.receive(p,epoch=1));self.assertFalse(p.model.recording)
++        self.assertTrue(self.receive(p));self.assertTrue(p.model.recording)
++        self.assertEqual(p.model.distance_m,.4)
++
++    def test_new_epoch_before_ack_waits_for_next_fresh_sample(self):
++        p=self.panel();cb=self.request(p);self.assertFalse(self.receive(p))
++        cb(b'\0\x60',None);self.assertFalse(p.model.recording)
++        self.assertTrue(self.receive(p))
++
++    def test_cancelled_ack_cannot_start(self):
++        p=self.panel();cb=self.request(p);p.start_generation+=1;p.start_pending=False
++        cb(b'\0\x60',None);self.receive(p);self.assertFalse(p.model.recording)
++
++    def test_failure_preserves_old_statistics(self):
++        p=self.panel();p.model.distance_m=.6;cb=self.request(p)
++        cb(None,'超时');self.assertFalse(p.start_pending);self.assertFalse(p.model.recording)
++        self.assertEqual(p.model.distance_m,.6);self.assertTrue(p.model.clear_required)
++
++    def test_wrong_new_epoch_is_not_accepted(self):
++        p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
++        self.assertFalse(self.receive(p,epoch=3));self.assertFalse(p.model.recording)
++        self.assertFalse(p.start_pending)
++
++    def test_stale_identity_does_not_submit(self):
++        p=self.panel();p.observed_at_us=0
++        with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
++        p.app.vehicle.session.request.assert_not_called()
++
++    def test_maintenance_does_not_submit(self):
++        p=self.panel();p.app.vehicle.session.status['mode']=2
++        with patch('odometry_live.time.perf_counter_ns',return_value=1_060_000_000):live.start(p,resegment=True)
++        p.app.vehicle.session.request.assert_not_called()
++
++    def test_late_old_fault_cannot_cancel_explicit_rearm(self):
++        p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
++        self.assertFalse(self.receive(p,epoch=1,flags=6));self.assertTrue(p.start_pending)
++        self.assertTrue(self.receive(p));self.assertTrue(p.model.recording)
++
++    def test_rearm_has_bounded_timeout(self):
++        p=self.panel();self.request(p)
++        live.check_segment_wait(p,5_000_001)
++        self.assertFalse(p.start_pending);self.assertTrue(p.model.clear_required)
++        self.assertFalse(p.model.recording)
++
++    def test_invalid_anchor_does_not_reset_previous_coordinates(self):
++        m=OdomRecording();m.bind_connection(1);m.dx_m=.2;m.distance_m=.4
++        self.assertFalse(m.begin_segment(sample(valid=False),1000000))
++        self.assertEqual((m.dx_m,m.distance_m),(.2,.4))
++
++    def test_stale_fault_publication_cannot_rearm(self):
++        p=self.panel();data=packet(flags=6)
++        with patch('odometry_live.time.perf_counter_ns',return_value=2_000_000_000):
++            self.assertFalse(live.receive(p.app,2_000_000,data))
++        self.assertEqual(p.observed_at_us,1060000)
++
++    def test_mode_changes_before_sample_cancel_rearm(self):
++        p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
++        p.app.vehicle.session.status['mode']=2
++        self.assertFalse(self.receive(p));self.assertFalse(p.start_pending)
++        self.assertFalse(p.model.recording)
++
++    def test_direction_changes_before_sample_cancel_rearm(self):
++        p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
++        p.app.drive_ui.dirs[0].get=lambda:1
++        self.assertFalse(self.receive(p));self.assertFalse(p.start_pending)
++
++    def test_fault_in_new_epoch_does_not_hide_failure(self):
++        p=self.panel();cb=self.request(p);cb(b'\0\x60',None)
++        self.assertFalse(self.receive(p,flags=6));self.assertFalse(p.start_pending)
++        self.assertTrue(p.model.clear_required)
++
++    def test_explicit_segment_requests_only_measurement_configuration(self):
++        p=self.panel();self.request(p)
++        self.assertEqual(p.app.vehicle.session.request.call_count,1)
++        payload=p.app.vehicle.session.request.call_args.args[0]
++        self.assertEqual(payload,live.configuration([0,0,0,0],True))
++
++    def test_epoch_change_while_paused_is_logged(self):
++        p=self.panel();p.model.source_identity=(42,1);p.model.distance_m=.25
++        self.receive(p)
++        self.assertTrue(p.model.clear_required);self.assertEqual(p.model.distance_m,.25)
++        self.assertEqual(sum(e['event']=='BREAK' for e in p.model.events),1)
++
++    def test_journal_close_drains_order_and_never_overwrites(self):
++        from odometry_journal import OdomJournal
++        with tempfile.TemporaryDirectory() as tmp:
++            path=Path(tmp)/'events.jsonl';j=OdomJournal(path)
++            for i in range(100):self.assertTrue(j.emit({'event':'SAMPLE','i':i}))
++            j.close();rows=[json.loads(x) for x in path.read_text(encoding='utf8').splitlines()]
++            self.assertEqual([r['i'] for r in rows],list(range(100)))
++            original=path.read_bytes();j=OdomJournal(path);j.emit({'event':'BREAK'});j.close()
++            self.assertTrue(j.error);self.assertEqual(path.read_bytes(),original)
++
++    def test_journal_size_limit_reports_incomplete_record(self):
++        from odometry_journal import OdomJournal
++        with tempfile.TemporaryDirectory() as tmp:
++            j=OdomJournal(Path(tmp)/'events.jsonl');j.MAX_BYTES=1
++            j.emit({'event':'BREAK'});j.close();self.assertIn('64MiB',j.error)
++
++    def test_journal_break_and_sample_are_real_json(self):
++        from odometry_journal import OdomJournal
++        with tempfile.TemporaryDirectory() as tmp:
++            j=OdomJournal(Path(tmp)/'record.jsonl')
++            m=OdomRecording();m.event_sink=j.emit;m.bind_connection(1);m.start(1000000)
++            m.feed(sample(),1000000);m.break_segment('测试断段');j.close()
++            rows=[json.loads(x) for x in j.path.read_text(encoding='utf8').splitlines()]
++            self.assertTrue(any(r['event']=='BREAK' for r in rows))
++            self.assertTrue(any(r['event']=='SAMPLE' for r in rows));self.assertFalse(j.error)
++
++    def test_journal_failure_is_not_silent(self):
++        from odometry_journal import OdomJournal
++        with tempfile.TemporaryDirectory() as tmp:
++            j=OdomJournal(Path(tmp))
++            j.emit({'event':'BREAK'});j.close();self.assertTrue(j.error)
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/README.md b/README.md
+index ae48572..181f16f 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,4 @@
++## PR #25 追加：显式分段记录（PC更新）
++
++小车移动页新增“新建记录段（保留旧段）”：等待F407实际新epoch有效观测后恢复，旧段保留、未知位移不补算；JSONL日志保存在PC/recordings。复用0x60强制重建和topic8，固件仍2026102201，本批不改三板运行逻辑。健康确认与业务就绪边界已在[完整交接](交接文档.md)纠正；详细改动见[修改记录](修改.md)。PR #25待审，未合并、未烧录。
++
+diff --git a/交接文档.md b/交接文档.md
+index 28ee6bc..e7a0706 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -5088,0 +5089,53 @@ EXIT=0
++
++## 2026-10-22：显式新建里程记录段与升级确认边界（PR #25 追加）
++
++本批接续提交75be3d7，仍在codex/review-hardening-20261022；未经用户批准不合并。本批修改PC记录/日志与文档，三板运行逻辑、Bootloader及固件构建号不变（2026102201）。已有配套在线里程固件可直接使用新PC入口；未部署上一批2201的I²C/CAN修复仍须更新对应板卡。本批不烧录、不枚举串口、不运行电机。
++
++### 日常操作与实际作用
++
++- 小车移动→行驶记录：保留“开始记录 / 停止记录 / 清零”，增加“新建记录段（保留旧段）”和“日志位置”。记录动作不包含使能、速度、清编码器或运动授权。
++- 正常暂停后“开始记录”继续统计有效区间，暂停距离不计入；断段后优先“新建记录段”，无需清掉旧段。清零仍只清当前PC累计统计，历史JSONL不删除。
++- 新建时先封存旧段/BREAK；发送CMD40子命令0x60的20字节配置，byte3=1强制重建。旧说法“0x31重新配置里程计”错误：0x31是存储配置入口，不是在线里程计重建命令。
++- 配置ACK仅代表进入F407配置队列。PC等待同一连接/启动身份下预期epoch（旧epoch+1，64位回绕跳过0）及有效新观测，不能凭ACK宣告恢复。等待最多3.5秒；超时、断线、换轮向、模式变化、节点兼容状态失效、意外epoch或新段自身故障均停止本次准备，不自动重试、不自动驾驶。
++- 新段首样本仅作新锚点，不把旧坐标到新坐标的差值算入路程。累计距离/有效时长保留并仅增加有效段内增量；X/Y/净位移/航向仅表示本段局部结果，不是跨缺测期间的全局位置。未知区间不填0、不补算。
++
++### 复用现有F407协议，不新增脉冲位
++
++F407 `OdomLive_Configure()` 已有强制重建：保留查询serial，递增epoch，重置EKF/故障计数；`odometry_port.step()`清旧输入/取消旧查询。topic8 schema1，96字节，boot在4..11、epoch在12..19、源时刻20..27、发布时间28..35；byte2有效/断段/已配置三位不变。新段以持续存在的(boot,epoch)身份表示，丢掉首包仍可识别，避免一次性discontinuity脉冲丢失，也避免旧PC拒收未知标志位。
++
++本次选择“用户显式恢复”，没有自动稳定检测后续记。故障锁存期间仍按原实现停止轮速查询；点击新建后重新采集四轮及IMU，只有新的有效组才开始新段。没有为了后台观察而清除原断段状态，也没有修改0.25m/s、三组异常或250ms源龄门限。已有C/ARM生产端口测试覆盖断段后force配置递增epoch，PC新增测试覆盖ACK/遥测乱序及取消。
++
++### 分段日志与Web对接
++
++PC异步生成 `PC/recordings/YYYYMMDD-HHMMSS-随机号.jsonl`，不覆盖旧文件。每行schema=1，含UTC写入入队时刻、PC单调pc_us、segment及event；SAMPLE包含原始融合样本的connection/boot/epoch/source_us/source_pc_us/received_pc_us与x/y/yaw/path。UTC是日志时间，不是传感器采样时间。
++
++事件语义：SEGMENT建立局部原点（cross_segment_displacement=null）；SAMPLE为通过身份/源龄/连续性检查的观测；BREAK封存已知段内距离与局部坐标、原因并声明跨段未知；PAUSE与RECORD_START表示停止/继续的统计边界；CLEAR保留清零前累计摘要。PC内存仅保留最近256事件；完整已写记录从文件读取。
++
++Web/存储消费者必须按(connection,boot,epoch,segment)隔离坐标，在BREAK、PAUSE、CLEAR、SEGMENT之间断开绘制，不能直接对日志中两条相邻SAMPLE做跨边界差分。当前桌面仅显示数值，没有新增/声称已交付轨迹绘图或Web页面代码。
++
++Tk只向1024项有界队列投递，工作线程顺序JSON编码、写入并flush；不在Tk中等待磁盘。单份文件上限64MiB；队列满、文件错误或达到上限会提示并停止记录，不影响运动控制。正常关闭最多等待1秒排空；强制终止/断电可能丢失尚未落盘尾部，flush不是fsync，不宣称断电零丢失。
++
++### 三板升级确认：逐项以源码为准
++
++| 板卡 | 实际条件 | 不代表什么 |
++|---|---|---|
++|103-1 / 103-2|OtaHealth_Init完成端口初始化、元数据加载且有效；未确认时运行>=5秒、Poll累计>=1000次，再由B_Confirm验证TRIAL应用镜像并保存STABLE元数据；已STABLE视为已确认|没有直接检查IMU有效、四元数精度、I²C接线、六电机在线或限位功能|
++|F407|存储初始化成功且元数据TRIAL；存储任务启动>5秒；VehicleApp_Healthy返回fatal_reason==0；B_Confirm完成镜像校验及元数据保存|不是“全部RTOS任务和外设均已验收”。supervisor检查5个业务心跳槽（motor/gateway/arm/storage/diag）；Odometry任务不在这5槽内。CAN在线、滑移、传感器新鲜度不直接作为B_Confirm条件|
++
++F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还取决于IWDG剩余时间。F407没有同样的10秒确认倒计时，监督任务按fatal_reason决定是否喂狗。试运行未确认、再次进入Boot时才走恢复流程，且备份镜像必须可验证；已确认STABLE后再发生故障通常只是复位，不能笼统声称必然回滚。Boot确认是有限的启动/活性条件，不是所有死锁、任务故障或业务异常的完整覆盖。
++
++业务就绪需上位机结合新鲜整车状态0x01、四轮最近探测0x15及实际反馈/故障、IMU有效性/时间同步/源龄仲裁。机械臂主状态是0x24，0x27是补充诊断，不能把0x27单独当成运动就绪依据；当前103-2仍锁定。F407/节点内的模式、租约、停止/故障门禁仍是执行端最终约束，不由PC读数替代。
++
++部署条件保持：103-1 PC0→NRST、103-2预留PC1→NRST，共地和UART/PPS按现有接线；Flash仅承诺已支持的W25Q32。未添加软复位命令，不新增PCB引脚，不重放高频速度，不自动覆盖传感器校准。
++
++### 验证记录
++
++本批基线、修复版、独立副本回滚的精确命令、输出和退出码统一存于docs/audit/20261022-odometry-segments/VERIFICATION.txt。源码修改与离线验证不等于实机记录/OTA验收；本批无实物IO。
++
++### 本批最终离线验证
++
++- 新增分段专项23项通过；基线75be3d7运行同一专项为1项失败、21项接口缺失错误（新增功能尚不存在），不是声称复现21个硬件故障。
++- 完整PC 641项通过；33组完整回归全部通过。已有生产C端口ARM测试24项断言通过，包含强制配置后epoch=2；轨迹模拟链路输出距离约0.733766m，不是实车精度。
++- 为保持发布源码快照完整，使用Git规范UV4配置在隔离副本重新全量构建三应用三Boot。两份目录共18件BIN/HEX逐字节与75be3d7一致；构建号仍2026102201，仅刷新BUILD_MANIFEST与交付清单中的源码/构建记录。
++- 当前工作区严格源码检查仅报告保留的用户F407Project.uvprojx差异，未覆盖该设置；规范构建副本通过严格检查。回滚只针对标记副本，原件与修改版逐文件SHA保留，桌面407保持修改版。
++- 无新实机测试；待验收包括真实断段→显式新段、重连/迟到ACK、持续记录日志磁盘异常、各板业务就绪与升级流程。默认不自动恢复记录、不自动恢复驾驶。
+diff --git a/修改.md b/修改.md
+index 793bbac..6f74cf9 100644
+--- a/修改.md
++++ b/修改.md
+@@ -1162,0 +1163,53 @@ py -3 -m venv .venv-test
++
++## 2026-10-22：显式新建里程记录段与升级确认边界（PR #25 追加）
++
++本批接续提交75be3d7，仍在codex/review-hardening-20261022；未经用户批准不合并。本批修改PC记录/日志与文档，三板运行逻辑、Bootloader及固件构建号不变（2026102201）。已有配套在线里程固件可直接使用新PC入口；未部署上一批2201的I²C/CAN修复仍须更新对应板卡。本批不烧录、不枚举串口、不运行电机。
++
++### 日常操作与实际作用
++
++- 小车移动→行驶记录：保留“开始记录 / 停止记录 / 清零”，增加“新建记录段（保留旧段）”和“日志位置”。记录动作不包含使能、速度、清编码器或运动授权。
++- 正常暂停后“开始记录”继续统计有效区间，暂停距离不计入；断段后优先“新建记录段”，无需清掉旧段。清零仍只清当前PC累计统计，历史JSONL不删除。
++- 新建时先封存旧段/BREAK；发送CMD40子命令0x60的20字节配置，byte3=1强制重建。旧说法“0x31重新配置里程计”错误：0x31是存储配置入口，不是在线里程计重建命令。
++- 配置ACK仅代表进入F407配置队列。PC等待同一连接/启动身份下预期epoch（旧epoch+1，64位回绕跳过0）及有效新观测，不能凭ACK宣告恢复。等待最多3.5秒；超时、断线、换轮向、模式变化、节点兼容状态失效、意外epoch或新段自身故障均停止本次准备，不自动重试、不自动驾驶。
++- 新段首样本仅作新锚点，不把旧坐标到新坐标的差值算入路程。累计距离/有效时长保留并仅增加有效段内增量；X/Y/净位移/航向仅表示本段局部结果，不是跨缺测期间的全局位置。未知区间不填0、不补算。
++
++### 复用现有F407协议，不新增脉冲位
++
++F407 `OdomLive_Configure()` 已有强制重建：保留查询serial，递增epoch，重置EKF/故障计数；`odometry_port.step()`清旧输入/取消旧查询。topic8 schema1，96字节，boot在4..11、epoch在12..19、源时刻20..27、发布时间28..35；byte2有效/断段/已配置三位不变。新段以持续存在的(boot,epoch)身份表示，丢掉首包仍可识别，避免一次性discontinuity脉冲丢失，也避免旧PC拒收未知标志位。
++
++本次选择“用户显式恢复”，没有自动稳定检测后续记。故障锁存期间仍按原实现停止轮速查询；点击新建后重新采集四轮及IMU，只有新的有效组才开始新段。没有为了后台观察而清除原断段状态，也没有修改0.25m/s、三组异常或250ms源龄门限。已有C/ARM生产端口测试覆盖断段后force配置递增epoch，PC新增测试覆盖ACK/遥测乱序及取消。
++
++### 分段日志与Web对接
++
++PC异步生成 `PC/recordings/YYYYMMDD-HHMMSS-随机号.jsonl`，不覆盖旧文件。每行schema=1，含UTC写入入队时刻、PC单调pc_us、segment及event；SAMPLE包含原始融合样本的connection/boot/epoch/source_us/source_pc_us/received_pc_us与x/y/yaw/path。UTC是日志时间，不是传感器采样时间。
++
++事件语义：SEGMENT建立局部原点（cross_segment_displacement=null）；SAMPLE为通过身份/源龄/连续性检查的观测；BREAK封存已知段内距离与局部坐标、原因并声明跨段未知；PAUSE与RECORD_START表示停止/继续的统计边界；CLEAR保留清零前累计摘要。PC内存仅保留最近256事件；完整已写记录从文件读取。
++
++Web/存储消费者必须按(connection,boot,epoch,segment)隔离坐标，在BREAK、PAUSE、CLEAR、SEGMENT之间断开绘制，不能直接对日志中两条相邻SAMPLE做跨边界差分。当前桌面仅显示数值，没有新增/声称已交付轨迹绘图或Web页面代码。
++
++Tk只向1024项有界队列投递，工作线程顺序JSON编码、写入并flush；不在Tk中等待磁盘。单份文件上限64MiB；队列满、文件错误或达到上限会提示并停止记录，不影响运动控制。正常关闭最多等待1秒排空；强制终止/断电可能丢失尚未落盘尾部，flush不是fsync，不宣称断电零丢失。
++
++### 三板升级确认：逐项以源码为准
++
++| 板卡 | 实际条件 | 不代表什么 |
++|---|---|---|
++|103-1 / 103-2|OtaHealth_Init完成端口初始化、元数据加载且有效；未确认时运行>=5秒、Poll累计>=1000次，再由B_Confirm验证TRIAL应用镜像并保存STABLE元数据；已STABLE视为已确认|没有直接检查IMU有效、四元数精度、I²C接线、六电机在线或限位功能|
++|F407|存储初始化成功且元数据TRIAL；存储任务启动>5秒；VehicleApp_Healthy返回fatal_reason==0；B_Confirm完成镜像校验及元数据保存|不是“全部RTOS任务和外设均已验收”。supervisor检查5个业务心跳槽（motor/gateway/arm/storage/diag）；Odometry任务不在这5槽内。CAN在线、滑移、传感器新鲜度不直接作为B_Confirm条件|
++
++F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还取决于IWDG剩余时间。F407没有同样的10秒确认倒计时，监督任务按fatal_reason决定是否喂狗。试运行未确认、再次进入Boot时才走恢复流程，且备份镜像必须可验证；已确认STABLE后再发生故障通常只是复位，不能笼统声称必然回滚。Boot确认是有限的启动/活性条件，不是所有死锁、任务故障或业务异常的完整覆盖。
++
++业务就绪需上位机结合新鲜整车状态0x01、四轮最近探测0x15及实际反馈/故障、IMU有效性/时间同步/源龄仲裁。机械臂主状态是0x24，0x27是补充诊断，不能把0x27单独当成运动就绪依据；当前103-2仍锁定。F407/节点内的模式、租约、停止/故障门禁仍是执行端最终约束，不由PC读数替代。
++
++部署条件保持：103-1 PC0→NRST、103-2预留PC1→NRST，共地和UART/PPS按现有接线；Flash仅承诺已支持的W25Q32。未添加软复位命令，不新增PCB引脚，不重放高频速度，不自动覆盖传感器校准。
++
++### 验证记录
++
++本批基线、修复版、独立副本回滚的精确命令、输出和退出码统一存于docs/audit/20261022-odometry-segments/VERIFICATION.txt。源码修改与离线验证不等于实机记录/OTA验收；本批无实物IO。
++
++### 本批最终离线验证
++
++- 新增分段专项23项通过；基线75be3d7运行同一专项为1项失败、21项接口缺失错误（新增功能尚不存在），不是声称复现21个硬件故障。
++- 完整PC 641项通过；33组完整回归全部通过。已有生产C端口ARM测试24项断言通过，包含强制配置后epoch=2；轨迹模拟链路输出距离约0.733766m，不是实车精度。
++- 为保持发布源码快照完整，使用Git规范UV4配置在隔离副本重新全量构建三应用三Boot。两份目录共18件BIN/HEX逐字节与75be3d7一致；构建号仍2026102201，仅刷新BUILD_MANIFEST与交付清单中的源码/构建记录。
++- 当前工作区严格源码检查仅报告保留的用户F407Project.uvprojx差异，未覆盖该设置；规范构建副本通过严格检查。回滚只针对标记副本，原件与修改版逐文件SHA保留，桌面407保持修改版。
++- 无新实机测试；待验收包括真实断段→显式新段、重连/迟到ACK、持续记录日志磁盘异常、各板业务就绪与升级流程。默认不自动恢复记录、不自动恢复驾驶。
+diff --git a/固件/BUILD_MANIFEST.json b/固件/BUILD_MANIFEST.json
+index 6295335..6f7be62 100644
+--- a/固件/BUILD_MANIFEST.json
++++ b/固件/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "78b2480dc988388fff43be8a4274c323c89eed34",
++  "git_base_commit": "75be3d7966fce3247f54ab506bc7753da7b62781",
+@@ -3161,2 +3161,3 @@
+-    "PC/odometry_live.py": "2d1a4d32446f2f7d1ae0db9eb2bc38e49f8106a17b32e94c0f3cbd1dcf52eb3b",
+-    "PC/odometry_recording.py": "b25409456e3b4890ea5e9f20c57ffaf11599b95676ba2b9f829b8a8cb2f02f64",
++    "PC/odometry_journal.py": "135380c82bd724841c7161ee60ac25fb3f25acede853f2bb323f4e85c975aee9",
++    "PC/odometry_live.py": "86967ba44f70c9a1d1d66f0d729d8f2cb04ede234d8ca2c40e9a51dfb775b670",
++    "PC/odometry_recording.py": "5623fba70d501bf0199d44ac263d81d22b7c9f7063a3d22f80857616e66abcb7",
+@@ -3181,0 +3183 @@
++    "PC/test_odometry_segments.py": "6e40c873a455e70305185a49ed00d2611d1267465503c314cb83e26cad3668a1",
+@@ -3250,3 +3252,3 @@
+-    "F407Project": "030cbe1a06fa958f111cf6dcf1dc1752ad89bbf28b23a95f9938b12e49eaee37",
+-    "103wit": "05e2fe4baa91fa132c06863448fadec2bc1b7ddda472353d8fe5a19215a8d861",
+-    "103arm": "2ca5c2f59e2cd701745aec2f8cca423695f67f25a2def87c00d3aa5821370292"
++    "F407Project": "251934e18571125fc06bcaf84c7c404bbf90a8ed39e9ce7aeb224a8679d961cc",
++    "103wit": "a5cbac9097b1c88a7606266ea5086a6ca6594b3c4bff5a1b45c0e9a4e7d6b20c",
++    "103arm": "545a23711c6f3132adcbd3d280c46a4a0e66656cdf0e83e3932be506deaa83ea"
+diff --git a/固件/SHA256.json b/固件/SHA256.json
+index 8869868..9cffe05 100644
+--- a/固件/SHA256.json
++++ b/固件/SHA256.json
+@@ -3,2 +3,2 @@
+-    "sha256": "2fdab90c82bb0c14d39b4830c3163433892778bbc48cbfebf092b863aa0db506",
+-    "size": 480309
++    "sha256": "b03d016395eb1d2bb283f72fac293568b27dbe9da28feb66eac4de4b7e6ce19f",
++    "size": 480513

@@ -1,0 +1,110 @@
+[
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+    "before": "1bb75e8789bf40a149e7e1af9e448951153e233baa1da1ae6389a9d2fb1eb2bc",
+    "after": "1bb75e8789bf40a149e7e1af9e448951153e233baa1da1ae6389a9d2fb1eb2bc",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+    "before": "8885895c25fe595ba8080ad86a20df848b2731b7989322253c8dcf392876116b",
+    "after": "8885895c25fe595ba8080ad86a20df848b2731b7989322253c8dcf392876116b",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+    "before": "99abbecd90cfc077f009c71f7085c79fc0c290e34693f6df30384c497637b167",
+    "after": "99abbecd90cfc077f009c71f7085c79fc0c290e34693f6df30384c497637b167",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+    "before": "8de97565b5e72ac4f1b743abcba18fd138591189606e61ffdcb1f54cf7f03b3b",
+    "after": "8de97565b5e72ac4f1b743abcba18fd138591189606e61ffdcb1f54cf7f03b3b",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+    "before": "460f92c7bdfcd90dd6958eb4a37a32ca0b5ec70d78e4c954eb7dd6d17171a7a5",
+    "after": "460f92c7bdfcd90dd6958eb4a37a32ca0b5ec70d78e4c954eb7dd6d17171a7a5",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+    "before": "a00d62636af3932c8a5e837a8ce2a0e1ce7c419fcef1a6b87612e97bf084c881",
+    "after": "a00d62636af3932c8a5e837a8ce2a0e1ce7c419fcef1a6b87612e97bf084c881",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+    "before": "e8ce7d6e9b205acc7b6d01bb0269a522af201887ce4f98b5e9a7ac42d10b8fb6",
+    "after": "e8ce7d6e9b205acc7b6d01bb0269a522af201887ce4f98b5e9a7ac42d10b8fb6",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+    "before": "cad96a22cf1366d1287c27113a97c6df58937a2af681da8dd658ce7ad54bf3df",
+    "after": "cad96a22cf1366d1287c27113a97c6df58937a2af681da8dd658ce7ad54bf3df",
+    "identical": true
+  },
+  {
+    "path": "F407Project/Bootloader/release/F407_OTA.bin",
+    "before": "051ef6b9d546d2e8da9427e3bb015aa26ec3ae4474a56623848288310c6342c7",
+    "after": "051ef6b9d546d2e8da9427e3bb015aa26ec3ae4474a56623848288310c6342c7",
+    "identical": true
+  },
+  {
+    "path": "固件/OTA/F103_ARM_OTA.bin",
+    "before": "99abbecd90cfc077f009c71f7085c79fc0c290e34693f6df30384c497637b167",
+    "after": "99abbecd90cfc077f009c71f7085c79fc0c290e34693f6df30384c497637b167",
+    "identical": true
+  },
+  {
+    "path": "固件/OTA/F103_IMU_OTA.bin",
+    "before": "a00d62636af3932c8a5e837a8ce2a0e1ce7c419fcef1a6b87612e97bf084c881",
+    "after": "a00d62636af3932c8a5e837a8ce2a0e1ce7c419fcef1a6b87612e97bf084c881",
+    "identical": true
+  },
+  {
+    "path": "固件/OTA/F407_OTA.bin",
+    "before": "051ef6b9d546d2e8da9427e3bb015aa26ec3ae4474a56623848288310c6342c7",
+    "after": "051ef6b9d546d2e8da9427e3bb015aa26ec3ae4474a56623848288310c6342c7",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F103_ARM_BOOT.hex",
+    "before": "1bb75e8789bf40a149e7e1af9e448951153e233baa1da1ae6389a9d2fb1eb2bc",
+    "after": "1bb75e8789bf40a149e7e1af9e448951153e233baa1da1ae6389a9d2fb1eb2bc",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+    "before": "8885895c25fe595ba8080ad86a20df848b2731b7989322253c8dcf392876116b",
+    "after": "8885895c25fe595ba8080ad86a20df848b2731b7989322253c8dcf392876116b",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F103_IMU_BOOT.hex",
+    "before": "8de97565b5e72ac4f1b743abcba18fd138591189606e61ffdcb1f54cf7f03b3b",
+    "after": "8de97565b5e72ac4f1b743abcba18fd138591189606e61ffdcb1f54cf7f03b3b",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+    "before": "460f92c7bdfcd90dd6958eb4a37a32ca0b5ec70d78e4c954eb7dd6d17171a7a5",
+    "after": "460f92c7bdfcd90dd6958eb4a37a32ca0b5ec70d78e4c954eb7dd6d17171a7a5",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F407_BOOT.hex",
+    "before": "e8ce7d6e9b205acc7b6d01bb0269a522af201887ce4f98b5e9a7ac42d10b8fb6",
+    "after": "e8ce7d6e9b205acc7b6d01bb0269a522af201887ce4f98b5e9a7ac42d10b8fb6",
+    "identical": true
+  },
+  {
+    "path": "固件/STLink/F407_FIRST_INSTALL.hex",
+    "before": "cad96a22cf1366d1287c27113a97c6df58937a2af681da8dd658ce7ad54bf3df",
+    "after": "cad96a22cf1366d1287c27113a97c6df58937a2af681da8dd658ce7ad54bf3df",
+    "identical": true
+  }
+]

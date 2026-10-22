@@ -1,5 +1,6 @@
 #include "imu_vqf.h"
 #include "pps_capture.h"
+#include "i2c_bus_clear.h"
 #include "vqf.hpp"
 
 #include <cmath>
@@ -99,6 +100,31 @@ static float g_filtered_pitch_rad;
 static uint8_t g_have_filtered_tilt;
 static volatile uint8_t g_startup_acquiring;
 static uint32_t g_startup_started_ms;
+static uint32_t g_i2c_recovery_ms;
+static uint8_t g_i2c_recovery_seen;
+static void busScl(int release) { HAL_GPIO_WritePin(GPIOB,GPIO_PIN_6,release?GPIO_PIN_SET:GPIO_PIN_RESET); }
+static void busSda(int release) { HAL_GPIO_WritePin(GPIOB,GPIO_PIN_7,release?GPIO_PIN_SET:GPIO_PIN_RESET); }
+static int busReadScl(void) { return HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_6)==GPIO_PIN_SET; }
+static int busReadSda(void) { return HAL_GPIO_ReadPin(GPIOB,GPIO_PIN_7)==GPIO_PIN_SET; }
+static void busDelay(void) {
+ uint32_t start=DWT->CYCCNT,cycles=(SystemCoreClock/1000000u)*5u;
+ /* DWT异常也有硬上限；正常使用已启用的DWT，IRQ保持开启。 */
+ for(uint32_t i=0;i<10000u&&(uint32_t)(DWT->CYCCNT-start)<cycles;i++)__NOP();
+}
+static void recoverI2cBus(void) {
+ GPIO_InitTypeDef pins={0};
+ const I2cBusClearIO io={busScl,busSda,busReadScl,busReadSda,busDelay};
+ /* ERROR态已隔离迟到回调；GPIO操作只在前台，不占用全局中断临界区。 */
+ (void)HAL_I2C_DeInit(&hi2c1);__HAL_RCC_GPIOB_CLK_ENABLE();
+ busScl(1);busSda(1);pins.Pin=GPIO_PIN_6|GPIO_PIN_7;
+ pins.Mode=GPIO_MODE_OUTPUT_OD;pins.Speed=GPIO_SPEED_FREQ_HIGH;HAL_GPIO_Init(GPIOB,&pins);
+ (void)I2cBusClear_Run(&io);
+ __HAL_RCC_I2C1_CLK_ENABLE();__HAL_RCC_I2C1_FORCE_RESET();__HAL_RCC_I2C1_RELEASE_RESET();
+ HAL_NVIC_ClearPendingIRQ(I2C1_EV_IRQn);HAL_NVIC_ClearPendingIRQ(I2C1_ER_IRQn);
+ (void)HAL_I2C_Init(&hi2c1);
+ /* 不把恢复尝试当成数据有效；只有新一轮真实采样成功才能解除故障。 */
+}
+
 
 /* TIM1 capture and all transmitted sample timestamps share one clock.
  * DWT remains the fine scheduling/duration counter; only recent sample ages
@@ -662,15 +688,18 @@ extern "C" void ImuVqf_Process(void)
         if(!key)__enable_irq();
         if(!expired)return;
         recordI2cError(HAL_I2C_ERROR_TIMEOUT);
-        /* Bounded peripheral reinitialization in foreground, no waits in IRQ.
-           A physically held-low bus still reports errors and retries with backoff. */
-        (void)HAL_I2C_DeInit(&hi2c1);
-        (void)HAL_I2C_Init(&hi2c1);
+        /* 与启动即HAL_BUSY的失败共用下面的有界总线恢复。 */
     }
 
     if (g_io_state == IMU_IO_ERROR)
     {
+        uint32_t retry_ms,elapsed;
         g_status.valid = 0u;
+        now=HAL_GetTick();elapsed=(uint32_t)(now-g_i2c_recovery_ms);
+        if(!g_i2c_recovery_seen||elapsed>=100u){
+            recoverI2cBus();g_i2c_recovery_ms=HAL_GetTick();g_i2c_recovery_seen=1u;
+            retry_ms=g_startup_acquiring?I2C_STARTUP_RETRY_MS:I2C_RETRY_DELAY_MS;
+        }else retry_ms=100u-elapsed; /* 持续短路/缺模块不在1ms循环中反复重置总线。 */
         if (!g_startup_acquiring)
         {
             g_status.i2c_fault = 1u;
@@ -679,12 +708,9 @@ extern "C" void ImuVqf_Process(void)
             if (g_gap_prediction_steps > IMU_MAX_CATCHUP_STEPS)
                 g_gap_prediction_steps = IMU_MAX_CATCHUP_STEPS;
         }
-        /* Retry after a short backoff instead of leaving an extra full
-         * 10 ms hole. This matters most around fast direction reversals. */
+        /* 首次恢复后短退避；持续故障按100ms恢复节奏退避，不占满主循环。 */
         g_next_sample_cycles = DWT->CYCCNT +
-            (SystemCoreClock / 1000u) *
-            (g_startup_acquiring ? I2C_STARTUP_RETRY_MS
-                                 : I2C_RETRY_DELAY_MS);
+            (SystemCoreClock / 1000u) * retry_ms;
         g_retry_pending = 1u;
         g_io_state = IMU_IO_IDLE;
         return;

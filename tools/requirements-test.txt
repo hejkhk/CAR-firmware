@@ -1,0 +1,3 @@
+# Unified offline test dependencies; no historical validation_runs path required.
+-r ../PC/requirements.txt
+-r ../F407Project/Bootloader/tests/requirements.txt

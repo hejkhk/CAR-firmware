@@ -1,0 +1,78 @@
+FFEEEEEE
+======================================================================
+ERROR: test_io_failure_reopens_and_enables_explicit_segment (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 60, in test_io_failure_reopens_and_enables_explicit_segment
+    new=self.reopen()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 38, in reopen
+    self.p.new_journal()
+AttributeError: 'OdomRecordingPanel' object has no attribute 'new_journal'
+
+======================================================================
+ERROR: test_limit_reopens_without_resetting_distance_or_automatic_resume (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 45, in test_limit_reopens_without_resetting_distance_or_automatic_resume
+    p.refresh();new=self.reopen();new.close()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 38, in reopen
+    self.p.new_journal()
+AttributeError: 'OdomRecordingPanel' object has no attribute 'new_journal'
+
+======================================================================
+ERROR: test_new_file_failure_stays_visible (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 104, in test_new_file_failure_stays_visible
+    with patch('odometry_journal.OdomJournal',return_value=new):p.new_journal()
+AttributeError: 'OdomRecordingPanel' object has no attribute 'new_journal'
+
+======================================================================
+ERROR: test_nonblocking_close_still_drains_real_worker (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 96, in test_nonblocking_close_still_drains_real_worker
+    j.close(wait=False);j.worker.join(timeout=2)
+TypeError: OdomJournal.close() got an unexpected keyword argument 'wait'
+
+======================================================================
+ERROR: test_reopen_cancels_pending_generation (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 74, in test_reopen_cancels_pending_generation
+    p.journal.error='disk full';self.reopen()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 38, in reopen
+    self.p.new_journal()
+AttributeError: 'OdomRecordingPanel' object has no attribute 'new_journal'
+
+======================================================================
+ERROR: test_slow_old_worker_does_not_spawn_unbounded_replacements (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 81, in test_slow_old_worker_does_not_spawn_unbounded_replacements
+    for _ in range(10):p.new_journal()
+AttributeError: 'OdomRecordingPanel' object has no attribute 'new_journal'
+
+======================================================================
+FAIL: test_destroy_requests_close_without_join (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 90, in test_destroy_requests_close_without_join
+    worker.join.assert_not_called();self.assertTrue(p.journal.closed.is_set())
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 890, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'join' to not have been called. Called 1 times.
+Calls: [call(timeout=1)].
+
+======================================================================
+FAIL: test_error_is_handled_once_and_clear_cannot_bypass (test_journal_recovery.JournalRecoveryTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\journal_recovery_20261022\baseline\PC\test_journal_recovery.py", line 67, in test_error_is_handled_once_and_clear_cannot_bypass
+    p.refresh();p.refresh();self.assertEqual(p.start_generation,generation)
+AssertionError: 3 != 1
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.309s
+
+FAILED (failures=2, errors=6)

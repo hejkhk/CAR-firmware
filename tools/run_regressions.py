@@ -6,7 +6,12 @@ p=argparse.ArgumentParser()
 p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
 p.add_argument('--out',type=Path,required=True)
 args=p.parse_args();root=args.root.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
+from test_environment import preflight
+if preflight(root):
+ print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
+ sys.exit(2)
 tests=[
+ ('review_hardening',['tools/run_review_hardening_tests.py','--root',str(root),'--out',str(out/'review_hardening')]),
  ('pc',['-m','unittest','discover','-s','PC','-p','test_*.py']),
  ('pc_layout',['tools/test_pc_layout.py']),
  ('full_audit_control',['tools/run_full_audit_tests.py','--root',str(root),'--out',str(out/'full_audit_control')]),
