@@ -37,12 +37,22 @@ def decode_ota_diagnostics(payload):
 
 
 def ota_diagnostic_text(d):
+    # 按实际失败阶段给检查项，不把所有IO_ERROR都归因RESET线。
+    hint = ''
+    if d['stage'] == 3 and d['error'] == 4:
+        hint = ('\n握手未收到有效回复：核对目标供电、串口和公共地、F407 PC0→103-1 RESET'
+                '（103-2为PC1），以及配套Bootloader。仅接PPS/串口不能进入远端升级。')
+    elif d['stage'] == 3 and d['error'] == 6 and d['remote_status'] == 3:
+        hint = ('\nBootloader已回复但存储未就绪：核对3.3V W25Q32（JEDEC EF4016）、SPI接线'
+                '及元数据读取；当前版本未适配其他JEDEC型号。此状态不等于已经测出Flash型号错误。')
+    elif d['stage'] in (4, 5, 6) and d['error'] == 6:
+        hint = '\n握手已通过；检查远端Flash擦写/读回、供电和对应失败阶段，不先归因RESET线。'
     return (f"设备最近OTA诊断：103-{d['node']}；阶段={OTA_STAGES[d['stage']]}；"
             f"错误={OTA_ERRORS[d['error']]}（{d['error']}）；命令=0x{d['command']:02X}；"
             f"已收{d['rx_bytes']}字节；耗时{d['elapsed_ms']}ms。\n"
             f"远端状态=0x{d['remote_status']:02X}；SEQ期望/收到={d['expected_seq']}/{d['received_seq']}；"
             f"回包CMD/sub=0x{d['received_cmd']:02X}/0x{d['received_sub']:02X}；"
-            f"回包长度={d['received_len']}；detail=0x{d['detail']:08X}；HAL=0x{d['last_hal_error']:08X}。")
+            f"回包长度={d['received_len']}；detail=0x{d['detail']:08X}；HAL=0x{d['last_hal_error']:08X}。" + hint)
 
 
 def read_image(path, expected=None, bundled=False):

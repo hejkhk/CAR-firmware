@@ -4081,7 +4081,11 @@ class App(tk.Tk):
         # 快照最多512项，与接收队列容量一致；旧连接帧也占预算，不会无限循环。
         frames = self.serial_rx_frames
         budget = min(frames.qsize(), 512)
-        for _ in range(budget):
+        deadline_ns = time.perf_counter_ns() + 4_000_000
+        for index in range(budget):
+            # 给Tk输入/绘制让出机会；单个handle仍是不可抢占的工作单元。
+            if index and time.perf_counter_ns() >= deadline_ns:
+                break
             try:
                 token, rx_pc_us, cmd, seq, payload = frames.get_nowait()
             except queue.Empty:
@@ -4155,7 +4159,7 @@ class App(tk.Tk):
                 if token == self.serial_open_token:
                     self._handle_serial_failure("串口接收失败", rx_error)
 
-            self.drain_serial_frames()
+            rx_drained = self.drain_serial_frames()
 
             if self.serial_opening and time.monotonic() >= self.serial_open_deadline:
                 self._cancel_serial_open("打开超时，请重新选择COM口")
@@ -4173,7 +4177,7 @@ class App(tk.Tk):
                 if ctx[0] == "vehicle":
                     continue  # VehicleSession owns Flash's longer operation deadlines.
                 limit = .4 if ctx[0] == "motor_cmd" else 10.0
-                if now-since > limit:
+                if now-since > limit and (rx_drained or now-since > limit+.25):
                     self.pending.pop(pending_seq, None)
                     self._pending_since.pop(pending_seq, None)
                     # 即使失效通知晚到，旧STOP代次的遗留超时也只能清自身，不能撤新控制。

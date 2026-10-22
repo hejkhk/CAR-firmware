@@ -1,0 +1,340 @@
+Branch: codex/review-hardening-20261022
+
+Base: 78b2480dc988388fff43be8a4274c323c89eed34
+
+Changed: I2C error recovery / CAN velocity_dirty / PC dispatch and transaction cleanup / odometry mismatch_cycles / OTA guidance / test environment
+
+Physical IO: 0; no flash, no motor operation.
+
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\MODIFIED_FILE.zip
+
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\DIFF_FILE.patch
+
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\VERIFICATION.txt
+
+ROLLBACK: C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\ROLLBACK.sh
+
+Original and modified SHA256: DELTA.json; original bytes: BASELINE_FILES.zip
+
+BASELINE: expected 1 (prior behavior); MODIFIED: expected 0; rollback hash expected 0; restored new-regression expected 1, old full suite expected 0.
+
+The I2C absent result means missing algorithm, not physical bus lockup evidence.
+
+BASELINE ARM
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work\tools\run_review_hardening_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\baseline-final\arm
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+i2c I2C_BUS_CLEAR_ABSENT
+recovery result 1 assertions 1 line 46 physical_IO=0
+odom result 1 assertions 2 line 11 physical_IO=0
+can result 68 assertions 3 line 68 physical_IO=0
+
+
+EXIT: 1
+
+BASELINE PC
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -c "import sys,importlib.util,unittest;sys.path.insert(0,'C:\\Users\\Administrator\\Desktop\\407\\PC');s=importlib.util.spec_from_file_location('review_hardening','C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\PC\\test_review_hardening.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(m));sys.exit(not r.wasSuccessful())"
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+test_backlog_does_not_extend_lease (review_hardening.ReviewHardening) ... ok
+test_backlog_grace_is_bounded (review_hardening.ReviewHardening) ... ok
+test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening) ... FAIL
+test_explicit_stop_after_expired_lease (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_without_lease (review_hardening.ReviewHardening) ... ok
+test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening) ... FAIL
+test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening) ... FAIL
+
+======================================================================
+FAIL: test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work\PC\test_review_hardening.py", line 25, in test_dispatch_budget_yields_and_preserves_fifo
+    self.assertFalse(app.drain_serial_frames());self.assertEqual(seen,[0,1]);self.assertEqual(app.serial_rx_frames.qsize(),98)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work\PC\test_review_hardening.py", line 41, in test_ota_guidance_distinguishes_handshake_and_storage
+    self.assertIn('PC0',ota_diagnostic_text(d))
+AssertionError: 'PC0' not found in '设备最近OTA诊断：103-1；阶段=Bootloader握手；错误=等待Bootloader回复超时（4）；命令=0x01；已收123字节；耗时6000ms。\n远端状态=0x06；SEQ期望/收到=7/8；回包CMD/sub=0xE1/0x01；回包长度=24；detail=0xAABBCCDD；HAL=0x00000008。'
+
+======================================================================
+FAIL: test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work\PC\test_review_hardening.py", line 28, in test_queued_receipt_survives_slice_but_late_receipt_does_not
+    drain_tick(s);self.assertIn(seq,s.jobs)
+AssertionError: 1 not found in {}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+FAILED (failures=3)
+
+
+EXIT: 1
+
+MODIFIED ARM
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_review_hardening_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\active-final-bytes\arm
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+i2c result 0 assertions 8 line 0 physical_IO=0
+recovery result 0 assertions 5 line 0 physical_IO=0
+odom result 0 assertions 7 line 0 physical_IO=0
+can result 0 assertions 6 line 0 physical_IO=0
+
+
+EXIT: 0
+
+MODIFIED PC
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -c "import sys,importlib.util,unittest;sys.path.insert(0,'C:\\Users\\Administrator\\Desktop\\407\\PC');s=importlib.util.spec_from_file_location('review_hardening','C:\\Users\\Administrator\\Desktop\\407\\PC\\test_review_hardening.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(m));sys.exit(not r.wasSuccessful())"
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+test_backlog_does_not_extend_lease (review_hardening.ReviewHardening) ... ok
+test_backlog_grace_is_bounded (review_hardening.ReviewHardening) ... ok
+test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_after_expired_lease (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_without_lease (review_hardening.ReviewHardening) ... ok
+test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening) ... ok
+test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
+
+
+EXIT: 0
+
+RESTORED ARM
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_review_hardening_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work --out C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\rollback-final-bytes\arm
+
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work
+
+LITERAL OUTPUT:
+i2c I2C_BUS_CLEAR_ABSENT
+recovery result 1 assertions 1 line 46 physical_IO=0
+odom result 1 assertions 2 line 11 physical_IO=0
+can result 68 assertions 3 line 68 physical_IO=0
+
+
+EXIT: 1
+
+RESTORED PC
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -c "import sys,importlib.util,unittest;sys.path.insert(0,'C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\PC');s=importlib.util.spec_from_file_location('review_hardening','C:\\Users\\Administrator\\Desktop\\407\\PC\\test_review_hardening.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(m));sys.exit(not r.wasSuccessful())"
+
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work
+
+LITERAL OUTPUT:
+test_backlog_does_not_extend_lease (review_hardening.ReviewHardening) ... ok
+test_backlog_grace_is_bounded (review_hardening.ReviewHardening) ... ok
+test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening) ... FAIL
+test_explicit_stop_after_expired_lease (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_without_lease (review_hardening.ReviewHardening) ... ok
+test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening) ... FAIL
+test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening) ... FAIL
+
+======================================================================
+FAIL: test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 25, in test_dispatch_budget_yields_and_preserves_fifo
+    self.assertFalse(app.drain_serial_frames());self.assertEqual(seen,[0,1]);self.assertEqual(app.serial_rx_frames.qsize(),98)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 41, in test_ota_guidance_distinguishes_handshake_and_storage
+    self.assertIn('PC0',ota_diagnostic_text(d))
+AssertionError: 'PC0' not found in '设备最近OTA诊断：103-1；阶段=Bootloader握手；错误=等待Bootloader回复超时（4）；命令=0x01；已收123字节；耗时6000ms。\n远端状态=0x06；SEQ期望/收到=7/8；回包CMD/sub=0xE1/0x01；回包长度=24；detail=0xAABBCCDD；HAL=0x00000008。'
+
+======================================================================
+FAIL: test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 28, in test_queued_receipt_survives_slice_but_late_receipt_does_not
+    drain_tick(s);self.assertIn(seq,s.jobs)
+AssertionError: 1 not found in {}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+FAILED (failures=3)
+
+
+EXIT: 1
+
+MODIFIED
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\verify_pair.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\active-final-bytes
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+ARM EXIT 0
+i2c result 0 assertions 8 line 0 physical_IO=0
+recovery result 0 assertions 5 line 0 physical_IO=0
+odom result 0 assertions 7 line 0 physical_IO=0
+can result 0 assertions 6 line 0 physical_IO=0
+PC EXIT 0
+test_backlog_does_not_extend_lease (review_hardening.ReviewHardening) ... ok
+test_backlog_grace_is_bounded (review_hardening.ReviewHardening) ... ok
+test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_after_expired_lease (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_without_lease (review_hardening.ReviewHardening) ... ok
+test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening) ... ok
+test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+OK
+
+
+EXIT: 0
+
+ROLLBACK
+
+COMMAND: "C:/Program Files/Git/bin/bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 51
+
+
+EXIT: 0
+
+RESTORED_BEHAVIOR
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261022-review-hardening\verify_pair.py --root C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work --out C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\rollback-final-bytes
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+ARM EXIT 1
+i2c I2C_BUS_CLEAR_ABSENT
+recovery result 1 assertions 1 line 46 physical_IO=0
+odom result 1 assertions 2 line 11 physical_IO=0
+can result 68 assertions 3 line 68 physical_IO=0
+PC EXIT 1
+test_backlog_does_not_extend_lease (review_hardening.ReviewHardening) ... ok
+test_backlog_grace_is_bounded (review_hardening.ReviewHardening) ... ok
+test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening) ... FAIL
+test_explicit_stop_after_expired_lease (review_hardening.ReviewHardening) ... ok
+test_explicit_stop_without_lease (review_hardening.ReviewHardening) ... ok
+test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening) ... FAIL
+test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening) ... FAIL
+
+======================================================================
+FAIL: test_dispatch_budget_yields_and_preserves_fifo (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 25, in test_dispatch_budget_yields_and_preserves_fifo
+    self.assertFalse(app.drain_serial_frames());self.assertEqual(seen,[0,1]);self.assertEqual(app.serial_rx_frames.qsize(),98)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_ota_guidance_distinguishes_handshake_and_storage (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 41, in test_ota_guidance_distinguishes_handshake_and_storage
+    self.assertIn('PC0',ota_diagnostic_text(d))
+AssertionError: 'PC0' not found in '设备最近OTA诊断：103-1；阶段=Bootloader握手；错误=等待Bootloader回复超时（4）；命令=0x01；已收123字节；耗时6000ms。\n远端状态=0x06；SEQ期望/收到=7/8；回包CMD/sub=0xE1/0x01；回包长度=24；detail=0xAABBCCDD；HAL=0x00000008。'
+
+======================================================================
+FAIL: test_queued_receipt_survives_slice_but_late_receipt_does_not (review_hardening.ReviewHardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_review_hardening.py", line 28, in test_queued_receipt_survives_slice_but_late_receipt_does_not
+    drain_tick(s);self.assertIn(seq,s.jobs)
+AssertionError: 1 not found in {}
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.006s
+
+FAILED (failures=3)
+
+
+EXIT: 1
+
+RESTORED_SOURCE
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\test_environment.py --root C:\Users\Administrator\Desktop\407\validation_runs\review_hardening_20261022\work --check-source
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT MATCH 0
+
+
+EXIT: 0
+
+ACTIVE_SOURCE_LOCAL_DIFFERENCE
+
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\test_environment.py --check-source
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT DIFF 1
+  CHANGED/ADDED/REMOVED F407Project/MDK-ARM/F407Project.uvprojx
+Keep local settings. Build/check a canonical Git snapshot, or intentionally rebuild the package; do not omit project files from verification.
+
+
+EXIT: 1
+
+DIFF_CHECK
+
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check -- . :!F407Project/MDK-ARM/F407Project.uvprojx
+
+INPUT: C:\Users\Administrator\Desktop\407
+
+LITERAL OUTPUT:
+
+
+EXIT: 0
+
+FULL MODIFIED: REGRESSION_SUITE 33 FAILURES 0; PC Ran 618 tests / OK; see MODIFIED_SUITE.json for exact commands and complete outputs.
+
+FULL RESTORED: REGRESSION_SUITE 32 FAILURES 0; see ROLLBACK_SUITE.json.
+
+Protected files SHA256 unchanged (3). MODIFIED_FILE archive and active modified files reopened and hashes verified (51).
+
+Canonical source snapshot matches package; active sole difference is preserved user F407Project/MDK-ARM/F407Project.uvprojx.
+
+Rollback tested only on marked separate copy. Active files remain modified.

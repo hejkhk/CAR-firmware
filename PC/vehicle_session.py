@@ -204,13 +204,15 @@ class VehicleSession:
             return True
         return False
 
-    def tick(self):
+    def tick(self, defer_response_timeouts=False):
         now = self.clock()
         self._check_lease(now)
         self.last_tick = now
         for seq, job in list(self.jobs.items()):
             if seq not in self.jobs: continue
-            if self.receipt_clock() > job[5]:
+            receipt_now = self.receipt_clock()
+            # 分片分派尚未清空时留出既有250ms接收龄窗口；不延长租约或接受迟收回复。
+            if receipt_now > job[5] and (not defer_response_timeouts or receipt_now > job[5]+.25):
                 del self.jobs[seq]
                 self.forget(seq)
                 if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):

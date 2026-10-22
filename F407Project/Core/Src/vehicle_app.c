@@ -194,7 +194,12 @@ static void motor_step(uint32_t now) {
       if((uint32_t)(HAL_GetTick()-drive_received_ms)>100u)sent=MOTOR_CAN_QUEUE_FULL;
       else sent=drive_start_pending?Chassis_StartWheelRPM(wheel_target,100):Chassis_SetWheelRPM(wheel_target,100);
       velocity_dirty=0;drive_start_pending=0;
-     } else if(!wheel_control)sent=Chassis_SetDifferentialRPM(target_left,target_right,100);
+     } else if(!wheel_control&&velocity_dirty){
+      /* 新目标只提交一次，保留最新目标合并；不每10ms重复四帧挤占里程查询。 */
+      if((uint32_t)(HAL_GetTick()-drive_received_ms)>100u)sent=MOTOR_CAN_QUEUE_FULL;
+      else sent=Chassis_SetDifferentialRPM(target_left,target_right,100);
+      velocity_dirty=0;
+     }
     }
     taskEXIT_CRITICAL();
     if(sent!=MOTOR_CAN_OK)VehicleApp_Stop();
@@ -293,7 +298,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
    taskEXIT_CRITICAL();result=APP_LOCKED;break;
   }
-  target_left=l;target_right=rr;wheel_control=0;velocity_active=1;last_token=token;refresh_lease();taskEXIT_CRITICAL();
+  target_left=l;target_right=rr;wheel_control=0;velocity_active=1;velocity_dirty=1;drive_received_ms=HAL_GetTick();last_token=token;refresh_lease();taskEXIT_CRITICAL();
   F103Link_SetVehicleMotion(VW_F32(p+9),VW_F32(p+13),150);result=APP_OK;break;
  case 0x12:
   if(n!=6||VW_U32(p+1)!=control_epoch||p[5]>1) break;

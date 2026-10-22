@@ -71,10 +71,20 @@ static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
  s->updated=0;
  /* 四轮必须属于同一轮询周期；不把数百毫秒旧轮速拼成新观测。 */
  if(hi-lo>60000){OdomLive_Fault(s,OL_GAP);return;}
- if(fabsf(s->speeds[0]-s->speeds[1])>.25f||fabsf(s->speeds[2]-s->speeds[3])>.25f){OdomLive_Fault(s,OL_WHEEL_MISMATCH);return;}
+ /* 单次轮询错位/短时滑动只拒绝本周期，不把异常轮速写入EKF。
+  * 连续三组不一致仍锁存；未收合格观测的250ms期限不因此延长。 */
+ if(fabsf(s->speeds[0]-s->speeds[1])>.25f||fabsf(s->speeds[2]-s->speeds[3])>.25f){
+  if(++s->mismatch_cycles>=3u)OdomLive_Fault(s,OL_WHEEL_MISMATCH);
+  else s->errors++; /* 拒收同样计入诊断，不把丢测藏成零错误。 */
+  return;
+ }
+ s->mismatch_cycles=0;
  left=(s->speeds[0]+s->speeds[1])*.5f;right=(s->speeds[2]+s->speeds[3])*.5f;
  /* 轮间时间差/接收时间不确定度折入方差；同侧前后差异不被平均成零噪声。 */
  var=.0004f+(float)(hi-lo)*1e-7f;
+ /* 未超拒绝阈值的前后轮分歧也降低轮观测权重，不宣称可消除共同打滑。 */
+ var+=.25f*((s->speeds[0]-s->speeds[1])*(s->speeds[0]-s->speeds[1])+
+            (s->speeds[2]-s->speeds[3])*(s->speeds[2]-s->speeds[3]));
  event(s,hi,2,left,right,var);
 }
 void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){

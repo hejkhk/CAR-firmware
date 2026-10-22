@@ -1,0 +1,44 @@
+[
+  {
+    "test": "i2c",
+    "result": 1,
+    "output": "I2C_BUS_CLEAR_ABSENT",
+    "physical_IO": 0
+  },
+  {
+    "test": "recovery",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\rollback-final-bytes\\arm\\recovery.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\rollback-final-bytes\\arm\\recovery.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 1,
+    "returned": true,
+    "assertions": 1,
+    "failure_line": 46
+  },
+  {
+    "test": "odom",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc C:\\Users\\Administrator\\Desktop\\407\\tools\\fixtures\\review_hardening_odom.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Src\\odometry_ekf.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\rollback-final-bytes\\arm\\odom.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 1,
+    "returned": true,
+    "assertions": 2,
+    "failure_line": 11
+  },
+  {
+    "test": "can",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\103wit\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\rollback-final-bytes\\arm\\can.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\rollback-final-bytes\\arm\\can.axf",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_hardening_20261022\\work",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 68,
+    "returned": true,
+    "assertions": 3,
+    "failure_line": 68
+  }
+]
