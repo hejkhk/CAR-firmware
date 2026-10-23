@@ -55,6 +55,7 @@ static MotorCAN_RxFrame_t g_last_rx;
 static volatile uint8_t g_last_rx_valid;
 static MotorCAN_Diagnostics_t g_diag;
 static volatile uint8_t g_recovery_requested;
+static uint8_t g_recovery_abort_requested;
 static volatile uint32_t g_recovery_started_ms;
 static volatile uint8_t g_safety_stop_pending;
 static volatile uint8_t g_tx_frame_in_flight;
@@ -371,9 +372,36 @@ static void MotorCAN_TryRecovery(void)
     }
     if ((g_can->Instance->ESR & CAN_ESR_BOFF) == 0u)
     {
+        uint32_t key=MotorCAN_Lock();
+        /* ABOM只恢复总线状态，不证明软件已收到TX完成回调。
+         * 有待发硬件邮箱时先请求中止并等待后续tick，绝不直接清busy或重放旧运动。 */
+        if(HAL_CAN_GetTxMailboxesFreeLevel(g_can)!=3u) {
+            now=HAL_GetTick();
+            if(!g_recovery_abort_requested||(uint32_t)(now-g_recovery_started_ms)>=MOTOR_RECOVERY_RETRY_MS) {
+                if(HAL_CAN_AbortTxRequest(g_can,CAN_TX_MAILBOX0|CAN_TX_MAILBOX1|CAN_TX_MAILBOX2)==HAL_OK)
+                    g_recovery_abort_requested=1u;
+                g_recovery_started_ms=now;
+            }
+            MotorCAN_Unlock(key);return;
+        }
+        /* 三邮箱均空后清掉旧IRQ状态，再释放软件所有权；迟到完成不作用于新帧。 */
+        __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP0);
+        __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP1);
+        __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP2);
+        g_tx_frame_in_flight=g_tx_finishes_command=g_tx_echo_clear=0u;
+        g_command_complete_us=VehicleTime_NowUs();g_command_gap_valid=1u;
+        /* 故障期间的完整/部分旧动作都失效；随后只排新失能帧与回响收尾。 */
+        {
+            uint16_t i;
+            for(i=0;i<g_tx_count;i++) {
+                MotorTxCommand_t *x=&g_tx_queue[(g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH];
+                if(x->odometry_serial)Odometry_CanCancelled(x->data[1],x->odometry_serial,VehicleTime_NowUs());
+            }
+        }
+        g_tx_head=g_tx_tail=g_tx_count=0u;
         (void)HAL_CAN_ResetError(g_can);
-        g_recovery_requested = 0u;
-        return;
+        g_recovery_requested=g_recovery_abort_requested=0u;
+        MotorCAN_Unlock(key);return;
     }
 
     now = HAL_GetTick();
@@ -385,8 +413,8 @@ static void MotorCAN_TryRecovery(void)
     if ((HAL_CAN_Stop(g_can) == HAL_OK) && (HAL_CAN_Start(g_can) == HAL_OK))
     {
         (void)HAL_CAN_ActivateNotification(g_can, MotorCAN_Notifications());
-        g_tx_frame_in_flight = 0u;
-        g_tx_echo_clear = 0u;
+        /* Stop/Start返回不等于邮箱已空；下一轮仍走上方硬件空闲确认。 */
+        g_recovery_abort_requested=0u;
         ++g_diag.restart_count;
     }
 }
@@ -407,7 +435,7 @@ static void MotorCAN_TryTransmit(void)
      * HAL仅检查状态并写邮箱，不在这里等待总线。保留调用者原PRIMASK。 */
     primask = MotorCAN_Lock();
     if ((g_can == NULL) || (g_tx_count == 0u) ||
-        (g_tx_frame_in_flight != 0u) ||
+        (g_tx_frame_in_flight != 0u) || (g_recovery_requested != 0u) ||
         ((g_can->Instance->ESR & CAN_ESR_BOFF) != 0u) ||
         (HAL_CAN_GetTxMailboxesFreeLevel(g_can) == 0u))
     {
@@ -484,7 +512,7 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_app_rx_head = 0u;
     g_app_rx_tail = 0u;
     g_last_rx_valid = 0u;
-    g_recovery_requested = 0u;
+    g_recovery_requested = g_recovery_abort_requested = 0u;
     g_safety_stop_pending = 0u;
     g_tx_frame_in_flight = 0u;
     g_tx_finishes_command = g_command_gap_valid = 0u;

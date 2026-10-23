@@ -51,6 +51,7 @@ uint32_t HAL_CAN_GetError(const CAN_HandleTypeDef *h){(void)h;return 0;}
 HAL_CAN_StateTypeDef HAL_CAN_GetState(const CAN_HandleTypeDef *h){(void)h;return HAL_CAN_STATE_LISTENING;}
 uint32_t HAL_CAN_GetRxFifoFillLevel(const CAN_HandleTypeDef *h,uint32_t f){(void)h;(void)f;return 0;}
 HAL_StatusTypeDef HAL_CAN_GetRxMessage(CAN_HandleTypeDef *h,uint32_t f,CAN_RxHeaderTypeDef *p,uint8_t *d){(void)h;(void)f;(void)p;(void)d;return HAL_ERROR;}
+HAL_StatusTypeDef HAL_CAN_AbortTxRequest(CAN_HandleTypeDef *h,uint32_t m){(void)h;(void)m;return HAL_OK;}
 HAL_StatusTypeDef HAL_CAN_ResetError(CAN_HandleTypeDef *h){(void)h;return HAL_OK;}
 uint32_t HAL_GetTick(void){return (uint32_t)(test_now/1000);}
 void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){Odometry_CanRx(id,p,n,t);}

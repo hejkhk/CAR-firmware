@@ -112,6 +112,15 @@ void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp) {
  }
 }
 static void refresh_lease(void) { lease_ms=HAL_GetTick();lease_active=1; }
+/* 手册已定义的只读查询；未知扩展码不享有NORMAL免授权通道。 */
+static uint8_t legacy_readonly(uint8_t fn) {
+ switch(fn) {
+ case 0x20:case 0x21:case 0x22:case 0x23:case 0x24:case 0x25:case 0x26:
+ case 0x27:case 0x28:case 0x29:case 0x2A:case 0x2B:case 0x2C:case 0x2D:
+ case 0x2E:case 0x2F:case 0x30:case 0x31:case 0x32:return 1;
+ default:return 0;
+ }
+}
 uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
  uint8_t fn=0;
  if(!n) return 0;
@@ -122,7 +131,7 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
   /* Original driver's read commands remain usable in NORMAL. */
   /* 只读累计位置不与RPM回复竞争；仅RPM查询/可能复位状态的操作断段。 */
   if(fn==0x29u||fn<0x10u)Odometry_Invalidate();
-  if(fn>=0x20&&fn<=0x3F) return 1;
+  if(legacy_readonly(fn)&&n==((p[0]==4)?7u:11u)&&p[(p[0]==4)?1:5]==5u) return 1;
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
  }
@@ -282,7 +291,16 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 5:
   if(n!=5||VW_U32(p+1)!=control_epoch) break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) { result=APP_LOCKED;break; }
-  refresh_lease();result=APP_OK;break;
+  {
+   /* 续租与最终STOP代次检查同属PRIMASK短原子区；连USB IRQ也不得夹入。
+    * 停车已处理、stop_latch清零后，旧心跳仍以admitted_stop判为过期。 */
+   uint32_t key=__get_PRIMASK();__disable_irq();
+   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||VW_U32(p+1)!=control_epoch) {
+    __set_PRIMASK(key);result=APP_LOCKED;break;
+   }
+   refresh_lease();__set_PRIMASK(key);
+  }
+  result=APP_OK;break;
  case 0x10:
   if(n!=17) break;
   if(mode!=APP_DEBUG||lease_active) { result=APP_LOCKED;break; }

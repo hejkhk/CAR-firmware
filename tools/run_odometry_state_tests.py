@@ -16,14 +16,20 @@ fixture=r'''static unsigned invalidations,odom_sent,usb_slots=8;
 void Odometry_Invalidate(void){invalidations++;}
 uint16_t Odometry_Telemetry(uint8_t *p){memset(p,0,96);p[0]=8;p[1]=1;p[2]=4;return 96;}
 volatile unsigned review_cases[2];
+static uint8_t read_gate(uint8_t sub,uint8_t fn){
+ uint8_t p[11]={0};unsigned off=sub==6?4u:0u;
+ p[0]=sub;p[1+off]=5;p[2+off]=0xC5;p[3+off]=1;p[4+off]=fn;
+ p[5+off]=(uint8_t)(0xC5+1+fn);p[6+off]=0x5C;
+ return VehicleApp_LegacyAllowed(p,(uint16_t)(7+off));
+}
 static unsigned position_gate(void){
- uint8_t p[11]={4,0,0,0,0x2A,0,0};invalidations=0;
- CHECK(VehicleApp_LegacyAllowed(p,7)&&invalidations==0);
- p[4]=0x29;CHECK(VehicleApp_LegacyAllowed(p,7)&&invalidations==1);
- p[0]=6;p[8]=0x2A;CHECK(VehicleApp_LegacyAllowed(p,11)&&invalidations==1);
- p[8]=0x29;CHECK(VehicleApp_LegacyAllowed(p,11)&&invalidations==2);
- p[0]=4;p[4]=0x20;CHECK(VehicleApp_LegacyAllowed(p,7)&&invalidations==2);
- p[4]=9;(void)VehicleApp_LegacyAllowed(p,7);CHECK(invalidations==3);
+ invalidations=0;
+ CHECK(read_gate(4,0x2A)&&invalidations==0);
+ CHECK(read_gate(4,0x29)&&invalidations==1);
+ CHECK(read_gate(6,0x2A)&&invalidations==1);
+ CHECK(read_gate(6,0x29)&&invalidations==2);
+ CHECK(read_gate(4,0x20)&&invalidations==2);
+ (void)read_gate(4,9);CHECK(invalidations==3);
  return 0;
 }
 static unsigned independent_publisher(void){

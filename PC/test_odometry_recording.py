@@ -126,9 +126,12 @@ class RecordingTests(unittest.TestCase):
         self.assertAlmostEqual(self.r.distance_m, .01)
         self.r.bind_connection(2)
         self.assertFalse(self.r.recording)
-        self.r.start(1_100_000)
-        self.assertFalse(self.feed(150_000))
-        self.assertTrue(self.feed(150_000, connection=2))
+        self.assertTrue(self.r.clear_required)
+        self.assertFalse(self.r.start(1_100_000))
+        self.assertFalse(self.feed(150_000, connection=2))
+        old_segment = self.r.segment_id
+        self.assertTrue(self.r.begin_segment(sample(150_000, connection=2), 1_150_000))
+        self.assertEqual(self.r.segment_id, old_segment+1)
         self.assertAlmostEqual(self.r.distance_m, .01)
 
     def test_stale_source_stops_without_auto_resume(self):

@@ -1,0 +1,202 @@
+{
+  "read_date": "2026-10-23 Asia/Shanghai",
+  "pr24": {
+    "url": "https://github.com/hejkhk/CAR-firmware/pull/24",
+    "number": 24,
+    "state": "closed",
+    "merged": true,
+    "mergeable": false,
+    "draft": false,
+    "body": "## 本 PR 解决的问题\n保留已有 PC 修复：升级重连后本地操作锁恢复，以及自动版本盘点同步 NORMAL 在线里程能力，避免误报不支持。\n\n最新提交 `5cf84ca` 在上述基础上完成全项目关键自有调用链审查、补测与修复：\n1. F407 CMD40 0x11/0x12 最后提交处重新检查撤权；0x11/0x12/0x13 绑定 STOP 单调代次，停车任务清掉 latch 后也不能复活旧命令。\n2. 独立使能在 motor_step 最终 CAN 入队处重新检查租约/STOP/故障/运动锁。\n3. 旧 CMD30 将准入与有界组帧/入队放入同一保存恢复 PRIMASK 区域，避免 STOP 插入后补发旧动作；不等待 CAN 发送完成。\n4. 非法遥测周期请求不再改坏正在运行的遥测配置。\n5. 发布身份测试由硬编码日期改为编译宏/清单/镜像尾部一致性检查，保留最低修复版本与严格发布检查。\n\n## 验证\n- 原基线：30 组回归全部通过、PC 611 项。\n- 新增针对性测试在原版复现 7 个控制场景失败、旧 CMD30 的 3 个断言失败；修复后控制 32 + 旧入口 9 个断言全部通过。\n- 最终完整回归：32 组、0 失败，PC 611 项；没有跳过初测硬编码版本失败，原始失败记录保留。\n- 模拟 ARM 指令边界 STOP 写入：0x11 从 461 次旧动作重新激活降至 0；0x12 从 13 次降至 0。这不是实机 IRQ 压力试验。\n- 三应用及三 Bootloader 全量编译，候选包 2026102104：3 OTA + 6 HEX 严格校验通过。\n- 最终提交的完整源码集合 3233 个文件与发布清单一致。\n- 独立副本回退恢复 40 个文件的基线哈希，原缺陷恢复，原 30 组回归通过；活动工程保留修正版。\n- Git 2.54.0.windows.1，显式 CRLF 空白规则 diff --check 通过。\n\n## 交付\n- 固件独立目录：`固件/OTA`、`固件/STLink`；包号 2026102104 于 10 月 21 日构建，22 日审计收尾。\n- 根 `交接文档.md`、`修改.md`、README 和网页制作交接同步更新。\n- 证据：`docs/audit/20261021-full-project/REPORT.md`、`VERIFICATION.txt`、全部回归 JSON、差异及小型新旧 ZIP、经测试的 ROLLBACK.sh。\n- 用户原有 Keil 本地配置、轮向文件、OTA 日志逐字节保留；本地 UV4 修改未提交。活动目录与规范发布源码仅该 UV4 一项不同，不声称本地严格快照完全一致。\n\n## 尚待审核与实机验收\n本次未连接串口、未烧录、未运行电机；新修复需要部署 F407 应用后实机验证。两个 F103 业务算法本批未改，103-2 运动锁保持。控制/停止并发、临界区实测耗时、USB/OTA 失败恢复、CAN 负载、PPS 恢复和已知距离 EKF 仍须实机验收。审查是关键自有逻辑及全部现有回归覆盖，不是全部第三方库逐行无缺陷保证。\n\n请针对最新 head 重新 Review。等待用户明确批准后合并；未开启自动合并。",
+    "title": "修复升级后操作锁、里程能力误判及全链路控制撤权竞态（固件2104）",
+    "base": "main",
+    "base_sha": "4c0cbda1a9f86aa3e7b15dbc25637ee887d3efaa",
+    "head": "codex/firmware-reconnect-20261021",
+    "head_sha": "5cf84ca69536728be16a113e6389bbbf777c346f",
+    "head_repo_id": 1408971237,
+    "head_repo_full_name": "hejkhk/CAR-firmware",
+    "merge_commit_sha": "78b2480dc988388fff43be8a4274c323c89eed34",
+    "user": {
+      "login": "hejkhk",
+      "name": "hejkhk",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+      "id": 155339618
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-10-21T07:21:28Z",
+    "updated_at": "2026-10-21T23:49:25Z",
+    "closed_at": "2026-10-21T23:49:25Z",
+    "merged_at": "2026-10-21T23:49:25Z",
+    "commits": 3,
+    "changed_files": 109,
+    "additions": 19746,
+    "deletions": 4794,
+    "display_url": "https://github.com/hejkhk/CAR-firmware/pull/24",
+    "display_title": "修复升级后操作锁、里程能力误判及全链路控制撤权竞态（固件2104）"
+  },
+  "timelines": [
+    {
+      "pr": 24,
+      "comments": [
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/24#pullrequestreview-5596230649",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+          "user": {
+            "login": "copilot-pull-request-reviewer[bot]",
+            "name": "copilot-pull-request-reviewer[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+            "id": 175728472
+          },
+          "id": 5596230649,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-21T07:21:36Z",
+          "updated_at": null,
+          "review": "COMMENTED",
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\">Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.</p>"
+        },
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/24#issuecomment-6329064231",
+          "body": "@codex review",
+          "user": {
+            "login": "hejkhk",
+            "name": "hejkhk",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/155339618?v=4",
+            "id": 155339618
+          },
+          "id": 6329064231,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-21T23:43:36Z",
+          "updated_at": "2026-10-21T23:43:36Z",
+          "review": null,
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\"><a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review</p>"
+        },
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/24#issuecomment-6329068748",
+          "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"5cf84ca69536728be16a113e6389bbbf777c346f\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n## Codex Review Summary\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-10-21T23:47:02.403144Z\">2026-10-21T23:47:02.403144Z</relative-time> | `5cf84ca` | Manual request |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "name": "chatgpt-codex-connector[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": 199175422
+          },
+          "id": 6329068748,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-21T23:43:55Z",
+          "updated_at": "2026-10-21T23:47:03Z",
+          "review": null,
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "\n\n<h2 dir=\"auto\">Codex Review Summary</h2>\n<p dir=\"auto\">This comment shows the latest Codex review activity on this pull request.</p>\n<markdown-accessiblity-table><table role=\"table\">\n<thead>\n<tr>\n<th>Review</th>\n<th>Status</th>\n<th>Commit</th>\n<th>Review trigger</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>📝 <strong>Code Review</strong></td>\n<td>✅ <strong>Completed</strong> <relative-time datetime=\"2026-10-21T23:47:02.403144Z\">2026-10-21T23:47:02.403144Z</relative-time></td>\n<td><code class=\"notranslate\">5cf84ca</code></td>\n<td>Manual request</td>\n</tr>\n</tbody>\n</table></markdown-accessiblity-table>\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br>\n<p dir=\"auto\"><a href=\"https://chatgpt.com/codex/cloud/settings/general\" rel=\"nofollow\">Your team has set up Codex to review pull requests in this repo</a>. Reviews are triggered when you</p>\n<ul dir=\"auto\">\n<li>Open a pull request for review</li>\n<li>Mark a draft as ready</li>\n<li>Comment \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review\" or \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> security review\".</li>\n</ul>\n<p dir=\"auto\">Codex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.</p>\n</details>"
+        },
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/24#issuecomment-6329110689",
+          "body": "<!-- codex-review-receipt:v1 -->\n\nCodex Review: Didn't find any major issues. :+1:\n\n**Reviewed commit:** `5cf84ca695`\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "name": "chatgpt-codex-connector[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+            "id": 199175422
+          },
+          "id": 6329110689,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-21T23:47:01Z",
+          "updated_at": "2026-10-21T23:47:01Z",
+          "review": null,
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "\n<p dir=\"auto\">Codex Review: Didn't find any major issues. 👍</p>\n<p dir=\"auto\"><strong>Reviewed commit:</strong> <code class=\"notranslate\">5cf84ca695</code></p>\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br>\n<p dir=\"auto\"><a href=\"https://chatgpt.com/codex/cloud/settings/general\" rel=\"nofollow\">Your team has set up Codex to review pull requests in this repo</a>. Reviews are triggered when you</p>\n<ul dir=\"auto\">\n<li>Open a pull request for review</li>\n<li>Mark a draft as ready</li>\n<li>Comment \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> review\".</li>\n</ul>\n<p dir=\"auto\">If Codex has suggestions, it will comment; otherwise it will react with 👍.</p>\n<p dir=\"auto\">Codex can also answer questions or update the PR. Try commenting \"<a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/codex/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/codex\">@codex</a> address that feedback\".</p>\n</details>"
+        }
+      ],
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/24",
+      "title": "hejkhk/CAR-firmware PR #24 comments",
+      "display_url": "https://github.com/hejkhk/CAR-firmware/pull/24",
+      "display_title": "hejkhk/CAR-firmware PR #24 comments"
+    },
+    {
+      "pr": 25,
+      "comments": [
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/25#pullrequestreview-5609144800",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+          "user": {
+            "login": "copilot-pull-request-reviewer[bot]",
+            "name": "copilot-pull-request-reviewer[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+            "id": 175728472
+          },
+          "id": 5609144800,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-22T04:08:29Z",
+          "updated_at": null,
+          "review": "COMMENTED",
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\">Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.</p>"
+        }
+      ],
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/25",
+      "title": "hejkhk/CAR-firmware PR #25 comments",
+      "display_url": "https://github.com/hejkhk/CAR-firmware/pull/25",
+      "display_title": "hejkhk/CAR-firmware PR #25 comments"
+    },
+    {
+      "pr": 26,
+      "comments": [
+        {
+          "url": "https://github.com/hejkhk/CAR-firmware/pull/26#pullrequestreview-5620751896",
+          "body": "Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.",
+          "user": {
+            "login": "copilot-pull-request-reviewer[bot]",
+            "name": "copilot-pull-request-reviewer[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/946600?v=4",
+            "id": 175728472
+          },
+          "id": 5620751896,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2026-10-22T20:56:41Z",
+          "updated_at": null,
+          "review": "COMMENTED",
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\">Copilot was unable to review this pull request because the user who requested the review has reached their quota limit.</p>"
+        }
+      ],
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/26",
+      "title": "hejkhk/CAR-firmware PR #26 comments",
+      "display_url": "https://github.com/hejkhk/CAR-firmware/pull/26",
+      "display_title": "hejkhk/CAR-firmware PR #26 comments"
+    }
+  ]
+}

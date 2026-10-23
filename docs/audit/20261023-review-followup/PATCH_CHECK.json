@@ -1,0 +1,7 @@
+{
+  "command": "git apply --check --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261023-review-followup\\DIFF_FILE.patch",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\review_followup_20261023\\rollback",
+  "input": "marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0",
+  "exit": 0,
+  "output": ""
+}

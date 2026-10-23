@@ -1,0 +1,51 @@
+static void recovery_reset(void) {
+ memset(&instance,0,sizeof(instance));memset(&handle,0,sizeof(handle));
+ handle.Instance=&instance;handle.State=HAL_CAN_STATE_LISTENING;
+ submitted=0;immediate=fail_submit=no_mailbox=0;free_mailboxes=3;
+ test_us=1000000;clock_step=0;abort_calls=restart_calls=0;error_flags=0;
+ (void)MotorCAN_Init(&handle);restart_calls=0;
+}
+static void inject_busoff(void) {
+ error_flags=HAL_CAN_ERROR_BOF;instance.ESR=CAN_ESR_BOFF;
+ HAL_CAN_ErrorCallback(&handle);instance.ESR=0; /* ABOM recovered, no TX callback */
+}
+static unsigned recovery_empty(void) {
+ recovery_reset();g_tx_frame_in_flight=g_tx_finishes_command=1;inject_busoff();
+ MotorCAN_Process();CHECK(!g_recovery_requested&&!g_tx_frame_in_flight);
+ CHECK(g_diag.safety_stop_count==1&&g_tx_count==4&&submitted==0);
+ CHECK(g_command_gap_valid);test_us+=1999;MotorCAN_Process();CHECK(submitted==0);
+ test_us++;MotorCAN_Process();CHECK(submitted==1&&last_fn==0xfa&&last_param==1);
+ return 0;
+}
+static unsigned recovery_pending(void) {
+ uint8_t speed[11]={0xc5,1,0xf1,0,100,0x41,0x20,0,0,0x7c,0x5c};unsigned i;
+ recovery_reset();CHECK(!MotorCAN_QueueRawCommand(speed,11));MotorCAN_TryTransmit();
+ CHECK(submitted==1&&g_tx_frame_in_flight&&g_tx_count==1&&g_tx_queue[g_tx_tail].offset==8);
+ free_mailboxes=2;inject_busoff();MotorCAN_Process();
+ CHECK(g_recovery_requested&&g_tx_frame_in_flight&&abort_calls==1&&submitted==1);
+ MotorCAN_Process();CHECK(abort_calls==1&&submitted==1); /* no busy-wait / resubmit */
+ free_mailboxes=3;MotorCAN_Process();
+ CHECK(!g_recovery_requested&&!g_tx_frame_in_flight&&g_tx_count==4&&submitted==1);
+ /* Old partial speed command is discarded; only fresh disable commands follow. */
+ for(i=0;i<4;i++){
+  test_us+=2000;MotorCAN_Process();CHECK(last_fn==0xfa&&last_param==1);
+  HAL_CAN_TxMailbox0CompleteCallback(&handle);
+ }
+ CHECK(submitted==5&&!g_tx_count&&!g_tx_frame_in_flight);
+ return 0;
+}
+static unsigned recovery_manual(void) {
+ recovery_reset();g_tx_frame_in_flight=1;free_mailboxes=2;
+ error_flags=HAL_CAN_ERROR_BOF;instance.ESR=CAN_ESR_BOFF;HAL_CAN_ErrorCallback(&handle);
+ g_recovery_started_ms=0;MotorCAN_TryRecovery();
+ CHECK(restart_calls==1&&g_tx_frame_in_flight&&g_recovery_requested);
+ instance.ESR=0;MotorCAN_TryRecovery();CHECK(abort_calls==1&&g_recovery_requested);
+ free_mailboxes=3;MotorCAN_Process();CHECK(!g_recovery_requested&&!g_tx_frame_in_flight);
+ return 0;
+}
+volatile unsigned follow_cases[3];
+int main(void) {
+ (void)masked;(void)published;
+ follow_cases[0]=recovery_empty();follow_cases[1]=recovery_pending();follow_cases[2]=recovery_manual();
+ return !!follow_cases[0]+!!follow_cases[1]+!!follow_cases[2];
+}

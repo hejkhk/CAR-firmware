@@ -1,0 +1,431 @@
+2026-10-23 REVIEW FOLLOWUP VERIFICATION
+Branch: codex/review-followup-20261023
+Base: 07eef9827fd1358749b595916ccc02cff13c95e7
+Changed fields/branches: VehicleApp_Command(0x05) admitted_stop/stop_generation + lease_active atomic PRIMASK commit; legacy_readonly() explicit 0x20..0x32 no-argument whitelist; MotorCAN_TryRecovery() hardware mailbox settling and stale TX disposal; OdomRecording abnormal BREAK/clear_required vs explicit PAUSE.
+Firmware candidate: 2026102301. Three applications and three Bootloaders rebuilt with canonical Git Keil settings; no physical IO, no flashing, no motor commands on hardware, no merge.
+Four artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\ROLLBACK.sh
+
+BASELINE: main 07eef98 production code in immutable marked baseline_sources / baseline_pc. New ARM tests reproduce 6 control cases and 3 CAN cases failed; PC 10 tests yield 7 failures. CAN is conditional HAL mailbox/ABOM injection, not proof of every real controller failure sequence.
+MODIFIED: production control and CAN ARM 9 cases / 162 assertions pass; focused PC 10 pass; complete PC 667 and layout 7 pass; 34 suites all exit 0.
+ROLLBACK: independent marked non-Git fixture restored 42 hashes and removed 4 new test files; external focused regressions reproduce baseline failures; working desktop407 retains modified hashes. ROLLBACK.sh requires PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe.
+Patch is checked against actual restored copy with GIT_CEILING_DIRECTORIES=validation_runs/review_followup_20261023 to prevent ancestor-repository path filtering. PATCH_STAT.json lists all 42 paths.
+FIRST_FULL_SUITE/FIRST_FULL_REGRESSIONS preserve initial 4 failing groups: 3 missing HAL_CAN_AbortTxRequest test-double symbols and 1 invalid old read-envelope fixture. Added missing doubles, corrected old envelope (not weakened production whitelist), rebuilt and reran all 34 groups.
+R08 correction: PR24 has completed manually requested Codex review on final 5cf84ca head, no major issues. All 24/25/26 Copilot attempts hit quota, and 25/26 have no Codex completion receipt in fetched timeline. Do not equate one provider limit with another provider review absence.
+R05/R06: liveness confirmation is not readiness/physical-stop verification; no new hardware evidence is claimed. Existing 270 torn-operation ARM boot/storage simulations remain simulation, not physical power cuts.
+Original report: REPORT_INPUT.md; item-by-item interpretation: REPORT.md; readbacks: GITHUB_READBACK.json and MANUAL_READBACK.json.
+
+BASELINE_ARM
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_sources --out validation_runs/review_followup_20261023/baseline_arm_final
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: immutable marked main 07eef98 source copy; STOP/ABOM injection; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[76, 76, 76, 76, 83, 93] assertions=49 result=6 physical_IO=0
+FOLLOWUP_ARM can cases=[35, 46, 62] assertions=5 result=3 physical_IO=0
+
+
+BASELINE_PC
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_abnormal_segments.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc
+INPUT: original main 07eef98 production sources; STOP/ABOM/fake odometry injection; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+F.F.FFFF.F
+======================================================================
+FAIL: test_connection_change_breaks_and_locks_restart (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 38, in test_connection_change_breaks_and_locks_restart
+    self.r.bind_connection(None);self.r.bind_connection(2);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_identity_change_only_break_no_pause (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 44, in test_identity_change_only_break_no_pause
+    self.assertFalse(self.r.feed(sample(100_000,epoch=2),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 21, in check_break
+    self.assertEqual([x['event'] for x in self.r.events],['BREAK'])
+AssertionError: Lists differ: ['BREAK', 'PAUSE'] != ['BREAK']
+
+First list contains 1 additional elements.
+First extra element 1:
+'PAUSE'
+
+- ['BREAK', 'PAUSE']
++ ['BREAK']
+
+======================================================================
+FAIL: test_nonfinite_measurement_breaks (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 29, in test_nonfinite_measurement_breaks
+    self.assertFalse(self.r.feed(sample(100_000,x_m=float('nan')),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_paused_connection_change_still_breaks (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 41, in test_paused_connection_change_still_breaks
+    self.r.stop();self.r.events.clear();self.r.bind_connection(2);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_position_jump_breaks (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 32, in test_position_jump_breaks
+    self.assertFalse(self.r.feed(sample(100_000,x_m=10,path_m=10),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_sample_gap_breaks (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 35, in test_sample_gap_breaks
+    self.assertFalse(self.r.feed(sample(350_000,x_m=.02,path_m=.02),1_350_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_timeout_breaks_once (test_abnormal_segments.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 26, in test_timeout_breaks_once
+    self.r.tick(1_300_001);self.r.tick(1_800_000);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\baseline_pc\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+FAILED (failures=7)
+
+
+MODIFIED_ARM
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work --out C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\modified_arm_final
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0] assertions=144 result=0 physical_IO=0
+FOLLOWUP_ARM can cases=[0, 0, 0] assertions=18 result=0 physical_IO=0
+
+
+MODIFIED_PC
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_abnormal_segments.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK
+
+
+BUILD
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 77328 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102301 APP_BYTES 77328 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102301 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102301 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102301 OTA=3 STLink=6
+
+
+PREFLIGHT
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/test_environment.py --check-source
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT MATCH 0
+
+
+FULL_REGRESSIONS
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_regressions.py --out C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\full
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+review_followup EXIT 0
+review_hardening EXIT 0
+pc EXIT 0
+pc_layout EXIT 0
+full_audit_control EXIT 0
+full_audit_legacy EXIT 0
+odometry_capabilities EXIT 0
+firmware_recovery EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+odometry EXIT 0
+odometry_reference EXIT 0
+ota_node EXIT 0
+odometry_startup EXIT 0
+odometry_state EXIT 0
+odometry_review EXIT 0
+odometry_live EXIT 0
+REGRESSION_SUITE 34 FAILURES 0
+
+
+LOCAL_SOURCE_CHECK
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/test_environment.py --check-source
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT DIFF 1
+  CHANGED/ADDED/REMOVED F407Project/MDK-ARM/F407Project.uvprojx
+Keep local settings. Build/check a canonical Git snapshot, or intentionally rebuild the package; do not omit project files from verification.
+
+
+CHMOD
+COMMAND: "C:\Program Files\Git\bin\bash.exe" -c "chmod +x \"$1\"" chmod C:/Users/Administrator/Desktop/407/docs/audit/20261023-review-followup/ROLLBACK.sh
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+
+
+ROLLBACK
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261023-review-followup/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/review_followup_20261023/rollback
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 42
+
+
+ROLLBACK_ARM
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\rollback --out C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\rollback_arm
+CWD: C:\Users\Administrator\Desktop\407
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[76, 76, 76, 76, 83, 93] assertions=49 result=6 physical_IO=0
+FOLLOWUP_ARM can cases=[35, 46, 62] assertions=5 result=3 physical_IO=0
+
+
+ROLLBACK_PC
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -c "import sys,runpy;sys.path.insert(0,'PC');sys.argv=['test_abnormal_segments'];runpy.run_path('C:\\Users\\Administrator\\Desktop\\407\\PC\\test_abnormal_segments.py',run_name='__main__')"
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\rollback
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+F.F.FFFF.F
+======================================================================
+FAIL: test_connection_change_breaks_and_locks_restart (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 38, in test_connection_change_breaks_and_locks_restart
+    self.r.bind_connection(None);self.r.bind_connection(2);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_identity_change_only_break_no_pause (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 44, in test_identity_change_only_break_no_pause
+    self.assertFalse(self.r.feed(sample(100_000,epoch=2),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 21, in check_break
+    self.assertEqual([x['event'] for x in self.r.events],['BREAK'])
+AssertionError: Lists differ: ['BREAK', 'PAUSE'] != ['BREAK']
+
+First list contains 1 additional elements.
+First extra element 1:
+'PAUSE'
+
+- ['BREAK', 'PAUSE']
++ ['BREAK']
+
+======================================================================
+FAIL: test_nonfinite_measurement_breaks (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 29, in test_nonfinite_measurement_breaks
+    self.assertFalse(self.r.feed(sample(100_000,x_m=float('nan')),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_paused_connection_change_still_breaks (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 41, in test_paused_connection_change_still_breaks
+    self.r.stop();self.r.events.clear();self.r.bind_connection(2);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_position_jump_breaks (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 32, in test_position_jump_breaks
+    self.assertFalse(self.r.feed(sample(100_000,x_m=10,path_m=10),1_100_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_sample_gap_breaks (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 35, in test_sample_gap_breaks
+    self.assertFalse(self.r.feed(sample(350_000,x_m=.02,path_m=.02),1_350_000));self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_timeout_breaks_once (__main__.AbnormalSegmentTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 26, in test_timeout_breaks_once
+    self.r.tick(1_300_001);self.r.tick(1_800_000);self.check_break()
+  File "C:\Users\Administrator\Desktop\407\PC\test_abnormal_segments.py", line 20, in check_break
+    self.assertTrue(self.r.clear_required)
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+FAILED (failures=7)
+
+
+PATCH_CHECK
+COMMAND: git apply --check --unidiff-zero C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\DIFF_FILE.patch
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\rollback
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+
+
+PATCH_STAT
+COMMAND: git apply --numstat C:\Users\Administrator\Desktop\407\docs\audit\20261023-review-followup\DIFF_FILE.patch
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\review_followup_20261023\rollback
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+1	1	F407Project/Bootloader/build_release.py
+30	26	F407Project/Bootloader/release/BUILD_MANIFEST.json
+1	1	F407Project/Bootloader/release/F103_ARM_BOOT.hex
+2	2	F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F103_ARM_OTA.bin
+1	1	F407Project/Bootloader/release/F103_IMU_BOOT.hex
+3	3	F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F103_IMU_OTA.bin
+1	1	F407Project/Bootloader/release/F407_BOOT.hex
+4382	4361	F407Project/Bootloader/release/F407_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F407_OTA.bin
+11	11	F407Project/Bootloader/release/SHA256.json
+1	1	F407Project/Core/Inc/firmware_version.h
+34	6	F407Project/Core/Src/motor_can.c
+20	2	F407Project/Core/Src/vehicle_app.c
+1	0	F407Project/Tests/odometry_review_test.c
+10	7	PC/odometry_recording.py
+6	3	PC/test_odometry_recording.py
+8	1	README.md
+1	0	tools/fixtures/optimization_can.c
+13	7	tools/run_odometry_state_tests.py
+1	0	tools/run_regressions.py
+46	0	"\344\272\244\346\216\245\346\226\207\346\241\243.md"
+45	0	"\344\277\256\346\224\271.md"
+30	26	"\345\233\272\344\273\266/BUILD_MANIFEST.json"
+-	-	"\345\233\272\344\273\266/OTA/F103_ARM_OTA.bin"
+-	-	"\345\233\272\344\273\266/OTA/F103_IMU_OTA.bin"
+-	-	"\345\233\272\344\273\266/OTA/F407_OTA.bin"
+4	4	"\345\233\272\344\273\266/OTA/SHA256.json"
+1	1	"\345\233\272\344\273\266/README.md"
+16	16	"\345\233\272\344\273\266/SHA256.json"
+1	1	"\345\233\272\344\273\266/STLink/F103_ARM_BOOT.hex"
+2	2	"\345\233\272\344\273\266/STLink/F103_ARM_FIRST_INSTALL.hex"
+1	1	"\345\233\272\344\273\266/STLink/F103_IMU_BOOT.hex"
+3	3	"\345\233\272\344\273\266/STLink/F103_IMU_FIRST_INSTALL.hex"
+1	1	"\345\233\272\344\273\266/STLink/F407_BOOT.hex"
+4382	4361	"\345\233\272\344\273\266/STLink/F407_FIRST_INSTALL.hex"
+7	7	"\345\233\272\344\273\266/STLink/SHA256.json"
+70	0	PC/test_abnormal_segments.py
+43	0	tools/run_review_followup_tests.py
+51	0	tools/fixtures/review_followup_control.c
+51	0	tools/fixtures/review_followup_can.c
+
+
+All per-suite commands and literal outputs: FULL_SUITE.json.
+Canonical source count=3250; source snapshot MATCH. Active desktop source check exit 1 with exactly F407Project/MDK-ARM/F407Project.uvprojx (original user settings); kept unchanged. PROTECTED_FILES.json hashes verified.
+git version 2.54.0.windows.1
+Whitespace command: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check (after explicit staging); result recorded in INDEX_CHECK.txt.
+
+INDEX_SOURCE_SNAPSHOT_MATCH 3250; ROLLBACK_MODE=100755; UNSTAGED_ONLY=F407Project/MDK-ARM/F407Project.uvprojx; whitespace check exit 0, output empty.
