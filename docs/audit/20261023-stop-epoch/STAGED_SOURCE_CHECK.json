@@ -1,0 +1,7 @@
+{
+  "command": "git ls-files --stage -z; git cat-file --batch; compare SHA256 for exact source set; git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "exact Git index bytes versus candidate 2026102302 manifest; git version 2.54.0.windows.1; range b3689c1..index",
+  "exit": 0,
+  "output": "STAGED_SOURCE_SNAPSHOT MATCH 3251\nPROTECTED_FILES_HASH_MATCH 3\nROLLBACK_EXECUTABLE_MODE 100755\nDIFF_CHECK_EXIT 0\n"
+}

@@ -196,14 +196,17 @@ class DriveUI:
         self.feedback.set('已提交失能停止；撤销驱动力，不等于机械刹车，不自动恢复驾驶')
     def enable(self,on):
         try:
+            if not on:
+                # STOP已经撤权并推进纪元；不要再追加携带旧纪元的失能命令。
+                self.active=False
+                self.vehicle.stop()
+                return
             s=self.ready()
             if on and self.probing:raise ValueError('正在探测，等待完成后再使能')
             if on and not self.confirmed.get():raise ValueError('先架空确认四轮方向')
             if on:
                 if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
                 self.vehicle.movement(s['mode'],source='drive')
-            else:
-                self.active=False;self.vehicle.session.halt('四轮失能',send_stop=True)
             self.vehicle.session.request(b'\x12'+struct.pack('<IB',s['epoch'],on),timeout=.22)
         except (ValueError,RuntimeError,OSError) as exc:
             self.submission_failed(exc);raise

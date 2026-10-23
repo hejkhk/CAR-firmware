@@ -292,9 +292,12 @@ class VehicleUI:
         self.session.request(b'\x11'+struct.pack('<II2f',s['epoch'],self.session.next_token(),*values),timeout=.22)
 
     def enable_wheels(self, enabled):
+        if not enabled:
+            # 失能统一走STOP，过期状态也可停止，且不复用STOP前的控制纪元。
+            self.stop()
+            return
         s=self.session.ready()
-        if enabled: self.movement(source='chassis')
-        else: self.session.halt('四轮失能',send_stop=True)
+        self.movement(source='chassis')
         self.session.request(b'\x12'+struct.pack('<IB',s['epoch'],enabled),timeout=.22)
 
     def home(self):

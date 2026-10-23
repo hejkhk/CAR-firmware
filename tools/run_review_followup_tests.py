@@ -7,7 +7,7 @@ from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_AR
 
 parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);parser.add_argument('--out',type=Path,required=True)
 a=parser.parse_args();r=a.root.resolve();o=a.out.resolve();o.mkdir(parents=True,exist_ok=True);t=Path(__file__).resolve().parent;proj=r/'F407Project';rows=[]
-for name,count in [('control',6),('can',3)]:
+for name,count in [('control',13),('can',5)]:
  if name=='control':
   old=(r/'F407Project/Tests/drive_profile_test.c').read_text(encoding='utf8');prefix=old.split('int main(void)',1)[0]
   prefix=prefix.replace('uint32_t HAL_GetTick(void){return test_ms;}', 'uint32_t HAL_GetTick(void){if(follow_tick&&!__get_PRIMASK()){follow_tick=0;follow_stop();}return test_ms;}')
@@ -21,8 +21,9 @@ for name,count in [('control',6),('can',3)]:
   tail=old[old.index('HAL_StatusTypeDef HAL_CAN_ActivateNotification'):]
   tail=tail.replace('(void)h;return 0;}','(void)h;return error_flags;}',1)
   tail=tail.replace('HAL_CAN_Start(CAN_HandleTypeDef *h){(void)h;return HAL_OK;}', 'HAL_CAN_Start(CAN_HandleTypeDef *h){(void)h;restart_calls++;return HAL_OK;}')
-  tail=tail.replace('(void)h;(void)m;return HAL_OK;}', '(void)h;(void)m;abort_calls++;return HAL_OK;}')
-  source='static unsigned free_mailboxes,abort_calls,restart_calls,error_flags,last_fn,last_param;\n'+prefix+(t/'fixtures/review_followup_can.c').read_text(encoding='utf-8-sig')+tail
+  tail=tail.replace('(void)h;(void)m;return HAL_OK;}', '(void)h;(void)m;abort_calls++;return abort_fail?HAL_ERROR:HAL_OK;}')
+  tail=tail.replace('uint32_t HAL_GetTick(void){return 100;}', 'uint32_t HAL_GetTick(void){return follow_ms;}')
+  source='static unsigned free_mailboxes,abort_calls,restart_calls,error_flags,last_fn,last_param,abort_fail,follow_ms;\n'+prefix+(t/'fixtures/review_followup_can.c').read_text(encoding='utf-8-sig')+tail
   source=source.replace('@ROOT@',r.as_posix())
  src=o/(name+'.c');src.write_text(source,encoding='utf8');axf=o/(name+'.axf')
  inc=[proj/'Core/Inc',proj/'Core/Src',proj/'Middlewares/Third_Party/FreeRTOS/Source/include',proj/'Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F',proj/'Drivers/CMSIS/Include',proj/'Drivers/CMSIS/Device/ST/STM32F4xx/Include',proj/'Drivers/STM32F4xx_HAL_Driver/Inc',proj/'USB_DEVICE/App',proj/'USB_DEVICE/Target',proj/'Middlewares/ST/STM32_USB_Device_Library/Core/Inc',proj/'Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc']

@@ -1,7 +1,7 @@
 static void recovery_reset(void) {
  memset(&instance,0,sizeof(instance));memset(&handle,0,sizeof(handle));
  handle.Instance=&instance;handle.State=HAL_CAN_STATE_LISTENING;
- submitted=0;immediate=fail_submit=no_mailbox=0;free_mailboxes=3;
+ submitted=0;immediate=fail_submit=no_mailbox=0;free_mailboxes=3;abort_fail=0;follow_ms=100;
  test_us=1000000;clock_step=0;abort_calls=restart_calls=0;error_flags=0;
  (void)MotorCAN_Init(&handle);restart_calls=0;
 }
@@ -43,9 +43,26 @@ static unsigned recovery_manual(void) {
  free_mailboxes=3;MotorCAN_Process();CHECK(!g_recovery_requested&&!g_tx_frame_in_flight);
  return 0;
 }
-volatile unsigned follow_cases[3];
+static unsigned abort_failure_backoff(void) {
+ unsigned i;recovery_reset();g_tx_frame_in_flight=1;free_mailboxes=2;abort_fail=1;inject_busoff();
+ for(i=100;i<600;i++){follow_ms=i;MotorCAN_Process();}
+ CHECK(abort_calls==5&&g_recovery_requested&&g_tx_frame_in_flight&&submitted==0);
+ CHECK(g_diag.tx_hal_errors==5);
+ abort_fail=0;follow_ms=600;MotorCAN_Process();CHECK(abort_calls==6&&g_recovery_requested);
+ free_mailboxes=3;MotorCAN_Process();CHECK(!g_recovery_requested&&!g_tx_frame_in_flight);
+ return 0;
+}
+static unsigned abort_retry_wrap(void) {
+ recovery_reset();g_tx_frame_in_flight=1;free_mailboxes=2;abort_fail=1;follow_ms=0xffffffd0u;inject_busoff();
+ MotorCAN_Process();CHECK(abort_calls==1);
+ follow_ms+=99u;MotorCAN_Process();CHECK(abort_calls==1);
+ follow_ms++;MotorCAN_Process();CHECK(abort_calls==2&&g_tx_frame_in_flight&&g_recovery_requested);
+ return 0;
+}
+volatile unsigned follow_cases[5];
 int main(void) {
  (void)masked;(void)published;
  follow_cases[0]=recovery_empty();follow_cases[1]=recovery_pending();follow_cases[2]=recovery_manual();
- return !!follow_cases[0]+!!follow_cases[1]+!!follow_cases[2];
+ follow_cases[3]=abort_failure_backoff();follow_cases[4]=abort_retry_wrap();
+ {unsigned i,failed=0;for(i=0;i<5;i++)failed+=!!follow_cases[i];return failed;}
 }

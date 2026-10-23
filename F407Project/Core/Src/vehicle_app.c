@@ -26,7 +26,8 @@ typedef struct { uint8_t seq; uint16_t n; uint8_t p[256]; } AppReply;
 typedef struct { uint64_t us; uint32_t id; uint8_t n,p[8]; } CanSample;
 static volatile uint32_t beats[HB_COUNT],fatal_reason,stop_latch,lease_ms,lease_active,usb_reset;
 static volatile uint8_t mode;
-static uint32_t previous_fault,control_epoch=1,last_token,reply_drops,telemetry_drops;
+static uint32_t previous_fault,last_token,reply_drops,telemetry_drops;
+static volatile uint32_t control_epoch=1;
 static volatile uint8_t motion_inhibit;
 static volatile uint32_t stop_generation;
 static uint32_t stack_min[6];
@@ -82,6 +83,9 @@ uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n) {
 void VehicleApp_Stop(void) {
  /* STOP代次不随停车完成清零，防止旧命令在stop_latch已处理后重新提交。 */
  uint32_t key=__get_PRIMASK();__disable_irq();stop_generation++;
+ /* STOP同时废止线上旧控制纪元：尚未进入解析函数的旧帧也不再准入。
+  * 纪元只由新状态查询取得；保留stop_generation保护已经进入函数的请求。 */
+ if(++control_epoch==0u)control_epoch=1u;
  stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();__set_PRIMASK(key);
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
@@ -278,7 +282,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=2||p[1]>APP_MAINTENANCE) break;
   VehicleStorage_GetStatus(&store);if(store.busy||reset_node||store.backend>1) { result=APP_BUSY;break; }
   xQueueReset(can_samples);can_gap=1;
-  VehicleApp_Stop();mode=p[1];control_epoch++;last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
+  VehicleApp_Stop();mode=p[1];last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
   result=APP_OK;break;
  case 3:
   if(n!=1) break;VehicleApp_Stop();result=APP_OK;break;
@@ -436,7 +440,7 @@ void VehicleApp_GatewayTick(void) {
   }
   applied_config_generation=storage.generation;
  }
- if(usb_reset) { usb_reset=0;mode=APP_NORMAL;control_epoch++;last_token=0;telemetry_mask=1;telemetry_period=20;echo_dirty=1;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
+ if(usb_reset) { usb_reset=0;mode=APP_NORMAL;last_token=0;telemetry_mask=1;telemetry_period=20;echo_dirty=1;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
  ArmLink_SetDebug(mode==APP_DEBUG && (telemetry_mask&2) && telemetry_period);
  F103Link_SetDebugStream(mode==APP_DEBUG && (telemetry_mask&1) && telemetry_period);
  /* Responses outrank replaceable telemetry. Keep queue slots for command ACKs. */

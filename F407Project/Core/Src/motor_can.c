@@ -378,8 +378,11 @@ static void MotorCAN_TryRecovery(void)
         if(HAL_CAN_GetTxMailboxesFreeLevel(g_can)!=3u) {
             now=HAL_GetTick();
             if(!g_recovery_abort_requested||(uint32_t)(now-g_recovery_started_ms)>=MOTOR_RECOVERY_RETRY_MS) {
-                if(HAL_CAN_AbortTxRequest(g_can,CAN_TX_MAILBOX0|CAN_TX_MAILBOX1|CAN_TX_MAILBOX2)==HAL_OK)
-                    g_recovery_abort_requested=1u;
+                /* 记录“尝试过”而非“成功”：HAL_ERROR也必须消耗100ms退避窗。 */
+                if(HAL_CAN_AbortTxRequest(g_can,CAN_TX_MAILBOX0|CAN_TX_MAILBOX1|CAN_TX_MAILBOX2)!=HAL_OK) {
+                    ++g_diag.tx_hal_errors;g_diag.last_hal_error=HAL_CAN_GetError(g_can);
+                }
+                g_recovery_abort_requested=1u;
                 g_recovery_started_ms=now;
             }
             MotorCAN_Unlock(key);return;

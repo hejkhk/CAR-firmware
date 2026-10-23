@@ -34,6 +34,13 @@ class VehicleSession:
     def request(self, payload, callback=None, timeout=1.0):
         payload = bytes(payload)
         if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
+        if payload == b'\x03':
+            # STOP使F407控制纪元推进；旧状态查询/缓存不得为下一次按键授权。
+            if self.lease_until or any(j[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25) for j in self.jobs.values()):
+                self.halt('STOP撤销本地控制')
+            self.status = None
+            self.status_at = 0
+            self.status_query_generation += 1
         readonly=payload[0] in READ_SUBS
         # 查询发起即推进水位；即使满队列/未提交/错误回复，也不能复活切换前的旧状态。
         # 代次不依赖QPC分辨率：同一时刻发起的两次查询仍有严格先后。
@@ -122,7 +129,8 @@ class VehicleSession:
             old = self.status
             # 控制纪元变化或启动时间倒退会撤销动作租约，旧 token 不应跨启动继续使用。
             if old and (old['epoch'] != status['epoch'] or status['time_us'] < old['time_us']):
-                self.halt('控制纪元/启动时间改变', send_stop=True)
+                # 新纪元本身已证明旧会话失效，不再重复STOP推进下一纪元。
+                self.halt('控制纪元/启动时间改变', send_stop=(old['epoch'] == status['epoch']))
                 self.token = status['token']
             elif old:
                 self.token = max(self.token, status['token'])
@@ -131,6 +139,10 @@ class VehicleSession:
             self.status, self.status_at = status, received_at
             if status['fatal'] or status['motion_flags'] & 2:
                 self.halt('F407 故障/运动锁定', send_stop=True)
+        if not error and sub == 3:
+            # STOP确认后只读刷新；既不重试运动，也不自动建立新租约。
+            try: self.request(b'\x01')
+            except (RuntimeError, ValueError): pass
         if error and sub in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
             self.halt(error, send_stop=True)
         if job[2]: job[2](p, error)
