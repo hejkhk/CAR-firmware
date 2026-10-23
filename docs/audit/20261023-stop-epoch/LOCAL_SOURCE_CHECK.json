@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/test_environment.py --check-source",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "offline actual ARM / HAL models / fake telemetry; physical_IO=0",
+  "exit": 1,
+  "output": "PYTHON C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe\nDEPENDENCY serial C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\serial\\__init__.py\nDEPENDENCY numpy C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\numpy\\__init__.py\nDEPENDENCY matplotlib C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\matplotlib\\__init__.py\nDEPENDENCY unicorn C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\unicorn\\__init__.py\nDEPENDENCY elftools C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\elftools\\__init__.py\nTOOL C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe OK\nTOOL C:\\Keil_v5\\UV4\\UV4.exe OK\nSOURCE_SNAPSHOT DIFF 1\n  CHANGED/ADDED/REMOVED F407Project/MDK-ARM/F407Project.uvprojx\nKeep local settings. Build/check a canonical Git snapshot, or intentionally rebuild the package; do not omit project files from verification.\n"
+}

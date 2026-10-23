@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\command_admission_20261023\\baseline_sources --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\command_admission_20261023\\baseline_arm_final",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "production ARM with deterministic preemption probes; zero-wait ArmLink contract stub permits future branch for tests only; no physical IO",
+  "exit": 1,
+  "output": "FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 160, 160, 160, 160, 160, 160, 160, 0, 0, 0, 0, 176, 0, 190, 190, 0] assertions=187 result=11 physical_IO=0\nFOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0\n"
+}

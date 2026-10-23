@@ -1,0 +1,280 @@
+CAR-firmware PR #27 命令最终准入验证
+2026-10-23 Asia/Shanghai
+分支：codex/review-followup-20261023
+基线：8842142cc3d31795c6ac0ca8b82a818e603e98cf
+候选：2026102303；physical_IO=0，未合并、未烧录
+改变分支/字段：VehicleApp_Command 0x16的clear_requested置位、0x22目标入队/last_token/lease、0x23回零/lease、0x25原始查询/lease、0x04解除motion_inhibit、0x14启用ping都加入最终STOP代次与状态门禁，检查和提交同属恢复原PRIMASK的短原子区；0x16/0x22再查control_epoch。原ArmLink配置/同步/限位门禁及103-2机械锁未改，last_token不随STOP清零的原行为未改。无纪元协议没有新增跨消息身份字段。
+四个交付物（均重新打开）：
+MODIFIED_FILE=C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\MODIFIED_FILE.zip
+DIFF_FILE=C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\DIFF_FILE.patch
+VERIFICATION=C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\VERIFICATION.txt
+ROLLBACK=C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\ROLLBACK.sh
+输入说明：测试在生成副本插入IRQ探针，运行真实生产控制分支；外围ArmLink使用零等待契约模型返回成功/错误以覆盖尚未启用的未来路径，未解锁生产节点；PRIMASK=1时模拟IRQ延后到提交后执行STOP，不伪造屏蔽区内可抢占。完整suite仍运行既有真实节点/配置锁定测试。
+
+===== BASELINE_ARM =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\baseline_sources --out C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\baseline_arm_final
+INPUT: production ARM with deterministic preemption probes; zero-wait ArmLink contract stub permits future branch for tests only; no physical IO
+EXIT: 1
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 160, 160, 160, 160, 160, 160, 160, 0, 0, 0, 0, 176, 0, 190, 190, 0] assertions=187 result=11 physical_IO=0
+FOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0
+
+===== MODIFIED_ARM_FIRST =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\modified_arm_first_final
+INPUT: production ARM with deterministic preemption probes; zero-wait ArmLink contract stub permits future branch for tests only; no physical IO
+EXIT: 0
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=204 result=0 physical_IO=0
+FOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0
+
+===== BUILD =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 F407Project/Bootloader/build_release.py
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 77628 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102303 APP_BYTES 77628 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102303 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102303 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102303 OTA=3 STLink=6
+
+===== PREFLIGHT =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/test_environment.py --check-source
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT MATCH 0
+
+===== FULL_REGRESSIONS =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_regressions.py --out C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\full
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+review_followup EXIT 0
+review_hardening EXIT 0
+pc EXIT 0
+pc_layout EXIT 0
+full_audit_control EXIT 0
+full_audit_legacy EXIT 0
+odometry_capabilities EXIT 0
+firmware_recovery EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+odometry EXIT 0
+odometry_reference EXIT 0
+ota_node EXIT 0
+odometry_startup EXIT 0
+odometry_state EXIT 0
+odometry_review EXIT 0
+odometry_live EXIT 0
+REGRESSION_SUITE 34 FAILURES 0
+
+===== MODIFIED_ARM =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work --out C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\modified_arm_final
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=204 result=0 physical_IO=0
+FOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0
+
+===== MODIFIED_PC =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\odometry_segments_20261022\work
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_stop_epoch.py
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.066s
+
+OK
+
+===== LOCAL_SOURCE_CHECK =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/test_environment.py --check-source
+INPUT: offline actual ARM / HAL models / fake telemetry; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+SOURCE_SNAPSHOT DIFF 1
+  CHANGED/ADDED/REMOVED F407Project/MDK-ARM/F407Project.uvprojx
+Keep local settings. Build/check a canonical Git snapshot, or intentionally rebuild the package; do not omit project files from verification.
+
+===== CHMOD =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: "C:\Program Files\Git\bin\bash.exe" -c "chmod +x \"$1\"" chmod C:/Users/Administrator/Desktop/407/docs/audit/20261023-command-admission/ROLLBACK.sh
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+
+
+===== ROLLBACK =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261023-command-admission/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/command_admission_20261023/rollback_verified
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 33
+
+===== ROLLBACK_ARM =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\tools\run_review_followup_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\rollback_verified --out C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\rollback_arm
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 1
+LITERAL OUTPUT:
+FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 160, 160, 160, 160, 160, 160, 160, 0, 0, 0, 0, 176, 0, 190, 190, 0] assertions=187 result=11 physical_IO=0
+FOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0
+
+===== PATCH_CHECK =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\rollback_verified
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: git -c core.autocrlf=false -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol apply --check --unidiff-zero C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\DIFF_FILE.patch
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+
+
+===== PATCH_STAT =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\rollback_verified
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: git -c core.autocrlf=false -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol apply --numstat C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\DIFF_FILE.patch
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+1	1	F407Project/Bootloader/build_release.py
+21	21	F407Project/Bootloader/release/BUILD_MANIFEST.json
+1	1	F407Project/Bootloader/release/F103_ARM_BOOT.hex
+2	2	F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F103_ARM_OTA.bin
+1	1	F407Project/Bootloader/release/F103_IMU_BOOT.hex
+3	3	F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F103_IMU_OTA.bin
+1	1	F407Project/Bootloader/release/F407_BOOT.hex
+2329	2312	F407Project/Bootloader/release/F407_FIRST_INSTALL.hex
+-	-	F407Project/Bootloader/release/F407_OTA.bin
+11	11	F407Project/Bootloader/release/SHA256.json
+1	1	F407Project/Core/Inc/firmware_version.h
+47	8	F407Project/Core/Src/vehicle_app.c
+7	0	README.md
+68	3	tools/fixtures/review_followup_control.c
+19	2	tools/run_review_followup_tests.py
+57	0	"\344\272\244\346\216\245\346\226\207\346\241\243.md"
+55	0	"\344\277\256\346\224\271.md"
+21	21	"\345\233\272\344\273\266/BUILD_MANIFEST.json"
+-	-	"\345\233\272\344\273\266/OTA/F103_ARM_OTA.bin"
+-	-	"\345\233\272\344\273\266/OTA/F103_IMU_OTA.bin"
+-	-	"\345\233\272\344\273\266/OTA/F407_OTA.bin"
+4	4	"\345\233\272\344\273\266/OTA/SHA256.json"
+1	1	"\345\233\272\344\273\266/README.md"
+15	15	"\345\233\272\344\273\266/SHA256.json"
+1	1	"\345\233\272\344\273\266/STLink/F103_ARM_BOOT.hex"
+2	2	"\345\233\272\344\273\266/STLink/F103_ARM_FIRST_INSTALL.hex"
+1	1	"\345\233\272\344\273\266/STLink/F103_IMU_BOOT.hex"
+3	3	"\345\233\272\344\273\266/STLink/F103_IMU_FIRST_INSTALL.hex"
+1	1	"\345\233\272\344\273\266/STLink/F407_BOOT.hex"
+2329	2312	"\345\233\272\344\273\266/STLink/F407_FIRST_INSTALL.hex"
+7	7	"\345\233\272\344\273\266/STLink/SHA256.json"
+
+===== PATCH_APPLY =====
+CWD: C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023\rollback_verified
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: git -c core.autocrlf=false -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol apply --unidiff-zero C:\Users\Administrator\Desktop\407\docs\audit\20261023-command-admission\DIFF_FILE.patch
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+
+
+===== ROLLBACK_AGAIN =====
+CWD: C:\Users\Administrator\Desktop\407
+ENV: PYTHON=C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe; PYTHONDONTWRITEBYTECODE=1; PYTHONPATH unset; 外部非Git副本git apply的GIT_CEILING_DIRECTORIES=C:\Users\Administrator\Desktop\407\validation_runs\command_admission_20261023
+COMMAND: "C:\Program Files\Git\bin\bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261023-command-admission/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/command_admission_20261023/rollback_verified
+INPUT: marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 33
+
+===== RESTORED BEHAVIOR / STATUS =====
+BASELINE control result=11、CAN result=0，退出1。MODIFIED control assertions=204 result=0、CAN assertions=25 result=0，退出0。34/34组退出0；PC675项OK。
+ROLLBACK_HASH_MATCH 33，退出0；回滚后control result=11、CAN result=0，退出1，与原版一致。实际git apply重放后每个after SHA256匹配修改包，再次回滚退出0。活动目录仍保留修改版after SHA256。
+40份基线原哈希保存在BASELINE_SHA.json；逐文件前后哈希在DELTA.json；三份用户文件原哈希仍匹配PROTECTED_FILES.json。规范源3251项一致；活动目录源检查退出1，仅原用户Keil设置不同。
+实际HAL IRQ/Bus-Off、独立硬件急停、OTA断电及机械臂功能仍待实机验收；离线断言不是业务验收。
+SHA256 MODIFIED_FILE.zip 1ec50ceba532a2b7482ff2bd4f0c7d3e7c4bf2d3cf275af436a2fa96d266ed61
+SHA256 DIFF_FILE.patch 3f0c2194eeb00e78281c6d04a5324bec871770a6cfb909b5e734235aaefc701c
+SHA256 ROLLBACK.sh 04e886fe0208198940d7aa87841870eefc0201a45e0db8fa1c2b89884311c192
+
+===== FINAL INDEX / DIFF CHECK =====
+COMMAND: git ls-files --stage -z; git cat-file --batch; SHA256/exact source-path-set compare with candidate manifest
+INPUT: 2026102303, Git index
+EXIT: 0
+STAGED_SOURCE_SNAPSHOT MATCH 3251
+PROTECTED_FILES_HASH_MATCH 3
+ROLLBACK_EXECUTABLE_MODE 100755
+DIFF_CHECK_EXIT 0
+COMMAND: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD
+INPUT: 8842142..index; Git 2.54.0.windows.1
+LITERAL OUTPUT: (empty)
+EXIT: 0

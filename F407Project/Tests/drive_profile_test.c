@@ -49,6 +49,7 @@ MotorCAN_Result_t Chassis_SetDifferentialRPM(float l,float r,uint8_t a){(void)l;
 void MotorCAN_Process(void){}
 uint16_t MotorCAN_YieldQueries(void){return MotorCAN_GetQueueFree();}
 uint16_t MotorCAN_GetQueueFree(void){if(stop_during_check){stop_during_check=0;VehicleApp_Stop();}return queue_free;}
+bool MotorCAN_RecoveryReady(void){return true;}
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){memset(p,0,sizeof(*p));p->initialized=p->listening=1;}
 MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *p,uint8_t n){if(raw_count<64){memcpy(raw[raw_count],p,n);raw_size[raw_count]=n;raw_count++;}return MOTOR_CAN_OK;}
 void HAL_GPIO_WritePin(GPIO_TypeDef *p,uint16_t pin,GPIO_PinState v){(void)p;(void)pin;(void)v;}
@@ -89,11 +90,11 @@ int main(void){
  {unsigned before=start_calls;test_ms=3000;VehicleApp_Stop();motor_step(test_ms);motor_step(test_ms+1);
   VW_P32(p+1,control_epoch);VW_P32(p+5,101);command(p,25);CHECK(response[0]==APP_OK&&drive_start_pending);
   VehicleApp_Stop();motor_step(test_ms+20);CHECK(start_calls==before&&!drive_start_pending&&!lease_active);
-  motor_step(test_ms+21);VW_P32(p+5,102);command(p,25);CHECK(response[0]==APP_OK);test_ms+=150;motor_step(test_ms);
+  motor_step(test_ms+21);VW_P32(p+1,control_epoch);VW_P32(p+5,102);command(p,25);CHECK(response[0]==APP_OK);test_ms+=150;motor_step(test_ms);
   CHECK(start_calls==before&&stop_latch&&!lease_active);motor_step(test_ms+1);motor_step(test_ms+2);
-  test_ms+=200;VW_P32(p+5,103);command(p,25);CHECK(response[0]==APP_OK);fail_start=1;motor_step(test_ms+10);
+  test_ms+=200;VW_P32(p+1,control_epoch);VW_P32(p+5,103);command(p,25);CHECK(response[0]==APP_OK);fail_start=1;motor_step(test_ms+10);
   CHECK(start_calls==before+1&&stop_latch&&!lease_active);fail_start=0;motor_step(test_ms+11);motor_step(test_ms+12);
-  queue_free=27;VW_P32(p+5,104);command(p,25);CHECK(response[0]==APP_BUSY&&!lease_active);queue_free=32;
+  queue_free=27;VW_P32(p+1,control_epoch);VW_P32(p+5,104);command(p,25);CHECK(response[0]==APP_BUSY&&!lease_active);queue_free=32;
   stop_during_check=1;command(p,25);CHECK(response[0]==APP_LOCKED&&!lease_active&&!velocity_active&&!drive_start_pending);
   {uint8_t st[1]={1};command(st,1);CHECK((VW_U32(response+76)&0x400u)!=0);}
  }

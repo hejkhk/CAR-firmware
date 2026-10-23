@@ -86,7 +86,10 @@ class OdomRecording:
                             duration_s=self.duration_s-self.segment_base_duration,
                             total_distance_m=self.distance_m, x_m=self.dx_m, y_m=self.dy_m)
             self.break_logged = True
-        self.stop(reason)
+        # 异常封段只写BREAK，不再混写表示用户主动暂停的PAUSE。
+        self.recording = False
+        self.previous = None
+        self.status = reason
         self.clear_required = True
 
     def begin_segment(self, sample, stamp):
@@ -112,7 +115,7 @@ class OdomRecording:
 
     def start(self, stamp=None):
         if self.clear_required:
-            self.status = '里程来源已重置，请先清零再开始记录'
+            self.status = '记录已断段，请新建记录段，或清零后重新开始'
             return False
         if self.recording:
             return False
@@ -132,14 +135,14 @@ class OdomRecording:
 
     def bind_connection(self, connection):
         if connection != self.connection:
-            if self.recording:
-                self.stop('连接已变化，记录停止；重新开始不会计入断线期间的路程')
+            if self.recording or self.have_data:
+                self.break_segment('连接已变化；旧段封存，请新建记录段，或清零后重新开始')
             self.connection = connection
 
     def tick(self, stamp=None):
         stamp = now_us() if stamp is None else stamp
         if self.recording and self.previous is not None and stamp-self.previous.source_pc_us > self.MAX_AGE_US:
-            self.stop('融合里程数据已过期，记录停止；恢复后请重新开始')
+            self.break_segment('融合里程数据已过期；旧段封存，请新建记录段，或清零后重新开始')
 
     def feed(self, s, stamp=None):
         """接入点，不负责解码未知协议；缺源/旧队列不会生成距离。"""
@@ -160,7 +163,7 @@ class OdomRecording:
         if (any(type(v) not in (int, float) or not math.isfinite(v) for v in values) or
                 abs(s.yaw_rad) > math.pi+1e-5 or s.path_m < 0 or
                 type(s.valid) is not bool or type(s.continuous) is not bool):
-            self.stop('融合数据格式/数值异常，记录停止；统计已保留')
+            self.break_segment('融合数据格式/数值异常；旧段封存，统计已保留')
             return False
         if not s.valid or not s.continuous:
             self.break_segment('融合里程数据无效/断段，记录停止；统计已保留')
@@ -182,7 +185,7 @@ class OdomRecording:
                     abs(dt-pc_dt) > max(.005, dt*.05) or path < 0 or
                     path > self.max_speed*dt+.02 or chord > self.max_speed*dt+.02 or
                     chord > path+.02 or abs(angle(s.yaw_rad-p.yaw_rad)) > self.max_rate*dt+.05):
-                self.stop('融合数据跳变/采样间隔过长，记录停止；不跨断段补算路程')
+                self.break_segment('融合数据跳变/采样间隔过长；旧段封存，不跨断段补算路程')
                 return False
             c, sn = math.cos(self.origin_yaw), math.sin(self.origin_yaw)
             self.dx_m += c*dx+sn*dy

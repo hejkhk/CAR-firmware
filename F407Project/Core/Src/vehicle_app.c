@@ -26,7 +26,8 @@ typedef struct { uint8_t seq; uint16_t n; uint8_t p[256]; } AppReply;
 typedef struct { uint64_t us; uint32_t id; uint8_t n,p[8]; } CanSample;
 static volatile uint32_t beats[HB_COUNT],fatal_reason,stop_latch,lease_ms,lease_active,usb_reset;
 static volatile uint8_t mode;
-static uint32_t previous_fault,control_epoch=1,last_token,reply_drops,telemetry_drops;
+static uint32_t previous_fault,last_token,reply_drops,telemetry_drops;
+static volatile uint32_t control_epoch=1;
 static volatile uint8_t motion_inhibit;
 static volatile uint32_t stop_generation;
 static uint32_t stack_min[6];
@@ -82,6 +83,9 @@ uint8_t VehicleApp_ValidateConfig(const uint8_t *p,uint16_t n) {
 void VehicleApp_Stop(void) {
  /* STOP代次不随停车完成清零，防止旧命令在stop_latch已处理后重新提交。 */
  uint32_t key=__get_PRIMASK();__disable_irq();stop_generation++;
+ /* STOP同时废止线上旧控制纪元：尚未进入解析函数的旧帧也不再准入。
+  * 纪元只由新状态查询取得；保留stop_generation保护已经进入函数的请求。 */
+ if(++control_epoch==0u)control_epoch=1u;
  stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();__set_PRIMASK(key);
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
@@ -112,6 +116,15 @@ void VehicleApp_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp) {
  }
 }
 static void refresh_lease(void) { lease_ms=HAL_GetTick();lease_active=1; }
+/* 手册已定义的只读查询；未知扩展码不享有NORMAL免授权通道。 */
+static uint8_t legacy_readonly(uint8_t fn) {
+ switch(fn) {
+ case 0x20:case 0x21:case 0x22:case 0x23:case 0x24:case 0x25:case 0x26:
+ case 0x27:case 0x28:case 0x29:case 0x2A:case 0x2B:case 0x2C:case 0x2D:
+ case 0x2E:case 0x2F:case 0x30:case 0x31:case 0x32:return 1;
+ default:return 0;
+ }
+}
 uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
  uint8_t fn=0;
  if(!n) return 0;
@@ -122,7 +135,7 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
   /* Original driver's read commands remain usable in NORMAL. */
   /* 只读累计位置不与RPM回复竞争；仅RPM查询/可能复位状态的操作断段。 */
   if(fn==0x29u||fn<0x10u)Odometry_Invalidate();
-  if(fn>=0x20&&fn<=0x3F) return 1;
+  if(legacy_readonly(fn)&&n==((p[0]==4)?7u:11u)&&p[(p[0]==4)?1:5]==5u) return 1;
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
  }
@@ -263,26 +276,44 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x00000FFFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x00001FFFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
   VehicleStorage_GetStatus(&store);if(store.busy||reset_node||store.backend>1) { result=APP_BUSY;break; }
   xQueueReset(can_samples);can_gap=1;
-  VehicleApp_Stop();mode=p[1];control_epoch++;last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
+  VehicleApp_Stop();mode=p[1];last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
   result=APP_OK;break;
  case 3:
   if(n!=1) break;VehicleApp_Stop();result=APP_OK;break;
  case 4:
-  if(n!=1) break;
+  /* bit12: epoch-bound recovery acknowledgement; reject legacy one-byte unlock. */
+  if(n!=5||VW_U32(p+1)!=control_epoch) break;
   if(fatal_reason||lease_active||stop_latch) { result=APP_LOCKED;break; }
   { MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);
     if(!d.initialized||!d.listening) {result=APP_NOT_READY;break;} }
-  motion_inhibit=0;result=APP_OK;break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* CAN诊断期间若已STOP，不再解除其保留的运动锁。 */
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||fatal_reason||lease_active||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    /* 最后恢复检查与解除锁同属短原子区，不复用此前HAL快照。 */
+    if(!MotorCAN_RecoveryReady()) {__set_PRIMASK(key);result=APP_NOT_READY;break;}
+    motion_inhibit=0;result=APP_OK;__set_PRIMASK(key);
+  }break;
  case 5:
   if(n!=5||VW_U32(p+1)!=control_epoch) break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) { result=APP_LOCKED;break; }
-  refresh_lease();result=APP_OK;break;
+  {
+   /* 续租与最终STOP代次检查同属PRIMASK短原子区；连USB IRQ也不得夹入。
+    * 停车已处理、stop_latch清零后，旧心跳仍以admitted_stop判为过期。 */
+   uint32_t key=__get_PRIMASK();__disable_irq();
+   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||VW_U32(p+1)!=control_epoch) {
+    __set_PRIMASK(key);result=APP_LOCKED;break;
+   }
+   refresh_lease();__set_PRIMASK(key);
+  }
+  result=APP_OK;break;
  case 0x10:
   if(n!=17) break;
   if(mode!=APP_DEBUG||lease_active) { result=APP_LOCKED;break; }
@@ -330,14 +361,27 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x14: /* 仅停止时执行有界探测；NORMAL最后自动恢复回响关闭。 */
   if(n!=1)break;if(lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit){result=APP_BUSY;break;}
   {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}}
-  memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 只读探测也会打开回响，不能在STOP清掉探测后由旧请求重新排入。 */
+    if(admitted_stop!=stop_generation||lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;
+    __set_PRIMASK(key);
+  }break;
  case 0x15:
   if(n!=1)break;memset(r,0,40);r[1]=0x15;r[2]=1;r[3]=mode;r[4]=(echo_dirty||ping_active)?2:(mode==APP_DEBUG?1:0);r[5]=ping_active;r[7]=ping_result;
   for(i=0;i<4;i++){uint32_t age=motor_seen_valid[i]?(uint32_t)(HAL_GetTick()-motor_seen[i]):0xFFFFFFFFu;if(age<=5000u)r[6]|=(uint8_t)(1u<<i);VW_P32(r+8+i*8,age);r[12+i*8]=motor_version[i][0];r[13+i*8]=motor_version[i][1];}
   rn=40;result=APP_OK;break;
  case 0x16:
-  if(n!=5||VW_U32(p+1)!=control_epoch)break;if(lease_active||velocity_active||mode==APP_MAINTENANCE||fatal_reason){result=APP_LOCKED;break;}
-  clear_requested=1;result=APP_OK;break;
+  if(n!=5||VW_U32(p+1)!=control_epoch)break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 清故障改变驱动安全状态：检查和置位必须同属STOP不可插入的短提交区。 */
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||lease_active||velocity_active||stop_latch||mode==APP_MAINTENANCE||fatal_reason) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    clear_requested=1;result=APP_OK;__set_PRIMASK(key);
+  }break;
  case 0x20: {
   uint16_t period;
   if(n!=4||p[1]>7) break;
@@ -356,11 +400,25 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0) break;
   for(i=0;i<6;i++) q[i]=VW_F32(p+21+i*4);
   if(p[45]!=0) break;
-  result=ArmLink_Target(token,VW_U64(p+9),VW_U32(p+17),q);
-  if(result==APP_OK) { last_token=token;refresh_lease(); }break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 仅零等待入队；最终撤权检查、目标入队、token与租约提交不可被STOP拆开。
+     * ArmLink仍检查配置/同步/限位；此门禁不解锁103-2运动。 */
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||mode!=APP_NORMAL||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Target(token,VW_U64(p+9),VW_U32(p+17),q);
+    if(result==APP_OK) { last_token=token;refresh_lease(); }
+    __set_PRIMASK(key);
+  }break;
  case 0x23:
   if(n!=2||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
-  result=ArmLink_Home(p[1]);if(result==APP_OK) refresh_lease();break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 回零同属运动授权，成功入队与续租也必须和STOP互斥。 */
+    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Home(p[1]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
+  }break;
  case 0x24:
   if(n!=1) break;
   ArmLink_GetStatus(&arm);r[2]=arm.online;r[3]=arm.synced;r[4]=arm.homed;r[5]=arm.faults;r[6]=arm.result;r[7]=arm.limits_valid;
@@ -375,7 +433,13 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x25:
   if(n<8||p[2]>64||n!=3u+p[2]) break;
   if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
-  result=ArmLink_Raw(p[1],p+3,p[2]);if(result==APP_OK) refresh_lease();break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 原始只读查询仍会续租，因此也要保护实际入队和租约提交。 */
+    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Raw(p[1],p+3,p[2]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
+  }break;
  case 0x27:
   if(n!=1)break;rn=(uint16_t)(2+ArmLink_Diagnostics(r+2));result=APP_OK;break;
  case 0x26:
@@ -418,7 +482,7 @@ void VehicleApp_GatewayTick(void) {
   }
   applied_config_generation=storage.generation;
  }
- if(usb_reset) { usb_reset=0;mode=APP_NORMAL;control_epoch++;last_token=0;telemetry_mask=1;telemetry_period=20;echo_dirty=1;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
+ if(usb_reset) { usb_reset=0;mode=APP_NORMAL;last_token=0;telemetry_mask=1;telemetry_period=20;echo_dirty=1;F103Link_ResetUsb();xQueueReset(replies);xQueueReset(can_samples); }
  ArmLink_SetDebug(mode==APP_DEBUG && (telemetry_mask&2) && telemetry_period);
  F103Link_SetDebugStream(mode==APP_DEBUG && (telemetry_mask&1) && telemetry_period);
  /* Responses outrank replaceable telemetry. Keep queue slots for command ACKs. */

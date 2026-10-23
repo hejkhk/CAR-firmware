@@ -1,0 +1,7 @@
+{
+  "command": "git apply --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261023-stop-epoch\\DIFF_FILE.patch",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stop_epoch_20261023\\rollback",
+  "input": "marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0",
+  "exit": 0,
+  "output": "C:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/DIFF_FILE.patch:7705: trailing whitespace.\n        if payload == b'\\x03':\nC:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/DIFF_FILE.patch:7706: trailing whitespace.\n            # STOP使F407控制纪元推进；旧状态查询/缓存不得为下一次按键授权。\nC:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/DIFF_FILE.patch:7707: trailing whitespace.\n            if self.lease_until or any(j[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25) for j in self.jobs.values()):\nC:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/DIFF_FILE.patch:7708: trailing whitespace.\n                self.halt('STOP撤销本地控制')\nC:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/DIFF_FILE.patch:7709: trailing whitespace.\n            self.status = None\nwarning: squelched 91 whitespace errors\nwarning: 96 lines add whitespace errors.\n"
+}

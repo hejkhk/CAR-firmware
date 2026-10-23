@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_drive_tests.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stop_epoch_20261023\\drive",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "offline regression",
+  "exit": 1,
+  "output": "profile ASSERTIONS 45 RESULT 92 RETURNED True\ncompact ASSERTIONS 35 RESULT 0 RETURNED True\nacks ASSERTIONS 3 RESULT 0 RETURNED True\nDRIVE_PROFILE_ARM suites=3 failures=1 physical_board_IO=0\n"
+}

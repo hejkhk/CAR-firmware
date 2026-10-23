@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stop_epoch_20261023\\modified_arm_final",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "offline actual ARM / HAL models / fake telemetry; physical_IO=0",
+  "exit": 0,
+  "output": "FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=158 result=0 physical_IO=0\nFOLLOWUP_ARM can cases=[0, 0, 0, 0, 0] assertions=25 result=0 physical_IO=0\n"
+}

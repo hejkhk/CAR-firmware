@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 F407Project/Bootloader/build_release.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work",
+  "input": "offline actual ARM / HAL models / fake telemetry; physical_IO=0",
+  "exit": 0,
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3424 APP_BYTES 77328 EXIT 0\nF103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0\nF103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026102301 APP_BYTES 77328 VECTOR 0x20015638 0x8020329 HEX PASS\nF103_IMU VERSION 2026102301 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS\nF103_ARM VERSION 2026102301 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026102301 OTA=3 STLink=6\n"
+}

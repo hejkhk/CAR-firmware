@@ -1,0 +1,22 @@
+{
+  "base": "8842142cc3d31795c6ac0ca8b82a818e603e98cf",
+  "files": [
+    {
+      "path": "103arm/Core/Src/arm_node.c",
+      "sha256": "067955569ac62b4a7927a3ff8f49c18e8f18ca4ebd1acadefea1d921424e2dc6"
+    },
+    {
+      "path": "103arm/Core/Inc/arm_node.h",
+      "sha256": "8adefb5f2c2095fe99e7f072d5db14c80d1b82e85c5b719c4e9ec283bdc1172b"
+    },
+    {
+      "path": "F407Project/Core/Src/arm_link.c",
+      "sha256": "e470a0d89e3a7be53566a18904b22ab00594028d804b9221ed6f2fa36a8b1371"
+    },
+    {
+      "path": "PC/vehicle_session.py",
+      "sha256": "00b2ab76c29f54239a17e0cf8c99c64fa7af7a4527b0c902dbd36fbea44f01b8"
+    }
+  ],
+  "result": "unchanged production node lock, ArmLink configured/limits gates and PC STOP lifecycle"
+}

@@ -155,7 +155,7 @@ class VehicleUI:
         self.button(top,'切换模式（先停机）',self.change_mode)
         self.button(top,'查询状态',lambda:self.session.request(b'\1'))
         self.button(top,'全车停止 / 释放控制',self.stop)
-        self.button(top,'解除已恢复 CAN 锁',lambda:self.session.request(b'\4'))
+        self.button(top,'解除已恢复 CAN 锁',self.recover_can_lock)
         ttk.Label(self.frame,textvariable=self.state,wraplength=1050).pack(fill='x',padx=8)
         ttk.Label(self.frame,textvariable=self.result,wraplength=1050).pack(fill='x',padx=8,pady=3)
         row = self.row(self.frame)
@@ -245,6 +245,13 @@ class VehicleUI:
         if 'drive_ui' in self.app.__dict__:self.app.drive_ui.active=False
         self.session.stop()
 
+    def recover_can_lock(self):
+        # 绑定当前新鲜纪元；不退回旧指令，不自动建立驾驶租约。
+        s=self.session.ready()
+        if not s['caps'] & 0x1000:raise ValueError('请更新支持纪元绑定CAN解锁的F407固件')
+        if self.session.lease_until:raise ValueError('先停止当前驾驶，再确认总线恢复')
+        return self.session.request(b'\4'+struct.pack('<I',s['epoch']))
+
     def change_mode(self):
         self.session.ready()
         if self.session.stage is not None: raise ValueError('先结束 Flash 暂存任务')
@@ -292,9 +299,12 @@ class VehicleUI:
         self.session.request(b'\x11'+struct.pack('<II2f',s['epoch'],self.session.next_token(),*values),timeout=.22)
 
     def enable_wheels(self, enabled):
+        if not enabled:
+            # 失能统一走STOP，过期状态也可停止，且不复用STOP前的控制纪元。
+            self.stop()
+            return
         s=self.session.ready()
-        if enabled: self.movement(source='chassis')
-        else: self.session.halt('四轮失能',send_stop=True)
+        self.movement(source='chassis')
         self.session.request(b'\x12'+struct.pack('<IB',s['epoch'],enabled),timeout=.22)
 
     def home(self):

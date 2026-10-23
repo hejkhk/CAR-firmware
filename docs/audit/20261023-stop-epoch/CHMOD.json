@@ -1,0 +1,7 @@
+{
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" -c \"chmod +x \\\"$1\\\"\" chmod C:/Users/Administrator/Desktop/407/docs/audit/20261023-stop-epoch/ROLLBACK.sh",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0",
+  "exit": 0,
+  "output": ""
+}

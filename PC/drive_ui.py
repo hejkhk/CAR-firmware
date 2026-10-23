@@ -106,7 +106,7 @@ class DriveUI:
         self.recording_panel=OdomRecordingPanel(app,pad,auto_pack=False)
         self.recording_panel.frame.grid(row=0,column=3,rowspan=3,padx=(12,0),sticky='n')
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
-        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
+        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',self.vehicle.recover_can_lock)]:
             ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
         ttk.Label(parent,textvariable=self.policy,wraplength=1000).pack(anchor='w',padx=18,pady=5)
         ttk.Label(parent,textvariable=self.feedback,wraplength=1000).pack(anchor='w',padx=18,pady=5)
@@ -196,14 +196,17 @@ class DriveUI:
         self.feedback.set('已提交失能停止；撤销驱动力，不等于机械刹车，不自动恢复驾驶')
     def enable(self,on):
         try:
+            if not on:
+                # STOP已经撤权并推进纪元；不要再追加携带旧纪元的失能命令。
+                self.active=False
+                self.vehicle.stop()
+                return
             s=self.ready()
             if on and self.probing:raise ValueError('正在探测，等待完成后再使能')
             if on and not self.confirmed.get():raise ValueError('先架空确认四轮方向')
             if on:
                 if not self.vehicle.unlocked.get():raise ValueError('先勾选允许本次驾驶')
                 self.vehicle.movement(s['mode'],source='drive')
-            else:
-                self.active=False;self.vehicle.session.halt('四轮失能',send_stop=True)
             self.vehicle.session.request(b'\x12'+struct.pack('<IB',s['epoch'],on),timeout=.22)
         except (ValueError,RuntimeError,OSError) as exc:
             self.submission_failed(exc);raise
