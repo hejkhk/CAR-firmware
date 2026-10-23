@@ -58,6 +58,8 @@ static volatile uint8_t g_recovery_requested;
 static uint8_t g_recovery_abort_requested;
 static volatile uint32_t g_recovery_started_ms;
 static volatile uint8_t g_safety_stop_pending;
+/* 每位对应1~4号电机；入队不算完成，仅成功TX完成IRQ清位。 */
+static volatile uint8_t g_safety_disable_needed,g_tx_safety_clear;
 static volatile uint8_t g_tx_frame_in_flight;
 /* 手册4.1：完整C5指令之间至少2ms；分片之间不插入该间隔。
  * 以最后分片TX完成IRQ为起点，而非入队/邮箱提交或毫秒Tick边界。 */
@@ -391,7 +393,7 @@ static void MotorCAN_TryRecovery(void)
         __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP0);
         __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP1);
         __HAL_CAN_CLEAR_FLAG(g_can,CAN_FLAG_RQCP2);
-        g_tx_frame_in_flight=g_tx_finishes_command=g_tx_echo_clear=0u;
+        g_tx_frame_in_flight=g_tx_finishes_command=g_tx_echo_clear=g_tx_safety_clear=0u;
         g_command_complete_us=VehicleTime_NowUs();g_command_gap_valid=1u;
         /* 故障期间的完整/部分旧动作都失效；随后只排新失能帧与回响收尾。 */
         {
@@ -471,11 +473,16 @@ static void MotorCAN_TryTransmit(void)
             if (command.odometry_echo_open) g_odometry_echo_restore |= bit;
             else g_tx_echo_clear = bit; /* 显式模式策略也可接管该电机的回响状态。 */
         }
+        g_tx_safety_clear = 0u;
+        if (command.length==6u && command.offset==0u && command.data[0]==MOTOR_FRAME_HEAD &&
+            command.data[2]==MOTOR_FCT_MOTOR_ENABLE && command.data[3]==1u && command.data[1]>=1u && command.data[1]<=4u)
+            g_tx_safety_clear=(uint8_t)((1u<<(command.data[1]-1u))&g_safety_disable_needed);
         g_tx_finishes_command = (uint8_t)(chunk == remaining);
         g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
         {
             g_tx_frame_in_flight = 0u;
+            g_tx_safety_clear = 0u;
             g_odometry_echo_restore = old_echo_restore;
             g_tx_echo_clear = 0u;
             g_tx_finishes_command = 0u;
@@ -517,6 +524,7 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_last_rx_valid = 0u;
     g_recovery_requested = g_recovery_abort_requested = 0u;
     g_safety_stop_pending = 0u;
+    g_safety_disable_needed = g_tx_safety_clear = 0u;
     g_tx_frame_in_flight = 0u;
     g_tx_finishes_command = g_command_gap_valid = 0u;
     g_command_complete_us = 0u;
@@ -725,6 +733,12 @@ static MotorCAN_Result_t MotorCAN_QueueHalt(const uint8_t *addresses,
     }
 
     primask = MotorCAN_Lock();
+    if (disable) {
+        /* 新优先失能批次须重新等对应轮完成；旧在途回调不替新批次确认。 */
+        g_tx_safety_clear=0u;
+        for(index=0u;index<count;index++)
+            if(addresses[index]>=1u&&addresses[index]<=4u)g_safety_disable_needed|=(uint8_t)(1u<<(addresses[index]-1u));
+    }
     if ((g_tx_count > 0u) && (g_tx_queue[g_tx_tail].offset > 0u) &&
         (g_tx_queue[g_tx_tail].offset < g_tx_queue[g_tx_tail].length))
     {
@@ -884,10 +898,22 @@ void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics)
     MotorCAN_Unlock(primask);
 }
 
+bool MotorCAN_RecoveryReady(void) {
+    uint32_t key=MotorCAN_Lock();
+    /* LISTENING不等于已恢复；FA失能须得到本地TX完成，不将CAN ACK当作驱动执行回读。 */
+    bool ready=g_can!=NULL&&g_diag.initialized&&HAL_CAN_GetState(g_can)==HAL_CAN_STATE_LISTENING&&
+        !(g_can->Instance->ESR&CAN_ESR_BOFF)&&!g_recovery_requested&&!g_safety_stop_pending&&
+        !g_safety_disable_needed&&!g_tx_safety_clear;
+    MotorCAN_Unlock(key);return ready;
+}
+
 static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        if(g_tx_frame_in_flight&&!g_recovery_requested&&!(hcan->Instance->ESR&CAN_ESR_BOFF))
+            g_safety_disable_needed&=(uint8_t)~g_tx_safety_clear;
+        g_tx_safety_clear=0u;
         if (g_tx_finishes_command)
         {
             g_command_complete_us = VehicleTime_NowUs();
@@ -920,6 +946,9 @@ void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *hcan)
 {
     if (hcan == g_can)
     {
+        /* 中止不是完成：重排四轮失能，恢复锁保持到新一批成功发送完成。 */
+        if(g_tx_safety_clear)g_safety_stop_pending=1u;
+        g_tx_safety_clear=0u;
         g_tx_echo_clear = 0u;
         g_tx_finishes_command = 0u;
         g_tx_frame_in_flight = 0u;
@@ -1004,6 +1033,7 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
         }
         g_recovery_requested = 1u;
         g_safety_stop_pending = 1u;
+        g_safety_disable_needed=0x0Fu;g_tx_safety_clear=0u;
     }
 }
 

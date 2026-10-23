@@ -155,7 +155,7 @@ class VehicleUI:
         self.button(top,'切换模式（先停机）',self.change_mode)
         self.button(top,'查询状态',lambda:self.session.request(b'\1'))
         self.button(top,'全车停止 / 释放控制',self.stop)
-        self.button(top,'解除已恢复 CAN 锁',lambda:self.session.request(b'\4'))
+        self.button(top,'解除已恢复 CAN 锁',self.recover_can_lock)
         ttk.Label(self.frame,textvariable=self.state,wraplength=1050).pack(fill='x',padx=8)
         ttk.Label(self.frame,textvariable=self.result,wraplength=1050).pack(fill='x',padx=8,pady=3)
         row = self.row(self.frame)
@@ -244,6 +244,13 @@ class VehicleUI:
         self.app.motor_armed.set(False)
         if 'drive_ui' in self.app.__dict__:self.app.drive_ui.active=False
         self.session.stop()
+
+    def recover_can_lock(self):
+        # 绑定当前新鲜纪元；不退回旧指令，不自动建立驾驶租约。
+        s=self.session.ready()
+        if not s['caps'] & 0x1000:raise ValueError('请更新支持纪元绑定CAN解锁的F407固件')
+        if self.session.lease_until:raise ValueError('先停止当前驾驶，再确认总线恢复')
+        return self.session.request(b'\4'+struct.pack('<I',s['epoch']))
 
     def change_mode(self):
         self.session.ready()

@@ -276,7 +276,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   r[64]=geometry_valid;r[65]=(uint8_t)lease_active;r[66]=(uint8_t)(velocity_active|(motion_inhibit<<1));
   ArmLink_GetStatus(&arm);r[67]=arm.online;r[68]=arm.synced;r[69]=arm.homed;
   VehicleStorage_GetStatus(&store);r[70]=store.ready;r[71]=store.image_verified;
-  VW_P32(r+72,last_token);VW_P32(r+76,0x00000FFFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
+  VW_P32(r+72,last_token);VW_P32(r+76,0x00001FFFu); /* bit6 internal OTA, bit7 node W25Q32 loader */
   rn=80;result=APP_OK;break;
  case 2:
   if(n!=2||p[1]>APP_MAINTENANCE) break;
@@ -287,15 +287,18 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 3:
   if(n!=1) break;VehicleApp_Stop();result=APP_OK;break;
  case 4:
-  if(n!=1) break;
+  /* bit12: epoch-bound recovery acknowledgement; reject legacy one-byte unlock. */
+  if(n!=5||VW_U32(p+1)!=control_epoch) break;
   if(fatal_reason||lease_active||stop_latch) { result=APP_LOCKED;break; }
   { MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);
     if(!d.initialized||!d.listening) {result=APP_NOT_READY;break;} }
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* CAN诊断期间若已STOP，不再解除其保留的运动锁。 */
-    if(admitted_stop!=stop_generation||fatal_reason||lease_active||stop_latch) {
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||fatal_reason||lease_active||stop_latch) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
+    /* 最后恢复检查与解除锁同属短原子区，不复用此前HAL快照。 */
+    if(!MotorCAN_RecoveryReady()) {__set_PRIMASK(key);result=APP_NOT_READY;break;}
     motion_inhibit=0;result=APP_OK;__set_PRIMASK(key);
   }break;
  case 5:

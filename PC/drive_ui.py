@@ -106,7 +106,7 @@ class DriveUI:
         self.recording_panel=OdomRecordingPanel(app,pad,auto_pack=False)
         self.recording_panel.frame.grid(row=0,column=3,rowspan=3,padx=(12,0),sticky='n')
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
-        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',lambda:self.vehicle.session.request(b'\4'))]:
+        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',self.vehicle.recover_can_lock)]:
             ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
         ttk.Label(parent,textvariable=self.policy,wraplength=1000).pack(anchor='w',padx=18,pady=5)
         ttk.Label(parent,textvariable=self.feedback,wraplength=1000).pack(anchor='w',padx=18,pady=5)

@@ -1,0 +1,7 @@
+{
+  "command": "git -c core.autocrlf=false -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol apply --check --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261023-can-unlock\\DIFF_FILE.patch",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_unlock_20261023\\rollback_verified",
+  "input": "marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0",
+  "exit": 0,
+  "output": ""
+}

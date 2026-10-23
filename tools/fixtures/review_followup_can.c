@@ -59,10 +59,55 @@ static unsigned abort_retry_wrap(void) {
  follow_ms++;MotorCAN_Process();CHECK(abort_calls==2&&g_tx_frame_in_flight&&g_recovery_requested);
  return 0;
 }
-volatile unsigned follow_cases[5];
+static const uint8_t unlock_ids[4]={1,2,3,4};
+static void drain_unlock(void) {
+ unsigned i;for(i=0;i<20;i++){
+  test_us+=2000;MotorCAN_Process();if(g_tx_frame_in_flight)HAL_CAN_TxMailbox0CompleteCallback(&handle);
+ }
+}
+static unsigned unlock_boff(void) {
+ MotorCAN_Diagnostics_t d;recovery_reset();CHECK(follow_ready());instance.ESR=CAN_ESR_BOFF;
+ MotorCAN_GetDiagnostics(&d);CHECK(d.listening);CHECK(!follow_ready());return 0;
+}
+static unsigned unlock_recovering(void) {
+ recovery_reset();inject_busoff();CHECK(!follow_ready());return 0;
+}
+static unsigned unlock_all_tx_completed(void) {
+ unsigned i;recovery_reset();inject_busoff();MotorCAN_Process();CHECK(!follow_ready());
+ for(i=0;i<3;i++){test_us+=2000;MotorCAN_Process();HAL_CAN_TxMailbox0CompleteCallback(&handle);CHECK(!follow_ready());}
+ test_us+=2000;MotorCAN_Process();CHECK(!g_tx_count&&g_tx_frame_in_flight&&!follow_ready());
+ HAL_CAN_TxMailbox0CompleteCallback(&handle);CHECK(follow_ready());return 0;
+}
+static unsigned unlock_submit_failure(void) {
+ recovery_reset();CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));fail_submit=1;MotorCAN_Process();
+ CHECK(!follow_ready());fail_submit=0;drain_unlock();CHECK(follow_ready());return 0;
+}
+static unsigned unlock_abort_requeues(void) {
+ recovery_reset();CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));MotorCAN_Process();
+ HAL_CAN_TxMailbox0AbortCallback(&handle);CHECK(!follow_ready());drain_unlock();CHECK(follow_ready());return 0;
+}
+static unsigned unlock_replacement(void) {
+ unsigned i;recovery_reset();CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));MotorCAN_Process();
+ CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));HAL_CAN_TxMailbox0CompleteCallback(&handle);
+ for(i=0;i<3;i++){test_us+=2000;MotorCAN_Process();HAL_CAN_TxMailbox0CompleteCallback(&handle);CHECK(!follow_ready());}
+ drain_unlock();CHECK(follow_ready());return 0;
+}
+static unsigned unlock_second_fault(void) {
+ recovery_reset();CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));MotorCAN_Process();
+ inject_busoff();HAL_CAN_TxMailbox0CompleteCallback(&handle);CHECK(!follow_ready());drain_unlock();CHECK(follow_ready());return 0;
+}
+static unsigned unlock_readonly_and_hal_state(void) {
+ uint8_t p[5]={0xc5,1,0x20,0xe6,0x5c};recovery_reset();CHECK(!MotorCAN_DisableNow(unlock_ids,4,true));drain_unlock();
+ CHECK(follow_ready());CHECK(!MotorCAN_QueueRawCommand(p,5));test_us+=2000;MotorCAN_Process();
+ CHECK(g_tx_frame_in_flight&&follow_ready());handle.State=HAL_CAN_STATE_READY;CHECK(!follow_ready());return 0;
+}
+volatile unsigned follow_cases[13];
 int main(void) {
  (void)masked;(void)published;
  follow_cases[0]=recovery_empty();follow_cases[1]=recovery_pending();follow_cases[2]=recovery_manual();
  follow_cases[3]=abort_failure_backoff();follow_cases[4]=abort_retry_wrap();
- {unsigned i,failed=0;for(i=0;i<5;i++)failed+=!!follow_cases[i];return failed;}
+ follow_cases[5]=unlock_boff();follow_cases[6]=unlock_recovering();follow_cases[7]=unlock_all_tx_completed();
+ follow_cases[8]=unlock_submit_failure();follow_cases[9]=unlock_abort_requeues();follow_cases[10]=unlock_replacement();
+ follow_cases[11]=unlock_second_fault();follow_cases[12]=unlock_readonly_and_hal_state();
+ {unsigned i,failed=0;for(i=0;i<13;i++)failed+=!!follow_cases[i];return failed;}
 }

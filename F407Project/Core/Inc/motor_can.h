@@ -101,5 +101,7 @@ uint16_t MotorCAN_YieldQueries(void);
 bool MotorCAN_GetLastRxFrame(MotorCAN_RxFrame_t *frame);
 bool MotorCAN_PopRxFrame(MotorCAN_RxFrame_t *frame);
 void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *diagnostics);
+/* Only CAN transport recovery + completed disable transmissions, not physical standstill. */
+bool MotorCAN_RecoveryReady(void);
 
 #endif

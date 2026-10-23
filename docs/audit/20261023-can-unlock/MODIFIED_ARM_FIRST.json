@@ -1,0 +1,7 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_review_followup_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\can_unlock_20261023\\modified_arm_final_first",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "actual ARM production control/CAN with simulated HAL; baseline ready adapter uses actual old diagnostics predicate; no physical IO",
+  "exit": 0,
+  "output": "FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=211 result=0 physical_IO=0\nFOLLOWUP_ARM can cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=55 result=0 physical_IO=0\n"
+}

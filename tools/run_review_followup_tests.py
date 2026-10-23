@@ -7,7 +7,7 @@ from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_AR
 
 parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);parser.add_argument('--out',type=Path,required=True)
 a=parser.parse_args();r=a.root.resolve();o=a.out.resolve();o.mkdir(parents=True,exist_ok=True);t=Path(__file__).resolve().parent;proj=r/'F407Project';rows=[]
-for name,count in [('control',30),('can',5)]:
+for name,count in [('control',35),('can',13)]:
  if name=='control':
   old=(r/'F407Project/Tests/drive_profile_test.c').read_text(encoding='utf8');prefix=old.split('int main(void)',1)[0]
   prefix=prefix.replace('uint32_t HAL_GetTick(void){return test_ms;}', 'uint32_t HAL_GetTick(void){if(follow_tick&&!__get_PRIMASK()){follow_tick=0;follow_stop();}return test_ms;}')
@@ -30,7 +30,10 @@ for name,count in [('control',30),('can',5)]:
    args=old.split('return')[0]
    prefix=prefix.replace(old,args+'follow_arm_calls++;follow_admission_hook('+str(sub)+',2);if(!follow_arm_result)follow_arm_pending=1;return follow_arm_result;')
   prefix=prefix.replace('void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){','void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){if(follow_handler==4||follow_handler==0x14)follow_admission_hook(follow_handler,1);')
-  source='static unsigned follow_boot,follow_tick,follow_drain,follow_injected,follow_handler,follow_stage,follow_deferred,follow_arm_calls,follow_arm_pending,follow_arm_result,follow_mask_seen;static void follow_stop(void);static void follow_admission_hook(unsigned,unsigned);\n'+prefix+(t/'fixtures/review_followup_control.c').read_text(encoding='utf-8-sig')+tail
+  prefix=prefix.replace('bool MotorCAN_RecoveryReady(void){return true;}','')
+  prefix+='\nbool MotorCAN_RecoveryReady(void){follow_ready_mask=__get_PRIMASK();return follow_recovery_ready!=0;}\n'
+  epoch_unlock=int('epoch-bound recovery acknowledgement' in probe)
+  source='static unsigned follow_recovery_ready,follow_ready_mask;static const unsigned follow_epoch_unlock='+str(epoch_unlock)+';static unsigned follow_boot,follow_tick,follow_drain,follow_injected,follow_handler,follow_stage,follow_deferred,follow_arm_calls,follow_arm_pending,follow_arm_result,follow_mask_seen;static void follow_stop(void);static void follow_admission_hook(unsigned,unsigned);\n'+prefix+(t/'fixtures/review_followup_control.c').read_text(encoding='utf-8-sig')+tail
  else:
   old=(t/'fixtures/optimization_can.c').read_text(encoding='utf-8-sig');prefix=old.split('int main(void)',1)[0]
   prefix=prefix.replace('submitted++;masked=', 'last_fn=data[2];last_param=data[3];submitted++;masked=')
@@ -40,6 +43,10 @@ for name,count in [('control',30),('can',5)]:
   tail=tail.replace('HAL_CAN_Start(CAN_HandleTypeDef *h){(void)h;return HAL_OK;}', 'HAL_CAN_Start(CAN_HandleTypeDef *h){(void)h;restart_calls++;return HAL_OK;}')
   tail=tail.replace('(void)h;(void)m;return HAL_OK;}', '(void)h;(void)m;abort_calls++;return abort_fail?HAL_ERROR:HAL_OK;}')
   tail=tail.replace('uint32_t HAL_GetTick(void){return 100;}', 'uint32_t HAL_GetTick(void){return follow_ms;}')
+  # 基线没有新API：只适配其实际旧谓词initialized && HAL LISTENING，供同一专项对照。
+  ready='return MotorCAN_RecoveryReady();' if 'bool MotorCAN_RecoveryReady(void)' in (proj/'Core/Src/motor_can.c').read_text(encoding='utf8') else 'MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);return d.initialized&&d.listening;'
+  prefix+='\nstatic bool follow_ready(void){'+ready+'}\n'
+  tail=tail.replace('return HAL_CAN_STATE_LISTENING;', 'return h->State;')
   source='static unsigned free_mailboxes,abort_calls,restart_calls,error_flags,last_fn,last_param,abort_fail,follow_ms;\n'+prefix+(t/'fixtures/review_followup_can.c').read_text(encoding='utf-8-sig')+tail
   source=source.replace('@ROOT@',r.as_posix())
  src=o/(name+'.c');src.write_text(source,encoding='utf8');axf=o/(name+'.axf')

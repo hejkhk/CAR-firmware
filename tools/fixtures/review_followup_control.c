@@ -3,6 +3,7 @@ static void follow_reset(void) {
  mode=APP_NORMAL;fatal_reason=motion_inhibit=stop_latch=0;lease_active=1;
  velocity_active=enable_requested=velocity_dirty=0;control_epoch=1;stop_generation=0;
  echo_dirty=0;ping_active=0;follow_boot=follow_tick=follow_drain=0;follow_injected=0;
+ follow_recovery_ready=1;follow_ready_mask=0;
  follow_handler=follow_stage=follow_deferred=follow_arm_calls=follow_arm_pending=follow_mask_seen=0;follow_arm_result=APP_INVALID;
 }
 static void follow_stop(void) {
@@ -125,17 +126,30 @@ static unsigned arm_rejection_no_lease(void) {
  command(p,n);CHECK(response[0]!=APP_OK&&!follow_arm_calls&&!lease_active);return 0;
 }
 static unsigned ancillary_race(unsigned sub) {
- uint8_t p[1];follow_reset();lease_active=0;motion_inhibit=(sub==4);p[0]=(uint8_t)sub;
- follow_handler=sub;follow_stage=1;follow_drain=1;command(p,1);
+ uint8_t p[5];follow_reset();lease_active=0;motion_inhibit=(sub==4);p[0]=(uint8_t)sub;VW_P32(p+1,control_epoch);
+ follow_handler=sub;follow_stage=1;follow_drain=1;command(p,(sub==4&&follow_epoch_unlock)?5:1);
  CHECK(follow_injected==1&&response[0]==APP_LOCKED&&!ping_active);
  if(sub==4)CHECK(motion_inhibit);return 0;
 }
 static unsigned ancillary_success(void) {
- uint8_t p[1]={4};follow_reset();lease_active=0;motion_inhibit=1;command(p,1);
+ uint8_t p[5]={4};follow_reset();lease_active=0;motion_inhibit=1;VW_P32(p+1,control_epoch);command(p,follow_epoch_unlock?5:1);
  CHECK(response[0]==APP_OK&&!motion_inhibit);p[0]=0x14;command(p,1);
  CHECK(response[0]==APP_OK&&ping_active);return 0;
 }
-volatile unsigned follow_cases[30];
+static unsigned recovery_gate(unsigned kind) {
+ uint8_t p[5]={4};uint16_t n;follow_reset();lease_active=0;motion_inhibit=1;
+ VW_P32(p+1,control_epoch);n=follow_epoch_unlock?5:1;
+ if(kind==0)follow_recovery_ready=0;
+ if(kind==1)n=1; /* 旧无纪元解锁即使在STOP完成后到达也不得解除锁 */
+ if(kind==1||kind==2){VehicleApp_Stop();stop_latch=0;}
+ if(kind==4)__disable_irq();
+ command(p,n);
+ if(kind==4){CHECK(__get_PRIMASK()==1);__enable_irq();}
+ if(kind<3)CHECK(response[0]!=APP_OK&&motion_inhibit&&!lease_active);
+ else {CHECK(response[0]==APP_OK&&!motion_inhibit&&!lease_active);if(kind==4)CHECK(follow_ready_mask==1);}
+ return 0;
+}
+volatile unsigned follow_cases[35];
 int main(void) {
  (void)response_size;(void)echo_enabled;(void)raw_size;
  follow_cases[0]=heartbeat_race(1,0);follow_cases[1]=heartbeat_race(1,1);
@@ -152,5 +166,6 @@ int main(void) {
  follow_cases[23]=admission_success(0x23);follow_cases[24]=admission_success(0x25);
  follow_cases[25]=clear_stop_gate();follow_cases[26]=arm_rejection_no_lease();
  follow_cases[27]=ancillary_race(4);follow_cases[28]=ancillary_race(0x14);follow_cases[29]=ancillary_success();
- {unsigned i,failed=0;for(i=0;i<30;i++)failed+=!!follow_cases[i];return failed;}
+ follow_cases[30]=recovery_gate(0);follow_cases[31]=recovery_gate(1);follow_cases[32]=recovery_gate(2);follow_cases[33]=recovery_gate(3);follow_cases[34]=recovery_gate(4);
+ {unsigned i,failed=0;for(i=0;i<35;i++)failed+=!!follow_cases[i];return failed;}
 }
