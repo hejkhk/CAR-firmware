@@ -488,6 +488,11 @@ class VehicleUI:
             if sub==1:
                 self.online=True
                 s=self.session.status
+                # receive先执行请求回调；升级准备回调可能已STOP并撤下此旧状态。
+                # 只等新查询，不复活旧模式，也不把正常撤权当串口异常。
+                if s is None:
+                    self.state.set('旧状态已撤下，等待STOP后的新状态')
+                    return
                 if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
                 self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
                 self.put(self.diagnostics,json.dumps(s,ensure_ascii=False,indent=2)+'\nstack_words 单位为32位字，不是字节')

@@ -1546,6 +1546,8 @@ class App(tk.Tk):
             self.port.set(vals[0])
 
     def toggle(self):
+        # 手动连接/取消优先于升级后的自动只读重连。
+        self.__dict__.pop('_firmware_reconnect', None)
         if self.serial_opening:
             self._cancel_serial_open("已取消连接")
             return
@@ -1558,7 +1560,9 @@ class App(tk.Tk):
             messagebox.showwarning("提示", "没有选择COM口")
             return
 
-        port_name = self.port.get()
+        self._start_serial_connection(self.port.get())
+
+    def _start_serial_connection(self, port_name, expected_identity=None):
         self.serial_open_token += 1
         token = self.serial_open_token
         self.serial_opening = True
@@ -1567,17 +1571,23 @@ class App(tk.Tk):
         self.lbl_conn.config(text=f"正在打开 {port_name}…")
         threading.Thread(
             target=self._serial_open_worker,
-            args=(token, port_name),
+            args=(token, port_name, expected_identity),
             name="serial-open",
             daemon=True,
         ).start()
 
-    def _serial_open_worker(self, token, port_name):
+    def _serial_open_worker(self, token, port_name, expected_identity=None):
         candidate = None
         error = None
         traffic = self.__dict__.get("traffic_log")
         probe_frame = None
         try:
+            if expected_identity is not None:
+                matches = [p for p in list_ports.comports()
+                           if (p.vid, p.pid, p.serial_number) == expected_identity]
+                if len(matches) != 1:
+                    raise OSError('等待原F407的USB重新枚举')
+                port_name = matches[0].device
             # Windows上的蓝牙/异常虚拟COM可能在CreateFile阶段长时间阻塞，
             # 因此整个打开和设备握手都只能放在后台线程。
             candidate = serial.Serial(
@@ -1622,6 +1632,15 @@ class App(tk.Tk):
             # 握手后改为后台限时阻塞读：数据到达即唤醒，不靠Windows短sleep轮询。
             # 超时只用于空闲时检查连接代次；这不改变协议/事务超时门限。
             candidate.timeout = SERIAL_READ_TIMEOUT_S
+            # 只凭完整USB身份自动找回原板；不扫描并打开其他串口。
+            candidate._car_usb_identity = None
+            try:
+                entries = [p for p in list_ports.comports() if p.device == port_name]
+                if len(entries) == 1 and entries[0].vid is not None and entries[0].pid is not None and entries[0].serial_number:
+                    candidate._car_usb_identity = (entries[0].vid, entries[0].pid, entries[0].serial_number)
+            except OSError:
+                pass
+
         except Exception as exc:
             error = exc
             if candidate is not None:
@@ -1633,6 +1652,7 @@ class App(tk.Tk):
         self.serial_open_results.put((token, port_name, candidate, error))
 
     def _cancel_serial_open(self, status_text):
+        self.__dict__.pop('_firmware_reconnect', None)
         self.serial_open_token += 1
         self.serial_opening = False
         self.serial_open_deadline = 0.0
@@ -1654,9 +1674,16 @@ class App(tk.Tk):
             self.ser = None
             self.btn_conn.config(text="连接")
             self.lbl_conn.config(text="连接失败")
+            ticket = self.__dict__.get('_firmware_reconnect')
+            if ticket is not None:
+                self.after(500, lambda: self._retry_firmware_connection(ticket))
+                return
             messagebox.showerror("打开失败", str(error or "未知串口错误"))
             return
 
+        self.__dict__.pop('_firmware_reconnect', None)
+        self._connected_usb_identity = getattr(candidate, '_car_usb_identity', None)
+        self.port.set(port_name)
         self.ser = candidate
         self.parser = FrameParser()
         self.pending.clear()
@@ -1768,6 +1795,7 @@ class App(tk.Tk):
                 self.serial_rx_results.put((token, exc))
 
     def close_serial(self, _final=False):
+        self.__dict__.pop('_firmware_reconnect', None)
         vehicle = self.__dict__.get("vehicle")
         if not _final and vehicle and vehicle.online and self.ser and self.ser.is_open:
             if self.__dict__.get("_closing", False):
@@ -3821,12 +3849,35 @@ class App(tk.Tk):
                           started is not None and 0 <= time.perf_counter()-started <= 15)
         self.log(f"SERIAL ERROR: {error}")
         if expected_reset:
+            identity = self.__dict__.get('_connected_usb_identity')
+            port_name = getattr(self.__dict__.get('ser'), 'port', None)
             self.close_serial(_final=True)
-            controller.progress.set('F407已接受安装并重启USB；请重新连接，等待读取新启动身份及镜像CRC，尚未判定成功。')
+            controller.progress.set('F407已接受安装并重启USB；等待原设备重连及镜像CRC核验，尚未判定成功。')
+            if identity and port_name:
+                ticket = dict(flow=flow, generation=flow.generation, identity=identity,
+                              port=port_name, deadline=time.perf_counter()+30)
+                self._firmware_reconnect = ticket
+                self.after(500, lambda: self._retry_firmware_connection(ticket))
             return
         self.close_serial()
         messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
                              'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
+
+    def _retry_firmware_connection(self, ticket):
+        if self.__dict__.get('_firmware_reconnect') is not ticket:
+            return
+        flow = self.vehicle.firmware.flow
+        if flow is not ticket['flow'] or flow.generation != ticket['generation'] or not flow.awaiting_install:
+            self.__dict__.pop('_firmware_reconnect', None)
+            return
+        if time.perf_counter() >= ticket['deadline']:
+            self.__dict__.pop('_firmware_reconnect', None)
+            self.vehicle.firmware.progress.set('原设备USB重连超时；安装结果仍待核验，请连接后读取固件。不重复烧录。')
+            return
+        if self.serial_opening or self.ser and self.ser.is_open:
+            return
+        self.vehicle.firmware.progress.set('正在等待原F407 USB恢复；仅协议握手和只读核验，不重新上传或恢复运动。')
+        self._start_serial_connection(ticket['port'], ticket['identity'])
 
     def _handle_tx_expired(self, error):
         context=self.pending.get(error.seq)

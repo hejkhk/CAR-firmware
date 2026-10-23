@@ -1,0 +1,41 @@
+..EEE
+======================================================================
+ERROR: test_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 30, in test_real_upgrade_prepare_can_advance_to_stop
+    self.assertTrue(self.s.receive(0xc0,0,status()))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 22, in test_status_callback_stop_does_not_crash_or_restore_old_status
+    self.assertTrue(self.s.receive(0xc0,seq,status()))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 35, in test_stop_ack_then_new_query_does_not_restore_pre_stop_mode
+    self.s.receive(0xc0,seq,status(mode=1))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+FAILED (errors=3)

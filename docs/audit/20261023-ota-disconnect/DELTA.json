@@ -1,0 +1,56 @@
+{
+  "branch": "codex/fix-ota-usb-reconnect-20261023",
+  "base": "c352fa2883dac249872c239181e44c2b3a1d2ac8",
+  "files": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before": "893834f4ac41ef22ae8ddffd0e3c4777b6eaa89eb413182376bc7f4cda7c7e5d",
+      "after": "6dabe2bd671855d8a2920d7d4ffb14364dcdcc434096ff0e1b34f1672a24b824"
+    },
+    {
+      "path": "PC/vehicle_ui.py",
+      "before": "6cd5246dd0add2ff3bfa6f84db206670c28c6ba2ea48cc34b8622b78cffb55d6",
+      "after": "d5489e70043f649cb57ea70ec15682fbbe809e6a7f54f18d91e94e712f21a1d0"
+    },
+    {
+      "path": "PC/test_upgrade_status_lifecycle.py",
+      "before": null,
+      "after": "f54f9db3780b5718bf02448b170b7886f13b3b6c462db33fec503313147a8833"
+    },
+    {
+      "path": "PC/test_firmware_usb_reconnect.py",
+      "before": null,
+      "after": "79b52b8de5679de61bc8fbda578ee302b6690fef4a240ffc789507148250dabe"
+    },
+    {
+      "path": "README.md",
+      "before": "80edb6becb60688a239e484186e292cb161a401d9149ff2bb1a9dc53e7261963",
+      "after": "c6cad65d15436f5336dcc3d7736ebe1c32ec65219d30b7b3c406ee94f4442ea3"
+    },
+    {
+      "path": "修改.md",
+      "before": "c3b9d9cb1452fc100acda7fa4ad9d6e7d300a612e5abb3a0f3612dc58c58e8ae",
+      "after": "34fa9733e1432df332a5a7d0280cdd1ec0344053ec3366914758c78858289405"
+    },
+    {
+      "path": "交接文档.md",
+      "before": "622f744ebf8125e9962f30fad968f97aed247c80e395a8a43e55dadcf259a364",
+      "after": "9937c09a0eaa93f17351e3379a356268f2afd34e693eacc5c8fbacdb49eed0a7"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before": "b27c8843d691178a6129baded92b961104c4aadab1a4c3963c4a27dd5fc167ef",
+      "after": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before": "b27c8843d691178a6129baded92b961104c4aadab1a4c3963c4a27dd5fc167ef",
+      "after": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before": "29ae32e67bdf8e2e0186a5e3b7feafa732af8d6f5bb856ae8861a25f4753064c",
+      "after": "26c6996b401e813013d130ab655bfd9c1109545eeb60b0fe3129740cef5e776f"
+    }
+  ]
+}
