@@ -1,0 +1,7 @@
+{
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261023-command-admission/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/command_admission_20261023/rollback_verified",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "marked independent copy; offline actual ARM/fake telemetry only; physical_IO=0",
+  "exit": 0,
+  "output": "ROLLBACK_HASH_MATCH 33\n"
+}

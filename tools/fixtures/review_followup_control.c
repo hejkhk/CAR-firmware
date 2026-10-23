@@ -3,6 +3,7 @@ static void follow_reset(void) {
  mode=APP_NORMAL;fatal_reason=motion_inhibit=stop_latch=0;lease_active=1;
  velocity_active=enable_requested=velocity_dirty=0;control_epoch=1;stop_generation=0;
  echo_dirty=0;ping_active=0;follow_boot=follow_tick=follow_drain=0;follow_injected=0;
+ follow_handler=follow_stage=follow_deferred=follow_arm_calls=follow_arm_pending=follow_mask_seen=0;follow_arm_result=APP_INVALID;
 }
 static void follow_stop(void) {
  follow_injected++;VehicleApp_Stop();
@@ -78,7 +79,63 @@ static unsigned single_transition_epoch(void) {
  VehicleApp_UsbReset();epoch=control_epoch;VehicleApp_GatewayTick();
  CHECK(epoch==3&&control_epoch==epoch&&mode==APP_NORMAL);return 0;
 }
-volatile unsigned follow_cases[13];
+/* 探针模拟可屏蔽IRQ；已屏蔽时延后到命令返回，不能伪造屏蔽区内STOP。 */
+static void follow_admission_hook(unsigned sub,unsigned stage) {
+ if(follow_handler!=sub||follow_stage!=stage||follow_injected||follow_deferred)return;
+ follow_mask_seen=__get_PRIMASK();
+ if(follow_mask_seen)follow_deferred=1;else follow_stop();
+}
+static uint16_t admission_packet(uint8_t *p,unsigned sub) {
+ memset(p,0,46);p[0]=(uint8_t)sub;VW_P32(p+1,control_epoch);
+ if(sub==0x16)return 5;
+ if(sub==0x22){VW_P32(p+5,18);VW_P64(p+9,200000);VW_P32(p+17,20);return 46;}
+ if(sub==0x23){mode=APP_DEBUG;p[1]=1;return 2;}
+ mode=APP_DEBUG;p[1]=1;p[2]=5;memcpy(p+3,"\xC5\x01\x20\xE6\x5C",5);return 8;
+}
+static unsigned admission_race(unsigned sub,unsigned stage) {
+ uint8_t p[46];uint16_t n;follow_reset();lease_active=0;clear_requested=0;last_token=17;
+ n=admission_packet(p,sub);follow_handler=sub;follow_stage=stage;follow_drain=1;follow_arm_result=APP_OK;
+ command(p,n);
+ if(follow_deferred){follow_deferred=0;follow_stop();}
+ CHECK(follow_injected==1&&!clear_requested&&!lease_active&&!follow_arm_pending);
+ if(stage==1){CHECK(response[0]==APP_LOCKED&&!follow_arm_calls&&last_token==17);}
+ else {CHECK(follow_mask_seen==1&&response[0]==APP_OK);}
+ CHECK(__get_PRIMASK()==0);return 0;
+}
+static unsigned admission_success(unsigned sub) {
+ uint8_t p[46];uint16_t n;follow_reset();lease_active=0;clear_requested=0;last_token=17;
+ n=admission_packet(p,sub);follow_arm_result=APP_OK;command(p,n);CHECK(response[0]==APP_OK);
+ if(sub==0x16)CHECK(clear_requested&&!lease_active);else CHECK(lease_active&&follow_arm_pending);
+ /* 嵌套调用必须保持调用者原来的PRIMASK，不擅自开放中断。 */
+ lease_active=0;clear_requested=0;last_token=17;__disable_irq();command(p,n);
+ CHECK(__get_PRIMASK()==1&&response[0]==APP_OK);__enable_irq();return 0;
+}
+static unsigned clear_stop_gate(void) {
+ uint8_t p[5]={0x16};follow_reset();lease_active=0;clear_requested=0;
+ VW_P32(p+1,control_epoch);stop_latch=1;command(p,5);
+ CHECK(response[0]==APP_LOCKED&&!clear_requested);return 0;
+}
+static unsigned arm_rejection_no_lease(void) {
+ uint8_t p[46];uint16_t n;unsigned result;
+ for(result=APP_LOCKED;result<=APP_BUSY;result++){
+  follow_reset();lease_active=0;last_token=17;n=admission_packet(p,0x22);follow_arm_result=result;
+  command(p,n);CHECK(response[0]==result&&!lease_active&&last_token==17&&!follow_arm_pending);
+ }
+ follow_reset();lease_active=0;last_token=17;n=admission_packet(p,0x22);VehicleApp_Stop();stop_latch=0;
+ command(p,n);CHECK(response[0]!=APP_OK&&!follow_arm_calls&&!lease_active);return 0;
+}
+static unsigned ancillary_race(unsigned sub) {
+ uint8_t p[1];follow_reset();lease_active=0;motion_inhibit=(sub==4);p[0]=(uint8_t)sub;
+ follow_handler=sub;follow_stage=1;follow_drain=1;command(p,1);
+ CHECK(follow_injected==1&&response[0]==APP_LOCKED&&!ping_active);
+ if(sub==4)CHECK(motion_inhibit);return 0;
+}
+static unsigned ancillary_success(void) {
+ uint8_t p[1]={4};follow_reset();lease_active=0;motion_inhibit=1;command(p,1);
+ CHECK(response[0]==APP_OK&&!motion_inhibit);p[0]=0x14;command(p,1);
+ CHECK(response[0]==APP_OK&&ping_active);return 0;
+}
+volatile unsigned follow_cases[30];
 int main(void) {
  (void)response_size;(void)echo_enabled;(void)raw_size;
  follow_cases[0]=heartbeat_race(1,0);follow_cases[1]=heartbeat_race(1,1);
@@ -87,5 +144,13 @@ int main(void) {
  follow_cases[6]=stop_then_deliver(5);follow_cases[7]=stop_then_deliver(0x11);
  follow_cases[8]=stop_then_deliver(0x12);follow_cases[9]=stop_then_deliver(0x13);
  follow_cases[10]=fresh_explicit_restart();follow_cases[11]=epoch_wrap();follow_cases[12]=single_transition_epoch();
- {unsigned i,failed=0;for(i=0;i<13;i++)failed+=!!follow_cases[i];return failed;}
+ follow_cases[13]=admission_race(0x16,1);follow_cases[14]=admission_race(0x16,2);
+ follow_cases[15]=admission_race(0x22,1);follow_cases[16]=admission_race(0x22,2);
+ follow_cases[17]=admission_race(0x23,1);follow_cases[18]=admission_race(0x23,2);
+ follow_cases[19]=admission_race(0x25,1);follow_cases[20]=admission_race(0x25,2);
+ follow_cases[21]=admission_success(0x16);follow_cases[22]=admission_success(0x22);
+ follow_cases[23]=admission_success(0x23);follow_cases[24]=admission_success(0x25);
+ follow_cases[25]=clear_stop_gate();follow_cases[26]=arm_rejection_no_lease();
+ follow_cases[27]=ancillary_race(4);follow_cases[28]=ancillary_race(0x14);follow_cases[29]=ancillary_success();
+ {unsigned i,failed=0;for(i=0;i<30;i++)failed+=!!follow_cases[i];return failed;}
 }

@@ -1,0 +1,171 @@
+{
+  "base": "8842142cc3d31795c6ac0ca8b82a818e603e98cf",
+  "branch": "codex/review-followup-20261023",
+  "files": [
+    {
+      "path": "F407Project/Bootloader/build_release.py",
+      "before": "d3d109080b0d2efc92ba6872a8bda20af08dc2d88764f8c5e6dcf3428804abfa",
+      "after": "e888a8465374049c261b515167cfcd0db9644e4e050b6913a5707ec214716082"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before": "1e5432006c8ca780ae88d90b35a114620c08b64573a7b9105fe4e4330111f911",
+      "after": "81582817319c9a065a665a0fa2f97ad4ec982bfcc2b8bfc14789976e3c1af39a"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+      "before": "7238071d7f5926fa6f8b82cfc69bad4065da74230b1e2213908596d8f1943057",
+      "after": "e116cbe2cf912f53e0a181ef9e0b90d605d01a9ca725ad88e150ce03caee5e8b"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+      "before": "305e2fb21a44ec1f23e24a8bf6afd85694d5faafa8035cc465274025aaa66286",
+      "after": "9d0f0fcb4e74dd00eb3f9c90fb77f771ca0e93a79d34ca301d8c7b0284609610"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+      "before": "d31450a150f07e9dfd453ce88d60656908001cdba86de995f4cec785f1167ed6",
+      "after": "c44070e244535d0921dcee460bcd80d29124c18e7886c5d4b3d2ff680823da98"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+      "before": "e6dc37c9f570bb03b80d5e3adac25ce7a032933d0e5e4a3fd6951adca440a04a",
+      "after": "52e76d21633607d50126f7c140da47aa6d38a85daba94e1aa787687f3240fea5"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+      "before": "a08aa03c7d50d8efedf2ded9039f6cd54f96783bf67b350fec43ec8996710b36",
+      "after": "1e683a87961e1a7555927ca35e0a1265c03e097c9923739ce8ef6b9b29c0c872"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+      "before": "165deeb80dc1a924b834b822c51682a427fcc61e4abced1509169163c7de1d61",
+      "after": "8211f6f540f8f9a485bc795b0ffd4c0588f0efdf8e893ebe14f08c9dc9f92899"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+      "before": "9c4404556ef2589010ca9fce7432cf4122c27ad9f562d843e9cffd2f97668509",
+      "after": "976eeca97bd1aff7be8ea568fbd896ecfa5fea2e091e20c178b4ca6e5186e8d7"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+      "before": "1273dd2cef8e7aef76aa49384b3cc56ffb4daa1531aeedaf965433b41fe31090",
+      "after": "a8f014540a324a8b0937a362dc0788300c51ee23555fb6532b1f95ac14852689"
+    },
+    {
+      "path": "F407Project/Bootloader/release/F407_OTA.bin",
+      "before": "d43a9436b2b20a7bed46a45178a8f5707438542272d9e72321c7dd130171a424",
+      "after": "562d46d41bdb33174752ab9c5e1d6558cad46408a4eee96209aee9d752e57cb0"
+    },
+    {
+      "path": "F407Project/Bootloader/release/SHA256.json",
+      "before": "cd65a52b5570afa38d1589fe32fc10c932246c97548b4a4c65ea12e91f710483",
+      "after": "7d662442ad9a888b16d6e8379ff50d94ca43191d8ab7ce96aa0ff54fd945b041"
+    },
+    {
+      "path": "F407Project/Core/Inc/firmware_version.h",
+      "before": "a7d274b630584e5c2b079d8bf0216509d4e6f77dc608d7dba774802eeaa4d20e",
+      "after": "5adbc90a7261238636b62acecbfd12b3748c4cda952a4111b56ec5f85ae5c58d"
+    },
+    {
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "before": "cd82961885e8b18cdd5b5a78fea05271130b18eb1bb40193eb2c4acca19891d3",
+      "after": "d9e80d39051d1ef2fc451b5918410786a7bba419a341bb8877c90c4ad8871d63"
+    },
+    {
+      "path": "README.md",
+      "before": "2075fff626785e3ca3fdf914eeeb0d9a9180da3782f623b55d1965f401f635df",
+      "after": "852177680e153e959ed7d2c875d8d2acbe5bb7d8a2cf92782160092f9c449bcc"
+    },
+    {
+      "path": "tools/fixtures/review_followup_control.c",
+      "before": "ffec7acc51102c18f4dfa5b4f0d8955760f1040d5307227c0ee1b8b034b9e539",
+      "after": "8476fcfca3bdd5ecb8a7be0a21d65ea88f0580d7c7d5b04620e7f554c5f5b842"
+    },
+    {
+      "path": "tools/run_review_followup_tests.py",
+      "before": "9f38a16815e64ed304f93a9147fc8aeec76cb16000bed9c3c0b970f2bd5954c9",
+      "after": "905f44b01fdfc23002e040387110171f85e8ff8b207eb579feeadcc8204f8387"
+    },
+    {
+      "path": "交接文档.md",
+      "before": "7a3840d1fd9fc6683ae1d5a49e041f64212c7802686d2f2027547eb831865744",
+      "after": "8c51e45138220cb766538d84430c977ba16501a24145e914533a2eceedb87048"
+    },
+    {
+      "path": "修改.md",
+      "before": "5a7db3d7eba1130b5946a2e5a4e88b9559cf05ec661ccba751b7c8853b7ef1bb",
+      "after": "ce9364914b3ed94a22ae17b165fcc505b0261d2157cfeb389ea58262c33489ea"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before": "1e5432006c8ca780ae88d90b35a114620c08b64573a7b9105fe4e4330111f911",
+      "after": "81582817319c9a065a665a0fa2f97ad4ec982bfcc2b8bfc14789976e3c1af39a"
+    },
+    {
+      "path": "固件/OTA/F103_ARM_OTA.bin",
+      "before": "d31450a150f07e9dfd453ce88d60656908001cdba86de995f4cec785f1167ed6",
+      "after": "c44070e244535d0921dcee460bcd80d29124c18e7886c5d4b3d2ff680823da98"
+    },
+    {
+      "path": "固件/OTA/F103_IMU_OTA.bin",
+      "before": "165deeb80dc1a924b834b822c51682a427fcc61e4abced1509169163c7de1d61",
+      "after": "8211f6f540f8f9a485bc795b0ffd4c0588f0efdf8e893ebe14f08c9dc9f92899"
+    },
+    {
+      "path": "固件/OTA/F407_OTA.bin",
+      "before": "d43a9436b2b20a7bed46a45178a8f5707438542272d9e72321c7dd130171a424",
+      "after": "562d46d41bdb33174752ab9c5e1d6558cad46408a4eee96209aee9d752e57cb0"
+    },
+    {
+      "path": "固件/OTA/SHA256.json",
+      "before": "2044e9502c662bf5ac798aa3a2a28a65b898a9eebc6b371a5cb55e5bfcefe416",
+      "after": "0ef26ac40393e0620f9988c965f593e1c9e929cd8660bb174314a50c5287c474"
+    },
+    {
+      "path": "固件/README.md",
+      "before": "faabb6769e7e1a9c4d7e8794bf11644d5aaaa19f2af57f4282fee94b3a96b57b",
+      "after": "e790e7a9411944a8713b03f8cdc0ecb6b9a1dedc25f9554dd38b427b225dbc73"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before": "ff7a7421ae646693417a015f04b605c06ce8e8a7eda7e859b26c1db6d8fb08e5",
+      "after": "cde65ade033ddb0f9c62741b50495549f3f55e294e2ab292c40279cc4fe0e580"
+    },
+    {
+      "path": "固件/STLink/F103_ARM_BOOT.hex",
+      "before": "7238071d7f5926fa6f8b82cfc69bad4065da74230b1e2213908596d8f1943057",
+      "after": "e116cbe2cf912f53e0a181ef9e0b90d605d01a9ca725ad88e150ce03caee5e8b"
+    },
+    {
+      "path": "固件/STLink/F103_ARM_FIRST_INSTALL.hex",
+      "before": "305e2fb21a44ec1f23e24a8bf6afd85694d5faafa8035cc465274025aaa66286",
+      "after": "9d0f0fcb4e74dd00eb3f9c90fb77f771ca0e93a79d34ca301d8c7b0284609610"
+    },
+    {
+      "path": "固件/STLink/F103_IMU_BOOT.hex",
+      "before": "e6dc37c9f570bb03b80d5e3adac25ce7a032933d0e5e4a3fd6951adca440a04a",
+      "after": "52e76d21633607d50126f7c140da47aa6d38a85daba94e1aa787687f3240fea5"
+    },
+    {
+      "path": "固件/STLink/F103_IMU_FIRST_INSTALL.hex",
+      "before": "a08aa03c7d50d8efedf2ded9039f6cd54f96783bf67b350fec43ec8996710b36",
+      "after": "1e683a87961e1a7555927ca35e0a1265c03e097c9923739ce8ef6b9b29c0c872"
+    },
+    {
+      "path": "固件/STLink/F407_BOOT.hex",
+      "before": "9c4404556ef2589010ca9fce7432cf4122c27ad9f562d843e9cffd2f97668509",
+      "after": "976eeca97bd1aff7be8ea568fbd896ecfa5fea2e091e20c178b4ca6e5186e8d7"
+    },
+    {
+      "path": "固件/STLink/F407_FIRST_INSTALL.hex",
+      "before": "1273dd2cef8e7aef76aa49384b3cc56ffb4daa1531aeedaf965433b41fe31090",
+      "after": "a8f014540a324a8b0937a362dc0788300c51ee23555fb6532b1f95ac14852689"
+    },
+    {
+      "path": "固件/STLink/SHA256.json",
+      "before": "cddec748beb2706ff8081487d820e166c4886cad540306c1103802fc1da8c46e",
+      "after": "a8db0fe78f5566e25581be0d9e0694cf3e3b874bb0c8f3fff40e1dc1550909d3"
+    }
+  ]
+}

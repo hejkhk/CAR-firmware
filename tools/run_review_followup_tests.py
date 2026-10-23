@@ -7,13 +7,30 @@ from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_PC, UC_AR
 
 parser=argparse.ArgumentParser();parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);parser.add_argument('--out',type=Path,required=True)
 a=parser.parse_args();r=a.root.resolve();o=a.out.resolve();o.mkdir(parents=True,exist_ok=True);t=Path(__file__).resolve().parent;proj=r/'F407Project';rows=[]
-for name,count in [('control',13),('can',5)]:
+for name,count in [('control',30),('can',5)]:
  if name=='control':
   old=(r/'F407Project/Tests/drive_profile_test.c').read_text(encoding='utf8');prefix=old.split('int main(void)',1)[0]
   prefix=prefix.replace('uint32_t HAL_GetTick(void){return test_ms;}', 'uint32_t HAL_GetTick(void){if(follow_tick&&!__get_PRIMASK()){follow_tick=0;follow_stop();}return test_ms;}')
   prefix=prefix.replace('uint8_t VehicleStorage_BootConfirmed(void){return 1;}', 'uint8_t VehicleStorage_BootConfirmed(void){if(follow_boot){follow_boot=0;follow_stop();}return 1;}')
   tail=old[old.index('IWDG_HandleTypeDef hiwdg;'):]
-  source='static unsigned follow_boot,follow_tick,follow_drain,follow_injected;static void follow_stop(void);\n'+prefix+(t/'fixtures/review_followup_control.c').read_text(encoding='utf-8-sig')+tail
+  # 只在生成副本插入确定性IRQ探针，保留生产分支与短临界区原样。
+  probe=(proj/'Core/Src/vehicle_app.c').read_text(encoding='utf8')
+  for old,addition in [('if(n!=5||VW_U32(p+1)!=control_epoch)break;','follow_admission_hook(0x16,1);'),
+                       ('if(p[45]!=0) break;','follow_admission_hook(0x22,1);'),
+                       ('\n case 0x23:\n','follow_admission_hook(0x23,1);'),
+                       ('\n case 0x25:\n','follow_admission_hook(0x25,1);')]:
+   if probe.count(old)!=1:raise RuntimeError('production probe anchor changed: '+old)
+   probe=probe.replace(old,old+addition)
+  if probe.count('clear_requested=1;')!=1:raise RuntimeError('clear commit anchor changed')
+  probe=probe.replace('clear_requested=1;','follow_admission_hook(0x16,2);clear_requested=1;')
+  instrumented=o/'vehicle_app_probe.c';instrumented.write_text(probe,encoding='utf8')
+  prefix=prefix.replace('#include "vehicle_app.c"','#include "'+instrumented.as_posix()+'"')
+  prefix=prefix.replace('void ArmLink_Stop(void){}','void ArmLink_Stop(void){follow_arm_pending=0;}')
+  for sub,old in [(0x22,'(void)t;(void)u;(void)d;(void)q;return 2;'),(0x23,'(void)m;return 2;'),(0x25,'(void)m;(void)p;(void)n;return 2;')]:
+   args=old.split('return')[0]
+   prefix=prefix.replace(old,args+'follow_arm_calls++;follow_admission_hook('+str(sub)+',2);if(!follow_arm_result)follow_arm_pending=1;return follow_arm_result;')
+  prefix=prefix.replace('void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){','void MotorCAN_GetDiagnostics(MotorCAN_Diagnostics_t *p){if(follow_handler==4||follow_handler==0x14)follow_admission_hook(follow_handler,1);')
+  source='static unsigned follow_boot,follow_tick,follow_drain,follow_injected,follow_handler,follow_stage,follow_deferred,follow_arm_calls,follow_arm_pending,follow_arm_result,follow_mask_seen;static void follow_stop(void);static void follow_admission_hook(unsigned,unsigned);\n'+prefix+(t/'fixtures/review_followup_control.c').read_text(encoding='utf-8-sig')+tail
  else:
   old=(t/'fixtures/optimization_can.c').read_text(encoding='utf-8-sig');prefix=old.split('int main(void)',1)[0]
   prefix=prefix.replace('submitted++;masked=', 'last_fn=data[2];last_param=data[3];submitted++;masked=')

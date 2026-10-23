@@ -291,7 +291,13 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(fatal_reason||lease_active||stop_latch) { result=APP_LOCKED;break; }
   { MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);
     if(!d.initialized||!d.listening) {result=APP_NOT_READY;break;} }
-  motion_inhibit=0;result=APP_OK;break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* CAN诊断期间若已STOP，不再解除其保留的运动锁。 */
+    if(admitted_stop!=stop_generation||fatal_reason||lease_active||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    motion_inhibit=0;result=APP_OK;__set_PRIMASK(key);
+  }break;
  case 5:
   if(n!=5||VW_U32(p+1)!=control_epoch) break;
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) { result=APP_LOCKED;break; }
@@ -352,14 +358,27 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x14: /* 仅停止时执行有界探测；NORMAL最后自动恢复回响关闭。 */
   if(n!=1)break;if(lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit){result=APP_BUSY;break;}
   {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}}
-  memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 只读探测也会打开回响，不能在STOP清掉探测后由旧请求重新排入。 */
+    if(admitted_stop!=stop_generation||lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;
+    __set_PRIMASK(key);
+  }break;
  case 0x15:
   if(n!=1)break;memset(r,0,40);r[1]=0x15;r[2]=1;r[3]=mode;r[4]=(echo_dirty||ping_active)?2:(mode==APP_DEBUG?1:0);r[5]=ping_active;r[7]=ping_result;
   for(i=0;i<4;i++){uint32_t age=motor_seen_valid[i]?(uint32_t)(HAL_GetTick()-motor_seen[i]):0xFFFFFFFFu;if(age<=5000u)r[6]|=(uint8_t)(1u<<i);VW_P32(r+8+i*8,age);r[12+i*8]=motor_version[i][0];r[13+i*8]=motor_version[i][1];}
   rn=40;result=APP_OK;break;
  case 0x16:
-  if(n!=5||VW_U32(p+1)!=control_epoch)break;if(lease_active||velocity_active||mode==APP_MAINTENANCE||fatal_reason){result=APP_LOCKED;break;}
-  clear_requested=1;result=APP_OK;break;
+  if(n!=5||VW_U32(p+1)!=control_epoch)break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 清故障改变驱动安全状态：检查和置位必须同属STOP不可插入的短提交区。 */
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||lease_active||velocity_active||stop_latch||mode==APP_MAINTENANCE||fatal_reason) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    clear_requested=1;result=APP_OK;__set_PRIMASK(key);
+  }break;
  case 0x20: {
   uint16_t period;
   if(n!=4||p[1]>7) break;
@@ -378,11 +397,25 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0) break;
   for(i=0;i<6;i++) q[i]=VW_F32(p+21+i*4);
   if(p[45]!=0) break;
-  result=ArmLink_Target(token,VW_U64(p+9),VW_U32(p+17),q);
-  if(result==APP_OK) { last_token=token;refresh_lease(); }break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 仅零等待入队；最终撤权检查、目标入队、token与租约提交不可被STOP拆开。
+     * ArmLink仍检查配置/同步/限位；此门禁不解锁103-2运动。 */
+    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||mode!=APP_NORMAL||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Target(token,VW_U64(p+9),VW_U32(p+17),q);
+    if(result==APP_OK) { last_token=token;refresh_lease(); }
+    __set_PRIMASK(key);
+  }break;
  case 0x23:
   if(n!=2||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
-  result=ArmLink_Home(p[1]);if(result==APP_OK) refresh_lease();break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 回零同属运动授权，成功入队与续租也必须和STOP互斥。 */
+    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Home(p[1]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
+  }break;
  case 0x24:
   if(n!=1) break;
   ArmLink_GetStatus(&arm);r[2]=arm.online;r[3]=arm.synced;r[4]=arm.homed;r[5]=arm.faults;r[6]=arm.result;r[7]=arm.limits_valid;
@@ -397,7 +430,13 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x25:
   if(n<8||p[2]>64||n!=3u+p[2]) break;
   if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
-  result=ArmLink_Raw(p[1],p+3,p[2]);if(result==APP_OK) refresh_lease();break;
+  { uint32_t key=__get_PRIMASK();__disable_irq();
+    /* 原始只读查询仍会续租，因此也要保护实际入队和租约提交。 */
+    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+     __set_PRIMASK(key);result=APP_LOCKED;break;
+    }
+    result=ArmLink_Raw(p[1],p+3,p[2]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
+  }break;
  case 0x27:
   if(n!=1)break;rn=(uint16_t)(2+ArmLink_Diagnostics(r+2));result=APP_OK;break;
  case 0x26:
