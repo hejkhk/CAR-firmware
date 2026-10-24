@@ -654,7 +654,9 @@ class VehicleUI:
         except ReadDeferred:
             pass  # 只读轮询让路，不撤销仍正常的控制租约。
         except Exception as exc:
-            self.session.halt(str(exc),send_stop=True)
-            self.result.set(f'整车处理错误：{exc}')
-        if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
+            self.app._handle_application_failure('整车轮询', exc)
+        try:
+            if 'drive_ui' in self.app.__dict__: self.app.refresh_profile()
+        except Exception as exc:
+            self.app._handle_application_failure('模式显示', exc)
         self.app.after(20,self.tick)

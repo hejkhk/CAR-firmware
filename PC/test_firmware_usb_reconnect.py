@@ -61,7 +61,7 @@ class FirmwareUsbReconnectTests(unittest.TestCase):
         a._start_serial_connection.assert_called_once_with('COM8')
     def test_open_failure_retries_without_error_popup(self):
         a=self.app();self.ticket(a);a.serial_opening=True;a.btn_conn=Mock();a.lbl_conn=Mock()
-        with patch.object(m.messagebox,'showerror') as e:a._finish_serial_open(7,'COM8',None,OSError('not enumerated'))
+        with patch.object(m.time,'perf_counter',return_value=100),patch.object(m.messagebox,'showerror') as e:a._finish_serial_open(7,'COM8',None,OSError('not enumerated'))
         e.assert_not_called();a.after.assert_called_once();self.assertFalse(a.serial_opening)
     def worker(self,entries,expected=ID):
         a=SimpleNamespace(serial_open_results=queue.Queue())

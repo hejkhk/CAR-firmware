@@ -1,0 +1,59 @@
+.FFFFFF.
+======================================================================
+FAIL: test_ui_typeerror_does_not_disconnect_healthy_port (test_ota_fault_isolation.PollFaultTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 20, in test_ui_typeerror_does_not_disconnect_healthy_port
+    a.poll();a.close_serial.assert_not_called();a._handle_application_failure.assert_called_once();a.after.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 890, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call()].
+
+======================================================================
+FAIL: test_worker_typeerror_is_not_reported_as_io_failure (test_ota_fault_isolation.PollFaultTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 24, in test_worker_typeerror_is_not_reported_as_io_failure
+    a.poll();a._handle_serial_failure.assert_not_called();a._handle_application_failure.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 890, in assert_not_called
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to not have been called. Called 1 times.
+Calls: [call('串口接收失败', TypeError('internal codec'))].
+
+======================================================================
+FAIL: test_five_second_attempt_timeout_preserves_total_ticket (test_ota_fault_isolation.ReconnectAttemptTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 42, in test_five_second_attempt_timeout_preserves_total_ticket
+    self.assertIs(a.__dict__.get('_firmware_reconnect'),t);self.assertFalse(a.serial_opening)
+AssertionError: None is not {'flow': namespace(generation=3, awaiting_install=True), 'generation': 3, 'identity': (1155, 22336, 'board-a'), 'port': 'COM8', 'deadline': 130.0}
+
+======================================================================
+FAIL: test_identity_changed_after_handshake_rejects_candidate (test_ota_fault_isolation.ReconnectAttemptTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 57, in test_identity_changed_after_handshake_rejects_candidate
+    self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
+AssertionError: namespace(reset_input_buffer=<Mock id='2570203034912'>, write=<Mock id='2570203027136'>, in_waiting=17, read=<Mock id='2570203043904'>, close=<Mock id='2570203044000'>, timeout=0.02, _car_usb_identity=(1155, 22336, 'other-board')) is not None
+
+======================================================================
+FAIL: test_identity_disappeared_after_handshake_rejects_candidate (test_ota_fault_isolation.ReconnectAttemptTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 59, in test_identity_disappeared_after_handshake_rejects_candidate
+    result,c=self.worker([]);self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
+AssertionError: namespace(reset_input_buffer=<Mock id='2570203044192'>, write=<Mock id='2570203044048'>, in_waiting=17, read=<Mock id='2570203052016'>, close=<Mock id='2570203052112'>, timeout=0.02, _car_usb_identity=None) is not None
+
+======================================================================
+FAIL: test_identity_enumeration_error_after_handshake_rejects_candidate (test_ota_fault_isolation.ReconnectAttemptTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_fault_isolation.py", line 61, in test_identity_enumeration_error_after_handshake_rejects_candidate
+    result,c=self.worker(OSError('enumeration failed'));self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
+AssertionError: namespace(reset_input_buffer=<Mock id='2570203051632'>, write=<Mock id='2570203051488'>, in_waiting=17, read=<Mock id='2570203051392'>, close=<Mock id='2570203051440'>, timeout=0.02, _car_usb_identity=None) is not None
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.017s
+
+FAILED (failures=6)

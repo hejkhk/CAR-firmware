@@ -195,6 +195,26 @@ class VehicleSession:
         self.halt('停止请求')
         return self.request(b'\x03')
 
+    def abort_application(self):
+        """No UI callbacks: revoke motion, stop future stage work, retain admitted writes."""
+        errors = []
+        self.lease_until = 0; self.lease_source = None
+        self.status = None; self.status_at = 0
+        self.status_query_generation += 1
+        self.stage = None; self.verified_image = None; self.stage_generation += 1
+        self.transition = False
+        for seq, job in list(self.jobs.items()):
+            if job[0][0] in READ_SUBS or job[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25):
+                self.jobs.pop(seq, None)
+                try: self.forget(seq)
+                except Exception as exc: errors.append('forget: '+repr(exc))
+            else:
+                # 已提交写操作仍可完成/消费ACK，但旧回调绝不继续上传或激活。
+                self.jobs[seq] = (*job[:2], None, *job[3:])
+        try: self.request(b'\x03')
+        except Exception as exc: errors.append('STOP submission: '+repr(exc))
+        return errors
+
     def disconnect(self):
         # 只读诊断回调也绑定连接代次，旧串口结果不能写回重连后的界面。
         self.connection_generation += 1

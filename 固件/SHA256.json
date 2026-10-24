@@ -1,7 +1,7 @@
 {
   "BUILD_MANIFEST.json": {
-    "sha256": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
-    "size": 481585
+    "sha256": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+    "size": 481692
   },
   "OTA/F103_ARM_OTA.bin": {
     "sha256": "57b13097232a970c573754f4c448100269126cdcc2a6c81adb2056d798a20946",

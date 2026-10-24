@@ -1,0 +1,66 @@
+{
+  "branch": "codex/fix-ota-usb-reconnect-20261023",
+  "base": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
+  "files": [
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before": "6dabe2bd671855d8a2920d7d4ffb14364dcdcc434096ff0e1b34f1672a24b824",
+      "after": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2"
+    },
+    {
+      "path": "PC/vehicle_session.py",
+      "before": "00b2ab76c29f54239a17e0cf8c99c64fa7af7a4527b0c902dbd36fbea44f01b8",
+      "after": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185"
+    },
+    {
+      "path": "PC/vehicle_ui.py",
+      "before": "d5489e70043f649cb57ea70ec15682fbbe809e6a7f54f18d91e94e712f21a1d0",
+      "after": "6c8c721326cea0dff30bf4dcccd9a2211f90baec66ca8d5e25f24268c5fa18b0"
+    },
+    {
+      "path": "PC/firmware_update.py",
+      "before": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
+      "after": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26"
+    },
+    {
+      "path": "PC/test_firmware_usb_reconnect.py",
+      "before": "79b52b8de5679de61bc8fbda578ee302b6690fef4a240ffc789507148250dabe",
+      "after": "fd839754e9547a4f808516c40688fd92c14d144cf1d03ff340a0789f60ed96a1"
+    },
+    {
+      "path": "PC/test_ota_fault_isolation.py",
+      "before": null,
+      "after": "6353c35e8c4a8cacab5ca4c17ddb567cd14670b2031592a61c48e0b0430d2399"
+    },
+    {
+      "path": "README.md",
+      "before": "c6cad65d15436f5336dcc3d7736ebe1c32ec65219d30b7b3c406ee94f4442ea3",
+      "after": "ade11f9cada07f311f2fda8d6dd997dbc0952761f52dbe722ea0a885a870bdb1"
+    },
+    {
+      "path": "修改.md",
+      "before": "34fa9733e1432df332a5a7d0280cdd1ec0344053ec3366914758c78858289405",
+      "after": "48b022e2768c3be60c3cc06b47f82d7efbc98947f3ef44925fb95c890db1fad0"
+    },
+    {
+      "path": "交接文档.md",
+      "before": "9937c09a0eaa93f17351e3379a356268f2afd34e693eacc5c8fbacdb49eed0a7",
+      "after": "a9e5333f8eab63aba0f694badabb0af940fda0a0dd0708f2a9e145a8e5f0a86a"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
+      "after": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
+      "after": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before": "26c6996b401e813013d130ab655bfd9c1109545eeb60b0fe3129740cef5e776f",
+      "after": "223e64cf2264839d918fbfd90ec68e0fcdbda348407bed1d4c270685f0779586"
+    }
+  ]
+}

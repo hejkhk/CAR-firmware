@@ -251,6 +251,7 @@ class OneClickUpgrade(UpgradeFlow):
         self.install_baseline = None
         self.wait_started = None
         self.activation_acknowledged = False
+        self.usb_reconnect_deadline = None
 
     @property
     def awaiting_install(self):
@@ -273,6 +274,7 @@ class OneClickUpgrade(UpgradeFlow):
             raise ValueError('已有烧录或模式切换正在进行，请等待结果。')
         self.wait_started = None
         self.activation_acknowledged = False
+        self.usb_reconnect_deadline = None
         self.install_baseline = None
         package = dict(package, image=bytes(package['image']))
         validate_image(package['image'], package['target'], package['version'])
@@ -592,6 +594,20 @@ class FirmwareController:
                           '已解除本地烧录等待，未恢复运动。不是Flash全字节读回验收。')
             else:
                 flow.show('complete', '已核验设备的新启动身份和目标构建号；不是Flash全字节读回验收，未恢复运动。')
+
+    def application_error(self, reason):
+        """Invalidate callbacks before rendering; keep submitted installation unknown."""
+        flow = self.flow
+        uncertain = flow.awaiting_install or flow.phase == 'activate'
+        active = flow.busy or flow.phase == 'ready'
+        flow.generation += 1; flow.install_authorization = None
+        flow.owns_transition = False; self.vehicle.session.transition = False
+        self.baseline_request = None; self.read_generation = None
+        if active:
+            flow.phase = 'unknown' if uncertain else 'error'
+            if uncertain and flow.wait_started is None: flow.wait_started = time.perf_counter()
+            return (flow.phase, '应用异常，安装结果仍待核验；仅允许只读查询，不重试烧录。' if uncertain else
+                    '应用异常，已停止后续烧录步骤；已提交Flash操作仍可能完成：'+reason)
 
     def interrupt(self):
         """顶部STOP也撤销尚未提交的安装；已发0x43时只标结果未知，绝不假称回退。"""

@@ -1,0 +1,16 @@
+{
+  "operational_result": "PASS",
+  "elapsed": 4.066500399960205,
+  "connection_token_unchanged": true,
+  "serial_open": true,
+  "build": 2026102304,
+  "mode": 0,
+  "lease": 0,
+  "fatal": 0,
+  "application_faults": 1,
+  "flash_writes": 0,
+  "motor_commands": 0,
+  "tx_frames_verified": 18,
+  "firmware_write_frames": 0,
+  "enable_or_speed_frames": 0
+}

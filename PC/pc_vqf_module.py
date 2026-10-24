@@ -6,6 +6,8 @@ import queue
 import statistics
 import struct
 import threading
+import traceback
+from collections import deque
 import time
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -1593,6 +1595,8 @@ class App(tk.Tk):
             candidate = serial.Serial(
                 port_name, 460800, timeout=0, write_timeout=0.5
             )
+            if token != self.__dict__.get('serial_open_token', token):
+                raise OSError('连接尝试已过期')
             try:
                 candidate.reset_input_buffer()
             except (AttributeError, OSError):
@@ -1615,6 +1619,8 @@ class App(tk.Tk):
             handshake_deadline = time.monotonic() + 2.0
             matched = False
             while time.monotonic() < handshake_deadline:
+                if token != self.__dict__.get('serial_open_token', token):
+                    raise OSError('连接尝试已过期')
                 waiting = min(int(candidate.in_waiting), 512)
                 if waiting:
                     data = candidate.read(waiting)
@@ -1635,11 +1641,21 @@ class App(tk.Tk):
             # 只凭完整USB身份自动找回原板；不扫描并打开其他串口。
             candidate._car_usb_identity = None
             try:
-                entries = [p for p in list_ports.comports() if p.device == port_name]
+                ports = list_ports.comports()
+                entries = [p for p in ports if p.device == port_name]
                 if len(entries) == 1 and entries[0].vid is not None and entries[0].pid is not None and entries[0].serial_number:
                     candidate._car_usb_identity = (entries[0].vid, entries[0].pid, entries[0].serial_number)
+                if expected_identity is not None:
+                    matches = [p for p in ports if (p.vid, p.pid, p.serial_number) == expected_identity]
+                    if len(matches) != 1 or matches[0].device != port_name:
+                        raise OSError('握手后USB身份不唯一或端口已变化')
             except OSError:
-                pass
+                if expected_identity is not None:
+                    raise
+            if expected_identity is not None and candidate._car_usb_identity != expected_identity:
+                raise OSError('握手后USB身份已变化，候选连接未接纳')
+            if token != self.__dict__.get('serial_open_token', token):
+                raise OSError('连接尝试已过期')
 
         except Exception as exc:
             error = exc
@@ -1651,13 +1667,24 @@ class App(tk.Tk):
                 candidate = None
         self.serial_open_results.put((token, port_name, candidate, error))
 
-    def _cancel_serial_open(self, status_text):
-        self.__dict__.pop('_firmware_reconnect', None)
+    def _cancel_serial_open(self, status_text, preserve_reconnect=False):
+        if not preserve_reconnect:
+            self.__dict__.pop('_firmware_reconnect', None)
         self.serial_open_token += 1
         self.serial_opening = False
         self.serial_open_deadline = 0.0
         self.btn_conn.config(text="连接")
         self.lbl_conn.config(text=status_text)
+
+    def _serial_open_timed_out(self):
+        ticket = self.__dict__.get('_firmware_reconnect')
+        self._cancel_serial_open('本次打开超时，等待原USB恢复' if ticket else '打开超时，请重新选择COM口',
+                                 preserve_reconnect=ticket is not None)
+        if ticket is not None:
+            # 仅使本次token失效；旧线程若迟到取得句柄，会先关闭而不发送握手。
+            self.after(500, lambda: self._retry_firmware_connection(ticket))
+        else:
+            messagebox.showerror('打开超时', '该COM口在5秒内没有完成打开，请重新选择端口。')
 
     def _finish_serial_open(self, token, port_name, candidate, error):
         if token != self.serial_open_token or not self.serial_opening:
@@ -1668,6 +1695,18 @@ class App(tk.Tk):
                     pass
             return
 
+        ticket = self.__dict__.get('_firmware_reconnect')
+        if ticket is not None:
+            flow = self.vehicle.firmware.flow
+            if (flow is not ticket['flow'] or flow.generation != ticket['generation'] or
+                    not flow.awaiting_install or time.perf_counter() >= ticket['deadline']):
+                if candidate is not None:
+                    candidate.close()
+                self._cancel_serial_open('自动重连已结束；安装结果仍待核验')
+                return
+            if candidate is not None and getattr(candidate, '_car_usb_identity', None) != ticket['identity']:
+                candidate.close();candidate = None
+                error = OSError('候选连接USB身份未通过最终检查')
         self.serial_opening = False
         self.serial_open_deadline = 0.0
         if error is not None or candidate is None:
@@ -3830,7 +3869,10 @@ class App(tk.Tk):
             except queue.Empty:
                 break
             if token == self.serial_open_token:
-                self.handle(cmd, seq, payload, rx_pc_us)
+                try:
+                    self.handle(cmd, seq, payload, rx_pc_us)
+                except Exception as exc:
+                    self._handle_application_failure('响应分派', exc)
         return frames.empty()
 
     def _handle_serial_failure(self, title, error):
@@ -3844,18 +3886,28 @@ class App(tk.Tk):
         started = getattr(flow, 'wait_started', None)
         package = getattr(flow, 'package', None)
         # 只有收到真实激活ACK后的F407短重启窗口才免弹错误框；结果仍为未知，绝不自动重发。
+        now = time.perf_counter()
+        deadline = getattr(flow, 'usb_reconnect_deadline', None)
         expected_reset = (getattr(flow, 'activation_acknowledged', False) and
                           getattr(flow, 'awaiting_install', False) and package and package['target'] == 0 and
-                          started is not None and 0 <= time.perf_counter()-started <= 15)
-        self.log(f"SERIAL ERROR: {error}")
+                          started is not None and now >= started and
+                          (now-started <= 15 or deadline is not None and now < deadline))
+        try:
+            self.log(f"SERIAL ERROR: {error}")
+        except Exception:
+            self._transport_log_error = traceback.format_exc()
         if expected_reset:
             identity = self.__dict__.get('_connected_usb_identity')
             port_name = getattr(self.__dict__.get('ser'), 'port', None)
             self.close_serial(_final=True)
             controller.progress.set('F407已接受安装并重启USB；等待原设备重连及镜像CRC核验，尚未判定成功。')
             if identity and port_name:
+                # 再次掉线沿用第一次重连总期限，不无限续期，也不重放安装。
+                if deadline is None:
+                    deadline = now+30
+                    flow.usb_reconnect_deadline = deadline
                 ticket = dict(flow=flow, generation=flow.generation, identity=identity,
-                              port=port_name, deadline=time.perf_counter()+30)
+                              port=port_name, deadline=deadline)
                 self._firmware_reconnect = ticket
                 self.after(500, lambda: self._retry_firmware_connection(ticket))
             return
@@ -3878,6 +3930,65 @@ class App(tk.Tk):
             return
         self.vehicle.firmware.progress.set('正在等待原F407 USB恢复；仅协议握手和只读核验，不重新上传或恢复运动。')
         self._start_serial_connection(ticket['port'], ticket['identity'])
+
+    def report_callback_exception(self, exc_type, exc_value, exc_traceback):
+        self._handle_application_failure('Tk回调', exc_value.with_traceback(exc_traceback))
+
+    def _handle_application_failure(self, where, error):
+        # 业务异常不冒充USB故障；先撤权/停后续步骤，UI清理异常不应阻断STOP。
+        now = time.perf_counter()
+        v = self.__dict__.get('vehicle')
+        session = v.__dict__.get('session') if v is not None else None
+        signature = (self.__dict__.get('serial_open_token'), where, type(error).__name__, str(error))
+        previous = self.__dict__.get('_last_application_fault')
+        drive = self.__dict__.get('drive_ui')
+        active = bool(session and session.lease_until or self.__dict__.get('motor_running') or
+                      drive is not None and drive.active)
+        if previous and previous[0] == signature and now-previous[1] < 1 and not active:
+            previous[2]['repeats'] += 1
+            return
+        row = dict(where=where, error=str(error), traceback=''.join(traceback.format_exception(
+            type(error), error, error.__traceback__)), repeats=0, cleanup_errors=[])
+        self.__dict__.setdefault('_application_errors', deque(maxlen=16)).append(row)
+        self._last_application_fault = (signature, now, row)
+        if self.__dict__.get('_handling_application_fault'):
+            return
+        self._handling_application_fault = True
+        def attempt(fn):
+            try: return fn()
+            except Exception as secondary:
+                row['cleanup_errors'].append(''.join(traceback.format_exception(
+                    type(secondary), secondary, secondary.__traceback__)))
+        try:
+            self.__dict__.pop('_firmware_reconnect', None)
+            self.motor_running = False
+            self.motor_tick_generation = self.__dict__.get('motor_tick_generation', 0)+1
+            self._tx_control_generation = self.__dict__.get('_tx_control_generation', 0)+1
+            drive = self.__dict__.get('drive_ui')
+            if drive is not None:
+                drive.active = False;drive.generation = drive.__dict__.get('generation', 0)+1
+            controller = v.__dict__.get('firmware') if v is not None else None
+            notice = attempt(lambda: controller.application_error(str(error))) if controller is not None else None
+            if session is not None:
+                # 丢未开始的控制/查询，但保留已提交配置/升级帧及其应答归属。
+                lane = self.__dict__.get('serial_tx_queue')
+                if isinstance(lane, TxQueue):
+                    for frame in lane.discard_for_stop():
+                        seq = frame[3]
+                        self.pending.pop(seq, None);self._pending_since.pop(seq, None)
+                        self.__dict__.get('_seq_tx_pending', set()).discard(seq)
+                        session.jobs.pop(seq, None)
+                row['cleanup_errors'].extend(session.abort_application())
+            if notice is not None:
+                attempt(lambda: controller.render(*notice))
+            if v is not None:
+                attempt(lambda: v.unlocked.set(False))
+                attempt(lambda: v.result.set('应用异常，控制已撤销；连接保留：'+str(error)))
+            armed = self.__dict__.get('motor_armed')
+            if armed is not None: attempt(lambda: armed.set(False))
+            attempt(lambda: self.log('APPLICATION ERROR ['+where+']\n'+row['traceback']))
+        finally:
+            self._handling_application_fault = False
 
     def _handle_tx_expired(self, error):
         context=self.pending.get(error.seq)
@@ -3911,7 +4022,9 @@ class App(tk.Tk):
                 if token == self.serial_open_token:
                     if isinstance(tx_error,TxExpired):
                         self._handle_tx_expired(tx_error)
-                    else:self._handle_serial_failure("串口发送失败", tx_error)
+                    elif isinstance(tx_error, (OSError, serial.SerialException, BufferError)):
+                        self._handle_serial_failure("串口发送失败", tx_error)
+                    else:self._handle_application_failure('TX后台', tx_error)
 
             while True:
                 try:
@@ -3919,16 +4032,14 @@ class App(tk.Tk):
                 except queue.Empty:
                     break
                 if token == self.serial_open_token:
-                    self._handle_serial_failure("串口接收失败", rx_error)
+                    if isinstance(rx_error, (OSError, serial.SerialException, BufferError)):
+                        self._handle_serial_failure("串口接收失败", rx_error)
+                    else:self._handle_application_failure('RX后台', rx_error)
 
             rx_drained = self.drain_serial_frames()
 
             if self.serial_opening and time.monotonic() >= self.serial_open_deadline:
-                self._cancel_serial_open("打开超时，请重新选择COM口")
-                messagebox.showerror(
-                    "打开超时",
-                    "该COM口在5秒内没有完成打开。界面不会被阻塞，请选择其他端口。",
-                )
+                self._serial_open_timed_out()
 
             now = time.monotonic()
             for pending_seq, since in list(self._pending_since.items()):
@@ -3961,8 +4072,7 @@ class App(tk.Tk):
                 self.motor_rx_pending = False
 
         except Exception as e:
-            self.log(f"SERIAL ERROR: {e}")
-            self.close_serial()
+            self._handle_application_failure('串口轮询业务', e)
         self.after(SERIAL_UI_POLL_MS, self.poll)
 
     @staticmethod
