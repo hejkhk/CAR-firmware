@@ -1,0 +1,34 @@
+[
+  {
+    "label": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "test_acknowledged_install_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_all_four_ota_subcommands_cancel_after_dequeue (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_cancelled_queued_record_cannot_cancel_later_config_seq (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_full_activation_before_ack_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_new_generation_can_write_but_cancelled_old_one_stays_dead (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_plain_stop_does_not_cancel_ordered_ota (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_seq_retires_but_taken_seq_remains_reserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_repeat_fault_does_not_skip_newly_authorized_upgrade (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_ui_error_cleanup_failure_still_revokes_activation (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_write_attempt_error_is_unknown_and_not_retried (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 1.988s\n\nOK\n"
+  },
+  {
+    "label": "MODIFIED_COPY",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+    "exit": 0,
+    "output": "test_acknowledged_install_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_all_four_ota_subcommands_cancel_after_dequeue (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_cancelled_queued_record_cannot_cancel_later_config_seq (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_full_activation_before_ack_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_new_generation_can_write_but_cancelled_old_one_stays_dead (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_plain_stop_does_not_cancel_ordered_ota (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_seq_retires_but_taken_seq_remains_reserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_repeat_fault_does_not_skip_newly_authorized_upgrade (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_ui_error_cleanup_failure_still_revokes_activation (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_write_attempt_error_is_unknown_and_not_retried (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 2.022s\n\nOK\n"
+  },
+  {
+    "label": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261024-ota-tx-revoke/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/ota_tx_revoke_20261024/rollback_copy",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+    "exit": 0,
+    "output": "ROLLBACK_HASH_MATCH 10\n"
+  },
+  {
+    "label": "RESTORED_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy --baseline-four",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+    "exit": 1,
+    "output": "test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n======================================================================\nFAIL: test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 40, in test_queued_activation_is_removed_before_usb_write\n    self.assertFalse(any(c==0x40 and p[:1]==b'\\x43' for c,_,p in self.frames()))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 57, in test_taken_activation_is_cancelled_before_first_write\n    self.assertFalse(worker.is_alive());self.assertFalse(any(p[:1]==b'\\x43' for _,_,p in self.frames()))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 1.469s\n\nFAILED (failures=2)\n"
+  }
+]

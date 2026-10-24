@@ -1,0 +1,193 @@
+BRANCH codex/fix-ota-usb-reconnect-20261023
+
+BASE 6983702a450fa2109a8a5a3ef674946e9941b720
+
+CHANGED TxQueue._ota_generation/_ota_requests/revoke_ota/write_ota; App writer first-write gate and application-error cancellation; FirmwareController activation_unsent.
+
+FOUR ARTIFACTS
+C:\Users\Administrator\Desktop\407\docs\audit\20261024-ota-tx-revoke\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261024-ota-tx-revoke\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261024-ota-tx-revoke\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261024-ota-tx-revoke\ROLLBACK.sh
+
+BASELINE command/input/literal output/exit
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\baseline_copy --baseline-four",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "6983702 production PC, four fault-boundary tests; physical IO=0",
+  "exit": 1,
+  "output": "test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n======================================================================\nFAIL: test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 40, in test_queued_activation_is_removed_before_usb_write\n    self.assertFalse(any(c==0x40 and p[:1]==b'\\x43' for c,_,p in self.frames()))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 57, in test_taken_activation_is_cancelled_before_first_write\n    self.assertFalse(worker.is_alive());self.assertFalse(any(p[:1]==b'\\x43' for _,_,p in self.frames()))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 2.221s\n\nFAILED (failures=2)\n"
+}
+
+{
+  "label": "MODIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "C:\\Users\\Administrator\\Desktop\\407",
+  "exit": 0,
+  "output": "test_acknowledged_install_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_all_four_ota_subcommands_cancel_after_dequeue (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_cancelled_queued_record_cannot_cancel_later_config_seq (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_full_activation_before_ack_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_new_generation_can_write_but_cancelled_old_one_stays_dead (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_plain_stop_does_not_cancel_ordered_ota (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_seq_retires_but_taken_seq_remains_reserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_repeat_fault_does_not_skip_newly_authorized_upgrade (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_ui_error_cleanup_failure_still_revokes_activation (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_write_attempt_error_is_unknown_and_not_retried (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 1.988s\n\nOK\n"
+}
+
+{
+  "label": "MODIFIED_COPY",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+  "exit": 0,
+  "output": "test_acknowledged_install_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_all_four_ota_subcommands_cancel_after_dequeue (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_cancelled_queued_record_cannot_cancel_later_config_seq (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_full_activation_before_ack_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_new_generation_can_write_but_cancelled_old_one_stays_dead (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_plain_stop_does_not_cancel_ordered_ota (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_queued_seq_retires_but_taken_seq_remains_reserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_repeat_fault_does_not_skip_newly_authorized_upgrade (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_ui_error_cleanup_failure_still_revokes_activation (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_write_attempt_error_is_unknown_and_not_retried (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 2.022s\n\nOK\n"
+}
+
+{
+  "label": "ROLLBACK",
+  "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261024-ota-tx-revoke/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/ota_tx_revoke_20261024/rollback_copy",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+  "exit": 0,
+  "output": "ROLLBACK_HASH_MATCH 10\n"
+}
+
+{
+  "label": "RESTORED_BEHAVIOR",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261024-ota-tx-revoke\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy --baseline-four",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\rollback_copy",
+  "exit": 1,
+  "output": "test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests) ... FAIL\ntest_partial_activation_finishes_frame_but_stays_unknown (ota_revoke_boundary.OtaTxRevocationTests) ... ok\ntest_non_ota_config_write_is_preserved (ota_revoke_boundary.OtaTxRevocationTests) ... ok\n\n======================================================================\nFAIL: test_queued_activation_is_removed_before_usb_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 40, in test_queued_activation_is_removed_before_usb_write\n    self.assertFalse(any(c==0x40 and p[:1]==b'\\x43' for c,_,p in self.frames()))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_taken_activation_is_cancelled_before_first_write (ota_revoke_boundary.OtaTxRevocationTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_ota_tx_revocation.py\", line 57, in test_taken_activation_is_cancelled_before_first_write\n    self.assertFalse(worker.is_alive());self.assertFalse(any(p[:1]==b'\\x43' for _,_,p in self.frames()))\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 1.469s\n\nFAILED (failures=2)\n"
+}
+
+BUILD.json
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 F407Project/Bootloader/build_release.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work",
+  "exit": 0,
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3424 APP_BYTES 77868 EXIT 0\nF103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0\nF103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026102304 APP_BYTES 77868 VECTOR 0x20015638 0x8020329 HEX PASS\nF103_IMU VERSION 2026102304 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS\nF103_ARM VERSION 2026102304 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026102304 OTA=3 STLink=6\n"
+}
+
+REGRESSIONS.json
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_regressions.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_tx_revoke_20261024\\final\\regressions",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work",
+  "exit": 0,
+  "output": "PYTHON C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe\nDEPENDENCY serial C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\serial\\__init__.py\nDEPENDENCY numpy C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\numpy\\__init__.py\nDEPENDENCY matplotlib C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\matplotlib\\__init__.py\nDEPENDENCY unicorn C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\unicorn\\__init__.py\nDEPENDENCY elftools C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\elftools\\__init__.py\nTOOL C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe OK\nTOOL C:\\Keil_v5\\UV4\\UV4.exe OK\nreview_followup EXIT 0\nreview_hardening EXIT 0\npc EXIT 0\npc_layout EXIT 0\nfull_audit_control EXIT 0\nfull_audit_legacy EXIT 0\nodometry_capabilities EXIT 0\nfirmware_recovery EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nodometry EXIT 0\nodometry_reference EXIT 0\nota_node EXIT 0\nodometry_startup EXIT 0\nodometry_state EXIT 0\nodometry_review EXIT 0\nodometry_live EXIT 0\nREGRESSION_SUITE 34 FAILURES 0\n"
+}
+
+SOURCE_CHECK.json
+{
+  "source_files": 3256,
+  "index_differences": [],
+  "working_differences": [
+    "F407Project/MDK-ARM/F407Project.uvprojx"
+  ],
+  "protected": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  }
+}
+
+FIRMWARE_IDENTICAL.json
+[
+  {
+    "file": "F407Project/Bootloader/release/F407_OTA.bin",
+    "sha256": "07b2b154a81c4f91dff3e619639c6511c1abebf1b7491120e9cb51634d442be8"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F407_BOOT.hex",
+    "sha256": "2cd4dd82ac84e8a0e3b9f110749e123f23a26558d308984cb8d5b3ba62feb433"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+    "sha256": "4d9413b850c2beb56d1f287314cf981b6f6955e86993c8a7c2dc8a868bb36bed"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+    "sha256": "8bdae1b00ce6ac621ea93d5f7922702271fd273158637c6c14ec5295e230438c"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+    "sha256": "c42d34b01e62e6a1099dfd597777f60d7359c1bd6d11f8bb877beb95f8a8198a"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+    "sha256": "5c0cbc6d37bf272fc878471218c1abdb37c711bd323ac9bc2084744d688930fa"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+    "sha256": "57b13097232a970c573754f4c448100269126cdcc2a6c81adb2056d798a20946"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+    "sha256": "ff7c62c73987f149eaed07f8cd2dfa6fa34aadc0cf72cf1a42b98a831adee082"
+  },
+  {
+    "file": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+    "sha256": "22ece2395264ca9c063bf5478dda90ff079a9bd8ea6537636d8861f6cc8dbbe7"
+  }
+]
+
+ACTUAL RUNTIME COMMAND C:\Users\Administrator\miniconda3\envs\gemini_yolo\python.exe -B -X utf8 -m unittest discover -s PC -p test_ota_tx_revocation.py
+INPUT finalPC, physical_IO=0. EXIT 0
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 2.631s
+
+OK
+
+
+ROLLBACK restored files/status: ROLLBACK_HASH_MATCH 10; restored test EXIT1 FAILED(failures=2); active modified hashes10 match; no board rollback.
+
+FIRST FIXTURE ATTEMPT
+FFFF
+======================================================================
+FAIL: test_non_ota_config_write_is_preserved (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 73, in test_non_ota_config_write_is_preserved
+    self.fault();self.run_writer();self.assertIn((1,200,b'config'),self.frames())
+AssertionError: (1, 200, b'config') not found in [(64, 0, b'\x03')]
+
+======================================================================
+FAIL: test_partial_activation_finishes_frame_but_stays_unknown (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 67, in test_partial_activation_finishes_frame_but_stays_unknown
+    self.assertEqual(sum(p[:1]==b'\x43' for _,_,p in self.frames()),1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_queued_activation_is_removed_before_usb_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 41, in test_queued_activation_is_removed_before_usb_write
+    self.assertEqual(self.a.vehicle.firmware.flow.phase,'error')
+AssertionError: 'unknown' != 'error'
+- unknown
++ error
+
+
+======================================================================
+FAIL: test_taken_activation_is_cancelled_before_first_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 55, in test_taken_activation_is_cancelled_before_first_write
+    self.assertTrue(ready.wait(3));self.fault()
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.354s
+
+FAILED (failures=4)
+
+
+SHA256 MODIFIED_FILE.zip 359f476c9c90738a13be774733000f382f6389afe020955496b71854c996e82f
+
+SHA256 DIFF_FILE.patch 84946673fb026a23bbac0a45755357b3357057e42e8e5e1603afc519d1c1f22b
+
+SHA256 ROLLBACK.sh 5e2af4fd20ff40654722f6f7c6f8e88b7621b82d7fe87a083ce73fd5163a44e8
+
+SHA256 BASELINE_FILES.zip ec6113e7277da0b8ad9daecfa7a542d406f1301dfc54d5efaf13ad10526d45b6
+DIFF CHECK git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check 6983702a450fa2109a8a5a3ef674946e9941b720
+INPUT stagedfollow-up vs6983702
+OUTPUT ''
+EXIT 0
+git version 2.54.0.windows.1

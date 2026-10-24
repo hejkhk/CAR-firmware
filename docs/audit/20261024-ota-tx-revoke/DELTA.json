@@ -1,0 +1,56 @@
+{
+  "branch": "codex/fix-ota-usb-reconnect-20261023",
+  "base": "6983702a450fa2109a8a5a3ef674946e9941b720",
+  "files": [
+    {
+      "path": "PC/tx_scheduler.py",
+      "before": "7d42109d7d11386af4d5ea8aaacda861b53550800d597ca77131d433ea598831",
+      "after": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7"
+    },
+    {
+      "path": "PC/pc_vqf_module.py",
+      "before": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
+      "after": "b5b29cfd76a2af120c698dee949b746d8b6bd5c51b9d9d7f052dbe18b1c937c7"
+    },
+    {
+      "path": "PC/firmware_update.py",
+      "before": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
+      "after": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac"
+    },
+    {
+      "path": "PC/test_ota_tx_revocation.py",
+      "before": null,
+      "after": "afb5b06ea6cd046bcc77e525ffaf8d16bddc8563bf30f04a674c109f16ed7966"
+    },
+    {
+      "path": "README.md",
+      "before": "ade11f9cada07f311f2fda8d6dd997dbc0952761f52dbe722ea0a885a870bdb1",
+      "after": "a0992eec4fa4624c806d28770301b5b014a04e119a7cad4fa17e9f3708236096"
+    },
+    {
+      "path": "修改.md",
+      "before": "48b022e2768c3be60c3cc06b47f82d7efbc98947f3ef44925fb95c890db1fad0",
+      "after": "2fafce4da28a63bb5254dd2f9e52645233e21ed008a2148687f58e1851a0849d"
+    },
+    {
+      "path": "交接文档.md",
+      "before": "a9e5333f8eab63aba0f694badabb0af940fda0a0dd0708f2a9e145a8e5f0a86a",
+      "after": "1828e8f7ccbcd10550ee55e6941d02915d2d2bdcc3b0d7eef108c70e11c3df70"
+    },
+    {
+      "path": "F407Project/Bootloader/release/BUILD_MANIFEST.json",
+      "before": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+      "after": "2e31d2a99ede9158b121af0543f2ae11a6d9fb24479b96bae1fb18b1552104f8"
+    },
+    {
+      "path": "固件/BUILD_MANIFEST.json",
+      "before": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+      "after": "2e31d2a99ede9158b121af0543f2ae11a6d9fb24479b96bae1fb18b1552104f8"
+    },
+    {
+      "path": "固件/SHA256.json",
+      "before": "223e64cf2264839d918fbfd90ec68e0fcdbda348407bed1d4c270685f0779586",
+      "after": "ce16dd3ecc35c0fc8a624215a53a9c0a6d1e01d60cf86400a937f20b0e130081"
+    }
+  ]
+}

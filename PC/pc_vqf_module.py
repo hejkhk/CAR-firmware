@@ -21,7 +21,7 @@ from vehicle_ui import VehicleUI
 from device_versions import f407_protocol_compatible
 from simple_ui import SimpleHome
 from raw_traffic import TrafficBuffer, TrafficPanel
-from tx_scheduler import TxQueue, TxExpired, priority as tx_priority
+from tx_scheduler import TxQueue, TxExpired, priority as tx_priority, ota_frame
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -1783,7 +1783,11 @@ class App(tk.Tk):
                         if cancelled or stale:
                             self.serial_tx_results.put((token,TxExpired(frame[3], '停止已撤销未写出的控制请求' if cancelled else None,control_generation)))
                             break
-                    part=frame[offset:];count=serial_port.write(part)
+                    part=frame[offset:]
+                    if offset==0 and isinstance(tx_queue,TxQueue) and ota_frame(frame):
+                        count=tx_queue.write_ota(frame,part,serial_port.write)
+                        if count is None:break  # revoked after dequeue but before transport admission
+                    else:count=serial_port.write(part)
                     if not isinstance(count,int) or not 0<count<=len(part):raise OSError('串口write未完整接收数据')
                     if traffic is not None:traffic.written(token,part,count)
                     offset+=count
@@ -3942,8 +3946,11 @@ class App(tk.Tk):
         signature = (self.__dict__.get('serial_open_token'), where, type(error).__name__, str(error))
         previous = self.__dict__.get('_last_application_fault')
         drive = self.__dict__.get('drive_ui')
+        controller = v.__dict__.get('firmware') if v is not None else None
+        flow = getattr(controller,'flow',None)
         active = bool(session and session.lease_until or self.__dict__.get('motor_running') or
-                      drive is not None and drive.active)
+                      drive is not None and drive.active or
+                      getattr(flow,'transferring',False) or getattr(flow,'phase',None)=='ready')
         if previous and previous[0] == signature and now-previous[1] < 1 and not active:
             previous[2]['repeats'] += 1
             return
@@ -3968,9 +3975,19 @@ class App(tk.Tk):
             if drive is not None:
                 drive.active = False;drive.generation = drive.__dict__.get('generation', 0)+1
             controller = v.__dict__.get('firmware') if v is not None else None
-            notice = attempt(lambda: controller.application_error(str(error))) if controller is not None else None
+            lane = self.__dict__.get('serial_tx_queue')
+            cancelled_ota = lane.revoke_ota() if isinstance(lane,TxQueue) else []
+            activation_unsent = any(f[6:7]==b'\x43' and f[3] in session.jobs
+                                    for f in cancelled_ota) if session is not None else False
+            for frame in cancelled_ota:
+                seq=frame[3]
+                self.pending.pop(seq,None);self._pending_since.pop(seq,None)
+                if session is not None:session.jobs.pop(seq,None)
+                # Keep writer-owned SEQ reserved until its finally block retires it.
+                if not lane.ota_taken(frame):self.__dict__.get('_seq_tx_pending',set()).discard(seq)
+            notice = attempt(lambda: controller.application_error(str(error), activation_unsent)) if controller is not None else None
             if session is not None:
-                # 丢未开始的控制/查询，但保留已提交配置/升级帧及其应答归属。
+                # 撤销未开始的OTA；已提交配置/升级帧保留应答归属，旧回调不续管线。
                 lane = self.__dict__.get('serial_tx_queue')
                 if isinstance(lane, TxQueue):
                     for frame in lane.discard_for_stop():

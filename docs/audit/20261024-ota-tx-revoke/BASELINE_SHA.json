@@ -1,0 +1,14 @@
+{
+  "head": "6983702a450fa2109a8a5a3ef674946e9941b720",
+  "files": {
+    "PC/tx_scheduler.py": "7d42109d7d11386af4d5ea8aaacda861b53550800d597ca77131d433ea598831",
+    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
+    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
+    "README.md": "ade11f9cada07f311f2fda8d6dd997dbc0952761f52dbe722ea0a885a870bdb1",
+    "修改.md": "48b022e2768c3be60c3cc06b47f82d7efbc98947f3ef44925fb95c890db1fad0",
+    "交接文档.md": "a9e5333f8eab63aba0f694badabb0af940fda0a0dd0708f2a9e145a8e5f0a86a",
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+    "固件/BUILD_MANIFEST.json": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+    "固件/SHA256.json": "223e64cf2264839d918fbfd90ec68e0fcdbda348407bed1d4c270685f0779586"
+  }
+}

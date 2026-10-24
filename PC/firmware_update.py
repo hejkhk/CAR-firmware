@@ -595,10 +595,10 @@ class FirmwareController:
             else:
                 flow.show('complete', '已核验设备的新启动身份和目标构建号；不是Flash全字节读回验收，未恢复运动。')
 
-    def application_error(self, reason):
+    def application_error(self, reason, activation_unsent=False):
         """Invalidate callbacks before rendering; keep submitted installation unknown."""
         flow = self.flow
-        uncertain = flow.awaiting_install or flow.phase == 'activate'
+        uncertain = flow.awaiting_install or flow.phase == 'activate' and not activation_unsent
         active = flow.busy or flow.phase == 'ready'
         flow.generation += 1; flow.install_authorization = None
         flow.owns_transition = False; self.vehicle.session.transition = False

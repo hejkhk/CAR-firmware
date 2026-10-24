@@ -1,0 +1,21 @@
+..FF
+======================================================================
+FAIL: test_queued_activation_is_removed_before_usb_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 40, in test_queued_activation_is_removed_before_usb_write
+    self.assertFalse(any(c==0x40 and p[:1]==b'\x43' for c,_,p in self.frames()))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_taken_activation_is_cancelled_before_first_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 57, in test_taken_activation_is_cancelled_before_first_write
+    self.assertFalse(worker.is_alive());self.assertFalse(any(p[:1]==b'\x43' for _,_,p in self.frames()))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.477s
+
+FAILED (failures=2)

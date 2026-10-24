@@ -1,6 +1,6 @@
 {
   "package_version": 2026102304,
-  "git_base_commit": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
+  "git_base_commit": "6983702a450fa2109a8a5a3ef674946e9941b720",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -3155,13 +3155,13 @@
     "PC/arm_info.py": "74ddf5f2d86186417e3801640fec2e651fdb7364743153b1660fd6697a2926db",
     "PC/device_versions.py": "35cdf031d78a7ae40198741959a14c35b1d02c4f95332d971e0f3efb88723a2b",
     "PC/drive_ui.py": "8020fc51887ad1177363f5455599f769fccaa484d965954f1100aed332125225",
-    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
+    "PC/firmware_update.py": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac",
     "PC/jy_calibration.py": "59caf1cabc284a9049a984926fb6234a3cb334b68aa6084af70a78b638f51f08",
     "PC/motor_official_ui.py": "3051f56ded3e1d85d75793a4d36ac92177dcc3e0e7d92d6d15256835d209059c",
     "PC/odometry_journal.py": "48c44c104d8cb50e6b972cee868b4084f176e9aede8aef2babaa7dfbbb2d0f8d",
     "PC/odometry_live.py": "86967ba44f70c9a1d1d66f0d729d8f2cb04ede234d8ca2c40e9a51dfb775b670",
     "PC/odometry_recording.py": "d77162b50b066ab7af796079ca785a80e182c118e4f1ed6aaf4c5dc67feee888",
-    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
+    "PC/pc_vqf_module.py": "b5b29cfd76a2af120c698dee949b746d8b6bd5c51b9d9d7f052dbe18b1c937c7",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
     "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
@@ -3192,6 +3192,7 @@
     "PC/test_ota_sequence.py": "6808469fc707a37ff32971f9835a19db69eb44d2ad31459a631ab1c1df3314f0",
     "PC/test_ota_stage_diagnostics.py": "2f6035304bd86bfe55a56e6bb0b36036fcdefb0c7e5e19ae87aaecd7544418c0",
     "PC/test_ota_transport.py": "f65534bd7c0c1fa6ac28e8114ede89567db4359cbcb65b788d42721a9fa7d48b",
+    "PC/test_ota_tx_revocation.py": "afb5b06ea6cd046bcc77e525ffaf8d16bddc8563bf30f04a674c109f16ed7966",
     "PC/test_pps.py": "1fb727f7cf17b874193df4bee245afd23087995706f9908accdc1e0d73f8d472",
     "PC/test_pr20_review.py": "56db082459539ad851c38331cae1ecc934d9a3edd8885de8381edb86ca9676e3",
     "PC/test_pr22_reviews.py": "9fb38bd2752966791cabcb4d610213abfeffdacd8a4e0374f1e9879d814ed864",
@@ -3209,7 +3210,7 @@
     "PC/test_unused_cleanup.py": "595569393135b3520698a9bca642954bb7cc7d5304deb3bc08885bcf8fcfd8f7",
     "PC/test_upgrade_status_lifecycle.py": "f54f9db3780b5718bf02448b170b7886f13b3b6c462db33fec503313147a8833",
     "PC/test_vehicle.py": "e00a2c92ac672cba394f4ec98f1579c20b4db63a3d2d95cfca77293a4110d0d9",
-    "PC/tx_scheduler.py": "7d42109d7d11386af4d5ea8aaacda861b53550800d597ca77131d433ea598831",
+    "PC/tx_scheduler.py": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7",
     "PC/vehicle_protocol.py": "7aeb325295d71fa18fe6aa613d8eb323ac90996159d852d76e5a7f8d0f838b69",
     "PC/vehicle_session.py": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185",
     "PC/vehicle_ui.py": "6c8c721326cea0dff30bf4dcccd9a2211f90baec66ca8d5e25f24268c5fa18b0",
@@ -3260,9 +3261,9 @@
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "8eddfa2462d3551fc3d91975238013cdf4a929d402b6d68eb8cf85796dadf447",
-    "103wit": "fd1f5c08639ef54395598768ca1095c9172b5f99163bfc49bada7231f8841f67",
-    "103arm": "db96afdbeb0cace7680fa0cbdf73341cfe49afec1fd5a999ca6491ed2226b788"
+    "F407Project": "58f93bbd5ba2fdb8a7e4227a1a381688782e433c383648106b768ba5a43f0fcd",
+    "103wit": "57872f334bc8daa6e4bcb4ec6b6649a709a0bc506b4f1f9bc4d16689e5103f46",
+    "103arm": "80bd80939603532a87c25f5644a459e23f0eb98083af6c67c61ef0fcfcba149f"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {
