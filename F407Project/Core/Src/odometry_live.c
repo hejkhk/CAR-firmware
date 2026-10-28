@@ -70,7 +70,13 @@ static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
  for(i=0;i<4;i++){if(s->wheel_t[i]<lo)lo=s->wheel_t[i];if(s->wheel_t[i]>hi)hi=s->wheel_t[i];}
  s->updated=0;
  /* 四轮必须属于同一轮询周期；不把数百毫秒旧轮速拼成新观测。 */
- if(hi-lo>60000){OdomLive_Fault(s,OL_GAP);return;}
+ if(hi-lo>60000){
+  /* 驾驶批次可抢占一次轮询，不能把这一次错位永久锁成断段。
+   * 拒绝整组且仅保留60ms窗口内的新轮；不推进EKF/源新鲜度。
+   * 后续重收齐四轮再融合；真正缺测仍由原250ms门禁封段。 */
+  for(i=0;i<4;i++)if(hi-s->wheel_t[i]<=60000u)s->updated|=(uint8_t)(1u<<i);
+  s->errors++;return;
+ }
  /* 单次轮询错位/短时滑动只拒绝本周期，不把异常轮速写入EKF。
   * 连续三组不一致仍锁存；未收合格观测的250ms期限不因此延长。 */
  if(fabsf(s->speeds[0]-s->speeds[1])>.25f||fabsf(s->speeds[2]-s->speeds[3])>.25f){

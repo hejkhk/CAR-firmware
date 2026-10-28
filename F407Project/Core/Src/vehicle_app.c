@@ -165,7 +165,12 @@ static void motor_step(uint32_t now) {
    F103Link_SetVehicleMotion(0,0,0);
   } else if(!fatal_reason&&!motion_inhibit) {
    if(echo_dirty) {if(Chassis_SetCommandEcho(mode==APP_DEBUG)==MOTOR_CAN_OK)echo_dirty=0;}
-   if(clear_requested&&!echo_dirty) {if(Chassis_ClearFaults()==MOTOR_CAN_OK)clear_requested=0;}
+   if(clear_requested&&!echo_dirty) {
+    taskENTER_CRITICAL();
+    if(clear_requested&&!stop_latch&&!echo_dirty&&!fatal_reason&&!motion_inhibit)
+     if(Chassis_ClearFaults()==MOTOR_CAN_OK)clear_requested=0;
+    taskEXIT_CRITICAL();
+   }
    if(ping_active&&(!can.initialized||!can.listening||(int32_t)(now-ping_deadline)>=0)) {
     ping_result=(!can.initialized||!can.listening)?APP_NOT_READY:APP_IO_ERROR;
     ping_active=0;echo_dirty=1; /* 终止探测，持续尝试恢复模式回响；不自动重开探测。 */

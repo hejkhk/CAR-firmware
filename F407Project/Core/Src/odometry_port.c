@@ -71,7 +71,10 @@ static void step(uint64_t now){
   else if(e.kind==3)OdomLive_Cancel(&live,(uint8_t)e.id,e.serial,e.t);
   else OdomLive_Rx(&live,e.id,e.p,e.n,e.t);
  }
- if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault&&!pose.timing_overrun)
+ /* F103的timing_overrun是历史锁存诊断，恢复后的新样本仍保留该位。
+  * 用有效源时刻/单调性/采样间隔判定连续性，不永久拒收后续正常gyro。
+  * 真实I2C故障、未同步、过期、来源重启与EKF断段门禁保持。 */
+ if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault)
   OdomLive_Gyro(&live,pose.f407_sample_time_us,pose.f103_boot_id,pose.gyro_rads[2],now);
  OdomLive_Process(&live,now);
  if(!live.pending)MotorCAN_CancelOdometry();

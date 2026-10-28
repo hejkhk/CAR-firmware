@@ -1,0 +1,29 @@
+EEE
+======================================================================
+ERROR: test_drained_writer_allows_final_destroy (test_shutdown_drain.ShutdownDrainTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_shutdown_drain.py", line 17, in test_drained_writer_allows_final_destroy
+    App._finish_close_app(a,j)
+AttributeError: type object 'App' has no attribute '_finish_close_app'
+
+======================================================================
+ERROR: test_empty_journal_allows_final_destroy (test_shutdown_drain.ShutdownDrainTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_shutdown_drain.py", line 20, in test_empty_journal_allows_final_destroy
+    a=self.app();App._finish_close_app(a,None)
+AttributeError: type object 'App' has no attribute '_finish_close_app'
+
+======================================================================
+ERROR: test_pending_writer_keeps_window_alive_and_schedules_check (test_shutdown_drain.ShutdownDrainTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_shutdown_drain.py", line 12, in test_pending_writer_keeps_window_alive_and_schedules_check
+    App._finish_close_app(a,j)
+AttributeError: type object 'App' has no attribute '_finish_close_app'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (errors=3)

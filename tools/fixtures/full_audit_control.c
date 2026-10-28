@@ -5,13 +5,13 @@ static void audit_enter(void) {
  audit_critical++;
 }
 static void audit_exit(void) {audit_critical--;}
-volatile unsigned audit_cases[8];
+volatile unsigned audit_cases[9];
 static void reset_control(void) {
  mode=APP_NORMAL;fatal_reason=motion_inhibit=stop_latch=0;
  lease_active=velocity_active=enable_requested=velocity_dirty=0;
  geometry_valid=1;wheel_radius=.0325f;track_width=.23429f;gear_ratio=1;max_rpm=600;
  last_token=0;echo_dirty=0;ping_active=0;control_epoch=1;
- audit_preempt=audit_injected=audit_critical=audit_drain=audit_enables=0;
+ audit_preempt=audit_injected=audit_critical=audit_drain=audit_enables=audit_clears=0;
 }
 static unsigned stop_during_velocity(void) {
  uint8_t p[17]={0x11};reset_control();VW_P32(p+1,1);VW_P32(p+5,1);
@@ -66,11 +66,16 @@ static unsigned legacy_stop_gate(void) {
  p[1]=2;CHECK(VehicleApp_LegacyAllowed(p,2));
  return 0;
 }
+static unsigned clear_dispatch_stop(void) {
+ reset_control();clear_requested=1;audit_preempt=1;motor_step(200);
+ CHECK(audit_injected==1&&audit_clears==0&&!clear_requested);
+ return 0;
+}
 int main(void) {
  (void)echo_enabled;(void)raw_size;(void)stop_during_check;
  audit_cases[0]=stop_during_velocity();audit_cases[1]=stop_during_enable();
  audit_cases[2]=rejected_telemetry_atomic();
  audit_cases[3]=drained_stop(0x11);audit_cases[4]=drained_stop(0x12);audit_cases[5]=drained_stop(0x13);
- audit_cases[6]=enable_dispatch();audit_cases[7]=legacy_stop_gate();
- {unsigned i,failed=0;for(i=0;i<8;i++)failed+=!!audit_cases[i];return failed;}
+ audit_cases[6]=enable_dispatch();audit_cases[7]=legacy_stop_gate();audit_cases[8]=clear_dispatch_stop();
+ {unsigned i,failed=0;for(i=0;i<9;i++)failed+=!!audit_cases[i];return failed;}
 }

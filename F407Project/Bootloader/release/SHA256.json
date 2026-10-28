@@ -1,38 +1,38 @@
 {
   "F103_ARM_BOOT.hex": {
     "size": 14856,
-    "sha256": "ff7c62c73987f149eaed07f8cd2dfa6fa34aadc0cf72cf1a42b98a831adee082"
+    "sha256": "eb6793c640dd31de707d71f08fe5c61faa371e6d57b063c60c4d8b7a5dcd8151"
   },
   "F103_ARM_FIRST_INSTALL.hex": {
-    "size": 69282,
-    "sha256": "22ece2395264ca9c063bf5478dda90ff079a9bd8ea6537636d8861f6cc8dbbe7"
+    "size": 69306,
+    "sha256": "5b9164b7d20b585d5f00b002817a600dcfab1a55dccfd4ae10688a28ff244a21"
   },
   "F103_ARM_OTA.bin": {
-    "size": 19348,
-    "sha256": "57b13097232a970c573754f4c448100269126cdcc2a6c81adb2056d798a20946"
+    "size": 19360,
+    "sha256": "741efd8eeb54bbb4daed07b8c2950fbdf14fad5a66c3980e48a10c4fa8a7bb84"
   },
   "F103_IMU_BOOT.hex": {
     "size": 14856,
-    "sha256": "c42d34b01e62e6a1099dfd597777f60d7359c1bd6d11f8bb877beb95f8a8198a"
+    "sha256": "df76b5a1ef0fe5183eb2f66fb1ce51c87a45d3c146a78ee49a9a200b17888c3f"
   },
   "F103_IMU_FIRST_INSTALL.hex": {
-    "size": 158390,
-    "sha256": "5c0cbc6d37bf272fc878471218c1abdb37c711bd323ac9bc2084744d688930fa"
+    "size": 158435,
+    "sha256": "713c53a2d5edd3ae46fda0c01c131e1fb481790f1d4d05bf37c56a8d226685e8"
   },
   "F103_IMU_OTA.bin": {
-    "size": 51032,
-    "sha256": "8bdae1b00ce6ac621ea93d5f7922702271fd273158637c6c14ec5295e230438c"
+    "size": 51048,
+    "sha256": "f549c68c64649c46f8fca3744c6ce6bfd0b81f3693a638c09e48a2ae8496721a"
   },
   "F407_BOOT.hex": {
     "size": 9660,
-    "sha256": "2cd4dd82ac84e8a0e3b9f110749e123f23a26558d308984cb8d5b3ba62feb433"
+    "sha256": "da23a2d08f6a4801eb0c22680311c3a7ea4469f82e9ceabf54537e5621f45b6b"
   },
   "F407_FIRST_INSTALL.hex": {
-    "size": 320861,
-    "sha256": "4d9413b850c2beb56d1f287314cf981b6f6955e86993c8a7c2dc8a868bb36bed"
+    "size": 321115,
+    "sha256": "9d7f0e7e9d274ccc4163cbd56fc6b98d390db1e68ef84a415ef381df13a5105f"
   },
   "F407_OTA.bin": {
-    "size": 77868,
-    "sha256": "07b2b154a81c4f91dff3e619639c6511c1abebf1b7491120e9cb51634d442be8"
+    "size": 77956,
+    "sha256": "4e021e8a39ff9a546e8b2453791f4c40855104c19713fba2252e7eb320bd3ceb"
   }
 }

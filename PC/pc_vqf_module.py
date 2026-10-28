@@ -4634,7 +4634,18 @@ class App(tk.Tk):
         self.logbox.delete("1.0", "end")
         self.logbox.config(state="disabled")
 
+    def _finish_close_app(self, journal):
+        if journal is not None and journal.worker is not None and journal.worker.is_alive():
+            self.lbl_conn.config(text="正在保存里程日志，窗口保持响应…")
+            self.after(50, lambda: self._finish_close_app(journal))
+            return
+        if journal is not None and journal.error:
+            messagebox.showwarning('里程日志未完整保存', str(journal.path)+'\n'+journal.error)
+        self.after(150, self.destroy)
+
     def close_app(self):
+        if self.__dict__.get('_app_close_pending'):return
+        self._app_close_pending=True
         try:
             if self.mag_cal_window is not None and self.mag_cal_window.winfo_exists():
                 self.mag_cal_window.stop_sampling_only()
@@ -4648,7 +4659,13 @@ class App(tk.Tk):
             pass
         self.close_serial()
         self.vehicle.inbox.stop_record()
-        self.after(150, self.destroy)
+        drive=self.__dict__.get('drive_ui');panel=getattr(drive,'recording_panel',None)
+        journal=getattr(panel,'journal',None)
+        if panel is not None:
+            panel.start_generation+=1;panel.start_pending=False
+            panel.model.stop()
+            journal.close(wait=False)
+        self._finish_close_app(journal)
 
 
 if __name__ == "__main__":

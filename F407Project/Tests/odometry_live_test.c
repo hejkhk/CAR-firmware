@@ -56,10 +56,33 @@ int main(void){
  make_speed(2,0,p);OdomLive_Rx(&unit,1,p,8,52001);CHECK(unit.pending==2);
  OdomLive_Process(&unit,52001);CHECK(!unit.pending&&unit.quarantine[1]>52001);
  CHECK(OdomLive_Query(&unit,56000,&serial)==3); /* 离线2号不堵塞健康节点。 */
+ /* NORMAL control preempts part of a four-wheel scan. Recollect an aligned
+  * group instead of permanently latching GAP for this one rejected group. */
+ CHECK(OdomLive_Configure(&unit,cfg,20,1000));
+ for(i=0;i<4;i++){
+  uint64_t stamp=i==3?91000u:2000u+i*6000u;
+  OdomLive_QueryQueued(&unit,(uint8_t)(i+1),i+1,stamp-200);
+  OdomLive_Tx(&unit,(uint8_t)(i+1),i+1,stamp-100);
+  make_speed((uint8_t)(i+1),5,p);OdomLive_Rx(&unit,1,p,8,stamp);
+ }
+ CHECK(!unit.fault_latched&&!unit.ekf.continuity_lost&&unit.errors==1);
+ CHECK(unit.ekf.wheel_us==0); /* rejected group never refreshes wheel freshness */
+ CHECK(unit.updated==8&&unit.count==0); /* only the recent fourth wheel survives */
+ for(i=0;i<3;i++){
+  uint64_t stamp=97000u+i*6000u;
+  OdomLive_QueryQueued(&unit,(uint8_t)(i+1),i+10,stamp-200);
+  OdomLive_Tx(&unit,(uint8_t)(i+1),i+10,stamp-100);
+  make_speed((uint8_t)(i+1),5,p);OdomLive_Rx(&unit,1,p,8,stamp);
+ }
+ CHECK(!unit.fault_latched&&unit.count==1&&unit.events[0].kind==2);
+ CHECK(unit.events[0].t==109000u&&unit.updated==0);
  cfg[2]=7;CHECK(!OdomLive_Configure(&unit,cfg,20,1));cfg[2]=15;
  /* 真正生产RTOS端口step + 实际RPM CAN分片 + F103源角速度 + EKF + topic8序列化。 */
  Odometry_Init();test_now=1000000;CHECK(Odometry_Configure(cfg,20)==APP_OK);
  memset(&fake_pose,0,sizeof(fake_pose));fake_pose.valid=1;fake_pose.gyro_valid=1;fake_pose.f103_boot_id=77;
+ /* F103 timing_overrun is a sticky historical diagnostic, not a verdict on
+  * every subsequent timestamped gyro sample. A real source gap still faults. */
+ fake_pose.timing_overrun=1;
  for(i=0;i<1000;i++){
   test_now+=5000;fake_pose.f407_sample_time_us=test_now-10000;
   if(request_node){
@@ -75,6 +98,11 @@ int main(void){
  fake_pose.f103_boot_id=78;test_now+=5000;fake_pose.f407_sample_time_us=test_now-10000;step(test_now);
  CHECK(live.ekf.continuity_lost&&!live.snapshot.valid&&live.reason==OL_SOURCE_RESET);
  CHECK(Odometry_Configure(cfg,20)==APP_OK);test_now+=5000;step(test_now);CHECK(live.epoch==2);
+ /* Historical overrun is admissible, but active I2C failure still withholds gyro. */
+ fake_pose.i2c_fault=1;
+ for(i=0;i<400;i++){test_now+=5000;fake_pose.f407_sample_time_us=test_now-10000;step(test_now);}
+ CHECK(!live.snapshot.valid&&live.fault_latched&&live.reason==OL_GYRO_MISSING);
+ CHECK(Odometry_Configure(cfg,20)==APP_OK);test_now+=5000;step(test_now);
  test_mode=APP_MAINTENANCE;test_now+=5000;step(test_now);CHECK(!live.snapshot.valid&&live.reason==OL_PAUSED);
  return 0;
 }

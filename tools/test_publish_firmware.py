@@ -112,4 +112,11 @@ class FirmwareFolderTests(unittest.TestCase):
         self.assertFalse((self.root / '固件').exists())
 
 
+    def test_operator_jsonl_is_preserved_and_not_published(self):
+        self.publish(); log=self.root/'固件/OTA/1.jsonl';log.write_bytes(b'operator original log')
+        self.publish();pub.verify_delivery(self.root)
+        self.assertEqual(log.read_bytes(),b'operator original log')
+        manifest=json.loads((self.root/'固件/SHA256.json').read_text(encoding='utf8'))
+        self.assertNotIn('OTA/1.jsonl',manifest)
+
 if __name__ == '__main__': unittest.main()

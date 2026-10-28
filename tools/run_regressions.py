@@ -19,6 +19,7 @@ tests=[
  ('full_audit_legacy',['tools/run_full_audit_legacy_tests.py','--root',str(root),'--out',str(out/'full_audit_legacy')]),
  ('odometry_capabilities',['tools/run_odometry_capability_tests.py','--root',str(root),'--out',str(out/'odometry_capabilities')]),
  ('firmware_recovery',['tools/run_firmware_reconnect_tests.py','--root',str(root),'--out',str(out/'firmware_recovery')]),
+ ('health_confirmation',['tools/run_health_confirmation_tests.py','--root',str(root),'--out',str(out/'health_confirmation')]),
  ('arm_config',['103arm/check_cubemx_ota.py']),
  ('imu_config',['103wit/check_cubemx_ota.py']),
  ('pps_config',['F407Project/Tests/check_pps_config.py']),
