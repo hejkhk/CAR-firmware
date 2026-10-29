@@ -1,0 +1,32 @@
+[
+  {
+    "test": "decoder",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Tests\\ir_remote_test.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\infrared_20261029\\modified_ir\\decoder.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": false,
+    "result": 0,
+    "returned": true,
+    "assertions": 34
+  },
+  {
+    "test": "vehicle",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\infrared_20261029\\modified_ir\\vehicle.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\infrared_20261029\\modified_ir\\vehicle.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": false,
+    "result": 0,
+    "returned": true,
+    "assertions": 37
+  },
+  {
+    "test": "port",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Tests\\ir_receiver_test.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\infrared_20261029\\modified_ir\\port.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": false,
+    "result": 0,
+    "returned": true,
+    "assertions": 13
+  }
+]

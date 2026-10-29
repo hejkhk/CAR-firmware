@@ -1,0 +1,24 @@
+{
+  "branch": "codex/infrared-remote-20261029",
+  "base_commit": "3cd2575eff7317a8400c395b429f9873c2fafa8d",
+  "candidate": 2026102901,
+  "pin": "PB0/EXTI0",
+  "default_rpm": 10,
+  "release_timeout_us": 220000,
+  "max_hold_us": 10000000,
+  "ir_assertions": 84,
+  "config_checks": 19,
+  "pc_tests": 737,
+  "layout_tests": 7,
+  "full_suite": {
+    "groups": 37,
+    "failures": 0
+  },
+  "built_apps": 3,
+  "built_bootloaders": 3,
+  "f407_ota_bytes": 79568,
+  "physical_IR_test": false,
+  "flashed_devices": false,
+  "wiring_confirmed": false,
+  "arm_motion_locked": true
+}

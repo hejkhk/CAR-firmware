@@ -1,0 +1,57 @@
+[
+  {
+    "reference": "code19\\code19.ino",
+    "size": 3586,
+    "sha256": "ba886e75e9999e384d3af9be7b86120542c8834b1f05f5febaf15915119cb895"
+  },
+  {
+    "reference": "IRremote\\IRremote.cpp",
+    "size": 28174,
+    "sha256": "c70010c56fcdfaac2f5abfb48bb557a9af34d9a39525cc81f8dd48ccc36aa7f7"
+  },
+  {
+    "reference": "IRremote\\IRremote.h",
+    "size": 3867,
+    "sha256": "fed3924ca7bbbcb8b2a9af2a3eafb7794e0f54bd8cf4fbc6868be2ba7ea8e86b"
+  },
+  {
+    "reference": "IRremote\\IRremoteInt.h",
+    "size": 13902,
+    "sha256": "94de894757ed43ccfc50942bde02e3ec36c89d2e78f000f871c999bd891d72c0"
+  },
+  {
+    "reference": "IRremote\\keywords.txt",
+    "size": 977,
+    "sha256": "4eebbdffd4230d6515b2bcf4ab5a9460f9ed61a922f86f7993c6c83253ab19aa"
+  },
+  {
+    "reference": "IRremote\\LICENSE.txt",
+    "size": 24356,
+    "sha256": "253ab592417971d406ea43868f05ea9987728549ad59c8c8a2b2efcce0c6993e"
+  },
+  {
+    "reference": "IRremote\\readme",
+    "size": 700,
+    "sha256": "b2b03d5b731e305783a62909cfbc0ad4eac9272e5bb940345b6bb7990e69edfc"
+  },
+  {
+    "reference": "红外遥控器和接收管\\HS0038B.pdf",
+    "size": 140511,
+    "sha256": "3137598fdd79e8ed6d136dc0790125084ff6b210801f418793950b8381a2454a"
+  },
+  {
+    "reference": "红外遥控器和接收管\\全面了解红外遥控(中文版).pdf",
+    "size": 595411,
+    "sha256": "2a418344054bab3b47cc6d41d351afef6bdb1d9f5b3fb504e5c1ca53a8a9d0f3"
+  },
+  {
+    "reference": "红外遥控器和接收管\\红外遥控器键码值.doc",
+    "size": 142336,
+    "sha256": "c3bb18846e0921725315cce5d4f41fb6c40a1cd7de7e70603db14351a48b3548"
+  },
+  {
+    "reference": "红外遥控器和接收管\\红外遥控编码资料 34页 1.0M.pdf",
+    "size": 1052705,
+    "sha256": "e7da830e06817f1c29e267f0b26442f3e4bcfdf9c2305e987da975fd6dfb2f66"
+  }
+]

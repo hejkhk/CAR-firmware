@@ -16,11 +16,17 @@ __weak void Odometry_Invalidate(void){}
 #include "f103_link.h"
 #include "motor_can.h"
 #include "chassis.h"
+#include "ir_remote.h"
+#include <string.h>
+/* Inert only for isolated legacy fixtures; release map must resolve the real port. */
+__weak void IrReceiver_Init(void){}
+__weak void IrReceiver_Cancel(void){}
+__weak uint8_t IrReceiver_Take(IrEvent *e){(void)e;return 0;}
+__weak void IrReceiver_Snapshot(IrDecoder *d){memset(d,0,sizeof(*d));}
 #include "usb_device.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
-#include <string.h>
 extern IWDG_HandleTypeDef hiwdg;
 typedef struct { uint8_t seq; uint16_t n; uint8_t p[256]; } AppReply;
 typedef struct { uint64_t us; uint32_t id; uint8_t n,p[8]; } CanSample;
@@ -32,6 +38,8 @@ static volatile uint8_t motion_inhibit;
 static volatile uint32_t stop_generation;
 static uint32_t stack_min[6];
 static uint32_t last_control_ms;
+static volatile uint8_t ir_active;
+static uint32_t ir_last_us,ir_started_us;
 static uint8_t geometry_valid,velocity_active,enable_requested;
 static float wheel_radius,track_width,gear_ratio=8,max_rpm=600;
 static float target_left,target_right,wheel_target[4];
@@ -86,6 +94,7 @@ void VehicleApp_Stop(void) {
  /* STOP同时废止线上旧控制纪元：尚未进入解析函数的旧帧也不再准入。
   * 纪元只由新状态查询取得；保留stop_generation保护已经进入函数的请求。 */
  if(++control_epoch==0u)control_epoch=1u;
+ ir_active=0;IrReceiver_Cancel();
  stop_latch=1;drive_start_pending=0;lease_active=0;velocity_active=0;velocity_dirty=0;enable_requested=0;clear_requested=0;ping_active=0;echo_dirty=1;ArmLink_Stop();__set_PRIMASK(key);
 }
 void VehicleApp_UsbReset(void) { usb_reset=1;VehicleApp_Stop(); }
@@ -139,8 +148,10 @@ uint8_t VehicleApp_LegacyAllowed(const uint8_t *p,uint16_t n) {
   if(fn==0x6F) return mode==APP_DEBUG||p[(p[0]==4)?5:9]==1u; /* Legacy Ping opens echo before reading version. */
   if(fn==0xFC) { VehicleApp_Stop();return 1; }
  }
- if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) return 0;
- refresh_lease();return 1;
+ if(ir_active||!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) return 0;
+ {uint32_t key=__get_PRIMASK();__disable_irq();
+  if(ir_active||!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch){__set_PRIMASK(key);return 0;}
+  refresh_lease();__set_PRIMASK(key);return 1;}
 }
 /* 监督任务检查各任务心跳及 350 ms 租约；故障后撤销运动并停止喂狗，不掩盖任务卡死。 */
 static void supervisor(void *arg) {
@@ -154,12 +165,57 @@ static void supervisor(void *arg) {
   vTaskDelayUntil(&wake,pdMS_TO_TICKS(5));
  }
 }
+/* Local IR is a separate exclusive control source, never a fake USB command.
+ * The same wheel batch/motor task, boot confirmation, STOP and CAN gates apply.
+ * No command is retained to start later after maintenance/ping/congestion. */
+static void ir_submit(const IrEvent *e,uint32_t now,uint32_t admitted_stop) {
+ uint32_t key=__get_PRIMASK();unsigned i;uint8_t changed;float left=IR_DRIVE_RPM,right=IR_DRIVE_RPM;
+ VehicleStorage_Status storage;__disable_irq();
+ if(e->key==IR_STOP){VehicleApp_Stop();__set_PRIMASK(key);return;}
+ if(e->key<IR_FORWARD||e->key>IR_RIGHT){__set_PRIMASK(key);return;}
+ VehicleStorage_GetStatus(&storage);
+ if(!(IR_DRIVE_RPM>0.0f&&IR_DRIVE_RPM<=50.0f)||
+    admitted_stop!=stop_generation||(uint32_t)(now-e->at_us)>100000u||
+    !VehicleStorage_BootConfirmed()||mode!=APP_NORMAL||fatal_reason||motion_inhibit||
+    stop_latch||echo_dirty||ping_active||enable_requested||clear_requested||
+    storage.busy||storage.backend>1u||reset_node||usb_reset||
+    (!ir_active&&(lease_active||velocity_active||e->repeat))||
+    !MotorCAN_RecoveryReady()||
+    MotorCAN_YieldQueries()<MOTOR_CAN_TX_QUEUE_DEPTH-4u) {
+  /* A rejected held key must be released; no background retry/auto-start. */
+  if(ir_active)VehicleApp_Stop();else IrReceiver_Cancel();
+  __set_PRIMASK(key);return;
+ }
+ if(admitted_stop!=stop_generation||stop_latch){__set_PRIMASK(key);return;}
+ if(e->key==IR_BACKWARD){left=-left;right=-right;}
+ if(e->key==IR_LEFT)left=-left;
+ if(e->key==IR_RIGHT)right=-right;
+ changed=(uint8_t)!ir_active;
+ for(i=0;i<4;i++){
+  float v=i<2?left:right;
+  uint8_t dir=i<2?MOTOR_LEFT_FORWARD_DIR:MOTOR_RIGHT_FORWARD_DIR;
+  v=dir?-v:v;if(wheel_target[i]!=v)changed=1;wheel_target[i]=v;
+ }
+ if(!ir_active){ir_started_us=now;drive_start_pending=1;}
+ ir_active=1;ir_last_us=e->at_us;wheel_control=1;velocity_active=1;if(changed)velocity_dirty=1;
+ drive_received_ms=HAL_GetTick();refresh_lease();__set_PRIMASK(key);
+}
+static void ir_step(void){
+ IrEvent e;uint32_t now=(uint32_t)VehicleTime_NowUs(),admitted_stop=stop_generation;
+ if(ir_active&&((uint32_t)(now-ir_last_us)>IR_RELEASE_US||
+                 (uint32_t)(now-ir_started_us)>=IR_MAX_HOLD_US)){
+  VehicleApp_Stop();return;
+ }
+ /* Read time after Take: an IRQ may finish a new frame after the timeout sample. */
+ if(IrReceiver_Take(&e))ir_submit(&e,(uint32_t)VehicleTime_NowUs(),admitted_stop);
+}
 /* 单次有界控制步可独立验证；电机控制不等待USB、Flash或诊断消费者。 */
 static void motor_step(uint32_t now) {
  static uint32_t last_bus_off;MotorCAN_Diagnostics_t can;
   MotorCAN_GetDiagnostics(&can);
   /* 总线故障后置运动锁定；总线恢复不应自动恢复上一条速度命令。 */
   if(can.bus_off_count!=last_bus_off) { last_bus_off=can.bus_off_count;motion_inhibit=1;VehicleApp_Stop(); }
+  ir_step();
   if(stop_latch) {
    if(Chassis_EmergencyStop()==MOTOR_CAN_OK) stop_latch=0;
    F103Link_SetVehicleMotion(0,0,0);
@@ -250,7 +306,7 @@ void VehicleApp_Init(void) {
  unsigned i;telemetry_mask=1;telemetry_period=20;VehicleTime_Init();PpsOutput_Init();F103Link_Init();previous_fault=RTC->BKP1R;RTC->BKP1R=0;
  replies=xQueueCreateStatic(8,sizeof(AppReply),replies_mem,&replies_cb);
  can_samples=xQueueCreateStatic(32,sizeof(CanSample),can_mem,&can_cb);configASSERT(replies&&can_samples);
- Odometry_Init();ArmLink_Init();VehicleStorage_Init();for(i=0;i<HB_COUNT;i++) beats[i]=HAL_GetTick();
+ Odometry_Init();ArmLink_Init();VehicleStorage_Init();IrReceiver_Init();for(i=0;i<HB_COUNT;i++) beats[i]=HAL_GetTick();
 }
 /* 栈数组单位是 StackType_t，不是字节；任务和队列静态分配，优先级高的监督任务不做长耗时总线事务。 */
 void VehicleApp_Start(void) {
@@ -271,6 +327,12 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  if(cmd!=0x40) return 0;
  r[1]=n?p[0]:0;
  if(!n) goto reply;
+ /* A PC may STOP/change mode/read while IR owns the wheels, not renew its lease
+  * or overwrite its targets. Release/STOP is required before taking ownership. */
+ if(ir_active&&(p[0]==5||p[0]==0x11||p[0]==0x12||p[0]==0x13||
+                p[0]==0x16||p[0]==0x22||p[0]==0x23||p[0]==0x25)){
+  result=APP_BUSY;goto reply;
+ }
  switch(p[0]) {
  case 1:
   if(n!=1) break;
@@ -287,7 +349,9 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=2||p[1]>APP_MAINTENANCE) break;
   VehicleStorage_GetStatus(&store);if(store.busy||reset_node||store.backend>1) { result=APP_BUSY;break; }
   xQueueReset(can_samples);can_gap=1;
-  VehicleApp_Stop();mode=p[1];last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
+  {uint32_t key=__get_PRIMASK();__disable_irq();
+   VehicleApp_Stop();mode=p[1];last_token=0;telemetry_mask=mode==APP_DEBUG?7:1;telemetry_period=mode==APP_MAINTENANCE?0:20;echo_dirty=1;
+   __set_PRIMASK(key);}
   result=APP_OK;break;
  case 3:
   if(n!=1) break;VehicleApp_Stop();result=APP_OK;break;
@@ -299,7 +363,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
     if(!d.initialized||!d.listening) {result=APP_NOT_READY;break;} }
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* CAN诊断期间若已STOP，不再解除其保留的运动锁。 */
-    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||fatal_reason||lease_active||stop_latch) {
+    if(ir_active||admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||fatal_reason||lease_active||stop_latch) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     /* 最后恢复检查与解除锁同属短原子区，不复用此前HAL快照。 */
@@ -313,7 +377,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
    /* 续租与最终STOP代次检查同属PRIMASK短原子区；连USB IRQ也不得夹入。
     * 停车已处理、stop_latch清零后，旧心跳仍以admitted_stop判为过期。 */
    uint32_t key=__get_PRIMASK();__disable_irq();
-   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||VW_U32(p+1)!=control_epoch) {
+   if(ir_active||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||VW_U32(p+1)!=control_epoch) {
     __set_PRIMASK(key);result=APP_LOCKED;break;
    }
    refresh_lease();__set_PRIMASK(key);
@@ -331,7 +395,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(!VW_Differential(VW_F32(p+9),VW_F32(p+13),wheel_radius,track_width,gear_ratio,max_rpm,&l,&rr)) break;
   /* 参数换算期间可能被USB断线/监督STOP抢占；最后门禁与提交必须原子完成。 */
   taskENTER_CRITICAL();
-  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
+  if(ir_active||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
    taskEXIT_CRITICAL();result=APP_LOCKED;break;
   }
   target_left=l;target_right=rr;wheel_control=0;velocity_active=1;velocity_dirty=1;drive_received_ms=HAL_GetTick();last_token=token;refresh_lease();taskEXIT_CRITICAL();
@@ -341,7 +405,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(!VehicleStorage_BootConfirmed()||mode==APP_MAINTENANCE||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
   /* 使能同样不能越过刚发生的撤权；不要只保护四轮速度0x13而漏掉独立0x12。 */
   taskENTER_CRITICAL();
-  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) {
+  if(ir_active||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) {
    taskEXIT_CRITICAL();result=APP_LOCKED;break;
   }
   enable_requested=p[5]?1:2;refresh_lease();taskEXIT_CRITICAL();result=APP_OK;break;
@@ -356,7 +420,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
     if(MotorCAN_YieldQueries()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
    taskENTER_CRITICAL();
    /* USB复位/监督STOP可能发生在上面CAN检查期间；提交前必须再看撤权标记。 */
-   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
+   if(ir_active||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
     taskEXIT_CRITICAL();result=APP_LOCKED;break;
    }
    if(!velocity_active||!wheel_control)drive_start_pending=1;
@@ -368,7 +432,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   {MotorCAN_Diagnostics_t d;MotorCAN_GetDiagnostics(&d);if(!d.initialized||!d.listening){result=APP_NOT_READY;break;}}
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* 只读探测也会打开回响，不能在STOP清掉探测后由旧请求重新排入。 */
-    if(admitted_stop!=stop_generation||lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit) {
+    if(ir_active||admitted_stop!=stop_generation||lease_active||velocity_active||ping_active||mode==APP_MAINTENANCE||stop_latch||fatal_reason||motion_inhibit) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     memset(motor_seen_valid,0,sizeof(motor_seen_valid));ping_node=0;ping_phase=0;ping_next=HAL_GetTick();ping_deadline=ping_next+1500u;ping_result=APP_OK;ping_active=1;result=APP_OK;
@@ -382,7 +446,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=5||VW_U32(p+1)!=control_epoch)break;
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* 清故障改变驱动安全状态：检查和置位必须同属STOP不可插入的短提交区。 */
-    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||lease_active||velocity_active||stop_latch||mode==APP_MAINTENANCE||fatal_reason) {
+    if(ir_active||admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||lease_active||velocity_active||stop_latch||mode==APP_MAINTENANCE||fatal_reason) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     clear_requested=1;result=APP_OK;__set_PRIMASK(key);
@@ -408,7 +472,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* 仅零等待入队；最终撤权检查、目标入队、token与租约提交不可被STOP拆开。
      * ArmLink仍检查配置/同步/限位；此门禁不解锁103-2运动。 */
-    if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||mode!=APP_NORMAL||fatal_reason||motion_inhibit||stop_latch) {
+    if(ir_active||admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||mode!=APP_NORMAL||fatal_reason||motion_inhibit||stop_latch) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     result=ArmLink_Target(token,VW_U64(p+9),VW_U32(p+17),q);
@@ -419,7 +483,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(n!=2||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* 回零同属运动授权，成功入队与续租也必须和STOP互斥。 */
-    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+    if(ir_active||admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     result=ArmLink_Home(p[1]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
@@ -440,7 +504,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(!VehicleStorage_BootConfirmed()||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
   { uint32_t key=__get_PRIMASK();__disable_irq();
     /* 原始只读查询仍会续租，因此也要保护实际入队和租约提交。 */
-    if(admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
+    if(ir_active||admitted_stop!=stop_generation||mode!=APP_DEBUG||fatal_reason||motion_inhibit||stop_latch) {
      __set_PRIMASK(key);result=APP_LOCKED;break;
     }
     result=ArmLink_Raw(p[1],p+3,p[2]);if(result==APP_OK) refresh_lease();__set_PRIMASK(key);
@@ -453,6 +517,14 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(mode!=APP_MAINTENANCE&&p[0]!=0x32&&p[0]!=0x45&&p[0]!=0x46) { result=APP_LOCKED;break; }
   result=VehicleStorage_Request(seq,p,n);if(result==APP_OK) return 1;break;
 
+ case 0x61: {
+  IrDecoder d;if(n!=1)break;IrReceiver_Snapshot(&d);memset(r,0,40);
+  r[1]=0x61;r[2]=1;r[3]=ir_active;r[4]=d.last_key;r[5]=d.blocked;
+  VW_P32(r+8,d.last_code);VW_P32(r+12,d.frames);VW_P32(r+16,d.repeats);
+  VW_P32(r+20,d.errors);VW_P32(r+24,(uint32_t)VehicleTime_NowUs()-d.good_us);
+  VW_PF32(r+28,IR_DRIVE_RPM);VW_P32(r+32,IR_RELEASE_US);VW_P32(r+36,IR_MAX_HOLD_US);
+  rn=40;result=APP_OK;break;
+ }
  case 0x60: /* 只配置测量/新里程段，不发电机运动、使能或清编码器。 */
   if(mode==APP_MAINTENANCE){result=APP_LOCKED;break;}
   result=Odometry_Configure(p,n);break;

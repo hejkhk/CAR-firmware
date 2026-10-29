@@ -1359,6 +1359,16 @@
               <FilePath>../Core/Src/vehicle_time.c</FilePath>
             </File>
             <File>
+              <FileName>ir_remote.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/ir_remote.c</FilePath>
+            </File>
+            <File>
+              <FileName>ir_receiver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/ir_receiver.c</FilePath>
+            </File>
+            <File>
               <FileName>vehicle_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/vehicle_app.c</FilePath>

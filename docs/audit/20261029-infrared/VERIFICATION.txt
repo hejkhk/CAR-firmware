@@ -1,0 +1,110 @@
+Branch: codex/infrared-remote-20261029
+Baseline: 3cd2575eff7317a8400c395b429f9873c2fafa8d
+Candidate: 2026102901
+Changed fields: PB0/EXTI0 NEC input; IR_DRIVE_RPM=10.0f; IR_RELEASE_US=220000; IR_MAX_HOLD_US=10000000; exclusive ir_active owner and STOP cancellation; optional readonly CMD40/61.
+Physical IR test / flashing: NOT performed. Actual receiver model, 3.3V OUT and PB0 connection await confirmation.
+CWD: C:\Users\Administrator\Desktop\407
+
+Four artifacts (reopened and hash/ZIP checked):
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261029-infrared\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261029-infrared\DIFF_FILE.patch
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261029-infrared\VERIFICATION.txt
+ROLLBACK executable: C:\Users\Administrator\Desktop\407\docs\audit\20261029-infrared\ROLLBACK.sh
+Delta: 43 application/config/test/doc/package paths; original SHA256 and modified SHA256 in DELTA.json. Baseline bytes in BASELINE_FILES.zip. DIFF is a zero-context binary-capable patch (apply with --unidiff-zero); rollback uses hash-guarded ZIP, not patch application.
+
+BASELINE
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_ir_tests.py --root validation_runs/infrared_20261029/baseline --out validation_runs/infrared_20261029/baseline_ir
+INPUT: Original Git archive source, no IR feature (expected absent-feature exit).
+LITERAL OUTPUT:
+IR_FEATURE_ABSENT: decoder/receiver and control integration not present
+EXIT STATUS: 1
+
+BASELINE CONTROL
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_full_audit_tests.py --root validation_runs/infrared_20261029/baseline --out validation_runs/infrared_20261029/baseline_control
+INPUT: Original production VehicleApp; 33 existing control assertions.
+LITERAL OUTPUT:
+FULL_AUDIT_CONTROL failures=0 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":0} physical_IO=0
+EXIT STATUS: 0
+
+MODIFIED
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_ir_tests.py --out validation_runs/infrared_20261029/modified_ir
+INPUT: Production decoder, VehicleApp gates and receiver ISR; compiled ARMCC and executed under Unicorn, no physical IO.
+LITERAL OUTPUT:
+IR_DECODER assertions=34 result=0 physical_IO=0
+IR_VEHICLE assertions=37 result=0 physical_IO=0
+IR_PORT assertions=13 result=0 physical_IO=0
+EXIT STATUS: 0
+
+MODIFIED INDEPENDENT COPY
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_ir_tests.py --root validation_runs/infrared_20261029/rollback_copy --out validation_runs/infrared_20261029/copy_modified_ir
+INPUT: Copied 43 modified paths; same 84 assertions before rollback.
+LITERAL OUTPUT:
+IR_DECODER assertions=34 result=0 physical_IO=0
+IR_VEHICLE assertions=37 result=0 physical_IO=0
+IR_PORT assertions=13 result=0 physical_IO=0
+EXIT STATUS: 0
+
+MODIFIED CONTROL
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_full_audit_tests.py --out validation_runs/infrared_20261029/modified_control
+INPUT: 33 original control boundaries retained.
+LITERAL OUTPUT:
+FULL_AUDIT_CONTROL failures=0 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":0} physical_IO=0
+EXIT STATUS: 0
+
+ROLLBACK
+COMMAND: $env:PYTHON="C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe"; & "C:\Program Files\Git\usr\bin\bash.exe" docs/audit/20261029-infrared/ROLLBACK.sh --root "C:\Users\Administrator\Desktop\407\validation_runs\infrared_20261029\rollback_copy"
+INPUT: Independent copy only; active root and physical devices NOT restored.
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 43
+RESTORED: source/config/package baseline; no device IO
+EXIT STATUS: 0
+
+RESTORED IR
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_ir_tests.py --root validation_runs/infrared_20261029/rollback_copy --out validation_runs/infrared_20261029/rollback_ir
+INPUT: Expected baseline behavior: IR absent again after 43 original hashes restored.
+LITERAL OUTPUT:
+IR_FEATURE_ABSENT: decoder/receiver and control integration not present
+EXIT STATUS: 1
+
+RESTORED CONTROL
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_full_audit_tests.py --root validation_runs/infrared_20261029/rollback_copy --out validation_runs/infrared_20261029/rollback_control
+INPUT: Existing control still passes after rollback.
+LITERAL OUTPUT:
+FULL_AUDIT_CONTROL failures=0 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":0} physical_IO=0
+EXIT STATUS: 0
+
+BUILD
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 F407Project/Bootloader/build_release.py
+INPUT: Official Keil projects, three apps + three Bootloaders, current source; no --no-rebuild.
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+IR_CONFIG 19 checks; failures=0
+F407 BOOT_BYTES 3424 APP_BYTES 79568 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51048 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102901 APP_BYTES 79568 VECTOR 0x20015670 0x8020329 HEX PASS
+F103_IMU VERSION 2026102901 APP_BYTES 51048 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102901 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102901 OTA=3 STLink=6
+EXIT STATUS: 0
+
+FULL REGRESSION
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_regressions.py --out validation_runs/infrared_20261029/full_final
+INPUT: current canonical project and generated 2026102901 package.
+LITERAL FINAL OUTPUT: REGRESSION_SUITE 37 FAILURES 0
+EXIT STATUS: 0
+PC literal output: Ran 737 tests; OK. Layout: Ran 7 tests; OK. Full per-command outputs/exit statuses in FULL_SUITE.json.
+IR config literal output: IR_CONFIG 19 checks; failures=0 (exit0).
+
+SOURCE/RELEASE
+3266 source entries match working files and Git index; SOURCE_INDEX_VERIFICATION.json. 9 firmware payloads pass target/version/range/hash/metadata checks and root folder publication. F407 OTA79568B. Keil original non-IR project bytes verified unchanged after removing exactly two added source entries; PC directions and OTA/1.jsonl original hashes unchanged (PROTECTED_FILES.json). Supplied references preserved (REFERENCES.json).
+
+Failures not concealed:
+Initial integration script stopped at Keil indentation match; remainder repaired without resetting user config. Initial vehicle fixture lacked uint8_t include and readback of two fixture variables; repaired then all ARM tests passed. First rollback shell lacked dirname on inherited Windows PATH and did not restore anything; replaced dirname with Bash built-ins, then executed actual rollback and both restored tests above. Original first rollback error in ROLLBACK_FIRST_ATTEMPT.log. First full suite35/35 preceded added IR groups; final37/37 above covers final sources. Initial build79536B preceded final hardening; final79568B is the published candidate.
+
+Whitespace: git2.54.0.windows.1; git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check (BASE 3cd2575eff7317a8400c395b429f9873c2fafa8d to final staged change); exit0. The stored DIFF artifact uses zero context to avoid treating its blank context marker as trailing source whitespace, not a source whitespace exemption.
+Final behavior/status: canonical root keeps new IR code and 2026102901 package; independent copy restored IR-absent baseline and 33 passing original controls. No device was flashed or moved in this batch. No merge performed; PR29 dependency remains pending.

@@ -74,6 +74,10 @@
 
 #endif
 
+/* NEC remote, PB0 OUT, board output must be 3.3V. Defaults match commissioned PC dirs. */
+#define IR_DRIVE_RPM 10.0f
+#define IR_MAX_HOLD_US 10000000u
+
 #ifndef APP_ARM_INTERFACE_ENABLED
 #define APP_ARM_INTERFACE_ENABLED 0
 #endif

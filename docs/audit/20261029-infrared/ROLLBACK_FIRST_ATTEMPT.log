@@ -1,0 +1,2 @@
+docs/audit/20261029-infrared/ROLLBACK.sh: line 3: dirname: command not found
+docs/audit/20261029-infrared/ROLLBACK.sh: line 3: cd: null directory
