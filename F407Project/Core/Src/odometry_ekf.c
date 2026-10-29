@@ -159,6 +159,16 @@ OdomResult OdomEKF_Gyro(OdomEKF *f,uint64_t t,float gz,float variance) {
     if(result==ODOM_NUMERIC)f->continuity_lost=1;
     return result;
 }
+OdomResult OdomEKF_ZeroMotion(OdomEKF *f) {
+    float H[2][N]={{0,0,0,1,0,0},{0,0,0,0,1,0}};
+    float z[2]={0,0},R[2][2]={{0.000001f,0},{0,0.000001f}};
+    OdomResult rc;
+    if(!f||!f->initialized||!f->have_wheel||!f->have_gyro)return ODOM_INVALID;
+    if(f->continuity_lost)return ODOM_GAP;
+    rc=correct(f,2,H,z,R,f->config.wheel_nis_limit);
+    if(rc==ODOM_NUMERIC)f->continuity_lost=1;
+    return rc;
+}
 OdomResult OdomEKF_Snapshot(const OdomEKF *f,uint64_t now,OdomSnapshot *o) {
     unsigned i;
     if(!f||!o||!f->initialized)return ODOM_INVALID;

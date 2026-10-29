@@ -11,6 +11,7 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('autonomous_odometry',['tools/run_autonomous_odometry_tests.py','--root',str(root),'--out',str(out/'autonomous_odometry')]),
  ('review_followup',['tools/run_review_followup_tests.py','--root',str(root),'--out',str(out/'review_followup')]),
  ('review_hardening',['tools/run_review_hardening_tests.py','--root',str(root),'--out',str(out/'review_hardening')]),
  ('pc',['-m','unittest','discover','-s','PC','-p','test_*.py']),

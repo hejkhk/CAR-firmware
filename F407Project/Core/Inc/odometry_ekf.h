@@ -63,6 +63,10 @@ OdomResult OdomEKF_Wheels(OdomEKF *f, uint64_t time_us,
 /* 测量模型gz=omega+bias；只融合这一路角速度，不再把同源VQF yaw当独立绝对航向。 */
 OdomResult OdomEKF_Gyro(OdomEKF *f, uint64_t time_us,
                        float gz_rads, float variance);
+/* Only call after fresh four-wheel zero feedback AND sustained IMU rest evidence.
+ * This is a low-variance zero v/omega observation, not a position reset.
+ * It neither refreshes source timestamps nor restores lost continuity. */
+OdomResult OdomEKF_ZeroMotion(OdomEKF *f);
 OdomResult OdomEKF_Snapshot(const OdomEKF *f, uint64_t now_us, OdomSnapshot *out);
 /* 几何转换助手。sign必须是已确认的反馈正向，非未经验证的控制DIR默认值。 */
 OdomResult OdomEKF_RpmToMps(float feedback_rpm, float diameter_m,

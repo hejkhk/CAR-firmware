@@ -53,11 +53,14 @@ static void event(OdomLive *s,uint64_t t,uint8_t kind,float a,float b,float vari
  i=s->count++;while(i&&s->events[i-1].t>t){s->events[i]=s->events[i-1];i--;}
  s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;
 }
-void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
+void OdomLive_GyroRest(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now,uint8_t rest){
  if(!s->configured||!boot||!source||source>now||now-source>100000||!isfinite(gz)||fabsf(gz)>10)return;
  if(s->gyro_boot&&s->gyro_boot!=boot){OdomLive_Fault(s,OL_SOURCE_RESET);return;}
  if(source<=s->last_gyro)return;
- s->gyro_boot=boot;s->last_gyro=source;event(s,source,1,gz,0,.0004f);
+ s->gyro_boot=boot;s->last_gyro=source;event(s,source,(uint8_t)(rest&&fabsf(gz)<.05f?3:1),gz,0,.0004f);
+}
+void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
+ OdomLive_GyroRest(s,source,boot,gz,now,0);
 }
 /* 使用驱动器真实有符号RPM，不对无启动标识的可清零位置计数做位移差分。
  * 电机快速重启/清位置不会被误当成倒退距离；1RPM量化约3.40mm/s。 */
@@ -91,7 +94,8 @@ static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
  /* 未超拒绝阈值的前后轮分歧也降低轮观测权重，不宣称可消除共同打滑。 */
  var+=.25f*((s->speeds[0]-s->speeds[1])*(s->speeds[0]-s->speeds[1])+
             (s->speeds[2]-s->speeds[3])*(s->speeds[2]-s->speeds[3]));
- event(s,hi,2,left,right,var);
+ /* Kind 4 requires all FOUR actual RPMs exactly zero. Opposing wheels must not cancel. */
+ event(s,hi,(uint8_t)((s->speeds[0]==0&&s->speeds[1]==0&&s->speeds[2]==0&&s->speeds[3]==0)?4:2),left,right,var);
 }
 void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){
  uint8_t i,expected=s->pending_node,sum;uint16_t bits;int16_t rpm;
@@ -124,8 +128,24 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
  while(s->count&&s->events[0].t+HOLD_US<=now&&!s->ekf.continuity_lost){
   e=s->events[0];s->count--;memmove(s->events,s->events+1,s->count*sizeof(e));
   if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
-  if(e.kind==1)rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
-  else rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
+  if(e.kind==1||e.kind==3){
+   if(s->rest_gyro_us&&e.t-s->rest_gyro_us>100000u)s->rest_since=0;
+   s->rest_gyro_us=e.t;s->rest_imu=(uint8_t)(e.kind==3);
+   rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
+  }else{
+   if(s->rest_wheel_us&&e.t-s->rest_wheel_us>100000u)s->rest_since=0;
+   s->rest_wheel_us=e.t;s->rest_zero_wheels=(uint8_t)(e.kind==4);
+   rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
+  }
+  if(rc!=ODOM_OK||!s->rest_imu||!s->rest_zero_wheels||!s->rest_gyro_us||!s->rest_wheel_us||
+     e.t-s->rest_gyro_us>100000u||e.t-s->rest_wheel_us>100000u)s->rest_since=0;
+  else{
+   if(!s->rest_since)s->rest_since=e.t;
+   if(e.t-s->rest_since>=500000u){
+    rc=OdomEKF_ZeroMotion(&s->ekf);if(rc==ODOM_OK)s->zero_updates++;
+    else s->rest_since=0;
+   }
+  }
   if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,rc==ODOM_NUMERIC?OL_NUMERIC:OL_GAP);break;}
  }
  /* have_* 尚为0也必须有界终止；重复相同配置不能延长启动预算。

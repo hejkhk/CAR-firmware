@@ -1,0 +1,23 @@
+{
+  "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\modified_final\\autonomous.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\odometry_live.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\odometry_ekf.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\vehicle_wire.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\modified_final\\autonomous.axf",
+  "root": "C:\\Users\\Administrator\\Desktop\\407",
+  "compile_exit": 0,
+  "compile_output": "",
+  "physical_IO": 0,
+  "result": 0,
+  "returned": true,
+  "assertions": 29,
+  "failure_line": 0,
+  "cases": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

@@ -1,5 +1,7 @@
 #include "odometry_port.h"
 #include "odometry_live.h"
+#include "odometry_profile.h"
+#include <math.h>
 #include "vehicle_app.h"
 #include "vehicle_time.h"
 #include "vehicle_wire.h"
@@ -17,7 +19,17 @@ static uint8_t input_mem[32*sizeof(Input)],config_mem[20];
 static StaticTask_t tcb;static StackType_t stack[2048];
 static OdomLive live;
 static uint8_t published[96];
+static OdomSnapshot embedded_snapshot;static uint8_t embedded_reason=OL_UNCONFIGURED;
+static uint64_t embedded_wheel_us,embedded_gyro_us;
 static volatile uint8_t accepting,loss,reset_requested;
+static uint8_t autonomous_startup=1;
+static uint64_t next_startup;
+static void profile(uint8_t *p){
+ static const int8_t signs[4]=ODOM_PROFILE_SIGNS;
+ memset(p,0,20);p[0]=0x60;p[1]=1;p[2]=15;p[3]=1;
+ VW_PF32(p+4,ODOM_PROFILE_TRACK_M);VW_PF32(p+8,ODOM_PROFILE_DIAMETER_M);
+ VW_PF32(p+12,ODOM_PROFILE_RATIO);memcpy(p+16,signs,4);
+}
 static void offer(const Input *e){if(input&&accepting&&xQueueSend(input,e,0)!=pdPASS)loss=1;}
 void Odometry_CanRx(uint32_t id,const uint8_t *p,uint8_t n,uint64_t stamp){
  Input e;if(n>8)return;memset(&e,0,sizeof(e));e.kind=1;e.id=id;e.n=n;e.t=stamp;memcpy(e.p,p,n);offer(&e);
@@ -49,12 +61,23 @@ static void publish(uint64_t now){
  VW_P32(p+68,live.ekf.wheel_us&&now>=live.ekf.wheel_us?(uint32_t)(now-live.ekf.wheel_us):0xFFFFFFFFu);
  VW_P32(p+72,live.ekf.gyro_us&&now>=live.ekf.gyro_us?(uint32_t)(now-live.ekf.gyro_us):0xFFFFFFFFu);
  VW_P32(p+76,live.errors);for(i=0;i<4;i++)VW_PF32(p+80+i*4,live.speeds[i]);
- taskENTER_CRITICAL();memcpy(published,p,sizeof(p));taskEXIT_CRITICAL();
+ taskENTER_CRITICAL();memcpy(published,p,sizeof(p));embedded_snapshot=*s;embedded_reason=live.reason;
+ embedded_wheel_us=live.ekf.wheel_us;embedded_gyro_us=live.ekf.gyro_us;taskEXIT_CRITICAL();
 }
 uint16_t Odometry_Telemetry(uint8_t *p){taskENTER_CRITICAL();memcpy(p,published,96);taskEXIT_CRITICAL();return 96;}
+uint8_t Odometry_GetSnapshot(OdomSnapshot *out,uint8_t *reason){
+ uint64_t now,wheel,gyro;if(!out)return 0;
+ taskENTER_CRITICAL();*out=embedded_snapshot;if(reason)*reason=embedded_reason;
+ wheel=embedded_wheel_us;gyro=embedded_gyro_us;taskEXIT_CRITICAL();
+ now=VehicleTime_NowUs();
+ if(out->valid&&(now<out->time_us||now-out->time_us>250000u||now<wheel||now<gyro||
+    now-wheel>250000u||now-gyro>250000u)){out->valid=0;if(reason)*reason=OL_GAP;}
+ return out->valid;
+}
 static void step(uint64_t now){
  Input e;uint8_t blob[20],address;uint32_t serial;uint64_t old_epoch;F103Pose pose;VehicleStorage_Status storage;unsigned budget=32;
  if(xQueueReceive(config,blob,0)==pdPASS){
+  autonomous_startup=0;
   old_epoch=live.epoch;(void)OdomLive_Configure(&live,blob,20,now);
   if(live.epoch!=old_epoch){accepting=0;MotorCAN_CancelOdometry();xQueueReset(input);loss=0;reset_requested=0;}
   accepting=1;
@@ -66,6 +89,14 @@ static void step(uint64_t now){
   if(live.configured)OdomLive_Fault(&live,OL_PAUSED);
   MotorCAN_CancelOdometry();accepting=0;publish(now);return;
  }
+ /* Cold boot needs no USB/PC command. Retry only before ANY valid trajectory.
+  * Once valid, sensor loss remains a latched segment break, never a silent bridge.
+  * Explicit host configuration always wins and cancels autonomous warm-up retries. */
+ if(autonomous_startup&&storage.ready&&now>=next_startup&&(!live.configured||live.fault_latched)){
+  accepting=0;MotorCAN_CancelOdometry();xQueueReset(input);loss=0;reset_requested=0;
+  profile(blob);(void)OdomLive_Configure(&live,blob,20,now);
+  next_startup=now+4000000u;accepting=1;
+ }
  while(budget--&&xQueueReceive(input,&e,0)==pdPASS){
   if(e.kind==2)OdomLive_Tx(&live,(uint8_t)e.id,e.serial,e.t);
   else if(e.kind==3)OdomLive_Cancel(&live,(uint8_t)e.id,e.serial,e.t);
@@ -75,8 +106,11 @@ static void step(uint64_t now){
   * 用有效源时刻/单调性/采样间隔判定连续性，不永久拒收后续正常gyro。
   * 真实I2C故障、未同步、过期、来源重启与EKF断段门禁保持。 */
  if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault)
-  OdomLive_Gyro(&live,pose.f407_sample_time_us,pose.f103_boot_id,pose.gyro_rads[2],now);
+  OdomLive_GyroRest(&live,pose.f407_sample_time_us,pose.f103_boot_id,pose.gyro_rads[2],now,
+   (uint8_t)(pose.rest_detected&&isfinite(pose.gyro_rads[0])&&isfinite(pose.gyro_rads[1])&&
+    fabsf(pose.gyro_rads[0])<.05f&&fabsf(pose.gyro_rads[1])<.05f));
  OdomLive_Process(&live,now);
+ if(live.snapshot.valid)autonomous_startup=0;
  if(!live.pending)MotorCAN_CancelOdometry();
  if(MotorCAN_GetQueueFree()>=28u){
   address=OdomLive_Query(&live,now,&serial);

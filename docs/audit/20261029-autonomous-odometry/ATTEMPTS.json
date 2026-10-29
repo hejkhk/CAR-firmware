@@ -1,0 +1,8 @@
+{
+  "first_PC": "737 tests, one fault-clear rearm regression. Fixed with explicit rearm_required; final 740 pass.",
+  "first_suite": "36 groups, release_semantics failed before matching source snapshot rebuild.",
+  "second_suite": "37 groups, release_semantics failed while final native API source changed after prior build.",
+  "final_suite": "Final sources frozen, rebuilt and ran all 37 groups; all exit 0.",
+  "editing": "One byte-pattern assertion stopped an in-memory edit without writing; replaced using exact function boundaries before final build.",
+  "hardware_io": 0
+}

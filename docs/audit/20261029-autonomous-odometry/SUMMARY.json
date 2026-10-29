@@ -1,0 +1,26 @@
+{
+  "branch": "codex/autonomous-odometry-20261029",
+  "version": 2026102903,
+  "base": "fd496b4573c7ad56c56cea9537a9541837634969",
+  "commands": {
+    "baseline": ".\\.venv-test\\Scripts\\python.exe tools/run_autonomous_odometry_tests.py --root validation_runs/autonomous_20261029/baseline_copy --out validation_runs/autonomous_20261029/baseline_final",
+    "modified": ".\\.venv-test\\Scripts\\python.exe tools/run_autonomous_odometry_tests.py --out validation_runs/autonomous_20261029/modified_final",
+    "rollback": "& \"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" \"C:/Users/Administrator/Desktop/407/docs/audit/20261029-autonomous-odometry/ROLLBACK.sh\" --root \"C:/Users/Administrator/Desktop/407/validation_runs/autonomous_20261029/rollback_copy\"",
+    "retest": ".\\.venv-test\\Scripts\\python.exe tools/run_autonomous_odometry_tests.py --root validation_runs/autonomous_20261029/rollback_copy --out validation_runs/autonomous_20261029/rollback"
+  },
+  "outputs": {
+    "baseline": "AUTONOMOUS_ARM assertions=14 result=4 returned=True failure_line=102 cases=[1, 1, 1, 0, 1, 0, 0, 0, 0, 0] physical_IO=0",
+    "modified": "AUTONOMOUS_ARM assertions=29 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0",
+    "rollback": "ROLLBACK_HASH_PASS files=43 physical_IO=0"
+  },
+  "source_count": 3262,
+  "hardware_io": 0,
+  "installed": false,
+  "artifacts": [
+    "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261029-autonomous-odometry\\MODIFIED_FILE.zip",
+    "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261029-autonomous-odometry\\DIFF_FILE.patch",
+    "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261029-autonomous-odometry\\VERIFICATION.txt",
+    "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261029-autonomous-odometry\\ROLLBACK.sh"
+  ],
+  "delta_count": 43
+}

@@ -1,0 +1,57 @@
+当前：普通四轮差速自主融合 / 候选2026102903，离线通过 / 待审与实机落地验收
+Branch: codex/autonomous-odometry-20261029
+Base: fd496b4573c7ad56c56cea9537a9541837634969
+CWD: C:\Users\Administrator\Desktop\407
+Changed fields: autonomous_startup/next_startup; Flash-compiled ODOM_PROFILE_*; rest_since/rest_gyro_us/rest_wheel_us/zero_updates; OdomEKF_ZeroMotion; Odometry_GetSnapshot; PC rearm_required.
+URDF: docs/model/CAR_V4.urdf; ordinary four-wheel differential/skid steering; front .23318m, rear .23540m, mean .23429m. User wheel diameter .065m, ratio1, commissioned signs [+,+,-,-]. IMU X-forward Y-left Z-up.
+No new pins, no OPS sensor, no motion authorization, no serial writes/installation. Runtime config remains RAM-only; compiled profile persists across power cycles. Valid trajectory faults stay latched until explicit new segment. Not an absolute localization/zero-drift claim.
+
+FOUR ARTIFACTS:
+C:\Users\Administrator\Desktop\407\docs\audit\20261029-autonomous-odometry\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261029-autonomous-odometry\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261029-autonomous-odometry\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261029-autonomous-odometry\ROLLBACK.sh
+
+BASELINE
+Command: .\.venv-test\Scripts\python.exe tools/run_autonomous_odometry_tests.py --root validation_runs/autonomous_20261029/baseline_copy --out validation_runs/autonomous_20261029/baseline_final
+Input: old production port/EKF headers and sources in independent baseline_copy; current deterministic ten-scenario fixture tools/fixtures/autonomous_odometry.c; ARMCC5/Unicorn, no physical IO.
+Literal output: AUTONOMOUS_ARM assertions=14 result=4 returned=True failure_line=102 cases=[1, 1, 1, 0, 1, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 1 (four new feature scenarios fail, expected).
+
+MODIFIED
+Command: .\.venv-test\Scripts\python.exe tools/run_autonomous_odometry_tests.py --out validation_runs/autonomous_20261029/modified_final
+Input: active final production port/EKF; same ten-scenario fixture, no physical IO.
+Literal output: AUTONOMOUS_ARM assertions=29 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 0.
+
+ROLLBACK
+Command: & "C:\Program Files\Git\usr\bin\bash.exe" "C:/Users/Administrator/Desktop/407/docs/audit/20261029-autonomous-odometry/ROLLBACK.sh" --root "C:/Users/Administrator/Desktop/407/validation_runs/autonomous_20261029/rollback_copy"
+Input: 43-file modified overlay on independent rollback_copy; BASELINE_FILES.zip + DELTA.json hashes.
+Literal output: ROLLBACK_HASH_PASS files=43 physical_IO=0
+Exit: 0.
+Command: .\.venv-test\Scripts\python.exe tools/run_autonomous_odometry_tests.py --root validation_runs/autonomous_20261029/rollback_copy --out validation_runs/autonomous_20261029/rollback
+Input: restored original production sources; same fixture.
+Literal output: AUTONOMOUS_ARM assertions=14 result=4 returned=True failure_line=102 cases=[1, 1, 1, 0, 1, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 1 (original no-autostart/no-joint-rest-observation behavior restored).
+Active workspace stays modified: all 43 modified hashes rechecked. No hardware rollback.
+
+FULL REGRESSION
+Command: .\.venv-test\Scripts\python.exe tools/run_regressions.py --out validation_runs/autonomous_20261029/verified_suite
+Input: final frozen sources and matching build manifest.
+Literal output: REGRESSION_SUITE 37 FAILURES 0
+Exit: 0. PC: Ran 740 tests / OK. Layout: 7 tests. ARM autonomous: 10 cases / 29 assertions.
+
+BUILD
+Command: .\.venv-test\Scripts\python.exe F407Project/Bootloader/build_release.py
+Input: final source snapshot, original user Keil project configuration; shared version2026102903.
+Literal output: F407 BOOT_BYTES 3424 APP_BYTES 78868 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51048 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6
+Exit: 0. See BUILD.log; no errors/warnings accepted. 103 algorithms unchanged; version/factory packaging rebuilt only. Primary install target is F407 OTA; existing103-1 build2801 already supplies required rest/gyro data.
+
+Failed attempts retained: initial PC clear-after-fault case, two provisional release_semantics snapshot mismatches while rebuilding. ATTEMPTS.json and validation_runs preserve these; final complete suite executed only after final rebuild with unchanged source.
+Protected user wheel directions, Keil project, OTA/1.jsonl and URDF hashes: PROTECTED_FILES.json.
+Hardware: no movement, no COM writes, no flash installation in this turn. Last installed F4072902 is not silently relabelled2903. Ground slip/temperature/long-term accuracy require physical measurements.
+Git diff verification: explicit core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol, base fd496b4 to working tree; check command executed before commit.

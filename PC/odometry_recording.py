@@ -57,6 +57,7 @@ class OdomRecording:
 
     def clear(self, stamp=None):
         """只清PC这一份统计；若正在记录，下一有效样本重新建基准。"""
+        self.rearm_required = bool(getattr(self, 'rearm_required', False) or self.clear_required)
         if getattr(self, 'have_data', False):
             self.emit_event('CLEAR', distance_m=self.distance_m, duration_s=self.duration_s)
             self.segment_id += 1
@@ -109,6 +110,7 @@ class OdomRecording:
         self.previous = None
         self.have_data = False
         self.clear_required = self.break_logged = False
+        self.rearm_required = False
         self.recording = False
         self.start(sample.source_pc_us)
         return self.feed(sample, stamp)
