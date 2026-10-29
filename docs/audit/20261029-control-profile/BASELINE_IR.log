@@ -1,0 +1,3 @@
+IR_DECODER assertions=34 result=0 physical_IO=0
+IR_VEHICLE assertions=37 result=0 physical_IO=0
+IR_PORT assertions=13 result=0 physical_IO=0

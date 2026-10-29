@@ -1,0 +1,24 @@
+CONTROL_PROFILE checks=24 failures=23
+FAIL deleted F407Project/Core/Inc/ir_remote.h
+FAIL deleted F407Project/Core/Src/ir_remote.c
+FAIL deleted F407Project/Core/Src/ir_receiver.c
+FAIL deleted F407Project/Tests/ir_remote_test.c
+FAIL deleted F407Project/Tests/ir_receiver_test.c
+FAIL deleted tools/run_ir_tests.py
+FAIL deleted tools/check_ir_config.py
+FAIL deleted tools/fixtures/ir_vehicle_control.c
+FAIL no application hook ir_remote.h
+FAIL no application hook IrReceiver_
+FAIL no application hook IrDecoder
+FAIL no application hook ir_submit
+FAIL no application hook ir_step
+FAIL no application hook ir_active
+FAIL no application hook IR_DRIVE_RPM
+FAIL withdrawn command absent
+FAIL no receiver configuration
+FAIL PB0 not allocated
+FAIL no input/EXTI0 mapping
+FAIL no Keil receiver sources
+FAIL no build/test hook F407Project/Bootloader/build_release.py
+FAIL no build/test hook tools/run_regressions.py
+FAIL no production EXTI0 handler

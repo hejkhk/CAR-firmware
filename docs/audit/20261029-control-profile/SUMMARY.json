@@ -1,0 +1,19 @@
+{
+  "branch": "codex/remove-remote-control-20261029",
+  "base": "3cd2575",
+  "withdrawn_baseline": "f8a1b7e",
+  "profile_checks": 24,
+  "baseline_failures": 23,
+  "modified_failures": 0,
+  "original_control_assertions": 33,
+  "pc_tests": 737,
+  "layout_tests": 7,
+  "regression_groups": 36,
+  "regression_failures": 0,
+  "source_entries": 3259,
+  "receiver_objects_linked": false,
+  "installed_f407": 2026102902,
+  "withdrawn_command_reply": "0561",
+  "pr30_closed": true,
+  "main_merged": false
+}

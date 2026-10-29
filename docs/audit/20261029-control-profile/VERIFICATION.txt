@@ -1,0 +1,155 @@
+Branch: codex/remove-remote-control-20261029; PR base3cd2575 (PR29). Withdrawn feature baselinef8a1b7e, preserved before modification. New branch starts at3cd2575, so the withdrawn feature commits are not part of its ancestry; PR30 closed, unmerged.
+Changed runtime field: F407 build2026102901 -> 2026102902, CMD40/61 -> 0561 UNSUPPORTED. No receiver source/hook/config/IRQ in production. Four files exactly match3cd2575: vehicle_app.c/config.h/ioc/user Keil project; only shared build ID differs under Core versus that baseline.
+MODIFIED_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261029-control-profile\MODIFIED_FILE.zip
+DIFF_FILE: C:\Users\Administrator\Desktop\407\docs\audit\20261029-control-profile\DIFF_FILE.patch (zero-context binary-capable diff vs withdrawn baseline; apply with --unidiff-zero)
+VERIFICATION: C:\Users\Administrator\Desktop\407\docs\audit\20261029-control-profile\VERIFICATION.txt
+ROLLBACK executable: C:\Users\Administrator\Desktop\407\docs\audit\20261029-control-profile\ROLLBACK.sh
+Delta:44 source/config/test/doc/package paths. Eight implementation/test/tool files physically removed. Original/modified SHA256 in DELTA.json; original bytes in BASELINE_FILES.zip. Historical audit moved into ignored archive/withdrawn-features/infrared-20261029, vendor references untouched.
+CWD: C:\Users\Administrator\Desktop\407
+
+BASELINE
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/check_control_profile.py --root validation_runs/remove_remote_20261029/baseline_profile --out validation_runs/remove_remote_20261029/BASELINE_PROFILE.json
+INPUT: Frozen pre-removal files; expected 23 failures because the withdrawn feature is present.
+LITERAL OUTPUT:
+CONTROL_PROFILE checks=24 failures=23
+FAIL deleted F407Project/Core/Inc/ir_remote.h
+FAIL deleted F407Project/Core/Src/ir_remote.c
+FAIL deleted F407Project/Core/Src/ir_receiver.c
+FAIL deleted F407Project/Tests/ir_remote_test.c
+FAIL deleted F407Project/Tests/ir_receiver_test.c
+FAIL deleted tools/run_ir_tests.py
+FAIL deleted tools/check_ir_config.py
+FAIL deleted tools/fixtures/ir_vehicle_control.c
+FAIL no application hook ir_remote.h
+FAIL no application hook IrReceiver_
+FAIL no application hook IrDecoder
+FAIL no application hook ir_submit
+FAIL no application hook ir_step
+FAIL no application hook ir_active
+FAIL no application hook IR_DRIVE_RPM
+FAIL withdrawn command absent
+FAIL no receiver configuration
+FAIL PB0 not allocated
+FAIL no input/EXTI0 mapping
+FAIL no Keil receiver sources
+FAIL no build/test hook F407Project/Bootloader/build_release.py
+FAIL no build/test hook tools/run_regressions.py
+FAIL no production EXTI0 handler
+EXIT STATUS: 1
+
+BASELINE FEATURE
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_ir_tests.py --out validation_runs/remove_remote_20261029/baseline_ir
+INPUT: Actually run before deletion, production ARM decoder/gates/port84 assertions; no physical IO.
+LITERAL OUTPUT:
+IR_DECODER assertions=34 result=0 physical_IO=0
+IR_VEHICLE assertions=37 result=0 physical_IO=0
+IR_PORT assertions=13 result=0 physical_IO=0
+EXIT STATUS: 0
+
+MODIFIED
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/check_control_profile.py --out validation_runs/remove_remote_20261029/MODIFIED_PROFILE.json
+INPUT: canonical no-receiver profile; unchanged original controls.
+LITERAL OUTPUT: CONTROL_PROFILE checks=24 failures=0
+EXIT STATUS:0
+INDEPENDENT MODIFIED COPY: same checker --root validation_runs/remove_remote_20261029/rollback_copy, literal CONTROL_PROFILE checks=24 failures=0, exit0 before rollback.
+
+CONTROL
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_full_audit_tests.py --out validation_runs/remove_remote_20261029/control
+INPUT: Unchanged original nine scenarios/33 control assertions.
+LITERAL OUTPUT:
+FULL_AUDIT_CONTROL failures=0 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":0} physical_IO=0
+EXIT STATUS: 0
+
+BUILD
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 F407Project/Bootloader/build_release.py
+INPUT: Three official Keil applications + three Bootloaders, full rebuild without --no-rebuild; no board IO.
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 77956 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51048 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102902 APP_BYTES 77956 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102902 APP_BYTES 51048 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102902 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102902 OTA=3 STLink=6
+EXIT STATUS: 0
+
+FULL REGRESSION
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/run_regressions.py --out validation_runs/remove_remote_20261029/full
+INPUT: final source/config and2026102902 package.
+LITERAL FINAL OUTPUT: REGRESSION_SUITE 36 FAILURES 0
+EXIT STATUS:0
+PC: Ran737 tests / OK; layout: Ran7 tests / OK. Per-command literal output/status in FULL_SUITE.json. This is offline validation, not new motor movement acceptance.
+
+ROLLBACK
+COMMAND: $env:PYTHON="C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe"; & "C:\Program Files\Git\usr\bin\bash.exe" docs/audit/20261029-control-profile/ROLLBACK.sh --root "C:\Users\Administrator\Desktop\407\validation_runs\remove_remote_20261029\rollback_copy"
+INPUT: Independent44-path file copy only; no device rollback.
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH 44
+RESTORED: source/config/package baseline; no device IO
+EXIT STATUS: 0
+
+RESTORED PROFILE
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 tools/check_control_profile.py --root validation_runs/remove_remote_20261029/rollback_copy
+INPUT: Expected23 failures return after withdrawn implementation restored on copy.
+LITERAL OUTPUT:
+CONTROL_PROFILE checks=24 failures=23
+FAIL deleted F407Project/Core/Inc/ir_remote.h
+FAIL deleted F407Project/Core/Src/ir_remote.c
+FAIL deleted F407Project/Core/Src/ir_receiver.c
+FAIL deleted F407Project/Tests/ir_remote_test.c
+FAIL deleted F407Project/Tests/ir_receiver_test.c
+FAIL deleted tools/run_ir_tests.py
+FAIL deleted tools/check_ir_config.py
+FAIL deleted tools/fixtures/ir_vehicle_control.c
+FAIL no application hook ir_remote.h
+FAIL no application hook IrReceiver_
+FAIL no application hook IrDecoder
+FAIL no application hook ir_submit
+FAIL no application hook ir_step
+FAIL no application hook ir_active
+FAIL no application hook IR_DRIVE_RPM
+FAIL withdrawn command absent
+FAIL no receiver configuration
+FAIL PB0 not allocated
+FAIL no input/EXTI0 mapping
+FAIL no Keil receiver sources
+FAIL no build/test hook F407Project/Bootloader/build_release.py
+FAIL no build/test hook tools/run_regressions.py
+FAIL no production EXTI0 handler
+EXIT STATUS: 1
+
+RESTORED FEATURE
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -X utf8 validation_runs/remove_remote_20261029/rollback_copy/tools/run_ir_tests.py --root validation_runs/remove_remote_20261029/rollback_copy --out validation_runs/remove_remote_20261029/rolled_back_ir
+INPUT: Restored decoder/control/port84 assertions pass, confirming file rollback. Canonical source stays without the feature.
+LITERAL OUTPUT:
+IR_DECODER assertions=34 result=0 physical_IO=0
+IR_VEHICLE assertions=37 result=0 physical_IO=0
+IR_PORT assertions=13 result=0 physical_IO=0
+EXIT STATUS: 0
+
+REAL INSTALLATION
+COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -B -X utf8 validation_runs/remove_remote_20261029/ota/update_f407.py 0
+INPUT: real COM8, root固件/OTA/F407_OTA.bin2026102902,77956B. Production App/FirmwareController.burn, only authorized picker/confirmation supplied. Before actual build2901; after actual build2902, phasecomplete, stable metadata state0/size77956/CRC90BA718D. USB auto-reconnected, no install retry or motion command.
+LITERAL RESULT: production controller verified installation
+EXIT STATUS:0
+WIRE ANALYSIS COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -B -X utf8 validation_runs/remove_remote_20261029/ota/analyze_wire.py
+LITERAL OUTPUT:
+F407: BEGIN=1 CHUNK=407 VERIFY=1 ACTIVATE=1; 77956 bytes; CRC32=90BA718D; all ACK=0; file equality PASS; final=complete
+WIRE_VERIFICATION_EXIT=0
+EXIT STATUS:0
+READONLY COMMAND: "C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe" -B -X utf8 validation_runs/remove_remote_20261029/ota/verify_readonly.py
+LITERAL OUTPUT:
+REMOVED_FEATURE_VERIFY 3 RESULT 0
+FINAL_STATE {"status":{"build":2026102902,"time_us":80013114,"epoch":2,"fatal":0,"previous_fatal":0,"reply_drops":0,"telemetry_drops":3435,"free_heap":0,"mode":0,"stack_words":[488,877,1597,994,1162,484],"geometry_valid":0,"lease":0,"motion_flags":0,"arm_online":0,"arm_synced":0,"arm_homed":0,"flash_ready":1,"image_verified":0,"token":0,"caps":8191},"withdrawn_command_response":"0561","withdrawn_command":"UNSUPPORTED","boot_metadata":{"state":0,"current":2026102902,"pending":2026102902,"attempts":0,"backup":2026102901,"size":77956,"crc":2428137869}}
+EXIT STATUS:0
+
+SOURCE/FINAL STATE
+3259 source entries match working files and staged Git objects; no receiver object/functions in formal map, no active app hooks, PB0/EXTI0 allocation removed. User directions and OTA/1.jsonl hashes unchanged.9 artifacts match manifest, vectors, exact HEX ranges, FF metadata and package trailers. No MCU algorithm code change beyond withdrawing the optional feature and new build ID;103-1 remains2801,103/Bootloader not installed. Test serial closed/released.
+
+Historical/source rollback versus physical state: file-copy rollback intentionally restores the old feature only in validation fixture; actual board remains stable2902 with61 unsupported. Bootloader retains previous2901 as historical recovery backup, not as active code; no destructive erasure of recovery partitions or Git history. Historical IR audit removed from current tracked tree; ignored local archive and Git history retain recovery evidence, vendor originals not deleted.
+Whitespace: git2.54.0.windows.1; git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check, comparison PR base3cd2575 to final staged tree, exit0. Application/config byte restoration verified separately versus3cd2575. Full copied-baseline patch uses f8a1b7e. Canonical project and board left without receiver feature, no merge performed.

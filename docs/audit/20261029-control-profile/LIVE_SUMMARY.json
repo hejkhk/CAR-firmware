@@ -1,0 +1,155 @@
+{
+  "date": "2026-10-29",
+  "version_before": 2026102901,
+  "version_after": 2026102902,
+  "phase": "complete",
+  "size": 77956,
+  "crc32": "90BA718D",
+  "sha256": "1fff0e9437f8eebc35161859ae818fa26896f24a826aeedab4952d1515152615",
+  "ota_counts": {
+    "40": 1,
+    "41": 407,
+    "42": 1,
+    "43": 1
+  },
+  "all_acks_successful": true,
+  "uploaded_bytes_equal_file": true,
+  "automatic_reconnect": true,
+  "no_retry": true,
+  "no_motion_commands": true,
+  "node1_before": 2026102801,
+  "node1_after": 2026102801,
+  "final_readonly": {
+    "exit": 0,
+    "samples": [
+      {
+        "status": {
+          "build": 2026102902,
+          "time_us": 79362113,
+          "epoch": 2,
+          "fatal": 0,
+          "previous_fatal": 0,
+          "reply_drops": 0,
+          "telemetry_drops": 3435,
+          "free_heap": 0,
+          "mode": 0,
+          "stack_words": [
+            488,
+            877,
+            1597,
+            994,
+            1162,
+            484
+          ],
+          "geometry_valid": 0,
+          "lease": 0,
+          "motion_flags": 0,
+          "arm_online": 0,
+          "arm_synced": 0,
+          "arm_homed": 0,
+          "flash_ready": 1,
+          "image_verified": 0,
+          "token": 0,
+          "caps": 8191
+        },
+        "withdrawn_command_response": "0561",
+        "withdrawn_command": "UNSUPPORTED",
+        "boot_metadata": {
+          "state": 0,
+          "current": 2026102902,
+          "pending": 2026102902,
+          "attempts": 0,
+          "backup": 2026102901,
+          "size": 77956,
+          "crc": 2428137869
+        }
+      },
+      {
+        "status": {
+          "build": 2026102902,
+          "time_us": 79687113,
+          "epoch": 2,
+          "fatal": 0,
+          "previous_fatal": 0,
+          "reply_drops": 0,
+          "telemetry_drops": 3435,
+          "free_heap": 0,
+          "mode": 0,
+          "stack_words": [
+            488,
+            877,
+            1597,
+            994,
+            1162,
+            484
+          ],
+          "geometry_valid": 0,
+          "lease": 0,
+          "motion_flags": 0,
+          "arm_online": 0,
+          "arm_synced": 0,
+          "arm_homed": 0,
+          "flash_ready": 1,
+          "image_verified": 0,
+          "token": 0,
+          "caps": 8191
+        },
+        "withdrawn_command_response": "0561",
+        "withdrawn_command": "UNSUPPORTED",
+        "boot_metadata": {
+          "state": 0,
+          "current": 2026102902,
+          "pending": 2026102902,
+          "attempts": 0,
+          "backup": 2026102901,
+          "size": 77956,
+          "crc": 2428137869
+        }
+      },
+      {
+        "status": {
+          "build": 2026102902,
+          "time_us": 80013114,
+          "epoch": 2,
+          "fatal": 0,
+          "previous_fatal": 0,
+          "reply_drops": 0,
+          "telemetry_drops": 3435,
+          "free_heap": 0,
+          "mode": 0,
+          "stack_words": [
+            488,
+            877,
+            1597,
+            994,
+            1162,
+            484
+          ],
+          "geometry_valid": 0,
+          "lease": 0,
+          "motion_flags": 0,
+          "arm_online": 0,
+          "arm_synced": 0,
+          "arm_homed": 0,
+          "flash_ready": 1,
+          "image_verified": 0,
+          "token": 0,
+          "caps": 8191
+        },
+        "withdrawn_command_response": "0561",
+        "withdrawn_command": "UNSUPPORTED",
+        "boot_metadata": {
+          "state": 0,
+          "current": 2026102902,
+          "pending": 2026102902,
+          "attempts": 0,
+          "backup": 2026102901,
+          "size": 77956,
+          "crc": 2428137869
+        }
+      }
+    ],
+    "only_readonly_queries": true,
+    "motor_run_commands_sent": false
+  }
+}
