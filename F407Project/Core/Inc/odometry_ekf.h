@@ -1,13 +1,15 @@
 #ifndef ODOMETRY_EKF_H
 #define ODOMETRY_EKF_H
+#define ODOM_INERTIAL_FUSION 1
 
 #include <stdint.h>
 
 /* 纯算法不依赖HAL/RTOS，由odometry_port任务串行调用；绝不发运动命令。
  * 坐标系：起点为原点，初始车头为+x，左为+y，上为+z，逆时针偏航为正。
- * 状态：[x(m), y(m), yaw(rad), v(m/s), omega(rad/s), gyro_bias(rad/s)]。
+ * 状态：[x,y,yaw,vx,omega,gyro_bias,vy,accel_bias_x,accel_bias_y]。
+ * 无加速度源时保留旧六状态运动模型；额外状态不影响旧协议。
  * 所有调用由同一个任务串行执行；快照跨任务发布必须由接入层复制/加锁。 */
-enum { ODOM_X, ODOM_Y, ODOM_YAW, ODOM_V, ODOM_W, ODOM_BIAS, ODOM_DIM };
+enum { ODOM_X, ODOM_Y, ODOM_YAW, ODOM_V, ODOM_W, ODOM_BIAS, ODOM_VY, ODOM_BAX, ODOM_BAY, ODOM_DIM };
 typedef enum {
     ODOM_OK = 0, ODOM_INVALID, ODOM_TIME_ORDER, ODOM_GAP,
     ODOM_OUTLIER, ODOM_NUMERIC, ODOM_BASELINE
@@ -24,6 +26,10 @@ typedef struct {
 typedef struct {
     OdomConfig config;
     float x[ODOM_DIM], p[ODOM_DIM][ODOM_DIM];
+    float accel_x, accel_y, accel_variance;
+    uint64_t accel_us, accel_input_us;
+    uint32_t accepted_accel, wheel_downweighted;
+    uint8_t have_accel, seen_accel, bias_learning, slip_mask;
     float path_m;                  /* 质心累计路程积分，不是轮胎各自走过的距离 */
     uint64_t time_us, wheel_us, gyro_us, epoch, wheel_input_us, gyro_input_us;
     uint32_t rejected, accepted_wheel, accepted_gyro;
@@ -33,6 +39,8 @@ typedef struct {
 typedef struct {
     float x_m, y_m, yaw_rad, speed_mps, rate_rads, bias_rads;
     float path_m, displacement_m, variance[ODOM_DIM];
+    float lateral_mps, accel_bias_x, accel_bias_y;
+    uint8_t inertial_active, slip_mask;
     uint64_t time_us, epoch;
     uint8_t valid, continuity_lost;
 } OdomSnapshot;
@@ -67,6 +75,14 @@ OdomResult OdomEKF_Gyro(OdomEKF *f, uint64_t time_us,
  * This is a low-variance zero v/omega observation, not a position reset.
  * It neither refreshes source timestamps nor restores lost continuity. */
 OdomResult OdomEKF_ZeroMotion(OdomEKF *f);
+/* Leveled body-frame linear acceleration, gravity removed upstream using
+ * navigation tilt, NOT display-smoothed Euler angles. Source-time ordered.
+ * 100ms hold horizon; after activation 250ms loss breaks the segment. */
+OdomResult OdomEKF_Accel(OdomEKF *f,uint64_t t,float ax,float ay,float variance);
+/* LF, LR, RR, RF signed actual wheel speeds, already bounded/aligned by live.
+ * Independent residual weighting; shared uncertainties conservatively retained. */
+OdomResult OdomEKF_FourWheels(OdomEKF *f,uint64_t t,const float speed[4],
+                             const float variance[4]);
 OdomResult OdomEKF_Snapshot(const OdomEKF *f, uint64_t now_us, OdomSnapshot *out);
 /* 几何转换助手。sign必须是已确认的反馈正向，非未经验证的控制DIR默认值。 */
 OdomResult OdomEKF_RpmToMps(float feedback_rpm, float diameter_m,

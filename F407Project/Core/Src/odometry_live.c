@@ -51,13 +51,35 @@ static void event(OdomLive *s,uint64_t t,uint8_t kind,float a,float b,float vari
  /* 固定32项插入排序，迟到事件只允许在60ms有界窗口内对齐，不回写滤波历史。 */
  if(s->started&&t<s->ekf.time_us){OdomLive_Fault(s,OL_GAP);return;}
  i=s->count++;while(i&&s->events[i-1].t>t){s->events[i]=s->events[i-1];i--;}
- s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;
+ s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;s->events[i].c=0;
+ if(kind==2||kind==4)for(unsigned k=0;k<4;k++){
+  s->events[i].wheel[k]=s->speeds[k];
+  s->events[i].wheel_var[k]=variance;
+ }
 }
 void OdomLive_GyroRest(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now,uint8_t rest){
  if(!s->configured||!boot||!source||source>now||now-source>100000||!isfinite(gz)||fabsf(gz)>10)return;
  if(s->gyro_boot&&s->gyro_boot!=boot){OdomLive_Fault(s,OL_SOURCE_RESET);return;}
  if(source<=s->last_gyro)return;
  s->gyro_boot=boot;s->last_gyro=source;event(s,source,(uint8_t)(rest&&fabsf(gz)<.05f?3:1),gz,0,.0004f);
+}
+void OdomLive_Inertial(OdomLive *s,uint64_t source,uint64_t boot,const float gyro[3],const float accel[3],uint64_t now,uint8_t rest){
+ unsigned i;uint64_t previous=s->last_gyro;
+ /* Do not learn from impacts, invalid values or large out-of-plane rotations.
+  * Missing/rejected acceleration cannot refresh the inertial freshness budget. */
+ if(!gyro||!accel)return;
+ for(i=0;i<3;i++)if(!isfinite(gyro[i])||!isfinite(accel[i]))return;
+ if(fabsf(gyro[0])>.5f||fabsf(gyro[1])>.5f||fabsf(accel[0])>8||fabsf(accel[1])>8||fabsf(accel[2])>2){
+  OdomLive_GyroRest(s,source,boot,gyro[2],now,0);return;
+ }
+ rest=(uint8_t)(rest&&fabsf(gyro[0])<.05f&&fabsf(gyro[1])<.05f&&
+               fabsf(accel[0])<.3f&&fabsf(accel[1])<.3f&&fabsf(accel[2])<.3f);
+ OdomLive_GyroRest(s,source,boot,gyro[2],now,rest);
+ if(s->last_gyro==previous||s->fault_latched)return;
+ for(i=0;i<s->count;i++)if(s->events[i].t==source&&(s->events[i].kind==1||s->events[i].kind==3)){
+  s->events[i].kind=(uint8_t)(s->events[i].kind==3?6:5);
+  s->events[i].b=accel[0];s->events[i].c=accel[1];return;
+ }
 }
 void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
  OdomLive_GyroRest(s,source,boot,gz,now,0);
@@ -128,14 +150,15 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
  while(s->count&&s->events[0].t+HOLD_US<=now&&!s->ekf.continuity_lost){
   e=s->events[0];s->count--;memmove(s->events,s->events+1,s->count*sizeof(e));
   if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
-  if(e.kind==1||e.kind==3){
+  if(e.kind==1||e.kind==3||e.kind==5||e.kind==6){
    if(s->rest_gyro_us&&e.t-s->rest_gyro_us>100000u)s->rest_since=0;
-   s->rest_gyro_us=e.t;s->rest_imu=(uint8_t)(e.kind==3);
+   s->rest_gyro_us=e.t;s->rest_imu=(uint8_t)(e.kind==3||e.kind==6);
    rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
+   if(rc==ODOM_OK&&(e.kind==5||e.kind==6))rc=OdomEKF_Accel(&s->ekf,e.t,e.b,e.c,.04f);
   }else{
    if(s->rest_wheel_us&&e.t-s->rest_wheel_us>100000u)s->rest_since=0;
    s->rest_wheel_us=e.t;s->rest_zero_wheels=(uint8_t)(e.kind==4);
-   rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
+   rc=OdomEKF_FourWheels(&s->ekf,e.t,e.wheel,e.wheel_var);
   }
   if(rc!=ODOM_OK||!s->rest_imu||!s->rest_zero_wheels||!s->rest_gyro_us||!s->rest_wheel_us||
      e.t-s->rest_gyro_us>100000u||e.t-s->rest_wheel_us>100000u)s->rest_since=0;
@@ -154,6 +177,7 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
   if(!s->ekf.have_gyro)OdomLive_Fault(s,OL_GYRO_MISSING);
   else if(!s->ekf.have_wheel)OdomLive_Fault(s,OL_CAN_TIMEOUT);
  }
+ if(s->ekf.have_accel&&now-s->ekf.accel_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_gyro&&now-s->ekf.gyro_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_wheel&&now-s->ekf.wheel_us>250000)OdomLive_Fault(s,OL_CAN_TIMEOUT);
  OdomEKF_Snapshot(&s->ekf,now,&s->snapshot);

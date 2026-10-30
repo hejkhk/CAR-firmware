@@ -49,6 +49,8 @@ typedef struct
     int16_t raw_gyr[3];
     int16_t raw_mag[3];
     float acc_mps2[3];
+    float nav_yaw_rads;
+    float level_acc_mps2[3]; /* yaw-free, gravity-compensated navigation acceleration */
     float gyr_rads[3];
     float quat_wxyz[4];
     float roll_rad;

@@ -1,0 +1,14 @@
+{
+  "base": "902dd72ea142f05ebb8da9c6c712ad518eae6480",
+  "branch": "codex/inertial-wheel-fusion-20261030",
+  "version": 2026103001,
+  "files": 47,
+  "groups": 40,
+  "pc_tests": 740,
+  "layout_tests": 7,
+  "inertial_assertions": 2498,
+  "reference_assertions": 2208,
+  "protocol_assertions": 25,
+  "source_count": 3266,
+  "hardware_validated": false
+}

@@ -5,7 +5,7 @@
 enum { OL_WAIT=0, OL_RUNNING=1, OL_CAN_TIMEOUT=2, OL_GYRO_MISSING=3,
        OL_GAP=4, OL_QUEUE_LOSS=5, OL_SOURCE_RESET=6, OL_WHEEL_MISMATCH=7,
        OL_PAUSED=8, OL_UNCONFIGURED=9, OL_NUMERIC=10 };
-typedef struct { uint64_t t; float a,b,variance; uint8_t kind; } OdomEvent;
+typedef struct { uint64_t t; float a,b,c,variance,wheel[4],wheel_var[4]; uint8_t kind; } OdomEvent;
 typedef struct {
  OdomEKF ekf; OdomSnapshot snapshot;
  float diameter,ratio,speeds[4]; int8_t signs[4];
@@ -24,6 +24,7 @@ void OdomLive_QueryQueued(OdomLive *s,uint8_t address,uint32_t serial,uint64_t n
 void OdomLive_Tx(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now);
 void OdomLive_Cancel(OdomLive *s,uint8_t address,uint32_t serial,uint64_t now);
 void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t received);
+void OdomLive_Inertial(OdomLive *s,uint64_t source,uint64_t boot,const float gyro[3],const float accel[3],uint64_t now,uint8_t rest);
 void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now);
 void OdomLive_GyroRest(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now,uint8_t rest);
 void OdomLive_Fault(OdomLive *s,uint8_t reason);

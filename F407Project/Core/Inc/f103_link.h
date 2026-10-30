@@ -18,6 +18,8 @@ typedef struct
     uint8_t timing_overrun;
     uint8_t i2c_fault;
     uint8_t gyro_valid;
+    uint8_t accel_valid; /* Only 0x13: real source-time gravity-compensated data. */
+    float level_acc_mps2[3];
     uint64_t f103_boot_id;
     uint8_t compact_only; /* 1=只含精简姿态，禁止发布为完整DEBUG缓存 */
     uint32_t sample_count;

@@ -1,6 +1,6 @@
 {
-  "package_version": 2026102903,
-  "git_base_commit": "fd496b4573c7ad56c56cea9537a9541837634969",
+  "package_version": 2026103001,
+  "git_base_commit": "902dd72ea142f05ebb8da9c6c712ad518eae6480",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -8,7 +8,7 @@
     "F407Project/Bootloader/boot_main.c": "b8dfe431c442b61f33df6fc6b765fb8dddc34c7638033d1c7bb69c9e0755daa5",
     "F407Project/Bootloader/boot_port.c": "91f722da84419cd1525e5b3b0133675d177e7c709bd3323898dc54203f662814",
     "F407Project/Bootloader/boot_port.h": "9a7c350ad4642a3e06a48854cd46925dc587a0a97167d15cf533a995e784a83d",
-    "F407Project/Bootloader/build_release.py": "df7e61f4a342f335abddf948d558c790ef1df66e1f3ea1e170f1a1c72e549c22",
+    "F407Project/Bootloader/build_release.py": "9ffa6b8c3a89ba9785ebaadb816711ade50ed11fd580259fe46bb84917434673",
     "F407Project/Bootloader/release_inputs.py": "71a97324ee40a637e556ef226344d37cd0599b8bd9c77af7cacdfe58af74da8b",
     "F407Project/Bootloader/tests/boot_test.c": "eba4285a97d70d06c0b25e07e3701e50b0e0aa61cd00dd261e56441cb9547f3e",
     "F407Project/Bootloader/tests/flash_wait_test.c": "5611193d0f71f620a07b1f78c4769e4bdcc0e471cc66de289b4a133b1070daf8",
@@ -19,13 +19,13 @@
     "F407Project/Core/Inc/arm_link.h": "c71d904e4b35f5db10f7043e7c47e89f16e66466ea350d8ff81c6d09ff804c6e",
     "F407Project/Core/Inc/chassis.h": "50317c313be434ff1305852476966b791c8611ffd8b4819eeb2b1f82d13ffe6f",
     "F407Project/Core/Inc/config.h": "fa895f4f991949a0f23debeb5084884dbe2b37247a3e4acb7b4dc756dd207f17",
-    "F407Project/Core/Inc/f103_link.h": "7c105bf424520e5ae6594d537027bd892c0de350d1d8c1711f87b2d8436efdb5",
-    "F407Project/Core/Inc/firmware_version.h": "e77ce72bf3f031df515232ba2badf43425e779344b95a0b5f80230812fea2fdb",
+    "F407Project/Core/Inc/f103_link.h": "5f525c50b910c7b5fe8e9d800b6462edeebd307c6b8e3d790049675a2a94e03c",
+    "F407Project/Core/Inc/firmware_version.h": "22b6ff9d1ef39f971541add87e192d1dda946414f861768a0ba407471b443ede",
     "F407Project/Core/Inc/FreeRTOSConfig.h": "82c96ae3d7910920568340e65cdd14019947a65e98f380084e634f97aee3d2b7",
     "F407Project/Core/Inc/main.h": "d8881d964660b16db9c93767778ad44dbc81dc50872da340a569d78a68b0c92b",
     "F407Project/Core/Inc/motor_can.h": "bf77436a506ae0fc7e098a1b2c7268ba673d792d3f03d71105af6febb60cf21d",
-    "F407Project/Core/Inc/odometry_ekf.h": "d43a1fb726a9a82254779f4a2457818d53fae40a92a3aa9295b8a3623d27292d",
-    "F407Project/Core/Inc/odometry_live.h": "a28a958bb70269abc6e06e36e59feaa76c82876de59eb809ae05a3c8cb4aac1c",
+    "F407Project/Core/Inc/odometry_ekf.h": "99ace50093e494afa26189dbd87458967e99505dce283e74093d11d48038d951",
+    "F407Project/Core/Inc/odometry_live.h": "877947eba8ec68b8f7624baed2e01347662a4b28850054bcd3fac7fdead722ea",
     "F407Project/Core/Inc/odometry_port.h": "b929239134454ea0a631ff7c5ae9679338f415c094057dd0831e0f39437b0db4",
     "F407Project/Core/Inc/odometry_profile.h": "4e2ad24103fb5557febb7c184cea3624dfe7947664e088f81e615e8e7bff0f6c",
     "F407Project/Core/Inc/ota_node.h": "cef25433cb1059e2a3d1afe3e900c71d44b3035ced7b357252a1748ccf280d0f",
@@ -38,13 +38,13 @@
     "F407Project/Core/Inc/vehicle_wire.h": "14022fbd736dae6198fc8034431ca223bc4f274b5e7a85ac271f1a40d235fc23",
     "F407Project/Core/Src/arm_link.c": "e470a0d89e3a7be53566a18904b22ab00594028d804b9221ed6f2fa36a8b1371",
     "F407Project/Core/Src/chassis.c": "be86f0cb87a001963a958c8dcd6cdf2cf23150416874c989f700192bdbffa010",
-    "F407Project/Core/Src/f103_link.c": "45560f9323b8ef9d14d7374eec87b1bb785ceefe352f2f1a83b3cc8f3595533f",
+    "F407Project/Core/Src/f103_link.c": "005d70a5b36869f88b75058688faf1f0a104c42b6899c5536a48dd89158b0ec4",
     "F407Project/Core/Src/freertos.c": "da2cc513be4c1e882c8fcdb68232204f72265894d44165809880720f7f38faae",
     "F407Project/Core/Src/main.c": "de05799edbdacc6fe00660e803279b090546007372df9f85eb63ed5d36d58142",
     "F407Project/Core/Src/motor_can.c": "3bf762d0adb628430f947457e6083e64d642aafacb1c34c049a0eba227d79575",
-    "F407Project/Core/Src/odometry_ekf.c": "17277dd4a55fbedeb5adb65a81171a49ddffc42c41076b41932930e52b7305aa",
-    "F407Project/Core/Src/odometry_live.c": "95018cc25859c7c80378b6bf5c5402352d37c4949bc4e9c6fa28a4a6264c6ce6",
-    "F407Project/Core/Src/odometry_port.c": "63574d3d9e8e73db675fc89851f3229b3ed647df4ec3fe9726fb0a098428dc91",
+    "F407Project/Core/Src/odometry_ekf.c": "ce378f793f16109bc2cf2f3fdb84d55506b13a2db04c305302bde434dbff50aa",
+    "F407Project/Core/Src/odometry_live.c": "0819226d4b171a6323ee106e1780263a36defd627dfb8ed64e9e2c4e4c4cc768",
+    "F407Project/Core/Src/odometry_port.c": "a133b416ca6a3906fa0d645d4e1372c10ef1fac03bd748015aeb966344afac4f",
     "F407Project/Core/Src/ota_engine.c": "f0f7f0a5b356028bff712dcad3e1f9777ace9f6a44e213f39dfb6974b606e6ce",
     "F407Project/Core/Src/ota_node.c": "32aa0c4821bb3709eec5d4749f2ded84e69b3d9979e6a5dfcae62e5f4325428a",
     "F407Project/Core/Src/ota_port.c": "ca5093c1678ce7ee0a82de8f314d8c74c3977d693e212c2ae4b8b90112cd9dbb",
@@ -1391,7 +1391,7 @@
     "F407Project/Tests/check_pps_config.py": "3accb9f7585a7eac65377dcfc8de317cbdd136626d3a510455553dfde8723a26",
     "F407Project/Tests/compact_pose_test.c": "d4b7ea902ed1bbf4309e15c262587df01c82bbc00b95606a0bb7cd477f307379",
     "F407Project/Tests/drive_profile_test.c": "afc881ae37bda41e1e2a470b6ff93fd60c18e01d20ef5a2ce9fdf969e4ff34d8",
-    "F407Project/Tests/odometry_ekf_test.c": "7733486330ce1f6449193d9030a9cb506322eb89f131e01c01b31142eaf63c42",
+    "F407Project/Tests/odometry_ekf_test.c": "fbd8025e5ef73e97c42b087dde9bc720c261d333f104e49f04975d0bd4d64345",
     "F407Project/Tests/odometry_live_test.c": "5d07977b812d00fe93e2abb1f462d952e57d2cfc926006a404b0645756a9bb70",
     "F407Project/Tests/odometry_review_test.c": "5ad6e21eeac83c1d1d3fee996f0d41a6e47237a6b7a4725d642f686ed794e8da",
     "F407Project/Tests/ota_node_test.c": "5fa3d8de2afb2aa1a1458d646c784f5bf44e3b35b1fef2cbcb687ed74b524188",
@@ -1421,7 +1421,7 @@
     "103wit/103wit.ioc": "d9260c25171436c5f0070848cba313556cfc2aa8ed2e9205d8d49f0bc1c137bd",
     "103wit/check_cubemx_ota.py": "0886548109e700e166cb66749abcf70575debf973e715888cf3c07d0f9f12e29",
     "103wit/Core/Inc/i2c_bus_clear.h": "7b29245bf57d82dd3a4ea72be05db12bbe58ac2e2dcb35979056b527cae385b2",
-    "103wit/Core/Inc/imu_vqf.h": "925503a3c1a39a76e75a27da4b7006e1f5343d0dab99aee6dc23550126bec225",
+    "103wit/Core/Inc/imu_vqf.h": "c60a8732af4ab68e1723b001c766b22cfdf067b00ddf0b81687a5465ed60b071",
     "103wit/Core/Inc/main.h": "8aae0b39138169530fdfd9c5301a3e72e246503f7e16a5db16025901a958938a",
     "103wit/Core/Inc/module_config.h": "4eb63d9d5f205527d868cb522d29743edd5682ef304a3b25dc136de5f908cc95",
     "103wit/Core/Inc/module_gateway.h": "98c80102fc8f72c0ab9af031c80b45259f0129c147b0126c3e16200d08f2142e",
@@ -1429,10 +1429,10 @@
     "103wit/Core/Inc/pps_capture.h": "a97563f30af89d0cb90ff0044c7d1965cd2b9e6cc50d2d47291f8c25f09b4e34",
     "103wit/Core/Inc/stm32f1xx_hal_conf.h": "7640faff791f01abbc3023be33cdbe89606d2a0ccc36fb8fd0daa9c71e9f07f1",
     "103wit/Core/Inc/stm32f1xx_it.h": "c8ee6ef3f8cfb09c5761ed30878933b64b1819904a37ee36ce10c8c9846d5bcb",
-    "103wit/Core/Src/imu_vqf.cpp": "a71a5cbe022e2870461441502e36bd62e48af6d9c8869aaa0a8804be0671eae5",
+    "103wit/Core/Src/imu_vqf.cpp": "409a2d5ba5b6a845bba6405e8e81fef16fb25b932c59372e70fa52ac9cfb975c",
     "103wit/Core/Src/main.c": "9ba948b5f5429d72f82a17e60841371b8ac12fec9585ec3536ba29c4b7e91aa5",
     "103wit/Core/Src/module_config.c": "02c0c7b6517eaee08748cebb08eb53d91b6ebeddbb9dc847f2a9db395d8887bd",
-    "103wit/Core/Src/module_gateway.c": "d62b55f0253da564faa0702e56f259be7e1ccaeac20644af89cd3ad7e3b00d12",
+    "103wit/Core/Src/module_gateway.c": "f7f504cd729810aa310858a565be7b3df062e26d82290baa5cdd83e15b9baba3",
     "103wit/Core/Src/ota_engine.c": "74ca2f6e96581570f28007b37b0f4fc448330d2b5cfbc6e64d939bbb2feec5e6",
     "103wit/Core/Src/ota_health.c": "58b59e919f5c34e3a7e96dc1956d2fdb64478943d28e6285429b5070d49b6cbc",
     "103wit/Core/Src/ota_port.c": "612297c8869042a36d624bb64d463ba85708aa531c4f5144c8652841afaef6cb",
@@ -3222,6 +3222,7 @@
     "tools/fixtures/autonomous_odometry.c": "a1a4567c798126ba4c90c45d69c5128c20e1754c1733ef7fdedb5ccea254fca7",
     "tools/fixtures/full_audit_control.c": "68b3f7abc955a9b85f52b6cfd8fc3688b7a1f98aa2fb1b95314ea252463207ff",
     "tools/fixtures/full_audit_legacy.c": "319626adb4500e948ca673ef7392c7a9c29189d8ad5995279742f792fc5048dd",
+    "tools/fixtures/inertial_odometry.c": "ae629776f02a5ca858aef0a9c6237a7ea7c54debe70f52f58af58dd65808d7f6",
     "tools/fixtures/optimization_can.c": "4835af0fb58ba3f01bbd95095bc56fb6f22531c28c2e186ac84d5f8ad6efd98b",
     "tools/fixtures/optimization_config.c": "2743bc0c2189dc606fae9862b46d33c46ca4226fb33d0dd4dc9432679a219adb",
     "tools/fixtures/optimization_uart.c": "60ae701b3dd0440e8f5775b3186dd54245312f16225da7420e807f7ca4fda2d5",
@@ -3245,68 +3246,71 @@
     "tools/run_full_audit_legacy_tests.py": "e5f7abca1485e06ea6949e666f2003b5a98fac07c596e9e47ceebaa2f3f2520d",
     "tools/run_full_audit_tests.py": "fb30ec5ba36e864c5e547a480d0d0fb82974e4dabc727fd88f172ba54f4ddace",
     "tools/run_health_confirmation_tests.py": "aaa605cb4254ae326e0e20bdf41f3a7216661645b96dafbb2226d23be3b52670",
+    "tools/run_inertial_odometry_tests.py": "1aaf8d033681549e9470353be7fb7116b9ed290966349c7eb41d7bb379040c8f",
+    "tools/run_inertial_protocol_tests.py": "9cb553a19ec45f6f750847ec0f4bc4743aa6923c974060231a5902546d193cdf",
     "tools/run_odometry_capability_tests.py": "9c9a287c164dd688c415068e9ca0135736cff815929ae5f574e6651f14a718fa",
     "tools/run_odometry_live_tests.py": "d41e62c1c3469046b3a98bb7d92c1475a960918226cf9f812b6b9fa9a164973f",
     "tools/run_odometry_review_tests.py": "007c0783f521a3ab925ccf410423e65a1ef916d580fc1855bfffea58da45d050",
     "tools/run_odometry_startup_tests.py": "64a00b5ff588a87613ec8b88060f381937cb0d27368ef6330093144048615329",
     "tools/run_odometry_state_tests.py": "01d6eb64f56388658ea5f29add950b742e4c236de3e57805fdf4f77d7835a88a",
-    "tools/run_odometry_tests.py": "1c314074ed4860ce9e66666ff9bf8029c920605aa9ab7a0657e4428da39ea6fe",
+    "tools/run_odometry_tests.py": "9cea2ab1fe680ed269e431f98cddfbd1d05148130f8f3aa6c9431e033cb76d37",
     "tools/run_optimization_tests.py": "0c16bc7cd66647a76f57012c48dffb568cb8833164683cd8ff1ae49049af9f21",
     "tools/run_ota_node_tests.py": "b950c3ceec1e949cbf7951f63d3ab9d02de4deaf531f3227d273306556b31d59",
     "tools/run_pr20_tests.py": "4a9423dabefe0644e468c6d6e6a796bd18630e80ca39d859d59a3185f32900a3",
-    "tools/run_regressions.py": "f6f8bac6b497b79790505f513be020da2788738faad6564634d0b59585475464",
+    "tools/run_regressions.py": "edb693d14575f8459a048f47da03cab38855e2ab714481ff9d382deafc3d80d7",
     "tools/run_review_boundaries.py": "0ff430fd3d071f93667afaed64b9380ef549ccb7ee29f95b636660d0e9c8d9a9",
     "tools/run_review_followup_tests.py": "0a849f5a388a38c960bce4e8dac5ef5d95775eef2edcff0b9f90cad96324f7ba",
     "tools/run_review_hardening_tests.py": "4e3c6c9b59b9543cd7120ea94f0c1ca6c8de103521b8ece8abf909fd0a6dca5c",
     "tools/run_review_node.py": "0658ec5ed1d86597a01bcff4dfb92df68fd46e82194b3f83ae3c8d460e04f375",
     "tools/run_review_scanner.py": "08ec6e858777e6fcb407176218c0fc9f118e6b186b0e7420452bf0843e9b195f",
     "tools/test_environment.py": "c73c6608b0aa943f8cbfb6dfcd3b9dad4fa915da6a96e6934f9b0507226ab29e",
+    "tools/test_inertial_reference.py": "9344bb01b7f66545afd1b5abe17b1199c188c1489c67f72e19b06a3a04150c8e",
     "tools/test_odometry_reference.py": "103301cb6e40c2063b7ec1f4a8cfc1763ecdb580cf85ba04932de89146aa0bb7",
     "tools/test_pc_layout.py": "4f90e920b854e35ad5b49aa9582292c0c1d96bb0450524ca7c6286c7a65a49e2",
     "tools/test_publish_firmware.py": "85e155c687dd4db5a18694283b1784b43106b742bff434747796d09ea71e7955",
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "d35065764c56318e0916490fcea9ddb17beac4f7d3fcb440f5754c14b209c4a2",
-    "103wit": "a3b45ff26f40724ae1ae24baf2a12bdb7db396938b0eba31f09e616b91ce0431",
-    "103arm": "a59ff5db6320cd3f849834f33a7cf596bbe2f53cccceeea04f24645bcd09af64"
+    "F407Project": "f59b8ba8cda60e4e178cdb62017e5495239df4f3af3bd8d5b711cabb7b4d68c1",
+    "103wit": "bfe78a50f2fc922c64a94603e0fb4bf3d038f83e58701c75a0b4e4a0ee3f8dff",
+    "103arm": "aa391f9461f7512ce5264dc44955a181f18996e297254be58a78cd904cd48168"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {
       "size": 14856,
-      "sha256": "077ef6cc06b15ebf196cee6a3b6997fd1baecfbcbd8128203c7b1e58553ff4f7"
+      "sha256": "9254d0ef0030e9dc9f9662f9bf0a66618d953b9277b797b7821c729aa037e636"
     },
     "F103_ARM_FIRST_INSTALL.hex": {
       "size": 69306,
-      "sha256": "78205de9777844935e71ab96be9b98263cdc1e4f6eee7cd66c5704a46a4ec36d"
+      "sha256": "1d799b5b08cad349dd56fa6142d210672ef18862017b126b2831e9772599797a"
     },
     "F103_ARM_OTA.bin": {
       "size": 19360,
-      "sha256": "c08eb902968ad6f3a09cac620170d58aa12ff5a4ddf9808951d971adc78e8de1"
+      "sha256": "a1be46d27e2e3bd4fd0ed4c1557703252d8a94738db94a768564a555bacb4962"
     },
     "F103_IMU_BOOT.hex": {
       "size": 14856,
-      "sha256": "40db60334fbf4de339fb7bf97e1d950967550daccfd1bd396469125fbeaffeb6"
+      "sha256": "b21ea1412167cd46f8236133bad59dc0b17cf6d566b7904878673f9af9ae101e"
     },
     "F103_IMU_FIRST_INSTALL.hex": {
-      "size": 158435,
-      "sha256": "6f0bfa12c7f78490b4e9a9da43fba10988d75fee36b3bcdb00054a9206e63488"
+      "size": 159560,
+      "sha256": "ac955a1e83f995577b64c564e4efc0218dfdf4d2d44dec9d29b68dea6e79f578"
     },
     "F103_IMU_OTA.bin": {
-      "size": 51048,
-      "sha256": "27bcc6eea3295cfd49dbdcfabe58885c2463aa7030724489a904570def71d5cc"
+      "size": 51448,
+      "sha256": "612c9c9f33ca70d14d3d9375d23779adcce571110aca638b167396df21156f24"
     },
     "F407_BOOT.hex": {
       "size": 9660,
-      "sha256": "b33dc802588ecce0b09aed874a1f2f8198afa8669230e6ba816739705cf5afa6"
+      "sha256": "bf24eec7429adebdf467050969514486ba06d307ea7d07f33fc8b8ef64edb1e7"
     },
     "F407_FIRST_INSTALL.hex": {
-      "size": 323680,
-      "sha256": "8fd4ab3226325079b43a5b8279bbc8ce07083442103310c17065444fae7017d6"
+      "size": 332794,
+      "sha256": "dda0cc6887313451a6b0f3d942aa462835b115da0dc7ec91f7e849701f96115c"
     },
     "F407_OTA.bin": {
-      "size": 78868,
-      "sha256": "4cd14d0673e3f13d7647eff0ac7d89e81cdf09a6406197e8d5445e3d1f0c87e3"
+      "size": 82112,
+      "sha256": "918ae8ea64f9ec1c2d7bc1ffcd0df19440b2e9c2e90a7996b8360367eb5a465e"
     }
   },
   "hardware_validated": false,

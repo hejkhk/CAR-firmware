@@ -1,0 +1,11 @@
+{
+  "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_reference\\reference.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\odometry_ekf.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_reference\\reference.axf",
+  "compile_exit": 0,
+  "compile_output": "",
+  "result": 0,
+  "returned": true,
+  "assertions": 2208,
+  "failure_line": 0,
+  "finite_difference_cases": 24,
+  "physical_IO": 0
+}

@@ -20,7 +20,7 @@ static StaticTask_t tcb;static StackType_t stack[2048];
 static OdomLive live;
 static uint8_t published[96];
 static OdomSnapshot embedded_snapshot;static uint8_t embedded_reason=OL_UNCONFIGURED;
-static uint64_t embedded_wheel_us,embedded_gyro_us;
+static uint64_t embedded_wheel_us,embedded_gyro_us,embedded_accel_us;
 static volatile uint8_t accepting,loss,reset_requested;
 static uint8_t autonomous_startup=1;
 static uint64_t next_startup;
@@ -62,16 +62,17 @@ static void publish(uint64_t now){
  VW_P32(p+72,live.ekf.gyro_us&&now>=live.ekf.gyro_us?(uint32_t)(now-live.ekf.gyro_us):0xFFFFFFFFu);
  VW_P32(p+76,live.errors);for(i=0;i<4;i++)VW_PF32(p+80+i*4,live.speeds[i]);
  taskENTER_CRITICAL();memcpy(published,p,sizeof(p));embedded_snapshot=*s;embedded_reason=live.reason;
- embedded_wheel_us=live.ekf.wheel_us;embedded_gyro_us=live.ekf.gyro_us;taskEXIT_CRITICAL();
+ embedded_wheel_us=live.ekf.wheel_us;embedded_gyro_us=live.ekf.gyro_us;embedded_accel_us=live.ekf.accel_us;taskEXIT_CRITICAL();
 }
 uint16_t Odometry_Telemetry(uint8_t *p){taskENTER_CRITICAL();memcpy(p,published,96);taskEXIT_CRITICAL();return 96;}
 uint8_t Odometry_GetSnapshot(OdomSnapshot *out,uint8_t *reason){
- uint64_t now,wheel,gyro;if(!out)return 0;
+ uint64_t now,wheel,gyro,accel;if(!out)return 0;
  taskENTER_CRITICAL();*out=embedded_snapshot;if(reason)*reason=embedded_reason;
- wheel=embedded_wheel_us;gyro=embedded_gyro_us;taskEXIT_CRITICAL();
+ wheel=embedded_wheel_us;gyro=embedded_gyro_us;accel=embedded_accel_us;taskEXIT_CRITICAL();
  now=VehicleTime_NowUs();
  if(out->valid&&(now<out->time_us||now-out->time_us>250000u||now<wheel||now<gyro||
-    now-wheel>250000u||now-gyro>250000u)){out->valid=0;if(reason)*reason=OL_GAP;}
+    now-wheel>250000u||now-gyro>250000u||
+    (out->inertial_active&&(now<accel||now-accel>250000u)))){out->valid=0;if(reason)*reason=OL_GAP;}
  return out->valid;
 }
 static void step(uint64_t now){
@@ -105,10 +106,13 @@ static void step(uint64_t now){
  /* F103的timing_overrun是历史锁存诊断，恢复后的新样本仍保留该位。
   * 用有效源时刻/单调性/采样间隔判定连续性，不永久拒收后续正常gyro。
   * 真实I2C故障、未同步、过期、来源重启与EKF断段门禁保持。 */
- if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault)
-  OdomLive_GyroRest(&live,pose.f407_sample_time_us,pose.f103_boot_id,pose.gyro_rads[2],now,
+ if(F103Link_GetPose(&pose)&&pose.gyro_valid&&!pose.i2c_fault){
+  if(pose.accel_valid)OdomLive_Inertial(&live,pose.f407_sample_time_us,pose.f103_boot_id,
+       pose.gyro_rads,pose.level_acc_mps2,now,pose.rest_detected);
+  else if(!live.ekf.have_accel)OdomLive_GyroRest(&live,pose.f407_sample_time_us,pose.f103_boot_id,pose.gyro_rads[2],now,
    (uint8_t)(pose.rest_detected&&isfinite(pose.gyro_rads[0])&&isfinite(pose.gyro_rads[1])&&
     fabsf(pose.gyro_rads[0])<.05f&&fabsf(pose.gyro_rads[1])<.05f));
+ }
  OdomLive_Process(&live,now);
  if(live.snapshot.valid)autonomous_startup=0;
  if(!live.pending)MotorCAN_CancelOdometry();

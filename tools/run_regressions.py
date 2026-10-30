@@ -11,6 +11,9 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('inertial_odometry',['tools/run_inertial_odometry_tests.py','--root',str(root),'--out',str(out/'inertial_odometry')]),
+ ('inertial_protocol',['tools/run_inertial_protocol_tests.py',str(root),str(out/'inertial_protocol')]),
+ ('inertial_reference',['tools/test_inertial_reference.py',str(out/'inertial_reference')]),
  ('autonomous_odometry',['tools/run_autonomous_odometry_tests.py','--root',str(root),'--out',str(out/'autonomous_odometry')]),
  ('review_followup',['tools/run_review_followup_tests.py','--root',str(root),'--out',str(out/'review_followup')]),
  ('review_hardening',['tools/run_review_hardening_tests.py','--root',str(root),'--out',str(out/'review_hardening')]),

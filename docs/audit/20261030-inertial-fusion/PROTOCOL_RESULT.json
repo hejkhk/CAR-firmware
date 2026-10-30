@@ -1,0 +1,36 @@
+[
+  {
+    "test": "inertial_node_packet",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_protocol\\inertial_node_packet.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_protocol\\inertial_node_packet.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\F407Project",
+    "assertions": 13,
+    "c_result": 0,
+    "observed": [
+      72,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "test": "inertial_link_packet",
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_protocol\\inertial_link_packet.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_20261030\\suite_final\\inertial_protocol\\inertial_link_packet.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\F407Project",
+    "assertions": 12,
+    "c_result": 0,
+    "observed": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+]

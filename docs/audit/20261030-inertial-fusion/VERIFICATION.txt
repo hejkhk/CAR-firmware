@@ -1,0 +1,68 @@
+当前：F407/103-1 四轮惯性深度融合 / 候选2026103001，离线验证通过 / 待审与实机标定验收
+Branch: codex/inertial-wheel-fusion-20261030
+Base: 902dd72ea142f05ebb8da9c6c712ad518eae6480
+CWD: C:\Users\Administrator\Desktop\407
+Changed: ODOM_DIM 6->9 (vy,bax,bay); OdomEKF_Accel/FourWheels/ZeroMotion; accel_us freshness; live inertial event5/6; F103 nav_yaw_rads/level_acc_mps2; node capability0x1000/sub0x13/72B; g_full_pose cache; shared build2026103001.
+PC topic8/schema1/96B unchanged, bytes65..67 remainzero. Source frame X-forward/Y-left/Z-up. New inertial path requires both F407 and103-1 applications; old103 uses legacy gyro/wheel fallback. STOP/CAN/OTA/103-2 motion locks unchanged. No flash or motor tests this batch. No 2cm/zero-drift/absolute-position guarantee.
+
+FOUR ARTIFACTS:
+C:\Users\Administrator\Desktop\407\docs\audit\20261030-inertial-fusion\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261030-inertial-fusion\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261030-inertial-fusion\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261030-inertial-fusion\ROLLBACK.sh
+
+BASELINE
+Command: .\.venv-test\Scripts\python.exe tools/run_inertial_odometry_tests.py --root validation_runs/inertial_20261030/baseline_copy --out validation_runs/inertial_20261030/baseline_test
+Input: original production sources from base HEAD in baseline_copy; same current ARM fixture. Comparable case3 checks acceleration prediction (20ms,ax0.5m/s^2: requiredvx0.01m/s, original remains0). Other17 new-API cases explicitly skipped, not counted successful baseline coverage.
+Literal output: INERTIAL_ARM assertions=5 result=1 returned=True failure_line=113 cases=[0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 1 (expected missing-feature contrast, not a compile failure).
+
+MODIFIED
+Command: .\.venv-test\Scripts\python.exe -X utf8 tools/run_inertial_odometry_tests.py --out validation_runs/inertial_20261030/modified_final
+Input: final active production sources, same fixture, all18 scenarios execute; actual ARM code on Unicorn, no physical_IO.
+Literal output: INERTIAL_ARM assertions=2498 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 0.
+
+ROLLBACK
+Command: & "C:\Program Files\Git\usr\bin\bash.exe" "C:/Users/Administrator/Desktop/407/docs/audit/20261030-inertial-fusion/ROLLBACK.sh" --root "C:/Users/Administrator/Desktop/407/validation_runs/inertial_20261030/rollback_copy"
+Input: modified47-file overlay on independent rollback_copy; BASELINE_FILES.zip and DELTA.json. Script refuses active directory and wrong current hashes; original missing files removed only within checked copy.
+Literal output: ROLLBACK_HASH_PASS files=47 physical_IO=0
+Exit: 0.
+Command: .\.venv-test\Scripts\python.exe -X utf8 tools/run_inertial_odometry_tests.py --root validation_runs/inertial_20261030/rollback_copy --out validation_runs/inertial_20261030/rollback_test
+Input: restored original production files, same current fixture.
+Literal output: INERTIAL_ARM assertions=5 result=1 returned=True failure_line=113 cases=[0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit: 1 (expected original lack of acceleration prediction restored).
+Restored behavior/status: original hashes all47 match; samebaseline failure case3, remaining17 skipped. Active workspace all47 modified hashes rechecked and unchanged; no device rollback.
+
+FULL REGRESSION
+Environment: PYTHONUTF8=1
+Command: .\.venv-test\Scripts\python.exe -X utf8 tools/run_regressions.py --out validation_runs/inertial_20261030/suite_final
+Input: frozen final sources and rebuilt matched release; every childcommand/exit/output in FULL_SUITE.json.
+Literal output: REGRESSION_SUITE 40 FAILURES 0
+Exit: 0. PC: Ran740tests / OK; layout7tests. Inertial18cases/2498assertions; independentfinite difference24cases/actualARM2208assertions; protocol2scenarios/25assertions.
+
+BUILD
+Environment: PYTHONUTF8=1 (first build stderr decoding error preserved in ATTEMPTS; clean rebuild logged in BUILD.log)
+Command: .\.venv-test\Scripts\python.exe -X utf8 F407Project/Bootloader/build_release.py
+Input: unmodified original Keil project configuration, source snapshot 3266 entries.
+Literal output:
+F407 BOOT_BYTES 3424 APP_BYTES 82112 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026103001 OTA=3 STLink=6
+Exit: 0. Three Keil apps: 0 Error(s),0 Warning(s); three Bootloaders compile/link successful. Initial stability fixture C++ namespace compile error was fixed before final build/suite; see FIRST_SUITE.json,ATTEMPTS.json.
+Command: .\.venv-test\Scripts\python.exe -X utf8 tools/publish_firmware.py --check
+Input: separate user firmware directory and strict source snapshot.
+Literal output: FIRMWARE_FOLDER_CHECK_PASS 2026103001 OTA=3 STLink=6
+Exit: 0.
+
+STATIC RESOURCES / PHYSICAL LIMITS
+Keil known call graph depth gateway4496B/8192B,odometry3528B/8192B. Unknown dynamic/interrupt paths remain; not measured task runtime or high-water mark.
+Actual RPM quantization and <=60ms four-wheel grouping remain; IMU leverarm/effective skid-steer track/noise calibration not measured. Long shared slip remains not fully observable. Ground truth square-return error not measured. Hardware validated=false.
+
+INTEGRITY
+Original hashes: DELTA.json/BASELINE_FILES.zip; modified: DELTA.json/MODIFIED_FILE.zip.47files, including source,tests,rootdocs,release payloads. Generated audit artifacts excluded from recursive patch/zip.
+Protected files unchanged: PC/drive_settings.json; user固件/OTA/1.jsonl; originalKeiluvprojx; docs/model/CAR_V4.urdf. PROTECTED_FILES.json records exactSHA256.
+Git version2.54.0.windows.1; whitespace command: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD
+Range: baseHEAD902dd72 to staged/currentcandidate. Result:nooutput,Exit0. No globalGitconfiguration changes. No merge.

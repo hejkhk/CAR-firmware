@@ -42,7 +42,7 @@ with axf.open('rb') as f:
     symbols = {s.name: s['st_value'] for s in elf.get_section_by_name('.symtab').iter_symbols()}
 u.reg_write(UC_ARM_REG_SP, 0x2003fff0)
 u.reg_write(UC_ARM_REG_LR, 0x30000001)
-u.emu_start(symbols['main'] | 1, 0x30000000, count=2500000000)
+u.emu_start(symbols['main'] | 1, 0x30000000, count=15000000000)
 row.update(result=u.reg_read(UC_ARM_REG_R0), returned=u.reg_read(UC_ARM_REG_PC) == 0x30000000,
            assertions=int.from_bytes(u.mem_read(symbols['tests_run'], 4), 'little'),
            failure_line=int.from_bytes(u.mem_read(symbols['failure_line'], 4), 'little'),
