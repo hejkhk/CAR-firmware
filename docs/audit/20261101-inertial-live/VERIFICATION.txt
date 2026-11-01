@@ -1,0 +1,115 @@
+CAR firmware hardware continuation 2026-11-01 Asia/Shanghai
+Branch: codex/inertial-wheel-fusion-20261030; base 755f7d03dc5e08184215847d320edfda630b3fae; PR33 NOT MERGED.
+Changed: vehicle_app motor_step DEBUG queue admission >=30 and 20ms cadence; motor_can post-long-read 6ms read-only gap and NORMAL 0x20 atomic echo-open/read/echo-close. Firmware build 2026110104.
+No odometry TTL, control lock, boot algorithm, PCB pin, or 103-2 movement unlock changes.
+
+MODIFIED_FILE.zip = C:\Users\Administrator\Desktop\407\docs\audit\20261101-inertial-live\MODIFIED_FILE.zip
+DIFF_FILE.patch = C:\Users\Administrator\Desktop\407\docs\audit\20261101-inertial-live\DIFF_FILE.patch
+VERIFICATION.txt = C:\Users\Administrator\Desktop\407\docs\audit\20261101-inertial-live\VERIFICATION.txt
+ROLLBACK.sh = C:\Users\Administrator\Desktop\407\docs\audit\20261101-inertial-live\ROLLBACK.sh
+
+== BASELINE guard ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_read_guard_tests.py C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\baseline_motor_can.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\guard_BASELINE
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\baseline_motor_can.c
+LITERAL OUTPUT:
+can ASSERTIONS 5 RESULT 30 RETURNED True
+ODOMETRY_READ_GUARD suites=1 failures=1 physical_board_IO=0
+EXIT STATUS: 1
+
+== MODIFIED guard ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_read_guard_tests.py C:\Users\Administrator\Desktop\407\F407Project\Core\Src\motor_can.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\guard_MODIFIED
+INPUT: C:\Users\Administrator\Desktop\407\F407Project\Core\Src\motor_can.c
+LITERAL OUTPUT:
+can ASSERTIONS 96 RESULT 0 RETURNED True
+ODOMETRY_READ_GUARD suites=1 failures=0 physical_board_IO=0
+EXIT STATUS: 0
+
+== BASELINE schedule ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_schedule_tests.py C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\baseline_vehicle_app.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\schedule_BASELINE
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\baseline_vehicle_app.c
+LITERAL OUTPUT:
+profile ASSERTIONS 9 RESULT 90 RETURNED True
+ODOMETRY_SCHEDULE_ARM suites=1 failures=1 physical_board_IO=0
+EXIT STATUS: 1
+
+== MODIFIED schedule ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_schedule_tests.py C:\Users\Administrator\Desktop\407\F407Project\Core\Src\vehicle_app.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\schedule_MODIFIED
+INPUT: C:\Users\Administrator\Desktop\407\F407Project\Core\Src\vehicle_app.c
+LITERAL OUTPUT:
+profile ASSERTIONS 44 RESULT 0 RETURNED True
+ODOMETRY_SCHEDULE_ARM suites=1 failures=0 physical_board_IO=0
+EXIT STATUS: 0
+
+== ROLLBACK  ==
+COMMAND: "C:/Program Files/Git/bin/bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261101-inertial-live/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/inertial_live_20261101/rollback_copy_0104
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\rollback_copy_0104
+LITERAL OUTPUT:
+ROLLBACK_HASH_PASS files=38 physical_IO=0
+EXIT STATUS: 0
+
+== ROLLBACK_TEST guard ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_read_guard_tests.py C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\rollback_copy_0104\F407Project\Core\Src\motor_can.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\guard_ROLLBACK
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\rollback_copy_0104\F407Project\Core\Src\motor_can.c
+LITERAL OUTPUT:
+can ASSERTIONS 5 RESULT 30 RETURNED True
+ODOMETRY_READ_GUARD suites=1 failures=1 physical_board_IO=0
+EXIT STATUS: 1
+
+== ROLLBACK_TEST schedule ==
+COMMAND: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_odom_schedule_tests.py C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\rollback_copy_0104\F407Project\Core\Src\vehicle_app.c C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\comparison\schedule_ROLLBACK
+INPUT: C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\rollback_copy_0104\F407Project\Core\Src\vehicle_app.c
+LITERAL OUTPUT:
+profile ASSERTIONS 9 RESULT 90 RETURNED True
+ODOMETRY_SCHEDULE_ARM suites=1 failures=1 physical_board_IO=0
+EXIT STATUS: 1
+
+ROLLBACK interpretation: baseline defects reproduced (guard result30, schedule result90); restored files hash-matched HEAD baseline. Test exits1 are expected old behavior, not a rollback failure. Independent copy only; active modified hashes retained. No MCU rollback performed.
+Initial rollback wrapper attempt failed exit2 because Windows backslash script path was passed to bash; corrected POSIX script path plus explicit bundled PYTHON. The final executable wrapper above passed.
+
+BUILD COMMAND: .venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py
+INPUT: canonical workspace source/config; candidate2026110104
+OUTPUT: see BUILD.log; F407 BOOT_BYTES 3424 APP_BYTES 82376 EXIT 0; F103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0; F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0; FIRMWARE_FOLDER_CHECK_PASS 2026110104 OTA=3 STLink=6
+EXIT STATUS: 0
+
+REGRESSION COMMAND: .venv-test/Scripts/python.exe -X utf8 tools/run_regressions.py --out validation_runs/inertial_live_20261101/candidate0104/suite
+LITERAL FINAL OUTPUT: REGRESSION_SUITE 42 FAILURES 0
+EXIT STATUS: 0
+PC: Ran 740 tests; OK. Layout: Ran 7 tests; OK. Full exact per-group commands and output in FULL_SUITE.json.
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\update.py 0
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: production controller verified installation
+EXIT STATUS: 0
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\update.py 1
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: first attempt: IO_ERROR offset21696 (exit3); second attempt: production controller verified installation
+EXIT STATUS: 0
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\static_acceptance.py
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: STATIC_ACCEPTANCE 0
+EXIT STATUS: 0
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\motion_acceptance.py
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: MOTION_ACCEPTANCE 0
+EXIT STATUS: 0
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\autonomous_acceptance.py
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: JSON exit=0; same boot/epoch, source advanced
+EXIT STATUS: 0
+
+COMMAND: .venv-test/Scripts/python.exe -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\inertial_live_20261101\candidate0104\readonly_wheels.py
+INPUT: COM8 0483:5740 serial346536913034; user-confirmed lifted wheels; motion only motion_acceptance.py max5RPM
+RESULT: JSON exit=0; four measured RPM=0, ID4 position variation7counts
+EXIT STATUS: 0
+
+Hardware test result details and exact wire bytes in LIVE_EVIDENCE.zip; package/source fingerprints recorded before and after production OTA. No stubbed transport or ACK. Picker/confirmation only supplied programmatically.
+Static continuity: 12 phases / 2394 samples all valid; wheel age max121601us, gyro104057us, NORMAL probe mask15.
+Motion: 8 short cases NORMAL/DEBUG N/S/W/E, 5RPM; actual position directions matched; final RPM=[0,0,0,0].
+Final actual device status: NORMAL mode0, fatal0, lease0, motion_flags0; COM closed.
+ACCURACY NOT PASSED: static path reached0.297565162m while position norm~0.000587m; serial-closed interval path grew0.025987938m and position shift0.000025696m. No 2cm or ground-square acceptance claimed.
+Open: cumulative distance noise rectification; one unsuccessful IMU upload before successful retry; prior unsolicited wheel4 RPM cause unproven. Do not mark whole fusion feature complete.
+Initial staged diff check caught context-only blank lines inside the embedded patch and four report command trailing spaces. Regenerated patch with --unified=0; removed report trailing spaces. Production source whitespace unchanged.

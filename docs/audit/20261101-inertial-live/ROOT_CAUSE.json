@@ -1,0 +1,117 @@
+{
+  "provenance": "validation_runs\\inertial_live_20261101\\trace\\TRACE_RESULT.json",
+  "motion_sent": false,
+  "query_tx": {
+    "index": 25,
+    "t": 34552115,
+    "kind": 2,
+    "node": 1,
+    "pending": 1,
+    "used": 0,
+    "serial": 3241,
+    "detail": "0000000000000000"
+  },
+  "timeout": {
+    "index": 15,
+    "t": 34596204,
+    "kind": 5,
+    "node": 1,
+    "pending": 2,
+    "used": 0,
+    "serial": 3241,
+    "detail": "73d50f0200000000"
+  },
+  "preceding_reply": [
+    {
+      "index": 19,
+      "t": 34550692,
+      "kind": 1,
+      "node": 1,
+      "pending": 0,
+      "used": 0,
+      "serial": 0,
+      "detail": "c501320101000001"
+    },
+    {
+      "index": 20,
+      "t": 34550990,
+      "kind": 1,
+      "node": 1,
+      "pending": 0,
+      "used": 0,
+      "serial": 0,
+      "detail": "c20001f400020010"
+    },
+    {
+      "index": 21,
+      "t": 34551176,
+      "kind": 4,
+      "node": 1,
+      "pending": 1,
+      "used": 0,
+      "serial": 3241,
+      "detail": "0000000000000000"
+    },
+    {
+      "index": 22,
+      "t": 34551290,
+      "kind": 1,
+      "node": 1,
+      "pending": 1,
+      "used": 0,
+      "serial": 0,
+      "detail": "0bb8000003200000"
+    },
+    {
+      "index": 23,
+      "t": 34551583,
+      "kind": 1,
+      "node": 1,
+      "pending": 1,
+      "used": 0,
+      "serial": 0,
+      "detail": "00140000012c09c4"
+    },
+    {
+      "index": 24,
+      "t": 34551896,
+      "kind": 1,
+      "node": 1,
+      "pending": 1,
+      "used": 0,
+      "serial": 0,
+      "detail": "0100000000060000"
+    },
+    {
+      "index": 25,
+      "t": 34552115,
+      "kind": 2,
+      "node": 1,
+      "pending": 1,
+      "used": 0,
+      "serial": 3241,
+      "detail": "0000000000000000"
+    },
+    {
+      "index": 26,
+      "t": 34552188,
+      "kind": 1,
+      "node": 1,
+      "pending": 2,
+      "used": 0,
+      "serial": 0,
+      "detail": "002d000000140000"
+    },
+    {
+      "index": 27,
+      "t": 34552602,
+      "kind": 1,
+      "node": 1,
+      "pending": 2,
+      "used": 0,
+      "serial": 0,
+      "detail": "005c000000000000"
+    }
+  ],
+  "statement": "RPM read was submitted at 34552115us while the same driver was still emitting its 0x32 fragmented reply ending at 34552602us. No corresponding 0x29 response appears before the 40ms deadline. This isolates a readback scheduling collision; sensor TTLs are unchanged."
+}

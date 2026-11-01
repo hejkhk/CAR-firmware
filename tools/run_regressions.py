@@ -11,6 +11,7 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('odometry_schedule',['tools/run_odom_schedule_tests.py',str(root/'F407Project/Core/Src/vehicle_app.c'),str(out/'odometry_schedule')]),
  ('inertial_odometry',['tools/run_inertial_odometry_tests.py','--root',str(root),'--out',str(out/'inertial_odometry')]),
  ('inertial_protocol',['tools/run_inertial_protocol_tests.py',str(root),str(out/'inertial_protocol')]),
  ('inertial_reference',['tools/test_inertial_reference.py',str(out/'inertial_reference')]),
@@ -45,6 +46,7 @@ tests=[
  ('boot',['F407Project/Bootloader/tests/run.py','boot']),
  ('storage',['F407Project/Bootloader/tests/run.py','storage_bridge']),
  ('odometry',['tools/run_odometry_tests.py','--out',str(out/'odometry')]),
+ ('odometry_read_guard',['tools/run_odom_read_guard_tests.py',str(root/'F407Project/Core/Src/motor_can.c'),str(out/'odometry_read_guard')]),
  ('odometry_reference',['tools/test_odometry_reference.py']),
  ('ota_node',['tools/run_ota_node_tests.py','--root',str(root),'--out',str(out/'ota_node')]),
  ('odometry_startup',['tools/run_odometry_startup_tests.py','--root',str(root),'--out',str(out/'odometry_startup')]),

@@ -67,6 +67,15 @@ static volatile uint8_t g_tx_finishes_command,g_command_gap_valid;
 /* 仅跟踪里程查询临时打开的回响；STOP清队列/发送中止后仍须收尾。 */
 static volatile uint8_t g_odometry_echo_restore,g_tx_echo_clear;
 static volatile uint64_t g_command_complete_us;
+/* Multi-frame readbacks may still be on the wire after the 2ms command gap.
+ * Defer only subsequent reads for 6ms from TX completion; STOP/control retain
+ * their original 2ms admission. No blocking wait and no odometry TTL extension. */
+static volatile uint8_t g_tx_long_read,g_read_guard_valid;
+static volatile uint64_t g_read_complete_us;
+static uint8_t MotorCAN_LongRead(uint8_t fn){
+ return fn==0x21u||fn==0x22u||fn==0x24u||fn==0x25u||fn==0x26u||fn==0x27u||
+        fn==0x28u||fn==0x2Au||fn==0x2Bu||fn==0x31u||fn==0x32u;
+}
 
 static const uint8_t g_safety_stop_addresses[4] =
 {
@@ -448,6 +457,9 @@ static void MotorCAN_TryTransmit(void)
         return;
     }
     command = g_tx_queue[g_tx_tail];
+    if(command.offset==0u&&command.length==5u&&command.data[0]==MOTOR_FRAME_HEAD&&
+       command.data[2]>=0x20u&&command.data[2]<=0x32u&&g_read_guard_valid&&
+       VehicleTime_NowUs()-g_read_complete_us<6000u){MotorCAN_Unlock(primask);return;}
     if (command.offset == 0u && g_command_gap_valid &&
         VehicleTime_NowUs() - g_command_complete_us < 2000u)
     {
@@ -477,6 +489,8 @@ static void MotorCAN_TryTransmit(void)
         if (command.length==6u && command.offset==0u && command.data[0]==MOTOR_FRAME_HEAD &&
             command.data[2]==MOTOR_FCT_MOTOR_ENABLE && command.data[3]==1u && command.data[1]>=1u && command.data[1]<=4u)
             g_tx_safety_clear=(uint8_t)((1u<<(command.data[1]-1u))&g_safety_disable_needed);
+        g_tx_long_read=(uint8_t)(command.offset==0u&&command.length==5u&&
+          command.data[0]==MOTOR_FRAME_HEAD&&MotorCAN_LongRead(command.data[2]));
         g_tx_finishes_command = (uint8_t)(chunk == remaining);
         g_tx_frame_in_flight = 1u;
         if (HAL_CAN_AddTxMessage(g_can, &header, payload, &mailbox) != HAL_OK)
@@ -527,7 +541,7 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_safety_disable_needed = g_tx_safety_clear = 0u;
     g_tx_frame_in_flight = 0u;
     g_tx_finishes_command = g_command_gap_valid = 0u;
-    g_command_complete_us = 0u;
+    g_command_complete_us = 0u;g_tx_long_read=g_read_guard_valid=0u;g_read_complete_us=0u;
     g_odometry_echo_restore = g_tx_echo_clear = 0u;
     g_can = hcan;
 
@@ -803,9 +817,16 @@ MotorCAN_Result_t MotorCAN_StopNow(const uint8_t *addresses, uint8_t count, bool
     return MotorCAN_QueueHalt(addresses, count, prioritize, false);
 }
 
+static MotorCAN_Result_t MotorCAN_QueueMeasurement(uint8_t address,uint8_t function,uint32_t serial);
 MotorCAN_Result_t MotorCAN_QueueRawCommand(const uint8_t *command,
                                            uint8_t length)
 {
+    /* NORMAL probe and odometry share echo state. Keep open/read/close atomic;
+     * a 60ms UI probe phase must not depend on echo surviving another poll. */
+    if(command&&length==5u&&command[0]==MOTOR_FRAME_HEAD&&command[1]>=1u&&command[1]<=4u&&
+       command[2]==0x20u&&command[3]==MotorCAN_Checksum(command,3u)&&command[4]==MOTOR_FRAME_TAIL&&
+       VehicleApp_Mode()!=APP_MAINTENANCE)
+        return MotorCAN_QueueMeasurement(command[1],0x20u,0);
     return MotorCAN_QueueRawCommandOnId(command, length, MOTOR_CAN_EXT_ID);
 }
 
@@ -914,6 +935,8 @@ static void MotorCAN_TxComplete(CAN_HandleTypeDef *hcan)
         if(g_tx_frame_in_flight&&!g_recovery_requested&&!(hcan->Instance->ESR&CAN_ESR_BOFF))
             g_safety_disable_needed&=(uint8_t)~g_tx_safety_clear;
         g_tx_safety_clear=0u;
+        if(g_tx_frame_in_flight&&g_tx_long_read){g_read_complete_us=VehicleTime_NowUs();g_read_guard_valid=1u;}
+        g_tx_long_read=0u;
         if (g_tx_finishes_command)
         {
             g_command_complete_us = VehicleTime_NowUs();
@@ -1041,10 +1064,10 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *hcan)
  * NORMAL一次原子保留三槽：开回响 -> 读实测RPM -> 关回响。
  * 只给RPM读取打serial，40ms窗口仍从读取实际入邮箱起算；不等待运动ACK。
  * DEBUG保持既有回响策略，模式读取与整批入队在同一短临界区内。 */
-MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
+static MotorCAN_Result_t MotorCAN_QueueMeasurement(uint8_t address,uint8_t function,uint32_t serial) {
  uint8_t commands[3][MOTOR_COMMAND_MAX_BYTES]={{0}},lengths[3]={0};
  uint8_t quiet,index,count;uint16_t first;uint32_t key;MotorCAN_Result_t rc;
- if(address<1||address>4||!serial)return MOTOR_CAN_INVALID_ARGUMENT;
+ if(address<1||address>4||(function==0x29u&&!serial))return MOTOR_CAN_INVALID_ARGUMENT;
  key=MotorCAN_Lock();quiet=(uint8_t)(VehicleApp_Mode()!=APP_DEBUG);
  if(VehicleApp_Mode()==APP_MAINTENANCE){MotorCAN_Unlock(key);return MOTOR_CAN_INVALID_ARGUMENT;}
  /* 模式变量先变DEBUG，不能据此假定6F策略已排入FIFO。
@@ -1053,13 +1076,16 @@ MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
  index=quiet?1u:0u;count=quiet?3u:1u;first=g_tx_head;
  if(quiet){MotorCAN_BuildSimpleParam(commands[0],&lengths[0],address,0x6F,0);
            MotorCAN_BuildSimpleParam(commands[2],&lengths[2],address,0x6F,1);}
- MotorCAN_BuildSimple(commands[index],&lengths[index],address,0x29);
+ MotorCAN_BuildSimple(commands[index],&lengths[index],address,function);
  rc=MotorCAN_QueueBatch(commands,lengths,count);
  if(rc==MOTOR_CAN_OK){
   g_tx_queue[(first+index)%MOTOR_CAN_TX_QUEUE_DEPTH].odometry_serial=serial;
   if(quiet)g_tx_queue[first].odometry_echo_open=1u;
  }
  MotorCAN_Unlock(key);return rc;
+}
+MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
+ return MotorCAN_QueueMeasurement(address,0x29u,serial);
 }
 void MotorCAN_CancelOdometry(void) {
  uint32_t key=MotorCAN_Lock();uint16_t used=g_tx_count,i,kept=0;

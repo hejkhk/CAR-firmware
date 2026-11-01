@@ -181,12 +181,13 @@ static void motor_step(uint32_t now) {
      if(ok){ping_next=now+60u;if(++ping_phase==3u){ping_phase=0;if(++ping_node==4u){ping_active=0;echo_dirty=1;}}}
     }
    }
-   if(mode==APP_DEBUG&&!velocity_dirty&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=8u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
-    /* 快速系统快照与慢速完整参数交错；背压时让出控制空间，不阻塞任务。 */
+   if(mode==APP_DEBUG&&!velocity_dirty&&!ping_active&&(int32_t)(now-scan_next)>=0&&MotorCAN_GetQueueFree()>=30u&&telemetry_period&&(telemetry_mask&4)&&uxQueueSpacesAvailable(can_samples)>=16u&&F103Link_UsbFree()>=6u) {
+    /* 低优先级DEBUG查询只占少量空闲槽；入队后仍至少29槽可用，
+     * 为要求28空槽的轮速采样保留准入机会，避免高优先级扫描长期饿死里程计。 */
     uint8_t address=(uint8_t)((scan_fast?scan_fast_node:scan_node)+1u),fn=scan_fast?0x31u:scan_fn;
     if(fn==0x29u)fn=0x2Cu; /* 0x29由独立里程事务所有，不能与DEBUG扫描争抢无ID回复。 */
     if(drive_native(address,fn,0,0)) {
-     scan_next=now+5u;
+     scan_next=now+20u;
      if(scan_fast)scan_fast_node=(uint8_t)((scan_fast_node+1u)%4u);
      else if(++scan_node==4u){scan_node=0;if(++scan_fn>0x32u)scan_fn=0x20u;}
      scan_fast^=1u;

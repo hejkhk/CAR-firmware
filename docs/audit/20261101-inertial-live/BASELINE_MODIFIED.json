@@ -1,0 +1,34 @@
+[
+  {
+    "label": "guard",
+    "kind": "BASELINE",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_read_guard_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\baseline_motor_can.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\guard_BASELINE",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\baseline_motor_can.c",
+    "output": "can ASSERTIONS 5 RESULT 30 RETURNED True\nODOMETRY_READ_GUARD suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "guard",
+    "kind": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_read_guard_tests.py C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\motor_can.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\guard_MODIFIED",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\motor_can.c",
+    "output": "can ASSERTIONS 96 RESULT 0 RETURNED True\nODOMETRY_READ_GUARD suites=1 failures=0 physical_board_IO=0\n",
+    "exit": 0
+  },
+  {
+    "label": "schedule",
+    "kind": "BASELINE",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_schedule_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\baseline_vehicle_app.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\schedule_BASELINE",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\baseline_vehicle_app.c",
+    "output": "profile ASSERTIONS 9 RESULT 90 RETURNED True\nODOMETRY_SCHEDULE_ARM suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "schedule",
+    "kind": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_schedule_tests.py C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\vehicle_app.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\schedule_MODIFIED",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\vehicle_app.c",
+    "output": "profile ASSERTIONS 44 RESULT 0 RETURNED True\nODOMETRY_SCHEDULE_ARM suites=1 failures=0 physical_board_IO=0\n",
+    "exit": 0
+  }
+]
