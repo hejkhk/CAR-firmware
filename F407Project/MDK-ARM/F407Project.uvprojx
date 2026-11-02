@@ -406,6 +406,26 @@
               <FilePath>../Core/Src/odometry_live.c</FilePath>
             </File>
             <File>
+              <FileName>wifi_policy.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\wifi_policy.c</FilePath>
+            </File>
+            <File>
+              <FileName>wifi_core.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\wifi_core.c</FilePath>
+            </File>
+            <File>
+              <FileName>wifi_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\wifi_port.c</FilePath>
+            </File>
+            <File>
+              <FileName>route_control.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\route_control.c</FilePath>
+            </File>
+            <File>
               <FileName>odometry_port.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/odometry_port.c</FilePath>

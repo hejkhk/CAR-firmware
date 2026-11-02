@@ -1,0 +1,75 @@
+WIFI NORMAL / LOCAL ROUTE VERIFICATION — 2026-11-02 Asia/Shanghai
+Branch: codex/wifi-route-20261102
+Baseline: 51a1397927516aeba1c67e775e4d64c95e862133 (PR33)
+Changed fields: PB0 boot selector; PB1 open-drain reset; USART1 PB6/TX PB7/RX; caps0x2000/0x4000; fresh outerCMD0x41; CMD40/70..73; firmware-side NORMAL allowlist; SocketPort; RouteControl; read-only wireless recording.
+Physical state: no real COM opened, no flashing, no motor movement. Candidate2026110205 is NOT installed. Last separately verified boards: F4072026110204 / IMU2026110104; not re-read this batch. Pending pin/wiring confirmation, old AT compatibility, throughput/disconnect/ground accuracy.
+Artifact paths:
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\ROLLBACK.sh
+
+BASELINE
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\baseline_copy --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\baseline_test
+Input: independent copy of 51a1397927516aeba1c67e775e4d64c95e862133
+Literal output: WIFI_ROUTE_FEATURE_ABSENT physical_IO=0
+Exit: 1 (expected feature absence; not a claimed existing firmware failure)
+
+MODIFIED
+CWD: C:\Users\Administrator\Desktop\407
+Command: .venv-test/Scripts/python.exe -X utf8 tools/run_regressions.py --out validation_runs/wifi_route_20261102/full_delivery
+Input: active codex/wifi-route-20261102 frozen sources; offline / ARM emulation / TCP loopback / mocked-IO GUI
+Literal output: REGRESSION_SUITE 47 FAILURES 0
+Exit: 0
+PC literal result: Ran 761 tests; OK. Layout: 7 tests; OK.
+ARM literals: WIFI_ROUTE_ARM assertions=66680 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+WIFI_LINK_ARM assertions=57 result=0 returned=True physical_IO=0
+ROUTE_ADMISSION_ARM assertions=17 result=0 returned=True physical_IO=0
+WIFI_CONFIG checks=28 failures=0 physical_IO=0
+Each full constituent command/input/complete literal output/exit: FULL_SUITE.json. All47 exits0. All are offline, not physical acceptance.
+Build command: .venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py
+Build input: same frozen source tree; Keil/ARMCC; three applications + three Bootloaders.
+Build literal results: F407 BOOT_BYTES 3424 APP_BYTES 91432 EXIT 0; F103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0; F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0. Exit0. Full build output: BUILD.log.
+
+ROLLBACK (independent copy ONLY)
+Command: "C:/Program Files/Git/bin/bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\ROLLBACK.sh --root C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\rollback_copy
+Input: C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\rollback_copy
+Literal output: ROLLBACK_HASH_PASS files=76 physical_IO=0
+Exit: 0
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\rollback_copy --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\rollback_test
+Input: restored independent baseline copy
+Literal output: WIFI_ROUTE_FEATURE_ABSENT physical_IO=0
+Exit: 1
+Restored status: all76 recorded files match original hashes; added feature files removed; WIFI_ROUTE_FEATURE_ABSENT/exit1 restored. Active modified hashes remain true; no board rollback/flash.
+Baseline/modified file SHA256s: DELTA.json; original bytes: BASELINE_FILES.zip. Hash-guarded rollback requires explicit marked independent copy; never overwrites active workspace.
+
+Additional checks
+Command: git --version
+Input: C:\Users\Administrator\Desktop\407
+Literal output: git version 2.54.0.windows.1
+Exit: 0
+Command: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check
+Input: C:\Users\Administrator\Desktop\407
+Literal output: (empty)
+Exit: 0
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/check_release.py
+Input: C:\Users\Administrator\Desktop\407
+Literal output: F407 VERSION 2026110205 APP_BYTES 91432 VECTOR 0x20016f38 0x8020331 HEX PASS
+F103_IMU VERSION 2026110205 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS
+F103_ARM VERSION 2026110205 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+Exit: 0
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/publish_firmware.py --check
+Input: C:\Users\Administrator\Desktop\407
+Literal output: FIRMWARE_FOLDER_CHECK_PASS 2026110205 OTA=3 STLink=6
+Exit: 0
+Command: git -C C:\Users\Administrator\Desktop\407\validation_runs\wifi_route_20261102\rollback_copy apply --unidiff-zero --check C:\Users\Administrator\Desktop\407\docs\audit\20261102-wifi-route\DIFF_FILE.patch
+Input: independent hash-restored baseline copy
+Literal output: (empty)
+Exit: 0
+
+Development failures preserved: DEVELOPMENT_FAILURES.json and DEVELOPMENT_EVIDENCE.zip. Includes fixture errors, test modal hang termination, socket cancellation failure, min-window regression, source-snapshot rebuild mismatch and first shell path failure. Later fixes were re-run; no physical success inferred.
+GUI_ROUTE_OFFLINE.png: actual App window render with explicitly synthetic trajectory; not a live drive.
+All four requested artifacts reopened and zip/patch/rollback tested; exact hashes in REOPENED.json.
+
+Patch is a genuine zero-context binary diff to avoid single-space blank context lines in the evidence file. Apply only to hash-matching baseline using git apply --unidiff-zero; actual independent apply check exit0. Original context patch/whitespace exit2 retained in DEVELOPMENT_EVIDENCE.zip; no global whitespace settings changed.

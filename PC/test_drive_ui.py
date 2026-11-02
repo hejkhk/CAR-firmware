@@ -118,7 +118,7 @@ class DriveGuiTests(unittest.TestCase):
         self.a.advanced_ui.set(False);self.a.run_mode.set('NORMAL');self.a.refresh_profile(True)
     def visible(self):return {t for t in self.a.main_tabs.tabs() if self.a.main_tabs.tab(t,'state')!='hidden'}
     def test_normal_default_four_tabs_and_advanced_only_wit(self):
-        expected={str(x) for x in (self.a.t_home,self.a.t_f407,self.a.t_drive,self.a.t_firmware)}
+        expected={str(x) for x in (self.a.t_home,self.a.t_f407,self.a.t_drive,self.a.t_route,self.a.t_firmware)}
         self.assertEqual(self.visible(),expected)
         self.a.advanced_ui.set(True);self.a.refresh_profile(True)
         self.assertEqual(self.visible(),expected|{str(self.a.t_pose)})

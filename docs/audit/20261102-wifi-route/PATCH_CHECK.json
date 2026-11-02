@@ -1,0 +1,6 @@
+{
+  "command": "git -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy apply --unidiff-zero --check C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\DIFF_FILE.patch",
+  "input": "independent hash-restored baseline copy",
+  "output": "",
+  "exit": 0
+}

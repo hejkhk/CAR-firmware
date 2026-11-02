@@ -162,6 +162,8 @@ class DriveUI:
             if (self.policy_identity!=self.identity(s) or not 0<=time.monotonic()-self.policy_ready_at<=1.5):
                 raise ValueError('正在准备驾驶链路；就绪后重新按方向，不会自动补发')
             rpm=wheel_rpm(key,self.speed.get(),[v.get() for v in self.dirs])
+            if getattr(self.app.__dict__.get('ser'),'_car_wifi',False) and any(abs(v)>50 for v in rpm):
+                raise ValueError('无线调试限每轮50RPM；速度请设≤0.15m/s')
             # 明确按方向就是本次驾驶意图，不再要求第二个勾选；租约/失焦停止仍保留。
             self.vehicle.unlocked.set(True)
             self.vehicle.movement(s['mode'],source='drive')

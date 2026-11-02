@@ -42,6 +42,7 @@ typedef struct
 
 uint8_t F103Link_QueueUsb(uint8_t cmd, uint8_t seq, const uint8_t *p, uint16_t n);
 uint8_t F103Link_UsbFree(void);
+uint8_t F103Link_Wireless(void);
 void F103Link_ResetUsb(void);
 void F103Link_SetDebugStream(uint8_t enabled);
 void F103Link_Init(void);

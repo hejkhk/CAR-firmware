@@ -472,6 +472,8 @@ class VehicleUI:
         firmware = self.__dict__.get('firmware')
         if firmware is not None: firmware.event(kind, value)
         if kind=='halt':
+            route=self.app.__dict__.get('route_ui')
+            if route is not None:route.revoked(str(value))
             self.clear_legacy_motion()
             self.result.set(str(value))
         elif kind=='stage': self.stage_status.set(value)

@@ -11,6 +11,10 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('wifi_link',['tools/run_wifi_link_tests.py','--root',str(root),'--out',str(out/'wifi_link')]),
+ ('wifi_route',['tools/run_wifi_route_tests.py','--root',str(root),'--out',str(out/'wifi_route')]),
+ ('route_admission',['tools/run_route_admission_tests.py','--root',str(root),'--out',str(out/'route_admission')]),
+ ('wifi_config',['tools/check_wifi_config.py','--root',str(root),'--out',str(out/'wifi_config.json')]),
  ('stationary_distance',['tools/run_stationary_distance_tests.py','--root',str(root),'--out',str(out/'stationary_distance')]),
  ('odometry_schedule',['tools/run_odom_schedule_tests.py',str(root/'F407Project/Core/Src/vehicle_app.c'),str(out/'odometry_schedule')]),
  ('inertial_odometry',['tools/run_inertial_odometry_tests.py','--root',str(root),'--out',str(out/'inertial_odometry')]),

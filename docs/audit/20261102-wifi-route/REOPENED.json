@@ -1,0 +1,26 @@
+[
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\MODIFIED_FILE.zip",
+    "sha256": "fd85d37093a0f10cde15f4d0f0c86d4159f72802a81f1e591c3e97e450b006fb",
+    "bytes": 1644972,
+    "reopened": true
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\DIFF_FILE.patch",
+    "sha256": "da025e5e5af06eb03cd4adf502eac03b7b19d242569debb7db3abbf4ed022a9e",
+    "bytes": 1291371,
+    "reopened": true
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\VERIFICATION.txt",
+    "sha256": "3f7c02bc0b5b86fbf3efa696553435b0d829b036220e75cae3aaa1ea5fae2976",
+    "bytes": 6243,
+    "reopened": true
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\ROLLBACK.sh",
+    "sha256": "1dec4c68268b8d9a20de6270104f70446912f18acc5b8559a9bda37423c81c2f",
+    "bytes": 235,
+    "reopened": true
+  }
+]

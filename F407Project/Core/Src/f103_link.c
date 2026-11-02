@@ -10,6 +10,15 @@
 #include "arm_link.h"
 #include "motor_can.h"
 #include "usbd_cdc_if.h"
+#include "wifi_port.h"
+__weak uint8_t WifiPort_Selected(void){return 0;}
+__weak void WifiPort_RxEvent(UART_HandleTypeDef *h,uint16_t n){(void)h;(void)n;}
+__weak void WifiPort_TxComplete(void){}
+__weak void WifiPort_Error(void){}
+__weak uint8_t WifiPort_Send(const uint8_t *p,uint16_t n){(void)p;(void)n;return 0;}
+__weak uint8_t WifiPort_Allowed(uint8_t c,const uint8_t *p,uint16_t n,uint8_t f){(void)c;(void)p;(void)n;(void)f;return 0;}
+__weak uint8_t WifiPort_Envelope(const uint8_t *p,uint16_t n,uint64_t t){(void)p;(void)n;(void)t;return 0;}
+uint8_t F103Link_Wireless(void){return WifiPort_Selected();}
 #include <string.h>
 
 extern UART_HandleTypeDef huart3;
@@ -469,6 +478,18 @@ static uint8_t queue_usb_frame(uint8_t cmd, uint8_t seq,
                                const uint8_t *payload, uint16_t len)
 {
     uint8_t next = (uint8_t)((g_usb_tx_head + 1u) % USB_TX_QUEUE_SIZE);
+    /* AT sends have an additional prompt/confirmation round trip. Replace only
+       NOT-YET-SENT snapshot topics, never replies or the modem-owned active copy. */
+    if(WifiPort_Selected()&&cmd==0xE0&&len>=2&&payload[1]==1&&
+       ((payload[0]==7&&len==80)||(payload[0]==8&&len==96))){
+        uint8_t i=g_usb_tx_tail;
+        while(i!=g_usb_tx_head){
+            if(g_usb_tx_queue[i][2]==0xE0&&g_usb_tx_queue[i][6]==payload[0]){
+                g_usb_tx_length[i]=build_frame(g_usb_tx_queue[i],cmd,seq,payload,len);return 1;
+            }
+            i=(uint8_t)((i+1u)%USB_TX_QUEUE_SIZE);
+        }
+    }
     if (next == g_usb_tx_tail)
     {
         g_diag.usb_tx_queue_drops++;
@@ -1570,7 +1591,26 @@ static void handle_motor_usb(const ProtocolMessage *m)
                               MOTOR_CAN_INVALID_ARGUMENT);
 }
 
+static void dispatch_host_message(const ProtocolMessage *m);
 static void on_usb_message(const ProtocolMessage *m)
+{
+ ProtocolMessage u;const ProtocolMessage *a=m;uint8_t fresh=0,error[2];
+ if(WifiPort_Selected()){
+  if(m->cmd==0x41){
+   if(!WifiPort_Envelope(m->payload,m->len,F103Link_NowUs())){
+    error[0]=0x40;error[1]=STATUS_BAD_PAYLOAD;(void)queue_usb_frame(RSP_ERROR,m->seq,error,2);return;
+   }
+   u.cmd=m->payload[0];u.seq=m->seq;u.len=(uint16_t)(m->len-9);
+   memcpy(u.payload,m->payload+9,u.len);a=&u;fresh=1;
+  }
+  if(!WifiPort_Allowed(a->cmd,a->payload,a->len,fresh)){
+   if(a->cmd==0x40){error[0]=APP_LOCKED;error[1]=a->len?a->payload[0]:0;(void)queue_usb_frame(0xC0,a->seq,error,2);}
+   else{error[0]=a->cmd;error[1]=STATUS_UNSUPPORTED;(void)queue_usb_frame(RSP_ERROR,a->seq,error,2);}return;
+  }
+ }
+ dispatch_host_message(a);
+}
+static void dispatch_host_message(const ProtocolMessage *m)
 {
     uint8_t error[2];
     if (VehicleApp_Command(m->cmd, m->seq, m->payload, m->len)) return;
@@ -1776,7 +1816,7 @@ static void service_usb_tx(void)
     len = g_usb_tx_length[tail];
     memcpy(g_usb_tx_active_buffer, g_usb_tx_queue[tail], len);
     g_usb_tx_active = 1u; /* Publish before the completion IRQ can run. */
-    if (CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK)
+    if (WifiPort_Selected()?WifiPort_Send(g_usb_tx_active_buffer,len):(CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK))
     {
         g_usb_tx_tail = (uint8_t)((tail + 1u) % USB_TX_QUEUE_SIZE);
     }
@@ -2236,6 +2276,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     uint16_t count;
     HAL_UART_RxEventTypeTypeDef event_type;
+    if(huart&&huart->Instance==USART1){WifiPort_RxEvent(huart,size);return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) { ArmLink_RxEvent(huart, size); return; }
     if (huart == 0 || huart->Instance != USART3) return;
@@ -2273,6 +2314,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
+    if(huart&&huart->Instance==USART1){WifiPort_TxComplete();return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) ArmLink_TxComplete();
     if (huart != 0 && huart->Instance == USART3) g_uart_tx_busy = 0u;
@@ -2282,6 +2324,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     uint32_t error;
     uint8_t tx_was_busy;
+    if(huart&&huart->Instance==USART1){WifiPort_Error();return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) { ArmLink_Error(); return; }
     if (huart == 0 || huart->Instance != USART3) return;

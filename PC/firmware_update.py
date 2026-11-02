@@ -444,11 +444,14 @@ class FirmwareController:
         self.progress.set('正在读取三块控制板的应用版本和构建号…')
         try:
             self.vehicle.online = True
-            for sub in (1, 0x24, 0x27):
+            subs=(1,) if getattr(self.vehicle.app.ser,'_car_wifi',False) else (1,0x24,0x27)
+            for sub in subs:
                 if not self.vehicle.session.has(sub): self.vehicle.session.request(bytes([sub]))
         except (ValueError, RuntimeError) as exc: self.progress.set('读取请求未提交：'+str(exc))
 
     def burn(self):
+        if getattr(self.vehicle.app.ser,'_car_wifi',False):
+            self.progress.set('无线不开放固件烧录；PB0悬空并重启F407，改用USB连接。');return
         if self.flow.busy: return
         if not self.connected():
             self.progress.set('请先连接F407，再选择需要烧录的OTA.bin。'); return
@@ -663,4 +666,4 @@ class FirmwarePanel(ttk.Frame):
 
     def set_busy(self, busy):
         self.read_button.configure(state='disabled' if self.controller.flow.transferring else 'normal')
-        self.burn_button.configure(state='disabled' if busy else 'normal')
+        self.burn_button.configure(state='disabled' if busy or getattr(self.controller.vehicle.app.ser,'_car_wifi',False) else 'normal')

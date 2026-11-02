@@ -15,7 +15,7 @@ for name,count in [('control',35),('can',13)]:
   tail=old[old.index('IWDG_HandleTypeDef hiwdg;'):]
   # 只在生成副本插入确定性IRQ探针，保留生产分支与短临界区原样。
   probe=(proj/'Core/Src/vehicle_app.c').read_text(encoding='utf8')
-  for old,addition in [('if(n!=5||VW_U32(p+1)!=control_epoch)break;','follow_admission_hook(0x16,1);'),
+  for old,addition in [('case 0x16:\n  if(n!=5||VW_U32(p+1)!=control_epoch)break;','follow_admission_hook(0x16,1);'),
                        ('if(p[45]!=0) break;','follow_admission_hook(0x22,1);'),
                        ('\n case 0x23:\n','follow_admission_hook(0x23,1);'),
                        ('\n case 0x25:\n','follow_admission_hook(0x25,1);')]:

@@ -1,0 +1,69 @@
+{
+  "branch": "codex/wifi-route-20261102",
+  "baseline_commit": "51a1397927516aeba1c67e775e4d64c95e862133",
+  "physical_IO": 0,
+  "baseline": {
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\baseline_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\baseline_test",
+    "input": "independent copy of 51a1397927516aeba1c67e775e4d64c95e862133",
+    "output": "WIFI_ROUTE_FEATURE_ABSENT physical_IO=0\n",
+    "exit": 1,
+    "expected": "feature absent",
+    "physical_IO": 0
+  },
+  "modified": {
+    "command": ".venv-test/Scripts/python.exe -X utf8 tools/run_regressions.py --out validation_runs/wifi_route_20261102/full_delivery",
+    "input": "active codex/wifi-route-20261102 frozen sources; offline / ARM emulation / TCP loopback / mocked-IO GUI",
+    "output": "REGRESSION_SUITE 47 FAILURES 0\n",
+    "exit": 0
+  },
+  "rollback": [
+    {
+      "command": "\"C:/Program Files/Git/bin/bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\ROLLBACK.sh --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy",
+      "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy",
+      "output": "ROLLBACK_HASH_PASS files=76 physical_IO=0\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_test",
+      "input": "restored independent baseline copy",
+      "output": "WIFI_ROUTE_FEATURE_ABSENT physical_IO=0\n",
+      "exit": 1
+    },
+    {
+      "active_modified_hashes_match": true,
+      "physical_IO": 0
+    }
+  ],
+  "checks": [
+    {
+      "command": "git --version",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "git version 2.54.0.windows.1\n",
+      "exit": 0
+    },
+    {
+      "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_release.py",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "F407 VERSION 2026110205 APP_BYTES 91432 VECTOR 0x20016f38 0x8020331 HEX PASS\nF103_IMU VERSION 2026110205 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026110205 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/publish_firmware.py --check",
+      "input": "C:\\Users\\Administrator\\Desktop\\407",
+      "output": "FIRMWARE_FOLDER_CHECK_PASS 2026110205 OTA=3 STLink=6\n",
+      "exit": 0
+    }
+  ],
+  "patch_check": {
+    "command": "git -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy apply --unidiff-zero --check C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\DIFF_FILE.patch",
+    "input": "independent hash-restored baseline copy",
+    "output": "",
+    "exit": 0
+  }
+}

@@ -76,6 +76,14 @@ def start(panel, resegment=False):
     if panel.model.clear_required and not resegment:
         panel.model.status='来源已重置，请先清零再开始'; return
     if panel.start_pending or (panel.model.recording and not resegment):return
+    if getattr(app.__dict__.get('ser'),'_car_wifi',False):
+        # Wireless observes the already running compiled profile; never send a
+        # configuration/reset command through the restricted normal-data link.
+        if not status['caps']&0x2000 or tuple(v.get() for v in drive.dirs)!=(0,0,1,1):
+            panel.model.status='无线记录须使用已确认的本车启动轮向0/0/1/1';return
+        if resegment or panel.model.rearm_required:
+            panel.model.status='里程断段需切USB显式重建；无线不会静默拼接历史';return
+        panel.model.start();panel.refresh();return
     if resegment:
         if status.get('mode') not in (0,1) or status.get('fatal',0):
             panel.model.status='请先退出维护并确认主控无致命故障，再新建记录段';return
@@ -150,6 +158,8 @@ def receive(app,stamp,payload):
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
     if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
     panel.observed_identity=identity;panel.observed_at_us=published_pc
+    route=app.__dict__.get('route_ui')
+    if route is not None:route.observe(s)
     check_segment_wait(panel,now)
     w=getattr(panel,'segment_wait',None)
     if w and panel.start_pending:

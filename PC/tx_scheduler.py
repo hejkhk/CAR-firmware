@@ -4,13 +4,15 @@ import queue
 import threading
 import time
 
-READ_SUBS = frozenset((1, 0x15, 0x24, 0x27, 0x30, 0x32, 0x45, 0x46))
-CONTROL_SUBS = frozenset((2, 3, 4, 5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25))
+READ_SUBS = frozenset((1, 0x15, 0x24, 0x27, 0x30, 0x32, 0x45, 0x46, 0x73))
+CONTROL_SUBS = frozenset((2, 3, 4, 5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71))
 
 def priority(cmd, payload):
     p=bytes(payload)
+    if cmd==0x41 and len(p)>=10:
+        return priority(p[0],p[9:])
     if cmd==0x40 and p:
-        if p==b'\x03':return 0
+        if p in (b'\x03',b'\x72'):return 0
         if p[0] in CONTROL_SUBS:return 1
         if p[0] in READ_SUBS:return 3
     if cmd==0x21:return 3

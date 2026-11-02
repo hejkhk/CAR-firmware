@@ -1,0 +1,51 @@
+[
+  {
+    "stage": "portable ARM first",
+    "exit": 1,
+    "reason": "square fixture wrote one coordinate at wrong offset; retained original result, fixed fixture"
+  },
+  {
+    "stage": "PC first",
+    "reason": "new-tab/schema fixtures and minimal send stubs required adaptation; errors retained"
+  },
+  {
+    "stage": "PC WiFi diagnostic",
+    "exit": null,
+    "reason": "test-only fake connection lacked TX queue; direction callback entered modal warning. Terminated owned test process; faulthandler trace retained. No physical port opened"
+  },
+  {
+    "stage": "PC WiFi cancellation",
+    "exit": 1,
+    "reason": "Windows SHUT_RD did not wake select; fixed actual read cancellation with Event and <=50ms select slices"
+  },
+  {
+    "stage": "route admission first",
+    "exit": 2,
+    "reason": "derived mock lacked string.h and tail RTOS stubs; fixed mock, production unchanged"
+  },
+  {
+    "stage": "full first",
+    "exit": 1,
+    "reason": "review followup 0x16 probe anchor became ambiguous with new0x71. Scoped probe to actual0x16, same original 35 scenarios/211 assertions pass"
+  },
+  {
+    "stage": "full final before layout correction",
+    "exit": 1,
+    "reason": "extra help row consumed20px at minimum size. Removed row rather than increasing minimum size or weakening existing layout assertions"
+  },
+  {
+    "stage": "release check before frozen build",
+    "exit": 1,
+    "reason": "PC was edited after previous manifest. Full frozen rebuild restored exact source/package match"
+  },
+  {
+    "stage": "rollback first",
+    "exit": 2,
+    "reason": "Git Bash absolute Windows backslash BASH_SOURCE path was not normalized; fixed wrapper and tested actual shell again"
+  },
+  {
+    "stage": "evidence patch context",
+    "exit": 2,
+    "reason": "unified diff context lines containing a single space were flagged as trailing whitespace when patch itself was added. Regenerated genuine zero-context diff; git apply --unidiff-zero --check succeeds. No whitespace rule disabled."
+  }
+]

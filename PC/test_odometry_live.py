@@ -79,6 +79,15 @@ class StartTests(unittest.TestCase):
         app=NS(f407_protocol_received=True,f407_protocol_compatible=True,f407_capabilities=0x800,f103_capabilities=0x800,f103_protocol_compatible=True,vehicle=NS(session=session),
                drive_ui=NS(confirmed=NS(get=lambda:True),dirs=[NS(get=lambda:0) for _ in range(4)]))
         return NS(app=app,connection=lambda:1,model=OdomRecording(),start_pending=False,start_generation=0,refresh=Mock())
+    def test_wireless_records_read_only_current_profile(self):
+        p=self.panel();p.app.ser=NS(_car_wifi=True);p.app.vehicle.session.status['caps']|=0x2000
+        p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
+        live.start(p);self.assertTrue(p.model.recording);p.app.vehicle.session.request.assert_not_called()
+    def test_wireless_never_rearms_discontinuous_history(self):
+        p=self.panel();p.app.ser=NS(_car_wifi=True);p.app.vehicle.session.status['caps']|=0x2000
+        p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
+        p.model.rearm_required=True;live.start(p)
+        self.assertFalse(p.model.recording);p.app.vehicle.session.request.assert_not_called();self.assertIn('USB',p.model.status)
     def test_first_record_preserves_embedded_epoch(self):
         p=self.panel();live.start(p)
         self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],0)

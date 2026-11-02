@@ -1,0 +1,7 @@
+{
+  "gateway_task": "gateway_task (Thumb, 36 bytes, Stack size 8 bytes, vehicle_app.o(i.gateway_task)) [Stack] Max Depth = 4960 + Unknown Stack Size Call Chain = gateway_task \u21d2 F103Link_Process \u21d2 parser_feed \u21d2 on_usb_message \u21d2 dispatch_host_message \u21d2 VehicleApp_Command \u21d2 Odometry_",
+  "motor_task": "motor_task (Thumb, 26 bytes, Stack size 8 bytes, vehicle_app.o(i.motor_task)) [Stack] Max Depth = 1056 Call Chain = motor_task \u21d2 motor_step \u21d2 Chassis_StartWheelRPM \u21d2 Chassis_WheelRPM \u21d2 MotorCAN_StartSpeedTargets \u21d2 MotorCAN_QueueBatchOnIds [Calls] >> HAL_GetTic",
+  "odometry_task": null,
+  "VehicleApp_Command": "VehicleApp_Command (Thumb, 3948 bytes, Stack size 832 bytes, vehicle_app.o(i.VehicleApp_Command)) [Stack] Max Depth = 3992 Call Chain = VehicleApp_Command \u21d2 Odometry_Configure \u21d2 OdomLive_Configure \u21d2 OdomEKF_Reset \u21d2 config_valid \u21d2 positive [Calls] >> VehicleTim",
+  "route_step": "route_step (Thumb, 338 bytes, Stack size 328 bytes, vehicle_app.o(i.route_step)) [Stack] Max Depth = 544 Call Chain = route_step \u21d2 route_pose \u21d2 Odometry_GetSnapshot \u21d2 VehicleTime_NowUs [Calls] >> VehicleApp_Stop >> vPortExitCritical >> vPortEnterCritical >> Ro"
+}

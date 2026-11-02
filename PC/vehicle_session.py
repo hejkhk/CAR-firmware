@@ -36,7 +36,7 @@ class VehicleSession:
         if not payload or len(payload) > 256: raise ValueError('请求长度 1~256')
         if payload == b'\x03':
             # STOP使F407控制纪元推进；旧状态查询/缓存不得为下一次按键授权。
-            if self.lease_until or any(j[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25) for j in self.jobs.values()):
+            if self.lease_until or any(j[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25,0x70,0x71) for j in self.jobs.values()):
                 self.halt('STOP撤销本地控制')
             self.status = None
             self.status_at = 0
@@ -99,7 +99,7 @@ class VehicleSession:
             del self.jobs[seq]
             self.forget(seq)
             error = '响应超时/接收队列过期；执行状态未知，不自动重发'
-            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
+            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
                 self.halt(error, send_stop=True)
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
@@ -113,7 +113,7 @@ class VehicleSession:
             self.event('stale_status', seq)
             return False
         # 按接收时刻判断事务及时性，但旧心跳不能复活已经到期的运动租约。
-        if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
+        if self._check_lease(now) and job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
             self.forget(seq)
             error = '运行上限/界面停顿/状态过期；旧控制回复不续跑'
             if job[2]: job[2](None, error)
@@ -143,7 +143,7 @@ class VehicleSession:
             # STOP确认后只读刷新；既不重试运动，也不自动建立新租约。
             try: self.request(b'\x01')
             except (RuntimeError, ValueError): pass
-        if error and sub in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
+        if error and sub in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
             self.halt(error, send_stop=True)
         if job[2]: job[2](p, error)
         self.event('response', (sub, p, error))
@@ -183,7 +183,7 @@ class VehicleSession:
         self.lease_until = 0
         self.lease_source = None
         for seq, job in list(self.jobs.items()):
-            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
+            if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
                 self.jobs.pop(seq, None)
                 self.forget(seq)
         self.event('halt', reason)
@@ -204,7 +204,7 @@ class VehicleSession:
         self.stage = None; self.verified_image = None; self.stage_generation += 1
         self.transition = False
         for seq, job in list(self.jobs.items()):
-            if job[0][0] in READ_SUBS or job[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25):
+            if job[0][0] in READ_SUBS or job[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25,0x70,0x71):
                 self.jobs.pop(seq, None)
                 try: self.forget(seq)
                 except Exception as exc: errors.append('forget: '+repr(exc))
@@ -247,7 +247,7 @@ class VehicleSession:
             if receipt_now > job[5] and (not defer_response_timeouts or receipt_now > job[5]+.25):
                 del self.jobs[seq]
                 self.forget(seq)
-                if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25):
+                if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
                     self.halt('控制响应超时', send_stop=True)
                 if job[2]: job[2](None, '响应超时；执行状态未知，不自动重发')
                 self.event('timeout', job[0][0])

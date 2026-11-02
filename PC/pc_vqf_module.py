@@ -679,24 +679,25 @@ class App(tk.Tk):
     # 总界面
     # ========================================================
     def _ui(self):
-        top = ttk.LabelFrame(self, text="连接设备（F407 板载 USB / F103 USB-TTL）")
-        top.pack(fill="x", padx=10, pady=8)
+        connection_box = ttk.LabelFrame(self, text="连接设备（USB / WiFi 二选一；无线先连F407_Debug热点）")
+        connection_box.pack(fill="x", padx=10, pady=8)
+        top=ttk.Frame(connection_box);top.pack(fill='x')
 
+        self.transport=tk.StringVar(value='USB')
+        self.transport_choice=ttk.Combobox(top,textvariable=self.transport,values=('USB','WiFi'),state='readonly',width=5)
+        self.transport_choice.pack(side='left',padx=5)
+        self.wifi_address=tk.StringVar(value='192.168.4.1:3333')
+        ttk.Entry(top,textvariable=self.wifi_address,width=21).pack(side='left',padx=4)
         ttk.Label(top, text="COM：").pack(side="left", padx=(8, 2), pady=8)
         self.port = tk.StringVar()
         self.cb_port = ttk.Combobox(top, textvariable=self.port, width=18, state="readonly")
         self.cb_port.pack(side="left")
         ttk.Button(top, text="刷新", command=self.refresh_ports).pack(side="left", padx=5)
 
-        ttk.Label(
-            top,
-            text="选择串口 → 连接；程序自动完成协议握手"
-        ).pack(side="left", padx=16)
-
         self.btn_conn = ttk.Button(top, text="连接", command=self.toggle)
-        self.btn_conn.pack(side="right", padx=10)
+        self.btn_conn.pack(side="right", padx=10, before=self.transport_choice)
         self.lbl_conn = ttk.Label(top, text="未连接")
-        self.lbl_conn.pack(side="right")
+        self.lbl_conn.pack(side="right", before=self.transport_choice)
 
         tools = ttk.Frame(self)
         tools.pack(fill="x", padx=12, pady=(0, 3))
@@ -747,6 +748,9 @@ class App(tk.Tk):
         from drive_ui import DriveUI
         self.t_drive=ttk.Frame(nb);nb.insert(2,self.t_drive,text='小车移动')
         self.drive_ui=DriveUI(self,self.t_drive)
+        from route_ui import RouteUI
+        self.t_route=ttk.Frame(nb);nb.insert(3,self.t_route,text='路线测试')
+        self.route_ui=RouteUI(self,self.t_route)
         self.advanced_pages = (self.t_pose,)
         self.set_advanced_ui()
         self.home = SimpleHome(self, self.t_home)
@@ -764,6 +768,8 @@ class App(tk.Tk):
         self.set_log_visible()
 
     def select_run_mode(self,event=None):
+        if getattr(self.__dict__.get('ser'),'_car_wifi',False):
+            self.run_mode.set('NORMAL');self.stop_notice.set('无线仅支持NORMAL');return
         if self.vehicle.firmware.flow.busy:
             self.stop_notice.set('升级期间不可切换模式');self.refresh_profile();return
         if self.vehicle.session.status is None:
@@ -782,9 +788,13 @@ class App(tk.Tk):
         fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
         debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
             s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
+        if wireless:debug=False
         self.motor_can_push()
         changing=self.vehicle.session.transition
-        selector_state='disabled' if changing or self.vehicle.firmware.flow.busy else 'readonly'
+        selector_state='disabled' if wireless or changing or self.vehicle.firmware.flow.busy else 'readonly'
+        self.transport_choice.configure(state='disabled' if self.serial_opening or (self.ser and self.ser.is_open) else 'readonly')
+        self.firmware_panel.set_busy(self.vehicle.firmware.flow.busy)
         if str(self.mode_selector.cget('state'))!=selector_state:self.mode_selector.configure(state=selector_state)
         if changing:
             label='正在切换/核验模式；禁止驾驶'
@@ -797,10 +807,10 @@ class App(tk.Tk):
         elif not self.ser or not self.ser.is_open:label='未连接 · 模式未确认'
         else:label='主控模式未确认；禁止驾驶'
         if self.mode_actual.get()!=label:self.mode_actual.set(label)
-        signature=(bool(debug),self.advanced_ui.get())
+        signature=(bool(debug),self.advanced_ui.get(),wireless)
         if not force and signature==self.__dict__.get('_profile_signature'):return
         self._profile_signature=signature
-        show={self.t_pose:self.advanced_ui.get(),self.t_motor:debug,self.t_jy:debug,self.vehicle.frame:False,self.t_debug:debug}
+        show={self.t_pose:self.advanced_ui.get() and not wireless,self.t_motor:debug,self.t_jy:debug,self.vehicle.frame:False,self.t_debug:debug}
         for page,visible in show.items():
             if visible:self.main_tabs.add(page)
             else:
@@ -1558,6 +1568,8 @@ class App(tk.Tk):
             self.close_serial()
             return
 
+        if 'transport' in self.__dict__ and self.transport.get()=='WiFi':
+            self._start_serial_connection('tcp://'+self.wifi_address.get());return
         if not self.port.get():
             messagebox.showwarning("提示", "没有选择COM口")
             return
@@ -1568,7 +1580,7 @@ class App(tk.Tk):
         self.serial_open_token += 1
         token = self.serial_open_token
         self.serial_opening = True
-        self.serial_open_deadline = time.monotonic() + 5.0
+        self.serial_open_deadline = time.monotonic() + (7.0 if port_name.startswith('tcp://') else 5.0)
         self.btn_conn.config(text="取消连接")
         self.lbl_conn.config(text=f"正在打开 {port_name}…")
         threading.Thread(
@@ -1592,9 +1604,13 @@ class App(tk.Tk):
                 port_name = matches[0].device
             # Windows上的蓝牙/异常虚拟COM可能在CreateFile阶段长时间阻塞，
             # 因此整个打开和设备握手都只能放在后台线程。
-            candidate = serial.Serial(
-                port_name, 460800, timeout=0, write_timeout=0.5
-            )
+            if port_name.startswith('tcp://'):
+                from wifi_transport import SocketPort
+                candidate=SocketPort(port_name[6:])
+            else:
+                candidate = serial.Serial(
+                    port_name, 460800, timeout=0, write_timeout=0.5
+                )
             if token != self.__dict__.get('serial_open_token', token):
                 raise OSError('连接尝试已过期')
             try:
@@ -1609,6 +1625,8 @@ class App(tk.Tk):
             probe_frame = build_frame(CMD_ECHO, probe_seq, probe_payload)
             try:
                 count = candidate.write(probe_frame)
+                if getattr(candidate,'_car_wifi',False) and count!=len(probe_frame):
+                    raise OSError('无线握手短写，连接未接纳')
             except Exception as exc:
                 if traffic is not None:
                     traffic.record("TX", token, probe_frame, "write_error", str(exc))
@@ -1618,9 +1636,15 @@ class App(tk.Tk):
             probe_parser = FrameParser()
             handshake_deadline = time.monotonic() + 2.0
             matched = False
+            next_probe=time.monotonic()+.3
             while time.monotonic() < handshake_deadline:
                 if token != self.__dict__.get('serial_open_token', token):
                     raise OSError('连接尝试已过期')
+                if getattr(candidate,'_car_wifi',False) and time.monotonic()>=next_probe:
+                    count=candidate.write(probe_frame)
+                    if count!=len(probe_frame):raise OSError('无线握手发生短写，请重新连接')
+                    if traffic is not None:traffic.written(token,probe_frame,count)
+                    next_probe=time.monotonic()+.3
                 waiting = min(int(candidate.in_waiting), 512)
                 if waiting:
                     data = candidate.read(waiting)
@@ -1635,6 +1659,10 @@ class App(tk.Tk):
                 time.sleep(0.01)
             if not matched:
                 raise TimeoutError("串口已打开，但未收到本项目协议握手。F407请检查板载USB及应用启动；F103直连请检查460800和TX/RX接线")
+            if getattr(candidate,'_car_wifi',False):
+                from wifi_handshake import verify_normal
+                verify_normal(candidate,FrameParser,build_frame,token,traffic,
+                              lambda:token==self.__dict__.get('serial_open_token',token))
             # 握手后改为后台限时阻塞读：数据到达即唤醒，不靠Windows短sleep轮询。
             # 超时只用于空闲时检查连接代次；这不改变协议/事务超时门限。
             candidate.timeout = SERIAL_READ_TIMEOUT_S
@@ -1722,7 +1750,7 @@ class App(tk.Tk):
 
         self.__dict__.pop('_firmware_reconnect', None)
         self._connected_usb_identity = getattr(candidate, '_car_usb_identity', None)
-        self.port.set(port_name)
+        if not getattr(candidate,'_car_wifi',False):self.port.set(port_name)
         self.ser = candidate
         self.parser = FrameParser()
         self.pending.clear()
@@ -1993,6 +2021,12 @@ class App(tk.Tk):
                     self.pose_btn.config(text="开始姿态显示")
                     return None
                 raise
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
+        if wireless:
+            from wifi_transport import allowed
+            if not allowed(cmd,payload):
+                self.last_send_error='无线仅支持NORMAL普通数据/驾驶/路线；升级或高级调试请切USB'
+                raise ValueError(self.last_send_error)
         # STOP must not sit behind queued motion/debug traffic.
         if cmd == 0x40 and payload == b"\x03" and self.serial_tx_queue is not None:
             self._tx_control_generation=self.__dict__.get('_tx_control_generation',0)+1
@@ -2030,7 +2064,11 @@ class App(tk.Tk):
             self.last_send_error='事务ID仍在发送/等待回复/250ms隔离窗口'
             self.log("SEQ仍在发送/事务/250ms隔离窗口；命令未发送，未覆盖旧上下文")
             return None
-        frame = build_frame(cmd, seq, payload)
+        wire_cmd,wire_payload=cmd,payload
+        if wireless:
+            from wifi_transport import prepare
+            wire_cmd,wire_payload=prepare(self,cmd,payload)
+        frame = build_frame(wire_cmd, seq, wire_payload)
         # 必须先预留再入队；否则TX线程可能已结束，前台却随后留下永久预留。
         self._seq_quarantine_until[seq] = None
         self._seq_tx_pending.add(seq)
@@ -3031,7 +3069,8 @@ class App(tk.Tk):
             pc_t3_us = rx_pc_us
             path_delay_us = ((pc_t3_us - pc_t0_us) -
                              (f407_t2_us - f407_t1_us))
-            if 0 <= path_delay_us <= PC_F407_SYNC_MAX_RTT_US:
+            max_rtt=80000 if getattr(self.__dict__.get('ser'),'_car_wifi',False) else PC_F407_SYNC_MAX_RTT_US
+            if 0 <= path_delay_us <= max_rtt:
                 offset_us = ((f407_t1_us - pc_t0_us) +
                              (f407_t2_us - pc_t3_us)) / 2.0
                 if self.f407_pc_sync_samples:
@@ -3884,6 +3923,7 @@ class App(tk.Tk):
         if self.__dict__.get('_serial_error_token') == token:
             return  # 同一连接TX/RX同时失败时只报告一次。
         self._serial_error_token = token
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
         vehicle = self.__dict__.get('vehicle')
         controller = getattr(vehicle, 'firmware', None)
         flow = getattr(controller, 'flow', None)
@@ -3892,7 +3932,7 @@ class App(tk.Tk):
         # 只有收到真实激活ACK后的F407短重启窗口才免弹错误框；结果仍为未知，绝不自动重发。
         now = time.perf_counter()
         deadline = getattr(flow, 'usb_reconnect_deadline', None)
-        expected_reset = (getattr(flow, 'activation_acknowledged', False) and
+        expected_reset = (not wireless and getattr(flow, 'activation_acknowledged', False) and
                           getattr(flow, 'awaiting_install', False) and package and package['target'] == 0 and
                           started is not None and now >= started and
                           (now-started <= 15 or deadline is not None and now < deadline))
@@ -3916,6 +3956,8 @@ class App(tk.Tk):
                 self.after(500, lambda: self._retry_firmware_connection(ticket))
             return
         self.close_serial()
+        if wireless:
+            messagebox.showerror('无线连接中断',f'本次控制已撤销，不自动续跑。请检查F407_Debug热点、供电和PB0选择，再重新连接。\n\n{error}');return
         messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
                              'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
 
