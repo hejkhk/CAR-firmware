@@ -11,6 +11,7 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('stationary_distance',['tools/run_stationary_distance_tests.py','--root',str(root),'--out',str(out/'stationary_distance')]),
  ('odometry_schedule',['tools/run_odom_schedule_tests.py',str(root/'F407Project/Core/Src/vehicle_app.c'),str(out/'odometry_schedule')]),
  ('inertial_odometry',['tools/run_inertial_odometry_tests.py','--root',str(root),'--out',str(out/'inertial_odometry')]),
  ('inertial_protocol',['tools/run_inertial_protocol_tests.py',str(root),str(out/'inertial_protocol')]),

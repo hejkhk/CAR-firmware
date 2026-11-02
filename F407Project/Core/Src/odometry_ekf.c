@@ -82,7 +82,13 @@ OdomResult OdomEKF_Predict(OdomEKF *f,uint64_t t) {
     if(!a.have_accel){mv=v;my=0;}
     dx=dt*(mv*c-my*s);dy=dt*(mv*s+my*c);
     a.x[ODOM_X]+=dx;a.x[ODOM_Y]+=dy;a.x[ODOM_YAW]=wrap(a.x[ODOM_YAW]+w*dt);
-    a.path_m+=(a.have_accel?sqrtf(mv*mv+my*my):fabsf(v))*dt;
+    /* A noise vector has a positive norm even when its signed mean is zero.
+     * Only fresh, positively qualified joint-rest evidence holds DISTANCE.
+     * State/covariance prediction and all source freshness gates remain active. */
+    if(!(a.stationary_distance_us&&t>=a.stationary_distance_us&&t-a.stationary_distance_us<=100000u&&
+         t>=a.wheel_us&&t-a.wheel_us<=100000u&&t>=a.gyro_us&&t-a.gyro_us<=100000u&&
+         (!a.have_accel||(t>=a.accel_us&&t-a.accel_us<=100000u))))
+        a.path_m+=(a.have_accel?sqrtf(mv*mv+my*my):fabsf(v))*dt;
     for(i=0;i<N;i++)F[i][i]=1;
     F[ODOM_X][ODOM_YAW]=-dy;F[ODOM_Y][ODOM_YAW]=dx;
     F[ODOM_X][ODOM_V]=dt*c;F[ODOM_Y][ODOM_V]=dt*s;
@@ -170,6 +176,7 @@ OdomResult OdomEKF_Accel(OdomEKF *f,uint64_t t,float ax,float ay,float variance)
     if(!f||!f->initialized||!finite_number(ax)||!finite_number(ay)||
        fabsf(ax)>8||fabsf(ay)>8||!positive(variance)||variance>100)return ODOM_INVALID;
     if(f->seen_accel&&t<=f->accel_input_us)return ODOM_TIME_ORDER;
+    if(fabsf(ax-f->x[ODOM_BAX])>.3f||fabsf(ay-f->x[ODOM_BAY])>.3f)f->stationary_distance_us=0;
     rc=OdomEKF_Predict(f,t);if(rc!=ODOM_OK)return rc;
     f->seen_accel=f->have_accel=1;f->accel_us=f->accel_input_us=t;
     f->accel_x=ax;f->accel_y=ay;f->accel_variance=variance;f->accepted_accel++;
@@ -184,6 +191,7 @@ OdomResult OdomEKF_FourWheels(OdomEKF *f,uint64_t t,const float speed[4],const f
     if(!f->have_accel)return OdomEKF_Wheels(f,t,.5f*(speed[0]+speed[1]),.5f*(speed[2]+speed[3]),
             .5f*(variance[0]+variance[1]),.5f*(variance[2]+variance[3]),.0002f);
     if(f->seen_wheel&&t<=f->wheel_input_us)return ODOM_TIME_ORDER;
+    for(i=0;i<4;i++)if(speed[i]!=0.0f){f->stationary_distance_us=0;break;}
     rc=OdomEKF_Predict(f,t);if(rc!=ODOM_OK)return rc;
     f->seen_wheel=1;f->wheel_input_us=t;a=*f;
     /* Compute every residual against the SAME prior, avoiding first-wheel bias.
@@ -227,6 +235,7 @@ OdomResult OdomEKF_Wheels(OdomEKF *f,uint64_t t,float l,float r,float vl,float v
     b=f->config.track_m;z[0]=0.5f*(l+r);z[1]=(r-l)/b;
     if(fabsf(z[1])>f->config.max_rate_rads)return ODOM_INVALID;
     if(f->seen_wheel&&t<=f->wheel_input_us)return ODOM_TIME_ORDER;
+    if(l!=0.0f||r!=0.0f)f->stationary_distance_us=0;
     result=OdomEKF_Predict(f,t);if(result!=ODOM_OK)return result;
     /* 输入水位与有效新鲜度分开：拒绝的跳点也不允许重复灌入。 */
     f->seen_wheel=1;f->wheel_input_us=t;
@@ -244,6 +253,7 @@ OdomResult OdomEKF_Gyro(OdomEKF *f,uint64_t t,float gz,float variance) {
     if(!f||!f->initialized||!finite_number(gz)||fabsf(gz)>f->config.max_rate_rads+1.0f||
        !finite_number(variance)||variance<1.0e-8f||variance>100.0f)return ODOM_INVALID;
     if(f->seen_gyro&&t<=f->gyro_input_us)return ODOM_TIME_ORDER;
+    /* Angular rate alone does not establish planar translation. */
     result=OdomEKF_Predict(f,t);if(result!=ODOM_OK)return result;
     f->seen_gyro=1;f->gyro_input_us=t;
     z[0]=gz;R[0][0]=variance;result=correct(f,1,H,z,R,f->config.gyro_nis_limit);
@@ -267,6 +277,7 @@ OdomResult OdomEKF_ZeroMotion(OdomEKF *f) {
             f->bias_learning=1;rc=correct(f,2,H,z,R,25);f->bias_learning=0;
         }
     }
+    f->stationary_distance_us=rc==ODOM_OK?f->time_us:0;
     if(rc==ODOM_NUMERIC)f->continuity_lost=1;
     return rc;
 }

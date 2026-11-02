@@ -64,7 +64,7 @@ void OdomLive_GyroRest(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64
  s->gyro_boot=boot;s->last_gyro=source;event(s,source,(uint8_t)(rest&&fabsf(gz)<.05f?3:1),gz,0,.0004f);
 }
 void OdomLive_Inertial(OdomLive *s,uint64_t source,uint64_t boot,const float gyro[3],const float accel[3],uint64_t now,uint8_t rest){
- unsigned i;uint64_t previous=s->last_gyro;
+ unsigned i;uint8_t quiet,planar_quiet,angular_quiet;uint64_t previous=s->last_gyro;
  /* Do not learn from impacts, invalid values or large out-of-plane rotations.
   * Missing/rejected acceleration cannot refresh the inertial freshness budget. */
  if(!gyro||!accel)return;
@@ -72,12 +72,17 @@ void OdomLive_Inertial(OdomLive *s,uint64_t source,uint64_t boot,const float gyr
  if(fabsf(gyro[0])>.5f||fabsf(gyro[1])>.5f||fabsf(accel[0])>8||fabsf(accel[1])>8||fabsf(accel[2])>2){
   OdomLive_GyroRest(s,source,boot,gyro[2],now,0);return;
  }
- rest=(uint8_t)(rest&&fabsf(gyro[0])<.05f&&fabsf(gyro[1])<.05f&&
-               fabsf(accel[0])<.3f&&fabsf(accel[1])<.3f&&fabsf(accel[2])<.3f);
+ /* Translation-distance hysteresis uses LINEAR evidence. A brief tilt-rate
+  * impulse is not evidence of chassis translation. Positive rest qualification
+  * and all ZUPT/bias learning still require the original quiet gyro bounds. */
+ planar_quiet=(uint8_t)(fabsf(accel[0])<.3f&&fabsf(accel[1])<.3f);
+ quiet=(uint8_t)(planar_quiet&&fabsf(accel[2])<.3f);
+ angular_quiet=(uint8_t)(fabsf(gyro[0])<.01f&&fabsf(gyro[1])<.01f&&fabsf(gyro[2])<.01f);
+ rest=(uint8_t)(rest&&quiet&&fabsf(gyro[0])<.05f&&fabsf(gyro[1])<.05f&&fabsf(gyro[2])<.05f);
  OdomLive_GyroRest(s,source,boot,gyro[2],now,rest);
  if(s->last_gyro==previous||s->fault_latched)return;
  for(i=0;i<s->count;i++)if(s->events[i].t==source&&(s->events[i].kind==1||s->events[i].kind==3)){
-  s->events[i].kind=(uint8_t)(s->events[i].kind==3?6:5);
+  s->events[i].kind=(uint8_t)(s->events[i].kind==3?6:(planar_quiet?(angular_quiet?(quiet?7:9):(quiet?8:10)):5));
   s->events[i].b=accel[0];s->events[i].c=accel[1];return;
  }
 }
@@ -140,7 +145,7 @@ void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){
  }
 }
 void OdomLive_Process(OdomLive *s,uint64_t now){
- OdomEvent e;OdomResult rc;
+ OdomEvent e;OdomResult rc;uint8_t angular_reject;
  if(!s->configured)return;
  if(s->pending&&now>s->deadline){
   uint8_t k=(uint8_t)(s->pending_node-1);s->quarantine[k]=now+250000;s->pending=0;s->used=0;
@@ -150,24 +155,66 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
  while(s->count&&s->events[0].t+HOLD_US<=now&&!s->ekf.continuity_lost){
   e=s->events[0];s->count--;memmove(s->events,s->events+1,s->count*sizeof(e));
   if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
-  if(e.kind==1||e.kind==3||e.kind==5||e.kind==6){
-   if(s->rest_gyro_us&&e.t-s->rest_gyro_us>100000u)s->rest_since=0;
+  if(e.kind==1||e.kind==3||e.kind==5||e.kind==6||e.kind==7||e.kind==8||e.kind==9||e.kind==10){
+   if(s->rest_gyro_us&&e.t-s->rest_gyro_us>100000u){s->rest_confirmed=0;s->rest_since=0;s->distance_since=0;}
    s->rest_gyro_us=e.t;s->rest_imu=(uint8_t)(e.kind==3||e.kind==6);
+   /* Source-time 100ms classifier mean rejects zero-mean fixture vibration.
+    * This is NOT an EKF input filter: raw e.b/e.c below remain unchanged.
+    * A nonzero wheel RPM revokes the hold immediately; sustained acceleration
+    * crosses the mean threshold, while raw >=0.3m/s2 still fails quiet gating. */
+   if(e.kind==5||e.kind==6||e.kind==7||e.kind==8||e.kind==9||e.kind==10){
+    if(!s->distance_mean_us||e.t-s->distance_mean_us>100000u){
+     s->distance_mean_x=e.b;s->distance_mean_y=e.c;
+    }else{
+     float dt=(float)(e.t-s->distance_mean_us)*1e-6f,alpha=dt/(.1f+dt);
+     s->distance_mean_x+=alpha*(e.b-s->distance_mean_x);
+     s->distance_mean_y+=alpha*(e.c-s->distance_mean_y);
+    }
+    s->distance_mean_us=e.t;
+   }
+   s->rest_quiet=(uint8_t)(s->rest_imu||((e.kind==7||e.kind==8||e.kind==9||e.kind==10)&&
+    fabsf(s->distance_mean_x-s->ekf.x[ODOM_BAX])<.15f&&fabsf(s->distance_mean_y-s->ekf.x[ODOM_BAY])<.15f));
+   s->distance_angular_quiet=(uint8_t)(s->rest_imu||e.kind==7||e.kind==9);
+   if(!s->rest_quiet){s->rest_confirmed=0;s->distance_since=0;}
+   if(!s->rest_confirmed)s->ekf.stationary_distance_us=0;
    rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
-   if(rc==ODOM_OK&&(e.kind==5||e.kind==6))rc=OdomEKF_Accel(&s->ekf,e.t,e.b,e.c,.04f);
+   if(rc==ODOM_OK&&(e.kind==5||e.kind==6||e.kind==7||e.kind==8||e.kind==9||e.kind==10))rc=OdomEKF_Accel(&s->ekf,e.t,e.b,e.c,.04f);
   }else{
-   if(s->rest_wheel_us&&e.t-s->rest_wheel_us>100000u)s->rest_since=0;
+   if(s->rest_wheel_us&&e.t-s->rest_wheel_us>100000u){s->rest_confirmed=0;s->rest_since=0;s->distance_since=0;}
    s->rest_wheel_us=e.t;s->rest_zero_wheels=(uint8_t)(e.kind==4);
+   if(!s->rest_zero_wheels){s->rest_confirmed=0;s->distance_since=0;}
+   if(!s->rest_confirmed)s->ekf.stationary_distance_us=0;
    rc=OdomEKF_FourWheels(&s->ekf,e.t,e.wheel,e.wheel_var);
   }
-  if(rc!=ODOM_OK||!s->rest_imu||!s->rest_zero_wheels||!s->rest_gyro_us||!s->rest_wheel_us||
-     e.t-s->rest_gyro_us>100000u||e.t-s->rest_wheel_us>100000u)s->rest_since=0;
-  else{
-   if(!s->rest_since)s->rest_since=e.t;
-   if(e.t-s->rest_since>=500000u){
-    rc=OdomEKF_ZeroMotion(&s->ekf);if(rc==ODOM_OK)s->zero_updates++;
-    else s->rest_since=0;
-   }
+  /* Two independent qualifications:
+   * - Original 500ms positive VQF rest + four zero wheels for ZUPT/bias.
+   * - 1s fresh four-zero-wheel AND quiet angular/linear inertia for DISTANCE
+   *   only, so a missing upstream VQF bit does not integrate noise forever.
+   * Angular impulses alone do not revoke an already qualified translation
+   * hold. They reset its entry timer and never authorize bias learning. */
+  /* A rejected angular measurement is not evidence of translation. It never
+   * refreshes EKF gyro/accel age or permits ZUPT/bias learning. The independent
+   * distance hold still requires fresh accepted sources and quiet linear data. */
+  angular_reject=(uint8_t)(rc==ODOM_OUTLIER&&e.kind>=5&&e.kind<=10);
+  if((rc!=ODOM_OK&&!angular_reject)||!s->rest_zero_wheels||!s->rest_gyro_us||!s->rest_wheel_us||
+     e.t-s->rest_gyro_us>100000u||e.t-s->rest_wheel_us>100000u||
+     e.t-s->ekf.gyro_us>100000u||(s->ekf.have_accel&&e.t-s->ekf.accel_us>100000u)){
+   s->rest_since=0;s->distance_since=0;s->rest_confirmed=0;s->ekf.stationary_distance_us=0;
+  }else{
+   if(rc==ODOM_OK&&s->rest_imu){
+    if(!s->rest_since)s->rest_since=e.t;
+    if(e.t-s->rest_since>=500000u){
+     rc=OdomEKF_ZeroMotion(&s->ekf);
+     if(rc==ODOM_OK){s->zero_updates++;s->rest_confirmed=1;}
+     else{s->rest_since=0;s->distance_since=0;s->rest_confirmed=0;}
+    }
+   }else s->rest_since=0;
+   if(!s->rest_quiet){s->distance_since=0;s->rest_confirmed=0;}
+   else if(s->distance_angular_quiet){
+    if(!s->distance_since)s->distance_since=e.t;
+    if(e.t-s->distance_since>=1000000u)s->rest_confirmed=1;
+   }else s->distance_since=0;
+   s->ekf.stationary_distance_us=s->rest_confirmed?e.t:0;
   }
   if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,rc==ODOM_NUMERIC?OL_NUMERIC:OL_GAP);break;}
  }

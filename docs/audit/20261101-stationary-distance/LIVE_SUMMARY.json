@@ -1,0 +1,211 @@
+{
+  "version": 2026110203,
+  "acceptance_pass": false,
+  "reason": "Physical stationary path criterion failed; source disturbance not independently attributed",
+  "f407_update": {
+    "t": 26.868397,
+    "kind": "final",
+    "reason": "production controller verified installation",
+    "result": {
+      "phase": "complete",
+      "progress": "已核验F407当前运行构建号、稳定启动元数据及所选镜像长度/CRC；已观察到启动标识变化；已解除本地烧录等待，未恢复运动。不是Flash全字节读回验收。",
+      "online": true,
+      "serial": true,
+      "open_token": 13,
+      "connection_generation": 3,
+      "status": {
+        "build": 2026110203,
+        "time_us": 10607124,
+        "epoch": 2,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 17,
+        "free_heap": 0,
+        "mode": 0,
+        "stack_words": [
+          488,
+          893,
+          1611,
+          994,
+          1162,
+          492
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 8191
+      },
+      "versions": {
+        "at": 162074.779456,
+        "boot": 352257532397355012,
+        "imu_boot": 72969,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110203,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110104
+      },
+      "boot_metadata": {
+        "at": 162070.7514793,
+        "queried_at": 162070.7358266,
+        "connection": 3,
+        "flow_generation": 1,
+        "identity_boot": 352257532397355012,
+        "state": 0,
+        "current": 2026110203,
+        "pending": 2026110203,
+        "size": 83400,
+        "crc": 792257488
+      },
+      "install_baseline": {
+        "at": 162050.066198,
+        "boot": 352257532397355011,
+        "imu_boot": 72969,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110202,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110104
+      },
+      "activation_acknowledged": true,
+      "failure": null
+    },
+    "after_hashes": {
+      "PC/pc_vqf_module.py": "f2ad2ef03a5b6cffbc2c5373e6c8592dbe1a4f2d603536fc9d647afcf8ae0bb9",
+      "PC/firmware_update.py": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac",
+      "PC/vehicle_session.py": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185",
+      "PC/tx_scheduler.py": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7",
+      "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+      "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+      "固件/OTA/SHA256.json": "30e9bcebb4a4826cefd11c4c6c97e5de5b7d2bc5e24d03c32f8df12d724cb152",
+      "固件/OTA/F407_OTA.bin": "29b8702e898d4ebc3d279fa48dcb5b1e0174289f5836954fe3084dca775a63b7",
+      "固件/OTA/F103_IMU_OTA.bin": "cb0fc746d6ba9c084c0deb8666ee958de56f4790a8e3b0a635e6ec5c55ff6195"
+    },
+    "production_files_unchanged": true
+  },
+  "imu_unchanged_build": 2026110104,
+  "static": {
+    "exit": 1,
+    "elapsed_source_s": 240.424929,
+    "path_growth_m": 0.04076235475076828,
+    "position_shift_m": 0.00047934287297799003,
+    "pitch_deg": [
+      4.919324221391209,
+      5.600309449567113
+    ],
+    "rest_full_samples": 2090,
+    "full_samples": 3006
+  },
+  "static_count": 2396,
+  "static_valid": 2396,
+  "start_path_m": 8.358700142707676e-05,
+  "end_path_m": 0.04084594175219536,
+  "autonomous_static": {
+    "build": 2026110203,
+    "closed_port_s": 20,
+    "motion": false,
+    "temporary_diag_removed": "056e",
+    "before": {
+      "boot": 352257532397355012,
+      "epoch": 2,
+      "source": 306359051,
+      "values": [
+        5.48334646737203e-05,
+        -0.0004966783453710377,
+        -0.009589782916009426,
+        0.04084594175219536,
+        -5.830332483469647e-08,
+        1.559418739971452e-11,
+        -6.2532117262037445e-09
+      ]
+    },
+    "before_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\candidate0203_live\\link_trace_1793579540391314300.jsonl",
+    "after": {
+      "boot": 352257532397355012,
+      "epoch": 2,
+      "source": 327478094,
+      "values": [
+        5.485815927386284e-05,
+        -0.000497153087053448,
+        -0.009589767083525658,
+        0.04084594175219536,
+        1.105607836393574e-07,
+        -1.8421025203265926e-14,
+        7.3870406319676e-12
+      ]
+    },
+    "after_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\candidate0203_live\\link_trace_1793579561607711600.jsonl",
+    "path_growth_m": 0.0,
+    "position_shift_m": 4.753835170616512e-07,
+    "final": {
+      "build": 2026110203,
+      "time_us": 327785126,
+      "epoch": 19,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 2108,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        861,
+        911,
+        993,
+        1162,
+        492
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 8191
+    },
+    "exit": 0
+  },
+  "final": {
+    "build": 2026110203,
+    "time_us": 327785126,
+    "epoch": 19,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 2108,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      861,
+      911,
+      993,
+      1162,
+      492
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  },
+  "motor_motion_commands": 0,
+  "ground_2cm_accepted": false
+}

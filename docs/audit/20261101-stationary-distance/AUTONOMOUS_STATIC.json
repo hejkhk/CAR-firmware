@@ -1,0 +1,68 @@
+{
+  "build": 2026110203,
+  "closed_port_s": 20,
+  "motion": false,
+  "temporary_diag_removed": "056e",
+  "before": {
+    "boot": 352257532397355012,
+    "epoch": 2,
+    "source": 306359051,
+    "values": [
+      5.48334646737203e-05,
+      -0.0004966783453710377,
+      -0.009589782916009426,
+      0.04084594175219536,
+      -5.830332483469647e-08,
+      1.559418739971452e-11,
+      -6.2532117262037445e-09
+    ]
+  },
+  "before_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\candidate0203_live\\link_trace_1793579540391314300.jsonl",
+  "after": {
+    "boot": 352257532397355012,
+    "epoch": 2,
+    "source": 327478094,
+    "values": [
+      5.485815927386284e-05,
+      -0.000497153087053448,
+      -0.009589767083525658,
+      0.04084594175219536,
+      1.105607836393574e-07,
+      -1.8421025203265926e-14,
+      7.3870406319676e-12
+    ]
+  },
+  "after_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\candidate0203_live\\link_trace_1793579561607711600.jsonl",
+  "path_growth_m": 0.0,
+  "position_shift_m": 4.753835170616512e-07,
+  "final": {
+    "build": 2026110203,
+    "time_us": 327785126,
+    "epoch": 19,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 2108,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      861,
+      911,
+      993,
+      1162,
+      492
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  },
+  "exit": 0
+}

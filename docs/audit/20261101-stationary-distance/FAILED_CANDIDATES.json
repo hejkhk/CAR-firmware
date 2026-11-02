@@ -1,0 +1,32 @@
+[
+  {
+    "version": 2026110105,
+    "exit": 1,
+    "path_growth_m": 0.20199016854166985,
+    "position_shift_m": 0.00032821540742675816
+  },
+  {
+    "version": 2026110106,
+    "exit": 1,
+    "path_growth_m": 0.11579401791095734,
+    "position_shift_m": 0.0003447420454570753
+  },
+  {
+    "version": 2026110107,
+    "exit": 1,
+    "path_growth_m": 0.03277402324602008,
+    "position_shift_m": 0.0002326399704254429
+  },
+  {
+    "version": 2026110201,
+    "exit": 1,
+    "path_growth_m": 0.02968262664944632,
+    "position_shift_m": 8.204429028610447e-05
+  },
+  {
+    "version": 2026110203,
+    "exit": 1,
+    "path_growth_m": 0.04076235475076828,
+    "position_shift_m": 0.00047934287297799003
+  }
+]

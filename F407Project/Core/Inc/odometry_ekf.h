@@ -30,6 +30,8 @@ typedef struct {
     uint64_t accel_us, accel_input_us;
     uint32_t accepted_accel, wheel_downweighted;
     uint8_t have_accel, seen_accel, bias_learning, slip_mask;
+    /* Joint-rest qualification/quiet hysteresis holds distance only; each source must stay fresh. */
+    uint64_t stationary_distance_us;
     float path_m;                  /* 质心累计路程积分，不是轮胎各自走过的距离 */
     uint64_t time_us, wheel_us, gyro_us, epoch, wheel_input_us, gyro_input_us;
     uint32_t rejected, accepted_wheel, accepted_gyro;

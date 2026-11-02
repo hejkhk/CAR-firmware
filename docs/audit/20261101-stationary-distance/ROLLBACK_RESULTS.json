@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "ROLLBACK",
+    "command": "\"C:/Program Files/Git/bin/bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261101-stationary-distance/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/stationary_distance_20261101/rollback_copy_0105",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\rollback_copy_0105",
+    "output": "ROLLBACK_HASH_PASS files=37 physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "kind": "ROLLBACK_TEST",
+    "label": "stationary",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_stationary_distance_tests.py --sources C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\rollback_copy_0105 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\rollback_test",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\rollback_copy_0105",
+    "output": "CASE_FAILURE_LINES [75, 75, 0, 0, 0, 89, 0, 0, 0, 0, 105, 112, 117, 126, 133, 140]\nSTATIONARY_DISTANCE_ARM assertions=42 result=9 returned=True failure_line=140 cases=[1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1] physical_IO=0\n",
+    "exit": 1
+  }
+]

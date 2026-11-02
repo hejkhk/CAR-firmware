@@ -1,0 +1,75 @@
+CURRENT branch=codex/inertial-wheel-fusion-20261030; PR33 open; base=31e0c348d3e091c0738b4c7e664611a053492f05
+Dates: 2026-11-01..2026-11-02 Asia/Shanghai. Final candidate=2026110203. Physical acceptance FAILED; partial code fixes only, PR33 not merge-ready.
+Changed fields/branches: OdomEKF.stationary_distance_us gates only positive noise-norm distance accumulation; OdomLive.rest_confirmed/distance_since/distance_mean_us/x/y classify fresh joint quietness. Original ZUPT/bias, raw acceleration input, prediction/covariance, source fault/epoch and motor-control gates retained. 100ms source-time classifier mean; no display smoothing/zeroing or global low-speed deadband.
+Four artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261101-stationary-distance\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261101-stationary-distance\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261101-stationary-distance\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261101-stationary-distance\ROLLBACK.sh
+
+All commands below run from C:\Users\Administrator\Desktop\407. Original source hashes: BASELINE_HASHES below and per-file DELTA.json; modified bytes preserved in MODIFIED_FILE.zip. Prior attempts0105/0106/0107/0201 failed physical criterion and are retained. Mislabeled intermediate0108 logs are NOT the final version (INTERMEDIATE_LOG_NOTES.json).
+
+BASELINE command: .venv-test/Scripts/python.exe -X utf8 tools/run_stationary_distance_tests.py --sources validation_runs/stationary_distance_20261101/baseline --out validation_runs/stationary_distance_20261101/baseline0203
+Input: original four core files copied from base31e0c34, original-matching headers; same final16-case fixture and real ARMCC/Unicorn, physical_IO=0.
+Literal stdout:
+CASE_FAILURE_LINES [75, 75, 0, 0, 0, 89, 0, 0, 0, 0, 105, 112, 117, 126, 133, 140]
+STATIONARY_DISTANCE_ARM assertions=42 result=9 returned=True failure_line=140 cases=[1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1] physical_IO=0
+Exit status: 1. Expected reproduction of nine failures, not a passing legacy acceptance test.
+
+MODIFIED command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_stationary_distance_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\stationary_distance_20261101\suite0203\stationary_distance
+Input: active2026110203 core source, same16-case fixture, physical_IO=0.
+Literal stdout:
+CASE_FAILURE_LINES [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+STATIONARY_DISTANCE_ARM assertions=52 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit status: 0.
+
+ROLLBACK command: "C:/Program Files/Git/bin/bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261101-stationary-distance/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/stationary_distance_20261101/rollback_copy_0105
+Input: C:\Users\Administrator\Desktop\407\validation_runs\stationary_distance_20261101\rollback_copy_0105 (independent modified copy, NOT active workspace or board).
+Literal output:
+ROLLBACK_HASH_PASS files=37 physical_IO=0
+Exit status: 0.
+ROLLBACK behavior command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_stationary_distance_tests.py --sources C:\Users\Administrator\Desktop\407\validation_runs\stationary_distance_20261101\rollback_copy_0105 --out C:\Users\Administrator\Desktop\407\validation_runs\stationary_distance_20261101\rollback_test
+Input: restored independent core copy; canonical unchanged test harness/fixture.
+Literal output:
+CASE_FAILURE_LINES [75, 75, 0, 0, 0, 89, 0, 0, 0, 0, 105, 112, 117, 126, 133, 140]
+STATIONARY_DISTANCE_ARM assertions=42 result=9 returned=True failure_line=140 cases=[1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1] physical_IO=0
+Exit status: 1. Restored behavior/status: original nine failing cases returned; every recorded file restored to original hash/new files removed; active modified hashes remain equal to DELTA.modified; installed device NOT rolled back.
+
+FULL command: .venv-test/Scripts/python.exe -X utf8 tools/run_regressions.py --out validation_runs/stationary_distance_20261101/suite0203
+Input: rebuilt2026110203 release and exact final source snapshot.
+Literal final output: REGRESSION_SUITE 43 FAILURES 0
+Exit status: 0. PC740 tests and layout7 tests OK; inertial2498 assertions; reference24 cases/2208 assertions. FULL_SUITE.json retains commands, outputs and exit for all43 groups.
+
+BUILD command: .venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py
+Input: shared version2026110203, three Keil projects, ARMCC.
+Literal final output: FIRMWARE_FOLDER_CHECK_PASS 2026110203 OTA=3 STLink=6
+Exit status: 0. BUILD.log retains all three apps/Bootloader and exact source/HEX/tail checks. F407 app83400 bytes; other two application builds published but NOT installed this round.
+
+DEVICE UPDATE command: .venv-test/Scripts/python.exe -X utf8 validation_runs/stationary_distance_20261101/candidate0203_live/update.py 0
+Input: real COM8 0483:5740 serial346536913034, production App/FirmwareController, only picker/confirmation provided by script; bundled F407_OTA.bin2026110203.
+Observed result: phase=complete; activation ACK; boot changed; stable metadata state0/current2026110203/size83400/CRC792257488.
+Exit status: 0. F407_RESULT.json/F407_WIRE.jsonl in LIVE_EVIDENCE.zip retain literal complete production output/frames. This is runtime metadata/CRC/length evidence, not Flash full-byte readback. 103-1 remains2026110104.
+
+PHYSICAL STATIC command: .venv-test/Scripts/python.exe -X utf8 validation_runs/stationary_distance_20261101/candidate0203_live/stationary_live.py
+Input: powered boards/unchanged wiring, no motion, 30s warmup,12x20s alternating NORMAL/DEBUG; strict path<=0.002m and position<=0.002m unchanged.
+Literal final output: STATIONARY_LIVE 1
+Exit status: 1. Physical stationary-distance acceptance FAILED; not a completed repair. Source elapsed=240.424929s; path growth=0.04076235475076828m; position shift=0.00047934287297799003m; valid=2396/2396; pitch=[4.919324221391209, 5.600309449567113]deg. Initial cumulative path=8.358700142707676e-05m preserved, not rewritten to0.
+
+AUTONOMOUS command: .venv-test/Scripts/python.exe -X utf8 validation_runs/stationary_distance_20261101/candidate0203_live/autonomous_static.py
+Input: same running firmware, COM8 closed20s, no rearm/reset between samples.
+Observed JSON output: "exit": 0; boot/epoch unchanged; source elapsed=21.119043s; path growth=0.0m; position shift=4.753835170616512e-07m.
+Exit status: 0. AUTONOMOUS_STATIC.json retains literal result and before/after trace paths.
+
+Overall: offline fixes pass; physical four-minute cumulative-distance criterion still FAILED. No high-precision acceptance claimed.
+Final observed state: F4072026110203, STOP/NORMAL, lease0/motion_flags0/fatal0; serial closed. TX_COMMAND_AUDIT.json: no motion commands this round. Low-speed retention is offline actual ARM execution (1RPM both directions), not fresh motor-motion/ground testing. Static pass does not establish ground square return<=2cm, common-slip elimination or raw gyro/I2C root-cause repair. PR33 not merged.
+
+Protected user files unchanged: PROTECTED_FILES.json. Original core hashes:
+{
+  "F407Project/Core/Src/odometry_ekf.c": "ce378f793f16109bc2cf2f3fdb84d55506b13a2db04c305302bde434dbff50aa",
+  "F407Project/Core/Src/odometry_live.c": "0819226d4b171a6323ee106e1780263a36defd627dfb8ed64e9e2c4e4c4cc768",
+  "F407Project/Core/Inc/odometry_ekf.h": "99ace50093e494afa26189dbd87458967e99505dce283e74093d11d48038d951",
+  "F407Project/Core/Inc/odometry_live.h": "877947eba8ec68b8f7624baed2e01347662a4b28850054bcd3fac7fdead722ea"
+}
+
+DIFF CHECK: git2.54.0.windows.1; git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check; range31e0c34..working tree; literal output empty; exit0.
+Artifacts reopened; zip CRC checks PASS; active modified hashes PASS.
