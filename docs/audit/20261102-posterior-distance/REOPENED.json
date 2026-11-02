@@ -1,0 +1,26 @@
+{
+  "MODIFIED_FILE.zip": {
+    "bytes": 1408080,
+    "sha256": "5f358b0994eaa391b62df22784d14e9fa55b4d3c367c7119cf2487da6906df23"
+  },
+  "DIFF_FILE.patch": {
+    "bytes": 848369,
+    "sha256": "5f0b855d547ffaad3e31d8a84b33c53b1ac77df99703ca95fa65cb17cb7912b6"
+  },
+  "VERIFICATION.txt": {
+    "bytes": 7893,
+    "sha256": "5da2e7b5a556ddcd44c7dfeeda8d8cca3439964f4b94a33d17558ade298f61e9"
+  },
+  "ROLLBACK.sh": {
+    "bytes": 168,
+    "sha256": "5e750d85dabe3af7b6a749e3c267d4bb6a9046e3035ca7d99d1e0e2949f50415"
+  },
+  "LIVE_EVIDENCE.zip": {
+    "bytes": 3774760,
+    "sha256": "3ab0beda954e32383f5afa9ed2dd0bfcc54009c7f389a25e5e59ee610709aee2"
+  },
+  "BASELINE_FILES.zip": {
+    "bytes": 1406345,
+    "sha256": "c22b20ed7c02296cd428f99b79b3370075b1d8d9f4d415f3a931971484e34f6b"
+  }
+}

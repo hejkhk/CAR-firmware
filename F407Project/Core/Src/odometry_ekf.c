@@ -82,13 +82,10 @@ OdomResult OdomEKF_Predict(OdomEKF *f,uint64_t t) {
     if(!a.have_accel){mv=v;my=0;}
     dx=dt*(mv*c-my*s);dy=dt*(mv*s+my*c);
     a.x[ODOM_X]+=dx;a.x[ODOM_Y]+=dy;a.x[ODOM_YAW]=wrap(a.x[ODOM_YAW]+w*dt);
-    /* A noise vector has a positive norm even when its signed mean is zero.
-     * Only fresh, positively qualified joint-rest evidence holds DISTANCE.
-     * State/covariance prediction and all source freshness gates remain active. */
-    if(!(a.stationary_distance_us&&t>=a.stationary_distance_us&&t-a.stationary_distance_us<=100000u&&
-         t>=a.wheel_us&&t-a.wheel_us<=100000u&&t>=a.gyro_us&&t-a.gyro_us<=100000u&&
-         (!a.have_accel||(t>=a.accel_us&&t-a.accel_us<=100000u))))
-        a.path_m+=(a.have_accel?sqrtf(mv*mv+my*my):fabsf(v))*dt;
+    /* Prediction noise is not travelled distance. With inertial input the
+     * path is updated AFTER accepted wheel corrections, not every IMU step.
+     * Legacy gyro+wheel-only callers retain their existing integration. */
+    if(!a.have_accel)a.path_m+=fabsf(v)*dt;
     for(i=0;i<N;i++)F[i][i]=1;
     F[ODOM_X][ODOM_YAW]=-dy;F[ODOM_Y][ODOM_YAW]=dx;
     F[ODOM_X][ODOM_V]=dt*c;F[ODOM_Y][ODOM_V]=dt*s;
@@ -171,27 +168,61 @@ static OdomResult correct(OdomEKF *f,unsigned m,float H[2][N],
     memcpy(a.p,P,sizeof(P));if(!healthy(&a))return ODOM_NUMERIC;
     *f=a;return ODOM_OK;
 }
+/* Integrate the fused POSTERIOR at real observation cadence. Never mutate
+ * historical distance on correction, reuse rejected groups, or use UI clocks. */
+static void posterior_path(OdomEKF *f,uint64_t t){
+    float c=cosf(f->x[ODOM_YAW]),s=sinf(f->x[ODOM_YAW]);
+    float vx=c*f->x[ODOM_V]-s*f->x[ODOM_VY],vy=s*f->x[ODOM_V]+c*f->x[ODOM_VY];
+    float speed=sqrtf(vx*vx+vy*vy);
+    if(f->path_wheel_us&&t>f->path_wheel_us&&f->have_gyro&&
+       t-f->path_wheel_us<=f->config.sensor_timeout_us&&t>=f->gyro_us&&
+       t-f->gyro_us<=f->config.sensor_timeout_us){
+        float dt=(float)(t-f->path_wheel_us)*1e-6f,dx,dy;
+        /* One wheel-observation lag: reconstruct translation from the two
+         * accepted fused endpoint velocities. Raw IMU predictions remain
+         * provisional between observations, not permanent signed drift.
+         * This is velocity-conditioned odometry quadrature, not a position
+         * sensor or a hard zero/deadband. Heading and bias gates stay live. */
+        f->posterior_x_m+=.5f*(f->posterior_world_vx+vx)*dt;
+        f->posterior_y_m+=.5f*(f->posterior_world_vy+vy)*dt;
+        dx=f->posterior_x_m-f->x[ODOM_X];dy=f->posterior_y_m-f->x[ODOM_Y];
+        f->x[ODOM_X]=f->posterior_x_m;f->x[ODOM_Y]=f->posterior_y_m;
+        /* Do not make the EKF's position uncertainty smaller because a
+         * quadrature revision removed a provisional prediction. Add its
+         * squared discrepancy; retain all propagated cross-covariances.
+         * Covariance remains an engineering estimate, not a cm guarantee. */
+        f->p[ODOM_X][ODOM_X]+=dx*dx;f->p[ODOM_Y][ODOM_Y]+=dy*dy;
+        f->path_m+=.5f*(f->path_speed_mps+speed)*dt;
+    }else{f->posterior_x_m=f->x[ODOM_X];f->posterior_y_m=f->x[ODOM_Y];}
+    f->path_wheel_us=t;f->path_speed_mps=speed;
+    f->posterior_world_vx=vx;f->posterior_world_vy=vy;
+}
 OdomResult OdomEKF_Accel(OdomEKF *f,uint64_t t,float ax,float ay,float variance){
     OdomResult rc;
     if(!f||!f->initialized||!finite_number(ax)||!finite_number(ay)||
        fabsf(ax)>8||fabsf(ay)>8||!positive(variance)||variance>100)return ODOM_INVALID;
     if(f->seen_accel&&t<=f->accel_input_us)return ODOM_TIME_ORDER;
-    if(fabsf(ax-f->x[ODOM_BAX])>.3f||fabsf(ay-f->x[ODOM_BAY])>.3f)f->stationary_distance_us=0;
     rc=OdomEKF_Predict(f,t);if(rc!=ODOM_OK)return rc;
+    if(!f->have_accel){
+        f->path_wheel_us=f->wheel_us;f->path_speed_mps=fabsf(f->x[ODOM_V]);
+        f->posterior_x_m=f->x[ODOM_X];f->posterior_y_m=f->x[ODOM_Y];
+        f->posterior_world_vx=cosf(f->x[ODOM_YAW])*f->x[ODOM_V];
+        f->posterior_world_vy=sinf(f->x[ODOM_YAW])*f->x[ODOM_V];
+    }
     f->seen_accel=f->have_accel=1;f->accel_us=f->accel_input_us=t;
     f->accel_x=ax;f->accel_y=ay;f->accel_variance=variance;f->accepted_accel++;
     return ODOM_OK;
 }
 OdomResult OdomEKF_FourWheels(OdomEKF *f,uint64_t t,const float speed[4],const float variance[4]){
     OdomResult rc;OdomEKF a;float H[2][N]={{0}},z[2]={0},R[2][2]={{0}};
-    float predicted,residual,scale,side,diff,weights[4];unsigned i;uint8_t accepted=0,mask=0;
+    float predicted,residual,scale,side,diff,weights[4];unsigned i;uint8_t accepted=0,mask=0,zero=1;
     if(!f||!speed||!variance||!f->initialized)return ODOM_INVALID;
     for(i=0;i<4;i++)if(!finite_number(speed[i])||fabsf(speed[i])>f->config.max_speed_mps||
        !positive(variance[i])||variance[i]>100)return ODOM_INVALID;
+    for(i=0;i<4;i++)if(speed[i]!=0.0f)zero=0;
     if(!f->have_accel)return OdomEKF_Wheels(f,t,.5f*(speed[0]+speed[1]),.5f*(speed[2]+speed[3]),
             .5f*(variance[0]+variance[1]),.5f*(variance[2]+variance[3]),.0002f);
     if(f->seen_wheel&&t<=f->wheel_input_us)return ODOM_TIME_ORDER;
-    for(i=0;i<4;i++)if(speed[i]!=0.0f){f->stationary_distance_us=0;break;}
     rc=OdomEKF_Predict(f,t);if(rc!=ODOM_OK)return rc;
     f->seen_wheel=1;f->wheel_input_us=t;a=*f;
     /* Compute every residual against the SAME prior, avoiding first-wheel bias.
@@ -209,7 +240,19 @@ OdomResult OdomEKF_FourWheels(OdomEKF *f,uint64_t t,const float speed[4],const f
         }
         weights[i]=scale;
     }
-    for(i=0;i<4;i++){
+    /* Do not count the same zero-wheel data twice. Collapse that group into
+     * one (v,omega) observation: precise shared translation quantisation,
+     * conservative angular uncertainty. Genuine residual disagreement keeps
+     * the original robust four-wheel path instead of forcing standstill. */
+    zero=(uint8_t)(zero&&!mask);
+    if(zero){
+        H[0][ODOM_V]=1;H[1][ODOM_W]=1;
+        R[0][0]=fmaxf(1e-8f,.25f*(variance[0]+variance[1]+variance[2]+variance[3]));
+        R[1][1]=.25f*(weights[0]+weights[1]+weights[2]+weights[3])/(f->config.track_m*f->config.track_m);
+        rc=correct(&a,2,H,z,R,f->config.wheel_nis_limit);
+        if(rc==ODOM_NUMERIC){f->continuity_lost=1;return rc;}
+        if(rc==ODOM_OK)accepted=15;
+    }else for(i=0;i<4;i++){
         memset(H,0,sizeof(H));H[0][ODOM_V]=1;H[0][ODOM_W]=(i<2?-.5f:.5f)*f->config.track_m;
         z[0]=speed[i];R[0][0]=weights[i];rc=correct(&a,1,H,z,R,f->config.wheel_nis_limit);
         if(rc==ODOM_NUMERIC){f->continuity_lost=1;return rc;}
@@ -220,11 +263,15 @@ OdomResult OdomEKF_FourWheels(OdomEKF *f,uint64_t t,const float speed[4],const f
     a.slip_mask=mask;if(mask)a.wheel_downweighted++;
     /* Nonholonomic lateral velocity is a SOFT constraint for skid steering.
      * During turning/disagreement loosen it rather than forcing side slip to zero. */
-    memset(H,0,sizeof(H));H[0][ODOM_VY]=1;z[0]=0;
-    R[0][0]=.0025f+.04f*fabsf(a.x[ODOM_W])+(mask?.1f:0);
+    memset(H,0,sizeof(H));memset(R,0,sizeof(R));z[0]=z[1]=0;
+    H[0][ODOM_VY]=1;
+    /* Nonholonomic model constraint, not a second copy of encoder v.
+     * Do not use this branch to learn accelerometer bias or zero yaw. */
+    R[0][0]=zero?fmaxf(1e-8f,.25f*(variance[0]+variance[1]+variance[2]+variance[3])):
+                      .0025f+.04f*fabsf(a.x[ODOM_W])+(mask?.1f:0);
     rc=correct(&a,1,H,z,R,1000);
     if(rc==ODOM_NUMERIC){f->continuity_lost=1;return rc;}
-    a.wheel_us=t;a.have_wheel=1;a.accepted_wheel++;*f=a;return ODOM_OK;
+    a.wheel_us=t;a.have_wheel=1;a.accepted_wheel++;posterior_path(&a,t);*f=a;return ODOM_OK;
 }
 OdomResult OdomEKF_Wheels(OdomEKF *f,uint64_t t,float l,float r,float vl,float vr,float cov) {
     float H[2][N]={{0}},z[2],R[2][2]={{0}},b;OdomResult result;
@@ -235,7 +282,6 @@ OdomResult OdomEKF_Wheels(OdomEKF *f,uint64_t t,float l,float r,float vl,float v
     b=f->config.track_m;z[0]=0.5f*(l+r);z[1]=(r-l)/b;
     if(fabsf(z[1])>f->config.max_rate_rads)return ODOM_INVALID;
     if(f->seen_wheel&&t<=f->wheel_input_us)return ODOM_TIME_ORDER;
-    if(l!=0.0f||r!=0.0f)f->stationary_distance_us=0;
     result=OdomEKF_Predict(f,t);if(result!=ODOM_OK)return result;
     /* 输入水位与有效新鲜度分开：拒绝的跳点也不允许重复灌入。 */
     f->seen_wheel=1;f->wheel_input_us=t;
@@ -243,7 +289,7 @@ OdomResult OdomEKF_Wheels(OdomEKF *f,uint64_t t,float l,float r,float vl,float v
     R[0][0]=0.25f*(vl+vr+2*cov);R[1][1]=(vl+vr-2*cov)/(b*b);
     R[0][1]=R[1][0]=(vr-vl)/(2*b);
     result=correct(f,2,H,z,R,f->config.wheel_nis_limit);
-    if(result==ODOM_OK){f->wheel_us=t;f->have_wheel=1;f->accepted_wheel++;}
+    if(result==ODOM_OK){f->wheel_us=t;f->have_wheel=1;f->accepted_wheel++;if(f->have_accel)posterior_path(f,t);}
     if(result==ODOM_NUMERIC)f->continuity_lost=1;
     return result;
 }
@@ -253,7 +299,6 @@ OdomResult OdomEKF_Gyro(OdomEKF *f,uint64_t t,float gz,float variance) {
     if(!f||!f->initialized||!finite_number(gz)||fabsf(gz)>f->config.max_rate_rads+1.0f||
        !finite_number(variance)||variance<1.0e-8f||variance>100.0f)return ODOM_INVALID;
     if(f->seen_gyro&&t<=f->gyro_input_us)return ODOM_TIME_ORDER;
-    /* Angular rate alone does not establish planar translation. */
     result=OdomEKF_Predict(f,t);if(result!=ODOM_OK)return result;
     f->seen_gyro=1;f->gyro_input_us=t;
     z[0]=gz;R[0][0]=variance;result=correct(f,1,H,z,R,f->config.gyro_nis_limit);
@@ -277,7 +322,6 @@ OdomResult OdomEKF_ZeroMotion(OdomEKF *f) {
             f->bias_learning=1;rc=correct(f,2,H,z,R,25);f->bias_learning=0;
         }
     }
-    f->stationary_distance_us=rc==ODOM_OK?f->time_us:0;
     if(rc==ODOM_NUMERIC)f->continuity_lost=1;
     return rc;
 }

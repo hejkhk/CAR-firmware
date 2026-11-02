@@ -1,7 +1,7 @@
-volatile unsigned case_results[16],failure_lines[16];static unsigned active_case;
+volatile unsigned case_results[20],failure_lines[20];static unsigned active_case;
 #undef CHECK
 #define CHECK(x) do{tests_run++;stationary_trace[active_case][1]=live.snapshot.path_m;stationary_trace[active_case][2]=live.snapshot.x_m;stationary_trace[active_case][3]=(float)live.zero_updates;if(!(x)){failure_line=__LINE__;failure_lines[active_case]=__LINE__;return 1;}}while(0)
-volatile float stationary_trace[16][4];
+volatile float stationary_trace[20][4];
 static int16_t rpms[4];static uint8_t rest,feed_wheels;
 static void reset_port(void){
  memset(&live,0,sizeof(live));memset(&fake_pose,0,sizeof(fake_pose));queue_count=0;request_node=0;
@@ -25,8 +25,8 @@ static unsigned run_case(unsigned n){
  unsigned i;float before;uint32_t zeros;active_case=n;reset_port();ticks(600);
  CHECK(live.snapshot.valid&&live.zero_updates>0);before=live.snapshot.path_m;zeros=live.zero_updates;
  if(n==0||n==1){
-  if(n==1){rest=0;ticks(30);zeros=live.zero_updates;} /* VQF bit flicker is tolerated ONLY after positive joint qualification. */
-  for(i=0;i<1600;i++){fake_pose.level_acc_mps2[0]=(i%40<20?.06f:-.06f);
+  if(n==1){rest=0;ticks(30);zeros=live.zero_updates;} /* No additional bias-learning update after VQF rest becomes false. */
+  for(i=0;i<1200;i++){fake_pose.level_acc_mps2[0]=(i%40<20?.06f:-.06f);
    fake_pose.level_acc_mps2[1]=(i%56<28?.04f:-.04f);ticks(1);}
   stationary_trace[n][0]=live.snapshot.path_m-before;
   CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.0001f);
@@ -39,7 +39,10 @@ static unsigned run_case(unsigned n){
   CHECK(live.zero_updates==zeros); /* no new ZUPT once the 60ms sorted buffer has drained. */
  }else if(n==4){
   rest=0;fake_pose.level_acc_mps2[0]=.2f;ticks(60);
-  CHECK(live.snapshot.valid&&live.snapshot.path_m>before+.0001f);
+  /* Raw acceleration is processed, but zero-wheel posterior corrections
+   * must not turn unresolved inertial noise into certified travelled path. */
+  CHECK(live.snapshot.valid&&live.snapshot.path_m>=before&&live.snapshot.path_m-before<.0001f);
+  CHECK(fabsf(live.ekf.accel_x-.2f)<.00001f&&live.ekf.accepted_accel>200);
   CHECK(live.zero_updates<=zeros+20);
  }else if(n==5){
   reset_port();rest=0;fake_pose.level_acc_mps2[0]=.06f;ticks(400);before=live.snapshot.path_m;ticks(600);
@@ -60,8 +63,11 @@ static unsigned run_case(unsigned n){
  }else if(n==10){
   OdomEKF x=live.ekf;uint64_t t=x.time_us;x.x[ODOM_V]=.01f;
   CHECK(OdomEKF_Predict(&x,t+50000)==ODOM_OK);CHECK(x.path_m==before);
-  /* The distance hold expires; it does not conceal stale stationary evidence. */
-  x.accel_x=.1f;CHECK(OdomEKF_Predict(&x,t+110000)==ODOM_OK);CHECK(x.path_m>before);
+  /* Predictions do not create accepted-posterior path samples. Source loss
+   * still expires, rather than silently turning a held path into fresh data. */
+  x.accel_x=.1f;CHECK(OdomEKF_Predict(&x,t+110000)==ODOM_OK);CHECK(x.path_m==before);
+  CHECK(OdomEKF_Predict(&x,t+210000)==ODOM_OK);
+  CHECK(OdomEKF_Predict(&x,t+260000)==ODOM_GAP&&x.continuity_lost);
  }else if(n==11){
   forward(1);ticks(1200);CHECK(live.snapshot.valid&&live.snapshot.path_m-before>.017f);
   before=live.snapshot.path_m;forward(0);ticks(600);CHECK(live.snapshot.path_m>=before);
@@ -72,7 +78,7 @@ static unsigned run_case(unsigned n){
   fake_pose.gyro_rads[0]=.2727077f;fake_pose.level_acc_mps2[0]=.06f;ticks(2);
   fake_pose.gyro_rads[0]=0;ticks(400);
   CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.0001f);
-  CHECK(live.zero_updates==zeros); /* distance hold is NOT a new ZUPT/bias sample. */
+  CHECK(live.zero_updates==zeros); /* Encoder-conditioned path is NOT a new ZUPT/bias sample. */
  }else if(n==13){
   rest=0;ticks(30);zeros=live.zero_updates;before=live.snapshot.path_m;
   for(i=0;i<1200;i++){
@@ -81,7 +87,7 @@ static unsigned run_case(unsigned n){
    fake_pose.gyro_rads[0]=(i%8<4?.02f:-.02f);ticks(1);
   }
   CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.0001f);
-  CHECK(live.zero_updates==zeros); /* classifier smoothing must not relax ZUPT. */
+  CHECK(live.zero_updates==zeros); /* Translation correction must not relax bias-learning qualification. */
  }else if(n==14){
   rest=0;ticks(30);zeros=live.zero_updates;before=live.snapshot.path_m;
   for(i=0;i<1200;i++){
@@ -89,15 +95,42 @@ static unsigned run_case(unsigned n){
   }
   CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.0001f);
   CHECK(live.zero_updates==zeros);
- }else{
+ }else if(n==15){
   rest=0;ticks(30);zeros=live.zero_updates;before=live.snapshot.path_m;
   for(i=0;i<1200;i++){
    fake_pose.level_acc_mps2[2]=(i%8<4?.35f:-.35f);fake_pose.level_acc_mps2[0]=.06f;ticks(1);
   }
   CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.0001f);
   CHECK(live.zero_updates==zeros);
+ /* Case 16 uses zero-displacement (+,-,-,+) vibration, not the previous
+  * +half/-half acceleration which implies nonzero mean velocity. */
+ }else if(n==16||n==17){
+  rest=0;ticks(30);zeros=live.zero_updates;before=live.snapshot.path_m;
+  for(i=0;i<4000;i++){
+   fake_pose.level_acc_mps2[0]=n==17?.2f:((i%12<3||i%12>=9)?.8f:-.8f);
+   fake_pose.level_acc_mps2[1]=n==17?0:((i%8<2||i%8>=6)?.6f:-.6f);
+   fake_pose.level_acc_mps2[2]=n==17?0:((i%10<2||i%10>=7)?.7f:-.7f);
+   fake_pose.gyro_rads[0]=n==17?0:(i%32==0?.2727077f:(i%32==16?-.2727077f:0));
+   fake_pose.gyro_rads[2]=n==17?0:(i%12<3?.02f:(i%12<6?-.02f:0));ticks(1);
+  }
+  CHECK(live.snapshot.valid&&live.snapshot.path_m-before<.002f);
+  CHECK(fabsf(live.snapshot.x_m)<.002f&&fabsf(live.snapshot.y_m)<.002f);
+  CHECK(live.zero_updates==zeros);
+ }else if(n==18){
+  rest=0;forward(1);before=live.snapshot.path_m;
+  for(i=0;i<600;i++){
+   fake_pose.level_acc_mps2[0]=i%20<10?.06f:-.06f;
+   fake_pose.level_acc_mps2[1]=i%24<12?.04f:-.04f;ticks(1);
+  }
+  CHECK(live.snapshot.valid&&live.snapshot.path_m-before>.007f&&live.snapshot.path_m-before<.014f);
+  CHECK(live.snapshot.x_m>.007f);
+ }else{
+  rest=0;forward(1);ticks(600);before=live.snapshot.path_m;
+  forward(-1);ticks(600);
+  CHECK(live.snapshot.valid&&live.snapshot.path_m>before&&live.snapshot.path_m>.017f&&live.snapshot.path_m<.024f);
+  CHECK(fabsf(live.snapshot.x_m)<.003f);
  }
  stationary_trace[n][1]=live.snapshot.path_m;stationary_trace[n][2]=live.snapshot.x_m;stationary_trace[n][3]=(float)live.zero_updates;
  return 0;
 }
-int main(void){unsigned i,n=0;for(i=0;i<16;i++){case_results[i]=run_case(i);n+=case_results[i];}return (int)n;}
+int main(void){unsigned i,n=0;for(i=0;i<20;i++){case_results[i]=run_case(i);n+=case_results[i];}return (int)n;}

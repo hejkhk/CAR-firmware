@@ -30,8 +30,11 @@ typedef struct {
     uint64_t accel_us, accel_input_us;
     uint32_t accepted_accel, wheel_downweighted;
     uint8_t have_accel, seen_accel, bias_learning, slip_mask;
-    /* Joint-rest qualification/quiet hysteresis holds distance only; each source must stay fresh. */
-    uint64_t stationary_distance_us;
+    /* Inertial path is integrated only from accepted wheel-conditioned posterior speeds.
+     * No per-prediction positive norm accumulation or separate display-rest gate. */
+    uint64_t path_wheel_us;
+    float path_speed_mps;
+    float posterior_x_m,posterior_y_m,posterior_world_vx,posterior_world_vy;
     float path_m;                  /* 质心累计路程积分，不是轮胎各自走过的距离 */
     uint64_t time_us, wheel_us, gyro_us, epoch, wheel_input_us, gyro_input_us;
     uint32_t rejected, accepted_wheel, accepted_gyro;

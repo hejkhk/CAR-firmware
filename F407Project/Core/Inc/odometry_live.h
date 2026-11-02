@@ -14,10 +14,9 @@ typedef struct {
  OdomEvent events[32]; uint8_t count,configured,reason,mask,updated,node,pending,started,pending_node;
  uint8_t raw[8],used,fault_latched,mismatch_cycles; uint32_t rx_id;
  /* Rest qualification follows sorted source events, never current/future wheel cache. */
- uint64_t rest_since,rest_wheel_us,rest_gyro_us,distance_since,distance_mean_us;
- float distance_mean_x,distance_mean_y;
+ uint64_t rest_since,rest_wheel_us,rest_gyro_us;
  uint32_t zero_updates;
- uint8_t rest_zero_wheels,rest_imu,rest_quiet,rest_confirmed,distance_angular_quiet;
+ uint8_t rest_zero_wheels,rest_imu;
 } OdomLive;
 uint8_t OdomLive_Configure(OdomLive *s,const uint8_t *p,uint16_t n,uint64_t now);
 uint8_t OdomLive_Query(OdomLive *s,uint64_t now,uint32_t *serial);

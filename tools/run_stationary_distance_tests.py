@@ -25,8 +25,8 @@ with axf.open('rb') as f:
   if seg['p_type']=='PT_LOAD' and seg['p_filesz']:u.mem_write(seg['p_vaddr'],seg.data())
  sy={s.name:s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols()}
 u.reg_write(UC_ARM_REG_SP,0x2003fff0);u.reg_write(UC_ARM_REG_LR,0x30000001);u.emu_start(sy['main']|1,0x30000000,count=30000000000)
-row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,assertions=int.from_bytes(u.mem_read(sy['tests_run'],4),'little'),failure_line=int.from_bytes(u.mem_read(sy['failure_line'],4),'little'),cases=list(struct.unpack('<16I',u.mem_read(sy['case_results'],64))))
-row['failure_lines']=list(struct.unpack('<16I',u.mem_read(sy['failure_lines'],64)));row['sources']=str(sources);row['trace']=list(struct.unpack('<64f',u.mem_read(sy['stationary_trace'],256)))
+row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,assertions=int.from_bytes(u.mem_read(sy['tests_run'],4),'little'),failure_line=int.from_bytes(u.mem_read(sy['failure_line'],4),'little'),cases=list(struct.unpack('<20I',u.mem_read(sy['case_results'],80))))
+row['failure_lines']=list(struct.unpack('<20I',u.mem_read(sy['failure_lines'],80)));row['sources']=str(sources);row['trace']=list(struct.unpack('<80f',u.mem_read(sy['stationary_trace'],320)))
 (o/'results.json').write_text(json.dumps(row,indent=2),encoding='utf8')
 print('CASE_FAILURE_LINES',row['failure_lines'],flush=True)
 print('STATIONARY_DISTANCE_ARM assertions={assertions} result={result} returned={returned} failure_line={failure_line} cases={cases} physical_IO=0'.format(**row))

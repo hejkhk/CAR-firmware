@@ -1,0 +1,17 @@
+[
+  {
+    "kind": "ROLLBACK",
+    "command": "\"C:/Program Files/Git/bin/bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261102-posterior-distance/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/posterior_distance_20261102/rollback_copy_0204",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\rollback_copy_0204",
+    "output": "ROLLBACK_HASH_PASS files=36 physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "kind": "ROLLBACK_TEST",
+    "label": "stationary",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_stationary_distance_tests.py --sources C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\rollback_copy_0204 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\rollback_test",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\rollback_copy_0204",
+    "output": "CASE_FAILURE_LINES [0, 0, 0, 0, 87, 0, 0, 0, 0, 0, 111, 0, 0, 0, 0, 0, 159, 159, 0, 0]\nSTATIONARY_DISTANCE_ARM assertions=61 result=4 returned=True failure_line=159 cases=[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0] physical_IO=0\n",
+    "exit": 1
+  }
+]
