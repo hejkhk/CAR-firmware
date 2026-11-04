@@ -9,6 +9,53 @@ from pc_vqf_module import App,build_frame,FrameParser
 from vehicle_protocol import response_matches
 from odometry_recording import OdomSample
 
+class ImmediateAckTests(unittest.TestCase):
+    def test_other_platform_leaves_socket_unchanged(self):
+        sock=Mock()
+        with patch.object(wt.sys,'platform','linux'):
+            self.assertFalse(wt._set_immediate_ack(sock))
+        sock.assert_not_called();sock.fileno.assert_not_called()
+    def test_windows_socket_only_exact_sdk_control(self):
+        import ctypes
+        dll=Mock();dll.WSAIoctl.return_value=0;sock=Mock();sock.fileno.return_value=42
+        with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+            self.assertTrue(wt._set_immediate_ack(sock))
+        args=dll.WSAIoctl.call_args.args
+        self.assertEqual((args[0],args[1],args[3],args[4],args[5]),(42,0x98000017,4,None,0))
+        self.assertEqual(ctypes.cast(args[2],ctypes.POINTER(ctypes.c_uint32)).contents.value,1)
+    def test_unsupported_ioctl_is_false(self):
+        import ctypes
+        dll=Mock();dll.WSAIoctl.return_value=-1
+        with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+            self.assertFalse(wt._set_immediate_ack(Mock()))
+    def test_missing_library_is_false(self):
+        import ctypes
+        with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',side_effect=OSError('not supported'),create=True):
+            self.assertFalse(wt._set_immediate_ack(Mock()))
+    def test_connection_applies_option_and_keeps_nodelay(self):
+        fake=Mock()
+        with patch.object(wt.socket,'create_connection',return_value=fake),patch.object(wt,'_set_immediate_ack',return_value=True) as ack:
+            port=wt.SocketPort('127.0.0.1:3333')
+        self.assertTrue(port.low_latency_ack);ack.assert_called_once_with(fake)
+        fake.setsockopt.assert_called_once_with(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+        fake.setblocking.assert_called_once_with(False)
+        port.close()
+
+class WirelessReadyTests(unittest.TestCase):
+    @staticmethod
+    def panel(valid,rtt):
+        from drive_ui import DriveUI
+        x=DriveUI.__new__(DriveUI);x.app=SimpleNamespace(ser=SimpleNamespace(_car_wifi=True),f407_check_sync_freshness=Mock(),f407_pc_sync_valid=valid,f407_pc_sync_rtt_us=rtt)
+        x.vehicle=SimpleNamespace(session=SimpleNamespace(ready=Mock(return_value={'caps':0x500,'mode':0})),firmware=SimpleNamespace(flow=SimpleNamespace(busy=False)))
+        return x
+    def test_no_sync_not_ready_even_with_fresh_status(self):
+        with self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(False,10000).ready()
+    def test_slow_or_negative_rtt_not_ready(self):
+        for rtt in (80001,-1):
+            with self.subTest(rtt=rtt),self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(True,rtt).ready()
+    def test_valid_sync_keeps_normal_drive_entry(self):
+        x=self.panel(True,30000);self.assertEqual(x.ready()['mode'],0);x.app.f407_check_sync_freshness.assert_called_once()
+
 class CodecTests(unittest.TestCase):
     def test_endpoints(self):
         self.assertEqual(wt.endpoint('192.168.4.1'),('192.168.4.1',3333))

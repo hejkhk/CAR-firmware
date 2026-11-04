@@ -1,0 +1,23 @@
+{
+  "stage": "MODIFIED",
+  "input": "same batching and server-state regressions; baseline/modified/independently restored C",
+  "literal_output": "MODIFIED batch_exit=0 reinit_exit=0 pc_exit=0 active_modified=True",
+  "exit": 0,
+  "commands": [
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_link_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_field_20261104\\stages\\MODIFIED\\0",
+      "output": "WIFI_LINK_ARM assertions=79 result=0 returned=True physical_IO=0\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_field_20261104\\stages\\MODIFIED\\1",
+      "output": "WIFI_ROUTE_ARM assertions=66706 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0\n",
+      "exit": 0
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261104-wifi-field\\verify_pc_stage.py MODIFIED",
+      "output": "PC_ACK_READY tests=8 failures=0 errors=0 physical_IO=0\n........\n----------------------------------------------------------------------\nRan 8 tests in 0.007s\n\nOK\n",
+      "exit": 0
+    }
+  ]
+}

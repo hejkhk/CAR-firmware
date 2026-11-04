@@ -1,0 +1,38 @@
+{
+  "reference": "baseline 2026110205 AXF and matching OTA bytes",
+  "flash_sha256": "7a7da81cd3f0df17256ef0fce52e6179f711de8b92d3ed1d2d71cd731617e692",
+  "flash_matches_baseline": true,
+  "state_after": "State.RUNNING",
+  "first_wifi": {
+    "deadline": 2702885,
+    "now": 2702805,
+    "errors": 686,
+    "sessions": 1,
+    "line_len": 0,
+    "phase": 1,
+    "step": 0,
+    "owner": 255,
+    "connected": 0,
+    "announced": 0,
+    "tx_pending": 0,
+    "line": "ERROR"
+  },
+  "last_wifi": {
+    "deadline": 2704507,
+    "now": 2704502,
+    "errors": 687,
+    "sessions": 1,
+    "line_len": 0,
+    "phase": 1,
+    "step": 0,
+    "owner": 255,
+    "connected": 0,
+    "announced": 0,
+    "tx_pending": 0,
+    "line": "ERROR"
+  },
+  "uart_error_handle_last_hex": "0010014000c201000000000000000000000000000c0000000000000000000000402b00200e0000004021002000023200010000000200000038700020d86f00200020220000000000",
+  "actual_at_error": "CIPMUX and CIPSERVER must be 0",
+  "at_error_seen_in_all_dma_snapshots": true,
+  "last_lease": 0
+}

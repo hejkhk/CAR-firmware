@@ -4,7 +4,11 @@
 enum {RESET_LOW,BOOT_WAIT,COMMAND,WAIT_OK,LISTEN,WAIT_PROMPT,WAIT_SEND,WAIT_CLOSE};
 /* Same AP credentials as the supplied tested handover. Change here for deployment. */
 static const char *const commands[]={"AT\r\n","ATE0\r\n","AT+CWMODE=2\r\n",
- "AT+CWSAP=\"F407_Debug\",\"12345678\",5,3\r\n","AT+CIPMODE=0\r\n","AT+CIPMUX=1\r\n","AT+CIPSERVER=1,3333\r\n"};
+ "AT+CWSAP=\"F407_Debug\",\"12345678\",5,3\r\n","AT+CIPSERVER=0\r\n","AT+CIPMUX=0\r\n","AT+CIPMODE=0\r\n","AT+CIPMUX=1\r\n","AT+CIPSERVER=1,3333\r\n"};
+/* Old AT rejects CIPMODE even when setting 0 while MUX/server is active.
+ * Reinitialization must clear the old server before changing connection mode. */
+#define SERVER_DELETE_STEP 4u
+#define SERVER_START_STEP (sizeof(commands)/sizeof(commands[0])-1u)
 static void restart(WifiCore *w,uint32_t now){
  if(w->announced)w->ops.session(0);
  w->phase=RESET_LOW;w->deadline=now+100;w->now=now;w->line_len=w->ipd_left=w->tx_len=0;
@@ -37,13 +41,16 @@ static void line(WifiCore *w){
  s[n]=0;w->line_len=0;
  if(n==9&&s[0]>='0'&&s[0]<='4'&&!strcmp(s+1,",CONNECT")){
   uint8_t id=(uint8_t)(s[0]-'0');
-  if(!w->connected&&(w->phase==LISTEN||(w->phase==WAIT_OK&&w->step==6))){w->owner=id;w->connected=1;if(w->phase==LISTEN)announce(w);}
+  if(!w->connected&&(w->phase==LISTEN||(w->phase==WAIT_OK&&w->step==SERVER_START_STEP))){w->owner=id;w->connected=1;if(w->phase==LISTEN)announce(w);}
   else if(id!=w->owner)w->drop_client=id;return;
  }
  if(n==8&&s[0]>='0'&&s[0]<='4'&&!strcmp(s+1,",CLOSED")){
   if(w->connected&&(uint8_t)(s[0]-'0')==w->owner)WifiCore_Fault(w,w->now);return;
  }
  if(!strcmp(s,"ready")){if(w->phase!=BOOT_WAIT&&w->phase!=RESET_LOW)WifiCore_Fault(w,w->now);return;}
+ /* Deleting an absent server may return ERROR on old AT. This is optional
+    cleanup only: the following MUX=0 and MODE=0 must both acknowledge OK. */
+ if(w->phase==WAIT_OK&&w->step==SERVER_DELETE_STEP&&!strcmp(s,"ERROR")){w->step++;w->phase=COMMAND;return;}
  if(!strcmp(s,"ERROR")||!strcmp(s,"FAIL")||!strcmp(s,"SEND FAIL")||!strcmp(s,"WIFI DISCONNECT")){WifiCore_Fault(w,w->now);return;}
  if(w->phase==WAIT_CLOSE&&!strcmp(s,"OK")){w->phase=LISTEN;return;}
  if(w->phase==WAIT_OK&&!strcmp(s,"OK")){w->step++;w->phase=COMMAND;return;}

@@ -1,0 +1,41 @@
+{
+  "authorized": "User approved install after tests and automatic WLAN retest; no motor enable/movement",
+  "version": 2026110402,
+  "erase": "sector; keep_unwritten=True; no mass erase or option writes",
+  "segments": [
+    [
+      134217728,
+      134221152
+    ],
+    [
+      134250496,
+      134283264
+    ],
+    [
+      134348800,
+      134440352
+    ]
+  ],
+  "baseline_config_length": 0,
+  "programmed": true,
+  "identity": {
+    "idcode": "0x101f6413",
+    "flash_kib": 512
+  },
+  "full_readback_bytes": 524288,
+  "all_bytes_match": true,
+  "flash_sha256": "0008fd16bcd052a37ad00b176501883678730c008ac53dd6605dc248a704a149",
+  "options_unchanged": true,
+  "untargeted_flash_preserved": true,
+  "state_after": "State.RUNNING",
+  "vtor": "0x8020000",
+  "meta_after": [
+    {
+      "seq": 1,
+      "state": 0,
+      "current_size": 91552,
+      "current_crc": 1367096908,
+      "current_version": 2026110402
+    }
+  ]
+}

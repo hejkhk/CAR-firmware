@@ -11,6 +11,7 @@
 #include "motor_can.h"
 #include "usbd_cdc_if.h"
 #include "wifi_port.h"
+#include "wifi_core.h"
 __weak uint8_t WifiPort_Selected(void){return 0;}
 __weak void WifiPort_RxEvent(UART_HandleTypeDef *h,uint16_t n){(void)h;(void)n;}
 __weak void WifiPort_TxComplete(void){}
@@ -210,7 +211,8 @@ static uint16_t g_usb_tx_length[USB_TX_QUEUE_SIZE];
 static volatile uint8_t g_usb_tx_head;
 static volatile uint8_t g_usb_tx_tail;
 static volatile uint8_t g_usb_tx_active;
-static uint8_t g_usb_tx_active_buffer[MAX_FRAME];
+/* WiFi aggregates whole FIFO frames into one bounded AT send; USB stays one frame. */
+static uint8_t g_usb_tx_active_buffer[WIFI_FRAME_MAX];
 
 static uint8_t g_uart_tx_buffer[MAX_FRAME];
 static volatile uint8_t g_uart_tx_busy;
@@ -1809,16 +1811,27 @@ static uint8_t begin_transaction(TransactionKind kind, uint8_t cmd,
 
 static void service_usb_tx(void)
 {
-    uint8_t tail;
+    uint8_t tail, next, wireless;
     uint16_t len;
     if (g_usb_tx_active || g_usb_tx_tail == g_usb_tx_head) return;
     tail = g_usb_tx_tail;
-    len = g_usb_tx_length[tail];
-    memcpy(g_usb_tx_active_buffer, g_usb_tx_queue[tail], len);
+    next = tail;
+    wireless = WifiPort_Selected();
+    len = 0u;
+    /* Prompt/SEND OK are per AT transaction, not per protocol frame. Pack
+       complete queued frames without waiting to fill, reordering, or splitting.
+       The gateway is the sole queue producer; the modem owns its accepted copy. */
+    do {
+        uint16_t size = g_usb_tx_length[next];
+        if ((uint32_t)len + size > sizeof(g_usb_tx_active_buffer)) break;
+        memcpy(g_usb_tx_active_buffer + len, g_usb_tx_queue[next], size);
+        len = (uint16_t)(len + size);
+        next = (uint8_t)((next + 1u) % USB_TX_QUEUE_SIZE);
+    } while (wireless && next != g_usb_tx_head);
     g_usb_tx_active = 1u; /* Publish before the completion IRQ can run. */
-    if (WifiPort_Selected()?WifiPort_Send(g_usb_tx_active_buffer,len):(CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK))
+    if (wireless?WifiPort_Send(g_usb_tx_active_buffer,len):(CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK))
     {
-        g_usb_tx_tail = (uint8_t)((tail + 1u) % USB_TX_QUEUE_SIZE);
+        g_usb_tx_tail = next; /* Backpressure leaves the entire batch queued. */
     }
     else
     {

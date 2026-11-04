@@ -14,7 +14,7 @@ static void session(uint8_t up){if(up)ups++;else downs++;}
 static void done(void){sent++;}
 static WifiOps ops={write,reset,byte,session,done};
 static void feed(WifiCore *w,const char *s){while(*s)WifiCore_Byte(w,(uint8_t)*s++);}
-static void ready(WifiCore *w){unsigned i;WifiCore_Init(w,&ops,0);WifiCore_Tick(w,100);WifiCore_Tick(w,1600);for(i=0;i<7;i++){feed(w,"\r\nOK\r\n");WifiCore_Tick(w,1601+i);}feed(w,"0,CONNECT\r\n");}
+static void ready(WifiCore *w){unsigned i;WifiCore_Init(w,&ops,0);WifiCore_Tick(w,100);WifiCore_Tick(w,1600);for(i=0;i<9;i++){feed(w,"\r\nOK\r\n");WifiCore_Tick(w,1601+i);}feed(w,"0,CONNECT\r\n");}
 static void put32(uint8_t *p,uint32_t v){memcpy(p,&v,4);}static void putf(uint8_t *p,float v){memcpy(p,&v,4);}
 static void config(uint8_t *p){memset(p,0,148);p[0]=0x70;p[5]=1;p[6]=4;p[18]=p[19]=1;putf(p+8,.1f);put32(p+12,120000);putf(p+20,.5f);putf(p+28,.5f);putf(p+32,.5f);putf(p+40,.5f);}
 static int policy(void){unsigned c,s;uint8_t p[160]={0},e[20]={0x40};uint64_t until=100001;memcpy(e+1,&until,8);e[9]=5;
@@ -48,4 +48,20 @@ static int aborts(void){RouteControl r={0};RoutePose p={0,0,0,1,1,1};uint8_t b[1
  CHECK(Route_Start(&r,&p,400));p.epoch=2;Route_Step(&r,&p,401,1,&v,&w);CHECK(r.state==3&&r.reason==2);p.epoch=1;CHECK(Route_Start(&r,&p,500));Route_Step(&r,&p,501,0,&v,&w);CHECK(r.state==3&&r.reason==4);
  CHECK(Route_Start(&r,&p,600));Route_Stop(&r,1);Route_Step(&r,&p,610,1,&v,&w);CHECK(r.state==3&&v==0&&w==0);
  CHECK(Route_Start(&r,&p,0xfffffff0u));Route_Step(&r,&p,0x10,1,&v,&w);CHECK(r.state==1);p.stamp++;Route_Step(&r,&p,120000,1,&v,&w);CHECK(r.state==3&&r.reason==3);return 0;}
-int main(void){cases[0]=policy();cases[1]=framing();cases[2]=timeout();cases[3]=validation();cases[4]=square();cases[5]=aborts();cases[6]=final_drift();return cases[0]||cases[1]||cases[2]||cases[3]||cases[4]||cases[5]||cases[6];}
+static int server_reinit(void){WifiCore w;unsigned i,absent;
+ const char *expected[]={"AT\r\n","ATE0\r\n","AT+CWMODE=2\r\n","AT+CWSAP=\"F407_Debug\",\"12345678\",5,3\r\n","AT+CIPSERVER=0\r\n","AT+CIPMUX=0\r\n","AT+CIPMODE=0\r\n","AT+CIPMUX=1\r\n","AT+CIPSERVER=1,3333\r\n"};
+ for(absent=0;absent<2;absent++){
+  WifiCore_Init(&w,&ops,0);WifiCore_Tick(&w,100);WifiCore_Tick(&w,1600);
+  for(i=0;i<9;i++){
+   CHECK(txlen==strlen(expected[i])&&!memcmp(tx,expected[i],txlen));
+   feed(&w,(absent&&i==4)?"ERROR\r\n":"OK\r\n");WifiCore_Tick(&w,1601+i);
+  }
+  CHECK(!w.errors&&!w.announced);feed(&w,"0,CONNECT\r\n");CHECK(w.announced&&w.connected);
+  feed(&w,"0,CLOSED\r\n");CHECK(w.errors==1&&!w.announced&&low);
+ }
+ /* Only optional server deletion may report ERROR; mandatory MUX reset still fails closed. */
+ WifiCore_Init(&w,&ops,0);WifiCore_Tick(&w,100);WifiCore_Tick(&w,1600);
+ for(i=0;i<4;i++){feed(&w,"OK\r\n");WifiCore_Tick(&w,1601+i);}
+ feed(&w,"ERROR\r\n");WifiCore_Tick(&w,1605);CHECK(!w.errors);
+ feed(&w,"ERROR\r\n");CHECK(w.errors==1&&!w.announced&&low);return 0;}
+int main(void){cases[0]=policy();cases[1]=framing();cases[2]=timeout();cases[3]=validation();cases[4]=square();cases[5]=aborts();cases[6]=final_drift();cases[7]=server_reinit();return cases[0]||cases[1]||cases[2]||cases[3]||cases[4]||cases[5]||cases[6]||cases[7];}

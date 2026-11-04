@@ -1,0 +1,49 @@
+[
+  {
+    "stage": "network initial",
+    "result": "early socket reset before confirmed ESP association; zero TX; restored original WLAN",
+    "evidence": "local TCP_READONLY_FIRST_FAILURE.json"
+  },
+  {
+    "stage": "network association",
+    "result": "association timed out without explicitly disconnecting original WLAN; restored original WLAN; not claimed as ESP session",
+    "evidence": "local TCP_READONLY_ASSOCIATION*.json"
+  },
+  {
+    "stage": "batch test fixture initialization",
+    "result": "first two emulations stopped after8 assertions/result42 because tests enter main without ARM scatter-init; fixture now explicitly initializes test globals",
+    "evidence": "validation_runs/wifi_field_20261104/baseline*/results.json"
+  },
+  {
+    "stage": "batch baseline",
+    "result": "58 assertions/result61 expected failure for new aggregation contract",
+    "evidence": "EXECUTION.json"
+  },
+  {
+    "stage": "reinit baseline helper",
+    "result": "first helper referenced missing audit/fixtures/wifi_route.c; corrected to canonical tools/fixtures/wifi_route.c; production code unchanged by fixture correction"
+  },
+  {
+    "stage": "reinit baseline",
+    "result": "66685 assertions/result1/case7=56 expected failure on original init ordering",
+    "evidence": "EXECUTION.json"
+  },
+  {
+    "stage": "mid-development full run",
+    "result": "intermediate 0401 source run overlapped version/build preparation; not the final frozen 0402 proof",
+    "evidence": "validation_runs/wifi_field_20261104/full/results.json"
+  },
+  {
+    "stage": "0402 firmware-only production UI",
+    "result": "14-second ready wait timed out; fresh state label ready but sync_valid=False; zero speed frames submitted; retained gate rather than forcing movement",
+    "source": "tool execution transcript and NETWORK comparison; original test file overwritten by explicit subsequent successful test; not represented as preserved raw trace"
+  },
+  {
+    "stage": "immediate ACK counterfactual",
+    "result": "original PC lacks per-socket option and readiness check; 8 new tests fail on baseline; current code passes. Before per-socket experiment 6/13 normal samples<=80ms, after13/13"
+  },
+  {
+    "stage": "intermediate 0401/0402 pre-PC suites",
+    "result": "not used as final frozen-source proof; final full_with_pc_ack has47/47,769PC,7layout"
+  }
+]

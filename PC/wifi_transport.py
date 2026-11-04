@@ -5,6 +5,7 @@ import socket
 import struct
 import time
 import threading
+import sys
 
 FRESH_SUBS=frozenset((4,5,0x13,0x16,0x70,0x71))
 
@@ -42,6 +43,26 @@ def prepare(app,cmd,payload):
         return 0x41,bytes((cmd,))+struct.pack('<Q',int(device_now)+150000)+p
     return cmd,p
 
+def _set_immediate_ack(sock):
+    """Only this Windows socket: avoid delayed ACK/Nagle stalls with old ESP AT.
+
+    No registry/interface settings; unsupported platforms keep the existing
+    freshness gates and report False rather than relaxing motion admission.
+    SIO_TCP_SET_ACK_FREQUENCY is the WinSock SDK constant 0x98000017.
+    """
+    if sys.platform != 'win32': return False
+    try:
+        import ctypes
+        dll=ctypes.WinDLL('Ws2_32.dll')
+        call=dll.WSAIoctl
+        u32=ctypes.c_uint32
+        call.argtypes=[ctypes.c_size_t,u32,ctypes.c_void_p,u32,ctypes.c_void_p,u32,ctypes.POINTER(u32),ctypes.c_void_p,ctypes.c_void_p]
+        call.restype=ctypes.c_int
+        frequency=u32(1);returned=u32()
+        return call(sock.fileno(),0x98000017,ctypes.byref(frequency),ctypes.sizeof(frequency),None,0,ctypes.byref(returned),None,None)==0
+    except (OSError,AttributeError):
+        return False
+
 class SocketPort:
     _car_wifi=True
     _car_usb_identity=None
@@ -49,6 +70,7 @@ class SocketPort:
         self.address=endpoint(address)
         self.sock=socket.create_connection(self.address,timeout=2)
         self.sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+        self.low_latency_ack=_set_immediate_ack(self.sock)
         self.sock.setblocking(False)
         self.timeout=timeout;self.write_timeout=write_timeout;self.is_open=True;self._cancel=threading.Event()
     @property

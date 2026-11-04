@@ -1,0 +1,64 @@
+{
+  "flash_matches_0402": true,
+  "flash_sha256": "0fa0a6d4c4240e1a93bb9a08e1cadf4cf6b03188c1355042773cfbd84385af21",
+  "state_after": "State.RUNNING",
+  "wifi_first": {
+    "deadline": 1920117,
+    "now": 2222881,
+    "errors": 5,
+    "sessions": 5,
+    "line_len": 0,
+    "phase": 4,
+    "step": 9,
+    "owner": 255,
+    "connected": 0,
+    "announced": 0,
+    "tx_pending": 0,
+    "line": "OK"
+  },
+  "wifi_last": {
+    "deadline": 1920117,
+    "now": 2224646,
+    "errors": 5,
+    "sessions": 5,
+    "line_len": 0,
+    "phase": 4,
+    "step": 9,
+    "owner": 255,
+    "connected": 0,
+    "announced": 0,
+    "tx_pending": 0,
+    "line": "OK"
+  },
+  "control_last": {
+    "selected": 1,
+    "started": 1,
+    "locked": 0,
+    "failed": 0,
+    "g_usb_tx_head": 5,
+    "g_usb_tx_tail": 3,
+    "g_usb_tx_active": 0,
+    "g_recovery_requested": 0,
+    "g_safety_stop_pending": 0,
+    "g_safety_disable_needed": 0,
+    "motion_inhibit": 0,
+    "control_epoch": 20,
+    "lease_active": 0,
+    "mode": 0,
+    "uwTick": 2224666,
+    "stop_latch": 0,
+    "velocity_active": 0,
+    "enable_requested": 0
+  },
+  "odometry_flags_reason": [
+    5,
+    1
+  ],
+  "wheel_speeds_mps": [
+    0.0,
+    0.0,
+    -0.0,
+    -0.0
+  ],
+  "driver_enable_readback": false
+}

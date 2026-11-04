@@ -131,6 +131,10 @@ class DriveUI:
         except (ValueError,RuntimeError,OSError) as exc:self.feedback.set(str(exc))
     def ready(self):
         s=self.vehicle.session.ready()
+        if getattr(self.app.__dict__.get('ser'),'_car_wifi',False):
+            self.app.f407_check_sync_freshness()
+            if not self.app.f407_pc_sync_valid or not 0<=self.app.f407_pc_sync_rtt_us<=80000:
+                raise ValueError('等待无线时钟同步（RTT≤80ms），尚未就绪')
         if s['caps']&0x500!=0x500:raise ValueError('请先更新F407至2026101901配套固件，旧固件没有按键自动使能/失能停止')
         if s['mode']==2 or self.vehicle.firmware.flow.busy:raise ValueError('维护/升级中，禁止驾驶')
         return s
