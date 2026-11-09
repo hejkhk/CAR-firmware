@@ -40,7 +40,7 @@ unsigned odometry_leaf_test(void){
 }
 ''',encoding='utf8')
 cmd.insert(-2,str(leaf))
-cp=subprocess.run(cmd,capture_output=True,text=True);row=dict(command=subprocess.list2cmdline(cmd),input=str(r),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,physical_IO=0)
+cp=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);row=dict(command=subprocess.list2cmdline(cmd),input=str(r),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,physical_IO=0)
 if cp.returncode or 'warning:' in row['compile_output'].lower():
  (o/'results.json').write_text(json.dumps(row,indent=2),encoding='utf8');print(row['compile_output']);sys.exit(1)
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)

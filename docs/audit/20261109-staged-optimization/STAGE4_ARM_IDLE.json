@@ -1,0 +1,12 @@
+{
+  "label": "STAGE4_ARM_IDLE",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_arm_idle_tests.py --out validation_runs/staged_optimization_20261109/arm_modified",
+  "input": [
+    "tools/run_arm_idle_tests.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/arm_modified"
+  ],
+  "exit": 0,
+  "seconds": 1.2120090999815147,
+  "output": "ARM_IDLE_SCHEDULE cases=24 failures=0 physical_IO=0\n"
+}

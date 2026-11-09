@@ -1,0 +1,10 @@
+{
+  "label": "STAGE5_LAYOUT",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_pc_layout.py",
+  "input": [
+    "tools/test_pc_layout.py"
+  ],
+  "exit": 0,
+  "seconds": 3.6316457000211813,
+  "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 3.527s\n\nOK\n"
+}

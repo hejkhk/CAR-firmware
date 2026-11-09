@@ -1,0 +1,12 @@
+{
+  "label": "STAGE4_CONTROL",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_full_audit_tests.py --out validation_runs/staged_optimization_20261109/control",
+  "input": [
+    "tools/run_full_audit_tests.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/control"
+  ],
+  "exit": 0,
+  "seconds": 0.7070007000002079,
+  "output": "FULL_AUDIT_CONTROL failures=0 assertions=33 cases={\"stop_during_velocity\":0,\"enable_atomic_gate\":0,\"invalid_telemetry_no_mutation\":0,\"drained_stop_velocity\":0,\"drained_stop_enable\":0,\"drained_stop_wheels\":0,\"enable_dispatch_stop\":0,\"legacy_stop_gate\":0,\"clear_dispatch_stop\":0} physical_IO=0\n"
+}

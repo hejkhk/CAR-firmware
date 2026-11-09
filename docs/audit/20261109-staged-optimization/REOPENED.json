@@ -1,0 +1,26 @@
+{
+  "MODIFIED_FILE.zip": {
+    "entries": 57,
+    "sha256": "2885372af0237b9a7d4faa8b3b6f460b9030106aa3064d70808d1a76ebbd5ab9"
+  },
+  "BASELINE_FILES.zip": {
+    "entries": 51,
+    "sha256": "21b5ba6bdeeef38c245d9e1490fa3f709e444d4b9f398adce2c70e8126f262fe"
+  },
+  "BASELINE_PC.zip": {
+    "entries": 68,
+    "sha256": "63acc57e31725935a37f7715d42961a89244a526d288a92a83157a38d63d9845"
+  },
+  "DIFF_FILE.patch": {
+    "bytes": 658825,
+    "sha256": "280576b845b7865e515186010be3ed310616577f0e93e4b36fa04d7f24d552f9"
+  },
+  "VERIFICATION.txt": {
+    "bytes": 6299,
+    "sha256": "83c10d641761015a9fd4ddf496476ee135567a85de23df53bf8b7f3f824b5b83"
+  },
+  "ROLLBACK.sh": {
+    "bytes": 222,
+    "sha256": "57ccb0f23c1aa7fe9069ef18f53c21ef04751460a6c9996a939da3eb7d7bca14"
+  }
+}

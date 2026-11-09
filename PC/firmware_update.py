@@ -665,5 +665,6 @@ class FirmwarePanel(ttk.Frame):
         self.set_busy(self.controller.flow.busy)
 
     def set_busy(self, busy):
-        self.read_button.configure(state='disabled' if self.controller.flow.transferring else 'normal')
-        self.burn_button.configure(state='disabled' if busy or getattr(self.controller.vehicle.app.ser,'_car_wifi',False) else 'normal')
+        from ui_updates import set_state
+        set_state(self.read_button, 'disabled' if self.controller.flow.transferring else 'normal')
+        set_state(self.burn_button, 'disabled' if busy or getattr(self.controller.vehicle.app.ser,'_car_wifi',False) else 'normal')

@@ -67,7 +67,7 @@ int main(void){
 (o/'startup.c').write_text(fixture,encoding='utf8')
 incs=[proj/'Core/Inc',proj/'Core/Src',proj/'Drivers/CMSIS/Include',proj/'Drivers/CMSIS/Device/ST/STM32F4xx/Include',proj/'Drivers/STM32F4xx_HAL_Driver/Inc']
 axf=o/'startup.axf';cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M4','--fpu=SoftVFP','--c99','-O2','--split_sections','-DUSE_HAL_DRIVER','-DSTM32F407xx',*['-I'+str(x) for x in incs],str(o/'startup.c'),*[str(proj/'Core/Src'/n) for n in ['odometry_live.c','odometry_ekf.c','vehicle_wire.c']],'-o',str(axf)]
-cp=subprocess.run(cmd,capture_output=True,text=True);row=dict(command=subprocess.list2cmdline(cmd),input=str(r),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,production_echo_helper=bool(m),physical_IO=0)
+cp=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);row=dict(command=subprocess.list2cmdline(cmd),input=str(r),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,production_echo_helper=bool(m),physical_IO=0)
 if cp.returncode:print(row['compile_output']);(o/'results.json').write_text(json.dumps(row,indent=2));sys.exit(2)
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
 for addr,size in [(0,0x200000),(0x20000000,0x40000),(0x30000000,4096),(0x40000000,0x30000),(0xe0000000,0x100000)]:u.mem_map(addr,size)

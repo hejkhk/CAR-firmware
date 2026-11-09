@@ -1,0 +1,12 @@
+{
+  "label": "FULL_SUITE_FINAL",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_regressions.py --out validation_runs/staged_optimization_20261109/full_final",
+  "input": [
+    "tools/run_regressions.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/full_final"
+  ],
+  "exit": 0,
+  "seconds": 465.2091318999883,
+  "output": "PYTHON C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe\nDEPENDENCY serial C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\serial\\__init__.py\nDEPENDENCY numpy C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\numpy\\__init__.py\nDEPENDENCY matplotlib C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\matplotlib\\__init__.py\nDEPENDENCY unicorn C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\unicorn\\__init__.py\nDEPENDENCY elftools C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\elftools\\__init__.py\nTOOL C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe OK\nTOOL C:\\Keil_v5\\UV4\\UV4.exe OK\nbuild_isolation EXIT 0\narm_idle EXIT 0\nwifi_link EXIT 0\nwifi_route EXIT 0\nroute_admission EXIT 0\nwifi_config EXIT 0\nstationary_distance EXIT 0\nodometry_schedule EXIT 0\ninertial_odometry EXIT 0\ninertial_protocol EXIT 0\ninertial_reference EXIT 0\nautonomous_odometry EXIT 0\nreview_followup EXIT 0\nreview_hardening EXIT 0\npc EXIT 0\npc_layout EXIT 0\nfull_audit_control EXIT 0\nfull_audit_legacy EXIT 0\nodometry_capabilities EXIT 0\nfirmware_recovery EXIT 0\ncontrol_profile EXIT 0\nhealth_confirmation EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nodometry EXIT 0\nodometry_read_guard EXIT 0\nodometry_reference EXIT 0\nota_node EXIT 0\nodometry_startup EXIT 0\nodometry_state EXIT 0\nodometry_review EXIT 0\nodometry_live EXIT 0\nREGRESSION_SUITE 49 FAILURES 0\n"
+}

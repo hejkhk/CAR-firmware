@@ -1,0 +1,19 @@
+{
+  "mode": "MODIFIED",
+  "summary": "MODIFIED ui_exit=0 arm_exit=0 active_modified=True",
+  "runs": [
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 -c \"import sys,unittest;sys.path[:0]=[sys.argv[1],sys.argv[2]];s=unittest.defaultTestLoader.loadTestsFromName('test_staged_ui.RefreshTests');r=unittest.TextTestRunner().run(s);sys.exit(not r.wasSuccessful())\" C:\\Users\\Administrator\\Desktop\\407\\PC C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\testcases",
+      "input": "MODIFIED",
+      "exit": 0,
+      "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.003s\n\nOK\n"
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_arm_idle_tests.py --source C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\vehicle_app.c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\modified\\arm_probe",
+      "input": "MODIFIED",
+      "exit": 0,
+      "output": "ARM_IDLE_SCHEDULE cases=24 failures=0 physical_IO=0\n"
+    }
+  ],
+  "active_modified": true
+}

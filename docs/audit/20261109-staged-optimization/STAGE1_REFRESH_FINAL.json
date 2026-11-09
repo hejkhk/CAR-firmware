@@ -1,0 +1,16 @@
+{
+  "label": "STAGE1_REFRESH_FINAL",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_staged_ui.py",
+  "input": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_staged_ui.py"
+  ],
+  "exit": 1,
+  "seconds": 0.25366200000280514,
+  "output": "...F\n======================================================================\nFAIL: test_real_tk_edits_match_complete_replacement (test_staged_ui.TextUpdateTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\test_staged_ui.py\", line 67, in test_real_tk_edits_match_complete_replacement\n    self.assertEqual(w.get('1.0','end-1c'),value)\nAssertionError: 'a\\n0\\na\\n0\\nb\\n\\n重复\\n0\\n重复\\n0\\nb\\n0\\n重复\\na\\n重复\\n\\n重复\\n重复a\\n重复\\n重复' != 'a\\n0\\na\\n0\\nb\\n\\n重复\\n0\\n重复\\n0\\nb\\n0\\n重复\\na\\n重复\\n\\n重复\\n重复\\na\\n重复\\n重复'\n  a\n  0\n  a\n  0\n  b\n  \n  重复\n  0\n  重复\n  0\n  b\n  0\n  重复\n  a\n  重复\n  \n  重复\n- 重复a\n?   -\n+ 重复\n+ a\n  重复\n  重复\n\n----------------------------------------------------------------------\nRan 4 tests in 0.070s\n\nFAILED (failures=1)\n"
+}

@@ -54,7 +54,7 @@ return 0;}
 '''
 p=o/'reference.c';p.write_text(source,encoding='utf8');axf=o/'reference.axf'
 cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M4','--fpu=SoftVFP','--c99','-O2','--split_sections','-I'+str(r/'F407Project/Core/Inc'),str(p),str(r/'F407Project/Core/Src/odometry_ekf.c'),'-o',str(axf)]
-cp=subprocess.run(cmd,capture_output=True,text=True);assert cp.returncode==0 and 'warning:' not in (cp.stdout+cp.stderr).lower(),cp.stdout+cp.stderr
+cp=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);assert cp.returncode==0 and 'warning:' not in (cp.stdout+cp.stderr).lower(),cp.stdout+cp.stderr
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
 for addr,size in [(0,0x200000),(0x20000000,0x40000),(0x30000000,4096)]:u.mem_map(addr,size)
 with axf.open('rb') as f:

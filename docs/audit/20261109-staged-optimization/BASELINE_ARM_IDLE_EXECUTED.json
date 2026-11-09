@@ -1,0 +1,12 @@
+{
+  "label": "BASELINE_ARM_IDLE_EXECUTED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_arm_idle_tests.py --out validation_runs/staged_optimization_20261109/arm_baseline",
+  "input": [
+    "tools/run_arm_idle_tests.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/arm_baseline"
+  ],
+  "exit": 1,
+  "seconds": 0.6381611000106204,
+  "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\tools\\run_arm_idle_tests.py\", line 24, in <module>\n    cp=subprocess.run(cmd,cwd=o,capture_output=True,text=True);assert cp.returncode==0 and 'warning:' not in (cp.stdout+cp.stderr).lower(),cp.stdout+cp.stderr\nAssertionError: \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c\", line 13: Warning:  #550-D: variable \"response_size\"  was set but never used\n  static uint8_t response[256];static uint16_t response_size;\n                                               ^\n\"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c\", line 15: Warning:  #550-D: variable \"echo_enabled\"  was set but never used\n  static unsigned speed_calls,echo_calls,raw_count;static uint8_t echo_enabled;\n                                                                  ^\n\"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c\", line 17: Warning:  #550-D: variable \"raw_size\"  was set but never used\n  static uint8_t raw[64][8],raw_size[64];static float last_speed[4];\n                            ^\n\"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c\", line 61: Warning:  #177-D: function \"command\"  was declared but never referenced\n  static void command(const uint8_t *p,uint16_t n){VehicleApp_Command(0x40,1,p,n);}\n              ^\nC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c: 4 warnings, 0 errors\n\n"
+}

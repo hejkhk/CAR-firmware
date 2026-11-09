@@ -25,7 +25,7 @@ axf = out / 'odometry_test.axf'
 cmd = [r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe', '--cpu=Cortex-M4',
        '--fpu=SoftVFP', '--c99', '-O2', '--split_sections',
        '-I'+str(h.parent), str(c), str(r/'F407Project/Tests/odometry_ekf_test.c'), '-o', str(axf)]
-cp = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+cp = subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent, capture_output=True, text=True, errors='replace')
 row = dict(command=subprocess.list2cmdline(cmd), root=str(r),
            compile_exit=cp.returncode, compile_output=cp.stdout+cp.stderr, physical_IO=0)
 if cp.returncode or 'warning:' in row['compile_output'].lower():

@@ -1,0 +1,12 @@
+{
+  "label": "BASELINE_ARM_IDLE_VERIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_arm_idle_tests.py --out validation_runs/staged_optimization_20261109/arm_baseline",
+  "input": [
+    "tools/run_arm_idle_tests.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/arm_baseline"
+  ],
+  "exit": 1,
+  "seconds": 1.1938387000118382,
+  "output": "ARM_IDLE_SCHEDULE cases=24 failures=15 physical_IO=0\n"
+}

@@ -1,0 +1,16 @@
+{
+  "label": "STAGE1_REFRESH_VERIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_staged_ui.py",
+  "input": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_staged_ui.py"
+  ],
+  "exit": 0,
+  "seconds": 0.31831549998605624,
+  "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.098s\n\nOK\n"
+}

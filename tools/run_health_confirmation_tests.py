@@ -30,7 +30,7 @@ int main(void){unsigned i;uint32_t before;
 '''
  c=o/(board+'.c');c.write_text(code,encoding='utf8');axf=c.with_suffix('.axf')
  cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M3','--c99','-O2','--split_sections','-I'+str(r/'F407Project/Bootloader'),str(c),'-o',str(axf)]
- cp=subprocess.run(cmd,capture_output=True,text=True);row=dict(board=board,command=subprocess.list2cmdline(cmd),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,physical_IO=0)
+ cp=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);row=dict(board=board,command=subprocess.list2cmdline(cmd),compile_exit=cp.returncode,compile_output=cp.stdout+cp.stderr,physical_IO=0)
  if cp.returncode:print(row);sys.exit(2)
  u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
  for address,size in ((0,0x200000),(0x20000000,0x40000),(0x30000000,4096)):u.mem_map(address,size)

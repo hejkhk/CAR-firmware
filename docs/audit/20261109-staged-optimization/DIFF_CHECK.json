@@ -1,0 +1,7 @@
+{
+  "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check HEAD",
+  "base": "63c1f86",
+  "git_version": "git version 2.54.0.windows.1",
+  "exit": 0,
+  "output": ""
+}

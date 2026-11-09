@@ -104,7 +104,7 @@ rows=[]
 for stem in ['baseline_node_test','current_node_repro']:
  axf=OUT/(stem+'.axf')
  cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M3','--fpu=SoftVFP','--c99','-O2','--split_sections','-DUSE_HAL_DRIVER','-DSTM32F103xB',*['-I'+str(p) for p in incs],str(OUT/(stem+'.c')),'-o',str(axf)]
- p=subprocess.run(cmd,capture_output=True,text=True,encoding='utf-8',errors='replace')
+ p=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True,encoding='utf-8',errors='replace')
  (OUT/(stem+'_build.log')).write_text(p.stdout+p.stderr,encoding='utf-8')
  assert p.returncode==0,p.stdout+p.stderr
  u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)

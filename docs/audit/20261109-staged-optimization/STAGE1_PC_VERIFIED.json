@@ -1,0 +1,16 @@
+{
+  "label": "STAGE1_PC_VERIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+  "input": [
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "PC",
+    "-p",
+    "test_*.py"
+  ],
+  "exit": 0,
+  "seconds": 27.861882800003514,
+  "output": "OTA_SEQ target=2 bytes=19360 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=91552 chunks=477 requests=479 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=51448 chunks=268 requests=270 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n.................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................invalid command name \"1360718508736poll\"\n    while executing\n\"1360718508736poll\"\n    (\"after\" script)\ninvalid command name \"1360718507584tick\"\n    while executing\n\"1360718507584tick\"\n    (\"after\" script)\ninvalid command name \"1360718510464tick\"\n    while executing\n\"1360718510464tick\"\n    (\"after\" script)\ninvalid command name \"1360718508800tick\"\n    while executing\n\"1360718508800tick\"\n    (\"after\" script)\ninvalid command name \"1360718503680refresh\"\n    while executing\n\"1360718503680refresh\"\n    (\"after\" script)\ninvalid command name \"1360835135616flush_motor_log\"\n    while executing\n\"1360835135616flush_motor_log\"\n    (\"after\" script)\ninvalid command name \"1360718511168refresh\"\n    while executing\n\"1360718511168refresh\"\n    (\"after\" script)\ninvalid command name \"1360833633088tick\"\n    while executing\n\"1360833633088tick\"\n    (\"after\" script)\ninvalid command name \"1360833790208poll\"\n    while executing\n\"1360833790208poll\"\n    (\"after\" script)\ninvalid command name \"1360833621120tick\"\n    while executing\n\"1360833621120tick\"\n    (\"after\" script)\ninvalid command name \"1360833602944tick\"\n    while executing\n\"1360833602944tick\"\n    (\"after\" script)\ninvalid command name \"1360833795072refresh\"\n    while executing\n\"1360833795072refresh\"\n    (\"after\" script)\ninvalid command name \"1360833602496refresh\"\n    while executing\n\"1360833602496refresh\"\n    (\"after\" script)\n....................\n----------------------------------------------------------------------\nRan 773 tests in 27.037s\n\nOK\n"
+}

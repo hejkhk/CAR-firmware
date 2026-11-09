@@ -269,8 +269,8 @@ class DriveUI:
             for fn in range(0x20,0x33):
                 row=cache.get((addr,fn))
                 lines.append(f'  0x{fn:02X}: '+(f'{row[1].hex(" ")}；PC解析后 {now-row[0]:.2f}s' if row else '尚未回报'))
-        text='\n'.join(lines);self.debug_text.configure(state='normal')
-        self.debug_text.delete('1.0','end');self.debug_text.insert('end',text);self.debug_text.configure(state='disabled')
+        from ui_updates import update_text_lines
+        update_text_lines(self.debug_text, '\n'.join(lines))
     def tick(self):
         panel=self.__dict__.get('recording_panel')
         if panel is not None:panel.refresh()  # 复用现有100ms刷新，不新增轮询或串口任务。

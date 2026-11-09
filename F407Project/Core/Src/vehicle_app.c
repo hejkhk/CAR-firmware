@@ -276,7 +276,15 @@ static void gateway_task(void *arg) {
 }
 static void arm_task(void *arg) {
  TickType_t wake=xTaskGetTickCount();(void)arg;
- for(;;) { VehicleStorage_Status storage;VehicleStorage_GetStatus(&storage);if(APP_ARM_INTERFACE_ENABLED||storage.backend==3)ArmLink_Process();VehicleApp_Heartbeat(HB_ARM);vTaskDelayUntil(&wake,pdMS_TO_TICKS(mode==APP_DEBUG?1:10)); }
+ for(;;) {
+  uint8_t active=APP_ARM_INTERFACE_ENABLED;
+  if(!active) { VehicleStorage_Status storage;VehicleStorage_GetStatus(&storage);active=storage.backend==3; }
+  if(active) ArmLink_Process();
+  /* Uncommissioned idle arm: keep its heartbeat and bounded OTA discovery,
+     but do not wake at 1 kHz just because chassis DEBUG is selected. */
+  VehicleApp_Heartbeat(HB_ARM);
+  vTaskDelayUntil(&wake,pdMS_TO_TICKS(active&&mode==APP_DEBUG?1:10));
+ }
 }
 static void diagnostics(void *arg) {
  unsigned i;(void)arg;
