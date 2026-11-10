@@ -1,0 +1,8 @@
+{
+  "command": ".\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_release.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "exit": 0,
+  "output": "F407 VERSION 2026111001 APP_BYTES 91880 VECTOR 0x20017048 0x8020331 HEX PASS\nF103_IMU VERSION 2026111001 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026111001 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n",
+  "seconds": 1.3280000000086147,
+  "physical_IO": 0
+}

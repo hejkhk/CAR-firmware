@@ -1,0 +1,16 @@
+{
+  "strong_odometry_port_referenced": true,
+  "map_lines": [
+    "    odometry_port.o(i.Odometry_RouteReady) refers to port.o(i.vPortEnterCritical) for vPortEnterCritical",
+    "    odometry_port.o(i.Odometry_RouteReady) refers to port.o(i.vPortExitCritical) for vPortExitCritical",
+    "    odometry_port.o(i.Odometry_RouteReady) refers to odometry_port.o(.bss) for .bss",
+    "    odometry_port.o(i.Odometry_RouteReady) refers to odometry_port.o(.data) for .data",
+    "    vehicle_app.o(i.VehicleApp_Command) refers to odometry_port.o(i.Odometry_RouteReady) for Odometry_RouteReady",
+    "    vehicle_app.o(i.route_pose) refers to odometry_port.o(i.Odometry_RouteReady) for Odometry_RouteReady",
+    "    vehicle_app.o(i.route_step) refers to odometry_port.o(i.Odometry_RouteReady) for Odometry_RouteReady",
+    "    Removing vehicle_app.o(i.Odometry_RouteReady), (4 bytes).",
+    "    i.Odometry_RouteReady                    0x08029094   Section        0  odometry_port.o(i.Odometry_RouteReady)",
+    "    Odometry_RouteReady                      0x08029095   Thumb Code    80  odometry_port.o(i.Odometry_RouteReady)",
+    "    0x08029094   0x08029094   0x00000058   Code   RO         1060    i.Odometry_RouteReady  odometry_port.o"
+  ]
+}

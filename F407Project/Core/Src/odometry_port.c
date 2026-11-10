@@ -20,6 +20,9 @@ static StaticTask_t tcb;static StackType_t stack[2048];
 static OdomLive live;
 static uint8_t published[96];
 static OdomSnapshot embedded_snapshot;static uint8_t embedded_reason=OL_UNCONFIGURED;
+/* Publication and accepted configuration generations bind profile to pose. */
+static uint32_t config_generation,applied_generation,embedded_generation;
+static uint8_t embedded_route_profile;
 static uint64_t embedded_wheel_us,embedded_gyro_us,embedded_accel_us;
 static volatile uint8_t accepting,loss,reset_requested;
 static uint8_t autonomous_startup=1;
@@ -45,13 +48,18 @@ void Odometry_Invalidate(void){reset_requested=1;}
 uint8_t Odometry_Configure(const uint8_t *p,uint16_t n){
  OdomLive probe;uint8_t result;if(!config)return APP_NOT_READY;
  memset(&probe,0,sizeof(probe));if(!OdomLive_Configure(&probe,p,n,1))return APP_INVALID;
- result=xQueueSend(config,p,0)==pdPASS?APP_OK:APP_BUSY;return result;
+ taskENTER_CRITICAL();
+ result=xQueueSend(config,p,0)==pdPASS?APP_OK:APP_BUSY;
+ if(result==APP_OK)config_generation++;
+ taskEXIT_CRITICAL();return result;
 }
 void Odometry_Init(void){
  input=xQueueCreateStatic(32,sizeof(Input),input_mem,&input_cb);config=xQueueCreateStatic(1,20,config_mem,&config_cb);
+ config_generation=applied_generation=embedded_generation=0;embedded_route_profile=0;
  configASSERT(input&&config);memset(published,0,sizeof(published));published[0]=8;published[1]=1;published[3]=OL_UNCONFIGURED;
 }
 static void publish(uint64_t now){
+ static const int8_t signs[4]=ODOM_PROFILE_SIGNS;
  uint8_t p[96];unsigned i;OdomSnapshot *s=&live.snapshot;
  memset(p,0,sizeof(p));p[0]=8;p[1]=1;
  p[2]=(uint8_t)((s->valid?1:0)|(s->continuity_lost?2:0)|(live.configured?4:0));p[3]=live.reason;
@@ -61,7 +69,11 @@ static void publish(uint64_t now){
  VW_P32(p+68,live.ekf.wheel_us&&now>=live.ekf.wheel_us?(uint32_t)(now-live.ekf.wheel_us):0xFFFFFFFFu);
  VW_P32(p+72,live.ekf.gyro_us&&now>=live.ekf.gyro_us?(uint32_t)(now-live.ekf.gyro_us):0xFFFFFFFFu);
  VW_P32(p+76,live.errors);for(i=0;i<4;i++)VW_PF32(p+80+i*4,live.speeds[i]);
- taskENTER_CRITICAL();memcpy(published,p,sizeof(p));embedded_snapshot=*s;embedded_reason=live.reason;
+ taskENTER_CRITICAL();
+ embedded_generation=applied_generation;
+ embedded_route_profile=(uint8_t)(live.configured&&live.ekf.config.track_m==ODOM_PROFILE_TRACK_M&&
+  live.diameter==ODOM_PROFILE_DIAMETER_M&&live.ratio==ODOM_PROFILE_RATIO&&memcmp(live.signs,signs,4)==0);
+ memcpy(published,p,sizeof(p));embedded_snapshot=*s;embedded_reason=live.reason;
  embedded_wheel_us=live.ekf.wheel_us;embedded_gyro_us=live.ekf.gyro_us;embedded_accel_us=live.ekf.accel_us;taskEXIT_CRITICAL();
 }
 uint16_t Odometry_Telemetry(uint8_t *p){taskENTER_CRITICAL();memcpy(p,published,96);taskEXIT_CRITICAL();return 96;}
@@ -75,9 +87,22 @@ uint8_t Odometry_GetSnapshot(OdomSnapshot *out,uint8_t *reason){
     (out->inertial_active&&(now<accel||now-accel>250000u)))){out->valid=0;if(reason)*reason=OL_GAP;}
  return out->valid;
 }
+/* A pending/in-progress configuration must never authorize an old valid pose.
+ * Equality is exact: these are the same wire float constants, not sensor values. */
+uint8_t Odometry_RouteReady(uint64_t epoch){
+ uint8_t ready;taskENTER_CRITICAL();
+ ready=(uint8_t)(epoch&&embedded_snapshot.epoch==epoch&&embedded_snapshot.valid&&
+  !embedded_snapshot.continuity_lost&&embedded_route_profile&&
+  embedded_generation==config_generation&&!reset_requested&&!loss);
+ taskEXIT_CRITICAL();return ready;
+}
 static void step(uint64_t now){
  Input e;uint8_t blob[20],address;uint32_t serial;uint64_t old_epoch;F103Pose pose;VehicleStorage_Status storage;unsigned budget=32;
- if(xQueueReceive(config,blob,0)==pdPASS){
+ BaseType_t received;
+ taskENTER_CRITICAL();received=xQueueReceive(config,blob,0);
+ if(received==pdPASS)applied_generation=config_generation;
+ taskEXIT_CRITICAL();
+ if(received==pdPASS){
   autonomous_startup=0;
   old_epoch=live.epoch;(void)OdomLive_Configure(&live,blob,20,now);
   if(live.epoch!=old_epoch){accepting=0;MotorCAN_CancelOdometry();xQueueReset(input);loss=0;reset_requested=0;}

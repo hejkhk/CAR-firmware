@@ -1,5 +1,5 @@
 
-volatile unsigned case_results[10];
+volatile unsigned case_results[11];
 static int16_t rpms[4];static uint8_t sources,rest;
 static void reset_port(void){
  memset(&live,0,sizeof(live));memset(&fake_pose,0,sizeof(fake_pose));
@@ -93,4 +93,5 @@ static unsigned run_case(unsigned n){
  }
  return 0;
 }
-int main(void){unsigned i,n=0;for(i=0;i<10;i++){case_results[i]=run_case(i);n+=case_results[i];}return (int)n;}
+#include "route_profile.c"
+int main(void){unsigned i,n=0;for(i=0;i<10;i++){case_results[i]=run_case(i);n+=case_results[i];}case_results[10]=route_profile_case();n+=case_results[10];return (int)n;}

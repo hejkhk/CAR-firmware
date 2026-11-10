@@ -1,0 +1,168 @@
+PR #35 review follow-up, 2026-11-10 Asia/Shanghai
+Branch: codex/staged-optimization-20261109
+Baseline: dfee51dc93f7b406b42a2c2f086b963740948640
+Candidate build: 2026111001 (not installed); physical_IO=0
+
+Confirmed findings: P1 active odometry profile not matched to fixed route geometry;
+P2 differential/independent enable-disable commands competed with running route.
+Changed branches: CMD40 0x71 route start and route_step now require published
+Odometry_RouteReady(epoch). All four signs, diameter, ratio and track must match.
+Accepted/applied/published configuration generations prevent old valid snapshots
+from granting admission during queued or in-progress configuration. No automatic
+profile reset. Reconfiguration 0x60 is locked while a route runs.
+CMD40 0x11/0x12/0x13 reject a running route both initially and at final commit.
+Rejection preserves motor targets, last_token, lease timestamp and enable request.
+STOP/0x72 remains available; no mechanical-arm feature is unlocked.
+
+Exact reproduction commands are below; cwd is the canonical desktop 407.
+BASELINE and ROLLBACK exit 1 intentionally demonstrate ten missing old gates;
+they do not mean all previous functionality failed. MODIFIED all eleven pass.
+Route admission uses actual production VehicleApp/RouteControl with controlled
+dependency stubs. Separate real odometry-port test: 106 assertions, including
+seven parameter mismatch cases, queued configuration, epoch and publication.
+Final link map confirms VehicleApp references the strong odometry_port API.
+Initial expanded port test exhausted emulator instruction budget (returned=False,
+no failed assertion); sampling repetition and bounded budget were adjusted.
+Initial result retained in PROFILE_INITIAL_BUDGET_EXHAUSTED.json.
+
+Final suite: 49/49, PC 773, layout 7. Three apps and three Bootloaders built;
+9 payloads and exact source snapshot pass. F407 OTA 91880 bytes.
+38-file independent copy rollback restores hashes and old missing-gate behavior;
+patch independently applied and all 38 resulting hashes match active files.
+No hardware rollback, programming, network switching or motor motion occurred.
+Existing PC fixture Tk after-callback teardown messages remain recorded; not
+classified as newly fixed. No physical route precision or Bus-Off acceptance.
+
+BASELINE
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 tools/run_route_admission_tests.py --source validation_runs/route_review_20261110/baseline/vehicle_app.c --out validation_runs/route_review_20261110/baseline_verified
+EXIT: 1
+LITERAL OUTPUT:
+ROUTE_ADMISSION_ARM assertions=58 result=10 returned=True cases=[107, 108, 117, 117, 117, 0, 120, 126, 126, 126, 130] physical_IO=0
+
+
+MODIFIED
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 tools/run_route_admission_tests.py --out validation_runs/route_review_20261110/modified_verified
+EXIT: 0
+LITERAL OUTPUT:
+ROUTE_ADMISSION_ARM assertions=64 result=0 returned=True cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+
+
+ROLLBACK_HASH
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: "C:\Program Files\Git\bin\bash.exe" docs/audit/20261110-route-review/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/route_review_20261110/rollback_copy C:/Users/Administrator/Desktop/407/.venv-test/Scripts/python.exe
+EXIT: 0
+LITERAL OUTPUT:
+ROLLBACK_HASH_MATCH files=38 active_workspace_untouched=True
+
+
+ROLLBACK
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 tools/run_route_admission_tests.py --source validation_runs/route_review_20261110/rollback_copy/F407Project/Core/Src/vehicle_app.c --out validation_runs/route_review_20261110/rollback_test
+EXIT: 1
+LITERAL OUTPUT:
+ROUTE_ADMISSION_ARM assertions=58 result=10 returned=True cases=[107, 108, 117, 117, 117, 0, 120, 126, 126, 126, 130] physical_IO=0
+
+
+BUILD
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 F407Project/Bootloader/build_release.py
+EXIT: 0
+LITERAL OUTPUT:
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+WIFI_CONFIG checks=28 failures=0 physical_IO=0
+F407 BOOT_BYTES 3424 APP_BYTES 91880 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026111001 APP_BYTES 91880 VECTOR 0x20017048 0x8020331 HEX PASS
+F103_IMU VERSION 2026111001 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS
+F103_ARM VERSION 2026111001 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026111001 OTA=3 STLink=6
+
+
+RELEASE_CHECK
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 tools/check_release.py
+EXIT: 0
+LITERAL OUTPUT:
+F407 VERSION 2026111001 APP_BYTES 91880 VECTOR 0x20017048 0x8020331 HEX PASS
+F103_IMU VERSION 2026111001 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS
+F103_ARM VERSION 2026111001 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+
+
+FULL_SUITE
+CWD: C:\Users\Administrator\Desktop\407
+COMMAND: .\.venv-test\Scripts\python.exe -X utf8 tools/run_regressions.py --out validation_runs/route_review_20261110/full
+EXIT: 0
+LITERAL OUTPUT:
+PYTHON C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+DEPENDENCY serial C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\serial\__init__.py
+DEPENDENCY numpy C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\numpy\__init__.py
+DEPENDENCY matplotlib C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\site-packages\matplotlib\__init__.py
+DEPENDENCY unicorn C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\unicorn\__init__.py
+DEPENDENCY elftools C:\Users\Administrator\Desktop\407\.venv-test\lib\site-packages\elftools\__init__.py
+TOOL C:\Keil_v5\ARM\ARMCC\bin\armcc.exe OK
+TOOL C:\Keil_v5\UV4\UV4.exe OK
+build_isolation EXIT 0
+arm_idle EXIT 0
+wifi_link EXIT 0
+wifi_route EXIT 0
+route_admission EXIT 0
+wifi_config EXIT 0
+stationary_distance EXIT 0
+odometry_schedule EXIT 0
+inertial_odometry EXIT 0
+inertial_protocol EXIT 0
+inertial_reference EXIT 0
+autonomous_odometry EXIT 0
+review_followup EXIT 0
+review_hardening EXIT 0
+pc EXIT 0
+pc_layout EXIT 0
+full_audit_control EXIT 0
+full_audit_legacy EXIT 0
+odometry_capabilities EXIT 0
+firmware_recovery EXIT 0
+control_profile EXIT 0
+health_confirmation EXIT 0
+arm_config EXIT 0
+imu_config EXIT 0
+pps_config EXIT 0
+pps EXIT 0
+sync EXIT 0
+bridge EXIT 0
+node EXIT 0
+node_boundaries EXIT 0
+scanner EXIT 0
+release_semantics EXIT 0
+publisher EXIT 0
+pr20_review EXIT 0
+drive_profile EXIT 0
+optimization_fixes EXIT 0
+link_boundaries EXIT 0
+stability EXIT 0
+flash_wait EXIT 0
+boot EXIT 0
+storage EXIT 0
+odometry EXIT 0
+odometry_read_guard EXIT 0
+odometry_reference EXIT 0
+ota_node EXIT 0
+odometry_startup EXIT 0
+odometry_state EXIT 0
+odometry_review EXIT 0
+odometry_live EXIT 0
+REGRESSION_SUITE 49 FAILURES 0
+
+
+Artifacts (active modified copy remains installed in working tree, not board):
+C:\Users\Administrator\Desktop\407\docs\audit\20261110-route-review\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261110-route-review\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261110-route-review\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261110-route-review\ROLLBACK.sh

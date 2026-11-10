@@ -10,6 +10,7 @@
 __weak uint8_t F103Link_Wireless(void){return 0;}
 __weak void WifiPort_Start(void){}
 __weak void WifiPort_Tick(void){}
+__weak uint8_t Odometry_RouteReady(uint64_t epoch){(void)epoch;return 0;}
 __weak uint8_t Odometry_GetSnapshot(OdomSnapshot *o,uint8_t *why){(void)o;(void)why;return 0;}
 __weak uint8_t Route_Configure(RouteControl *r,const uint8_t *p,uint16_t n){(void)r;(void)p;(void)n;return 0;}
 __weak uint8_t Route_Start(RouteControl *r,const RoutePose *p,uint32_t t){(void)r;(void)p;(void)t;return 0;}
@@ -170,7 +171,7 @@ static void supervisor(void *arg) {
 }
 static RoutePose route_pose(void){
  OdomSnapshot o;RoutePose p={0};uint8_t why;
- if(Odometry_GetSnapshot(&o,&why)){p.x=o.x_m;p.y=o.y_m;p.yaw=o.yaw_rad;p.stamp=o.time_us;p.epoch=o.epoch;p.valid=o.valid&&!o.continuity_lost;}
+ if(Odometry_GetSnapshot(&o,&why)){p.x=o.x_m;p.y=o.y_m;p.yaw=o.yaw_rad;p.stamp=o.time_us;p.epoch=o.epoch;p.valid=o.valid&&!o.continuity_lost&&Odometry_RouteReady(o.epoch);}
  return p;
 }
 static void route_step(uint32_t now){
@@ -185,7 +186,7 @@ static void route_step(uint32_t now){
  rr=(v+.5f*ODOM_PROFILE_TRACK_M*w)*60.0f/(3.14159265358979323846f*ODOM_PROFILE_DIAMETER_M);
  for(unsigned i=0;i<4;i++)rpm[i]=(i<2?lr:rr)*(next.dirs[i]?-1.0f:1.0f);
  taskENTER_CRITICAL();
- if(admitted==stop_generation&&route.state==ROUTE_RUNNING&&route_control_epoch==control_epoch&&VehicleApp_LeaseActive()&&!stop_latch){
+ if(admitted==stop_generation&&route.state==ROUTE_RUNNING&&route_control_epoch==control_epoch&&VehicleApp_LeaseActive()&&!stop_latch&&Odometry_RouteReady(pose.epoch)){
   route=next;if(!velocity_active||!wheel_control)drive_start_pending=1;
   memcpy(wheel_target,rpm,sizeof(rpm));wheel_control=1;velocity_active=velocity_dirty=1;drive_received_ms=now;
  }
@@ -375,21 +376,23 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
  case 0x11:
   if(n!=17||VW_U32(p+1)!=control_epoch) break;
   token=VW_U32(p+5);if(!token||(int32_t)(token-last_token)<=0) break;
+  if(route.state==ROUTE_RUNNING){result=APP_LOCKED;break;}
   if(!VehicleStorage_BootConfirmed()||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid||stop_latch) { result=APP_LOCKED;break; }
   if(!VW_Differential(VW_F32(p+9),VW_F32(p+13),wheel_radius,track_width,gear_ratio,max_rpm,&l,&rr)) break;
   /* 参数换算期间可能被USB断线/监督STOP抢占；最后门禁与提交必须原子完成。 */
   taskENTER_CRITICAL();
-  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
+  if(route.state==ROUTE_RUNNING||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode!=APP_NORMAL||!geometry_valid) {
    taskEXIT_CRITICAL();result=APP_LOCKED;break;
   }
   target_left=l;target_right=rr;wheel_control=0;velocity_active=1;velocity_dirty=1;drive_received_ms=HAL_GetTick();last_token=token;refresh_lease();taskEXIT_CRITICAL();
   F103Link_SetVehicleMotion(VW_F32(p+9),VW_F32(p+13),150);result=APP_OK;break;
  case 0x12:
   if(n!=6||VW_U32(p+1)!=control_epoch||p[5]>1) break;
+  if(route.state==ROUTE_RUNNING){result=APP_LOCKED;break;}
   if(!VehicleStorage_BootConfirmed()||mode==APP_MAINTENANCE||fatal_reason||motion_inhibit||stop_latch) { result=APP_LOCKED;break; }
   /* 使能同样不能越过刚发生的撤权；不要只保护四轮速度0x13而漏掉独立0x12。 */
   taskENTER_CRITICAL();
-  if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) {
+  if(route.state==ROUTE_RUNNING||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE) {
    taskEXIT_CRITICAL();result=APP_LOCKED;break;
   }
   enable_requested=p[5]?1:2;refresh_lease();taskEXIT_CRITICAL();result=APP_OK;break;
@@ -405,7 +408,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
     if(MotorCAN_YieldQueries()<MOTOR_CAN_TX_QUEUE_DEPTH-4u){result=APP_BUSY;break;}}
    taskENTER_CRITICAL();
    /* USB复位/监督STOP可能发生在上面CAN检查期间；提交前必须再看撤权标记。 */
-   if(admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
+   if(route.state==ROUTE_RUNNING||admitted_stop!=stop_generation||stop_latch||fatal_reason||motion_inhibit||mode==APP_MAINTENANCE||ping_active||echo_dirty||enable_requested||clear_requested) {
     taskEXIT_CRITICAL();result=APP_LOCKED;break;
    }
    if(!velocity_active||!wheel_control)drive_start_pending=1;
@@ -522,6 +525,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   if(!Route_Start(&candidate,&pose,HAL_GetTick()))break;
   taskENTER_CRITICAL();
   if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||stop_latch||fatal_reason||motion_inhibit||lease_active||route.state==ROUTE_RUNNING){result=APP_LOCKED;}
+  else if(!Odometry_RouteReady(pose.epoch)){result=APP_NOT_READY;}
   else{route=candidate;route_control_epoch=control_epoch;route_step_ms=HAL_GetTick()-20u;refresh_lease();result=APP_OK;}
   taskEXIT_CRITICAL();
  }break;
@@ -538,7 +542,11 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   rn=44;result=APP_OK;break;
  case 0x60: /* 只配置测量/新里程段，不发电机运动、使能或清编码器。 */
   if(mode==APP_MAINTENANCE){result=APP_LOCKED;break;}
-  result=Odometry_Configure(p,n);break;
+  /* Route owns its measurement frame until STOP; no silent reconfiguration. */
+  taskENTER_CRITICAL();
+  if(route.state==ROUTE_RUNNING||admitted_stop!=stop_generation){result=APP_LOCKED;}
+  else result=Odometry_Configure(p,n);
+  taskEXIT_CRITICAL();break;
  case 0x50:
   if(n!=2||p[1]<1||p[1]>2) break;
   VehicleStorage_GetStatus(&store);

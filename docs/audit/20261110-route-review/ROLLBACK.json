@@ -1,0 +1,8 @@
+{
+  "command": ".\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_route_admission_tests.py --source validation_runs/route_review_20261110/rollback_copy/F407Project/Core/Src/vehicle_app.c --out validation_runs/route_review_20261110/rollback_test",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "exit": 1,
+  "output": "ROUTE_ADMISSION_ARM assertions=58 result=10 returned=True cases=[107, 108, 117, 117, 117, 0, 120, 126, 126, 126, 130] physical_IO=0\n",
+  "seconds": 0.7809999999881256,
+  "physical_IO": 0
+}
