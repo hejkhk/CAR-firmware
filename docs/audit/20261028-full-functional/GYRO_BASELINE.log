@@ -1,0 +1,2 @@
+ODOMETRY_LIVE_ARM assertions=20 result=1 returned=True failure_line=94 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.0 x_m=0.0 records=50

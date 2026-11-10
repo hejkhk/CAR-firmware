@@ -1,0 +1,25 @@
+[
+  {
+    "kind": "ROLLBACK",
+    "command": "\"C:/Program Files/Git/bin/bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261101-inertial-live/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/inertial_live_20261101/rollback_copy_0104",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\rollback_copy_0104",
+    "output": "ROLLBACK_HASH_PASS files=38 physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "kind": "ROLLBACK_TEST",
+    "label": "guard",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_read_guard_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\rollback_copy_0104\\F407Project\\Core\\Src\\motor_can.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\guard_ROLLBACK",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\rollback_copy_0104\\F407Project\\Core\\Src\\motor_can.c",
+    "output": "can ASSERTIONS 5 RESULT 30 RETURNED True\nODOMETRY_READ_GUARD suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  },
+  {
+    "kind": "ROLLBACK_TEST",
+    "label": "schedule",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_odom_schedule_tests.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\rollback_copy_0104\\F407Project\\Core\\Src\\vehicle_app.c C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\comparison\\schedule_ROLLBACK",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\rollback_copy_0104\\F407Project\\Core\\Src\\vehicle_app.c",
+    "output": "profile ASSERTIONS 9 RESULT 90 RETURNED True\nODOMETRY_SCHEDULE_ARM suites=1 failures=1 physical_board_IO=0\n",
+    "exit": 1
+  }
+]

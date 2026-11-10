@@ -1,0 +1,238 @@
+BRANCH codex/fix-live-odometry-20261028
+
+BASE e9bd70175431d7831005fdddb3d5f8f943eb624b
+
+CHANGED OdomLive wheel-group rejection, port gyro historical diagnostic; STOP clear dispatch; node confirmation deadline; PC normal close drain; firmware publisher operator log handling; user-approved Keil configuration; build2026102801.
+
+FOUR ARTIFACTS
+C:\Users\Administrator\Desktop\407\docs\audit\20261028-full-functional\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261028-full-functional\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261028-full-functional\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261028-full-functional\ROLLBACK.sh
+
+{
+  "label": "MODIFIED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261028-full-functional\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_modified",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+  "exit": 0,
+  "output": "ODOMETRY_LIVE_ARM assertions=32 result=0 returned=True failure_line=0 physical_IO=0\nCAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50\nNODE_HEALTH 103wit assertions 5 result 0 physical_IO=0\nNODE_HEALTH 103arm assertions 5 result 0 physical_IO=0\nBOUNDARY_FAILURES 0\n"
+}
+
+{
+  "label": "ROLLBACK",
+  "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261028-full-functional/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/acceptance_fix_20261028/rollback_copy",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+  "exit": 0,
+  "output": "ROLLBACK_HASH_MATCH 45\n"
+}
+
+{
+  "label": "BASELINE_RESTORED",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261028-full-functional\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_restored",
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+  "exit": 1,
+  "output": "ODOMETRY_LIVE_ARM assertions=14 result=1 returned=True failure_line=68 physical_IO=0\nCAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.0 x_m=0.0 records=0\nNODE_HEALTH 103wit assertions 2 result 24 physical_IO=0\nNODE_HEALTH 103arm assertions 2 result 24 physical_IO=0\nBOUNDARY_FAILURES 2\n"
+}
+
+SUMMARY.json
+{
+  "date": "2026-10-28",
+  "branch": "codex/fix-live-odometry-20261028",
+  "base": "e9bd70175431d7831005fdddb3d5f8f943eb624b",
+  "firmware": 2026102801,
+  "pc_tests": 737,
+  "layout_tests": 7,
+  "regression_groups": 35,
+  "regression_failures": 0,
+  "f407_ota": "complete",
+  "imu_ota": "complete",
+  "lifted_wheel_max_command_rpm": 20,
+  "gui_directions": 8,
+  "record_stop_clear": "PASS",
+  "gui_recorded_path_m": 0.1679278165102005,
+  "odometry_5rpm_path_m": 0.022722061723470688,
+  "physical_ground_distance_measured": false,
+  "debug_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "raw_export": [
+    "RX",
+    "TX"
+  ],
+  "application_errors": [],
+  "final_status": {
+    "build": 2026102801,
+    "time_us": 1205344125,
+    "epoch": 45,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 51726,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      759,
+      1317,
+      993,
+      1132,
+      484
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  },
+  "driver_feedback": [
+    {
+      "id": 1,
+      "rpm": 0,
+      "position": 338669,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.309303283691406
+    },
+    {
+      "id": 2,
+      "rpm": 0,
+      "position": 327701,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.225513458251953
+    },
+    {
+      "id": 3,
+      "rpm": 0,
+      "position": -259325,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.21504020690918
+    },
+    {
+      "id": 4,
+      "rpm": 0,
+      "position": -249453,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.235986709594727
+    }
+  ],
+  "pps": {
+    "source": 2,
+    "tx": 852,
+    "rx": 669,
+    "accepted": 668,
+    "rejected": 0,
+    "rate_ppb": -45321,
+    "residual_us": 0,
+    "age_us": 321949,
+    "master_us": 852000000,
+    "local_us": 668433185,
+    "tx_faults": 0,
+    "rx_faults": 0,
+    "boot_id": 204008
+  },
+  "not_physically_tested": [
+    "103-2 motion/homing/trajectory remains locked/not ready",
+    "WIT direct calibration writes (existing calibration preserved)",
+    "ground truth odometry/slip accuracy",
+    "physical emergency stop, induced Bus-Off, destructive OTA power-cut"
+  ]
+}
+
+SOURCE_CHECK.json
+{
+  "source_files": 3258,
+  "working_differences": [],
+  "staged_differences": [],
+  "protected": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  }
+}
+
+ODOMETRY_BASELINE.log
+ODOMETRY_LIVE_ARM assertions=14 result=1 returned=True failure_line=68 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.0 x_m=0.0 records=0
+
+
+GYRO_BASELINE.log
+ODOMETRY_LIVE_ARM assertions=20 result=1 returned=True failure_line=94 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.0 x_m=0.0 records=50
+
+
+ODOMETRY_MODIFIED.log
+ODOMETRY_LIVE_ARM assertions=32 result=0 returned=True failure_line=0 physical_IO=0
+CAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50
+
+
+CLEAR_BASELINE.log
+FULL_AUDIT_CONTROL failures=1 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":133} physical_IO=0
+
+
+HEALTH_BASELINE.log
+NODE_HEALTH 103wit assertions 2 result 24 physical_IO=0
+NODE_HEALTH 103arm assertions 2 result 24 physical_IO=0
+
+
+BUILD.log
+ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition
+CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.
+PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions
+F407 BOOT_BYTES 3424 APP_BYTES 77956 EXIT 0
+F103_IMU BOOT_BYTES 5268 APP_BYTES 51048 EXIT 0
+F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0
+PACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning
+F407 VERSION 2026102801 APP_BYTES 77956 VECTOR 0x20015638 0x8020329 HEX PASS
+F103_IMU VERSION 2026102801 APP_BYTES 51048 VECTOR 0x20001e60 0x80021cd HEX PASS
+F103_ARM VERSION 2026102801 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS
+RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026102801 OTA=3 STLink=6
+
+
+FULL COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 tools/run_regressions.py --out C:\Users\Administrator\Desktop\407\validation_runs\acceptance_fix_20261028\final_regressions
+INPUT actual407 project; OUTPUT REGRESSION_SUITE 35 FAILURES 0; EXIT0. Per-command literal output in FULL_SUITE.json.
+
+LIVE OTA COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\acceptance_fix_20261028\ota\test_pc_ota.py 0 (then 1)
+INPUT real COM8; actual selected2026102801 package; each EXIT0 production complete. F40777956B/25A6720E; IMU51048B/56F823C8. WIRE ACK/file equality checked independently.
+
+LIVE MOTION COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\acceptance_fix_20261028\hardware_motion.py MODIFIED_HARDWARE --build 2026102801 --seconds 1.5
+INPUT wheels lifted; 5RPM; EXIT0 pass=true. 1.544s; final source valid/errors0/path0.0227220617m; lease0/fatal0/mode0.
+
+LIVE GUI COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\acceptance_fix_20261028\gui_driving.py
+INPUT production widgets/methods; lifted wheels max20RPM; OUTPUT GUI_DRIVING_EXIT 0; 8 direction feedback matches; record_stop_clear PASS; DEBUG nodes1-4; TX/RX export; no application errors.
+
+JOURNAL COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\acceptance_fix_20261028\journal_close_probe.py ROOT OUTPUT.jsonl
+INPUT actual window normal close,120 rows,5ms/write delay. Original App process exit0/worker_alive=true/saved60 rows; modified exit0/worker_alive=false/saved120 rows.
+
+RESTORED STATUS restored source/payload hashes match; new external odometry+health boundaries fail again; active407 stays modified; board firmware NOT rolled back. Keil before hash is user-local input, not a fabricated cleanGit hash.
+
+SHA256 MODIFIED_FILE.zip fec836ff4a90e407f71c9867bfb13d94a510f55314773106ecfe6db3b3c92d9f
+
+SHA256 DIFF_FILE.patch b3841600d76728e2c569996b21d8494683aeb7e023e64702e5fc0dfa6308b5b9
+
+SHA256 ROLLBACK.sh 5e2af4fd20ff40654722f6f7c6f8e88b7621b82d7fe87a083ce73fd5163a44e8
+
+SHA256 BASELINE_FILES.zip 63ac078d56fccf8bf9c80763695854dee1778d897b43a3f91584509f98ad4137
+DIFF_CHECK git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check e9bd70175431d7831005fdddb3d5f8f943eb624b
+OUTPUT ''
+EXIT0
+git version 2.54.0.windows.1

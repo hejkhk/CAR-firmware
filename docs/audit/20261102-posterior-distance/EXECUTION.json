@@ -1,0 +1,27 @@
+[
+  {
+    "name": "BUILD_FINAL",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/build_release.py",
+    "exit": 0
+  },
+  {
+    "name": "FULL_SUITE_FINAL",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_regressions.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\suite0204_final",
+    "exit": 0
+  },
+  {
+    "name": "UPDATE",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/update.py 0",
+    "exit": 0
+  },
+  {
+    "name": "STATIC",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/stationary_live.py",
+    "exit": 0
+  },
+  {
+    "name": "AUTONOMOUS",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/autonomous_static.py",
+    "exit": 0
+  }
+]

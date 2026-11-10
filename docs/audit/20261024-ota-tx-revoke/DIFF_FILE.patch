@@ -1,0 +1,356 @@
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index 1e19490..01963c6 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
++  "git_base_commit": "6983702a450fa2109a8a5a3ef674946e9941b720",
+@@ -3158 +3158 @@
+-    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
++    "PC/firmware_update.py": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac",
+@@ -3164 +3164 @@
+-    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
++    "PC/pc_vqf_module.py": "b5b29cfd76a2af120c698dee949b746d8b6bd5c51b9d9d7f052dbe18b1c937c7",
+@@ -3194,0 +3195 @@
++    "PC/test_ota_tx_revocation.py": "afb5b06ea6cd046bcc77e525ffaf8d16bddc8563bf30f04a674c109f16ed7966",
+@@ -3212 +3213 @@
+-    "PC/tx_scheduler.py": "7d42109d7d11386af4d5ea8aaacda861b53550800d597ca77131d433ea598831",
++    "PC/tx_scheduler.py": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7",
+@@ -3263,3 +3264,3 @@
+-    "F407Project": "8eddfa2462d3551fc3d91975238013cdf4a929d402b6d68eb8cf85796dadf447",
+-    "103wit": "fd1f5c08639ef54395598768ca1095c9172b5f99163bfc49bada7231f8841f67",
+-    "103arm": "db96afdbeb0cace7680fa0cbdf73341cfe49afec1fd5a999ca6491ed2226b788"
++    "F407Project": "58f93bbd5ba2fdb8a7e4227a1a381688782e433c383648106b768ba5a43f0fcd",
++    "103wit": "57872f334bc8daa6e4bcb4ec6b6649a709a0bc506b4f1f9bc4d16689e5103f46",
++    "103arm": "80bd80939603532a87c25f5644a459e23f0eb98083af6c67c61ef0fcfcba149f"
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index c1a34c9..ba3ccac 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -598 +598 @@ class FirmwareController:
+-    def application_error(self, reason):
++    def application_error(self, reason, activation_unsent=False):
+@@ -601 +601 @@ class FirmwareController:
+-        uncertain = flow.awaiting_install or flow.phase == 'activate'
++        uncertain = flow.awaiting_install or flow.phase == 'activate' and not activation_unsent
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index 6198b33..35ae39d 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -24 +24 @@ from raw_traffic import TrafficBuffer, TrafficPanel
+-from tx_scheduler import TxQueue, TxExpired, priority as tx_priority
++from tx_scheduler import TxQueue, TxExpired, priority as tx_priority, ota_frame
+@@ -1786 +1786,5 @@ class App(tk.Tk):
+-                    part=frame[offset:];count=serial_port.write(part)
++                    part=frame[offset:]
++                    if offset==0 and isinstance(tx_queue,TxQueue) and ota_frame(frame):
++                        count=tx_queue.write_ota(frame,part,serial_port.write)
++                        if count is None:break  # revoked after dequeue but before transport admission
++                    else:count=serial_port.write(part)
+@@ -3944,0 +3949,2 @@ class App(tk.Tk):
++        controller = v.__dict__.get('firmware') if v is not None else None
++        flow = getattr(controller,'flow',None)
+@@ -3946 +3952,2 @@ class App(tk.Tk):
+-                      drive is not None and drive.active)
++                      drive is not None and drive.active or
++                      getattr(flow,'transferring',False) or getattr(flow,'phase',None)=='ready')
+@@ -3971 +3978,11 @@ class App(tk.Tk):
+-            notice = attempt(lambda: controller.application_error(str(error))) if controller is not None else None
++            lane = self.__dict__.get('serial_tx_queue')
++            cancelled_ota = lane.revoke_ota() if isinstance(lane,TxQueue) else []
++            activation_unsent = any(f[6:7]==b'\x43' and f[3] in session.jobs
++                                    for f in cancelled_ota) if session is not None else False
++            for frame in cancelled_ota:
++                seq=frame[3]
++                self.pending.pop(seq,None);self._pending_since.pop(seq,None)
++                if session is not None:session.jobs.pop(seq,None)
++                # Keep writer-owned SEQ reserved until its finally block retires it.
++                if not lane.ota_taken(frame):self.__dict__.get('_seq_tx_pending',set()).discard(seq)
++            notice = attempt(lambda: controller.application_error(str(error), activation_unsent)) if controller is not None else None
+@@ -3973 +3990 @@ class App(tk.Tk):
+-                # 丢未开始的控制/查询，但保留已提交配置/升级帧及其应答归属。
++                # 撤销未开始的OTA；已提交配置/升级帧保留应答归属，旧回调不续管线。
+diff --git a/PC/test_ota_tx_revocation.py b/PC/test_ota_tx_revocation.py
+new file mode 100644
+index 0000000..5c9c4f4
+--- /dev/null
++++ b/PC/test_ota_tx_revocation.py
+@@ -0,0 +1,127 @@
++"""Real App/session/writer OTA cancellation races; no physical serial IO."""
++import queue
++import threading
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock
++import pc_vqf_module as m
++from tx_scheduler import TxQueue
++
++class OtaTxRevocationTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.a=m.App();cls.a.withdraw()
++    @classmethod
++    def tearDownClass(cls):
++        cls.a.ser=None
++        for job in cls.a.tk.call('after','info'):cls.a.after_cancel(job)
++        cls.a.destroy()
++    def setUp(self):
++        a=self.a;a.ser=SimpleNamespace(is_open=True);a.serial_tx_queue=TxQueue()
++        a._seq_tx_pending=set();a.pending.clear();a._pending_since.clear();a._seq_quarantine_until={}
++        a.vehicle.session.jobs.clear();a.vehicle.session.status=None;a.vehicle.session.lease_until=0
++        a.vehicle.firmware.flow.phase='activate';a.vehicle.firmware.flow.wait_started=None
++        a.vehicle.firmware.flow.install_authorization=('old',)
++        a.__dict__.pop('_last_application_fault',None);a.__dict__.pop('_application_errors',None)
++        a.serial_tx_results=queue.Queue();self.written=[]
++    def tearDown(self):
++        self.a.ser=None;self.a.serial_tx_queue=None;self.a.vehicle.session.disconnect()
++    def submit(self,sub=0x43):
++        return self.a.vehicle.session.request(bytes([sub])+b'\0',Mock())
++    def fault(self):self.a._handle_application_failure('OTA tx boundary',KeyError('injected'))
++    def run_writer(self,lane=None,write=None):
++        a=self.a;q=lane or a.serial_tx_queue
++        def record(part):self.written.append(part);return len(part)
++        port=SimpleNamespace(is_open=False,write=write or record) # drain queued frames, then exit on empty
++        m.App._serial_tx_worker(a,a.serial_open_token,port,q)
++    def frames(self):return m.FrameParser().feed(b''.join(self.written))
++    def test_queued_activation_is_removed_before_usb_write(self):
++        seq=self.submit();self.fault();self.run_writer()
++        self.assertFalse(any(c==0x40 and p[:1]==b'\x43' for c,_,p in self.frames()))
++        self.assertEqual(self.a.vehicle.firmware.flow.phase,'error')
++        self.assertNotIn(seq,self.a.vehicle.session.jobs)
++        self.assertTrue(any(c==0x40 and p==b'\3' for c,_,p in self.frames()))
++    def test_taken_activation_is_cancelled_before_first_write(self):
++        q=self.a.serial_tx_queue;original=q.get_timed;ready=threading.Event();resume=threading.Event()
++        def taken(*args,**kw):
++            result=original(*args,**kw)
++            if result[0] is not None and result[0][6]==0x43:
++                ready.set()
++                if not resume.wait(3):raise TimeoutError('test did not release writer')
++            return result
++        q.get_timed=taken;seq=self.submit();worker=threading.Thread(target=self.run_writer,args=(q,))
++        worker.start()
++        try:
++            self.assertTrue(ready.wait(3));self.fault()
++        finally:resume.set();worker.join(3)
++        self.assertFalse(worker.is_alive());self.assertFalse(any(p[:1]==b'\x43' for _,_,p in self.frames()))
++        self.assertNotIn(seq,self.a.vehicle.session.jobs)
++    def test_partial_activation_finishes_frame_but_stays_unknown(self):
++        seq=self.submit();first=True
++        def write(part):
++            nonlocal first
++            if first:
++                first=False;self.written.append(part[:3]);self.fault();return 3
++            self.written.append(part);return len(part)
++        self.run_writer(write=write)
++        self.assertEqual(sum(p[:1]==b'\x43' for _,_,p in self.frames()),1)
++        self.assertEqual(self.a.vehicle.firmware.flow.phase,'unknown')
++        self.assertIn(seq,self.a.vehicle.session.jobs);self.assertIsNone(self.a.vehicle.session.jobs[seq][2])
++        self.assertEqual(self.frames()[0][2][:1],b'\x43')
++    def test_non_ota_config_write_is_preserved(self):
++        frame=m.build_frame(1,200,b'config');self.a.serial_tx_queue.put(frame)
++        self.fault();self.run_writer();self.assertIn((1,200,b'config'),self.frames())
++    def test_all_four_ota_subcommands_cancel_after_dequeue(self):
++        for sub in (0x40,0x41,0x42,0x43):
++            with self.subTest(sub=sub):
++                q=TxQueue();frame=m.build_frame(0x40,9,bytes([sub,0]));q.put(frame)
++                self.assertEqual(q.get_timed()[0],frame);self.assertEqual(q.revoke_ota(),[frame])
++                write=Mock(return_value=len(frame));self.assertIsNone(q.write_ota(frame,frame,write));write.assert_not_called()
++    def test_new_generation_can_write_but_cancelled_old_one_stays_dead(self):
++        q=TxQueue();old=m.build_frame(0x40,9,b'\x43\0');q.put(old);q.get_timed();q.revoke_ota()
++        new=m.build_frame(0x40,10,b'\x40\0');q.put(new);q.get_timed();write=Mock(side_effect=len)
++        self.assertEqual(q.write_ota(new,new,write),len(new));self.assertIsNone(q.write_ota(old,old,write))
++        self.assertEqual(write.call_count,1)
++    def test_full_activation_before_ack_stays_unknown(self):
++        seq=self.submit();self.run_writer();self.fault()
++        self.assertEqual(self.a.vehicle.firmware.flow.phase,'unknown')
++        self.assertIn(seq,self.a.vehicle.session.jobs);self.assertIsNone(self.a.vehicle.session.jobs[seq][2])
++        self.assertEqual(sum(p[:1]==b'\x43' for _,_,p in self.frames()),1)
++    def test_acknowledged_install_stays_unknown(self):
++        seq=self.submit();self.run_writer();self.a.vehicle.firmware.flow.phase='submitted'
++        self.a.vehicle.firmware.flow.activation_acknowledged=True;self.fault()
++        self.assertEqual(self.a.vehicle.firmware.flow.phase,'unknown')
++        self.assertIn(seq,self.a.vehicle.session.jobs)
++    def test_queued_seq_retires_but_taken_seq_remains_reserved(self):
++        seq=self.submit();self.fault();self.assertNotIn(seq,self.a._seq_tx_pending)
++        self.a.__dict__.pop('_last_application_fault',None)
++        seq=self.submit();frame=self.a.serial_tx_queue.get_nowait() # STOP has priority; take OTA next
++        if frame[6:7]==b'\3':frame=self.a.serial_tx_queue.get_nowait()
++        self.assertEqual(frame[3],seq);self.fault();self.assertIn(seq,self.a._seq_tx_pending)
++    def test_ui_error_cleanup_failure_still_revokes_activation(self):
++        from unittest.mock import patch
++        self.submit()
++        with patch.object(self.a.vehicle.firmware,'render',side_effect=ValueError('bad view')):self.fault()
++        self.run_writer();self.assertFalse(any(p[:1]==b'\x43' for _,_,p in self.frames()))
++    def test_write_attempt_error_is_unknown_and_not_retried(self):
++        self.submit()
++        def write(part):self.fault();raise OSError('injected write result unknown')
++        self.run_writer(write=write)
++        self.assertEqual(self.a.vehicle.firmware.flow.phase,'unknown')
++        self.assertFalse(any(frame and frame[6:7]==b'\x43' for frame in self.a.serial_tx_queue.queue))
++    def test_plain_stop_does_not_cancel_ordered_ota(self):
++        self.submit();self.a.vehicle.session.request(b'\3');self.run_writer()
++        self.assertEqual([p[:1] for _,_,p in self.frames()],[b'\3',b'\x43'])
++    def test_cancelled_queued_record_cannot_cancel_later_config_seq(self):
++        q=TxQueue();frame=m.build_frame(0x40,7,b'\x43\0');q.put(frame);self.assertTrue(q.cancel(7))
++        config=m.build_frame(1,7,b'config');q.put(config);self.assertEqual(q.revoke_ota(),[])
++        self.assertEqual(q.get_nowait(),config)
++    def test_repeat_fault_does_not_skip_newly_authorized_upgrade(self):
++        from unittest.mock import patch
++        with patch.object(m.time,'perf_counter',return_value=100):
++            self.submit();self.fault();self.a.vehicle.firmware.flow.phase='activate'
++            seq=self.submit();self.fault()
++        self.assertNotIn(seq,self.a.vehicle.session.jobs)
++        self.run_writer();self.assertFalse(any(p[:1]==b'\x43' for _,_,p in self.frames()))
++
++if __name__=='__main__':unittest.main()
+diff --git a/PC/tx_scheduler.py b/PC/tx_scheduler.py
+index 2a9b8ad..971afe1 100644
+--- a/PC/tx_scheduler.py
++++ b/PC/tx_scheduler.py
+@@ -30,0 +31,3 @@ def priority(cmd, payload):
++def ota_frame(frame):
++    return frame is not None and frame[2]==0x40 and frame[6:7] in (b"\x40",b"\x41",b"\x42",b"\x43")
++
+@@ -49,0 +53 @@ class TxQueue:
++        self._ota_generation=0;self._ota_requests={}
+@@ -61 +65,5 @@ class TxQueue:
+-            self._lanes[kind].append((frame,self.clock()));self._cv.notify()
++            self._lanes[kind].append((frame,self.clock()))
++            if frame is not None:self._ota_requests.pop(frame[3],None)
++            if ota_frame(frame):
++                self._ota_requests[frame[3]]=dict(frame=frame,generation=self._ota_generation,taken=False,submitted=False,cancelled=False)
++            self._cv.notify()
+@@ -73 +81,3 @@ class TxQueue:
+-                    frame,at=lane.popleft();return frame,self.clock()-at
++                    frame,at=lane.popleft()
++                    if ota_frame(frame):self._ota_requests[frame[3]]["taken"]=True
++                    return frame,self.clock()-at
+@@ -87,0 +98,26 @@ class TxQueue:
++    def revoke_ota(self):
++        # Linearize cancellation against first write admission, not MCU ACK.
++        # Only 256 SEQ records, bounded per connection; submitted writes are never truncated.
++        with self._cv:
++            self._ota_generation+=1
++            removed=[]
++            for rec in self._ota_requests.values():
++                if not rec['submitted'] and not rec['cancelled']:
++                    rec['cancelled']=True;removed.append(rec['frame'])
++            for i,lane in enumerate(self._lanes):
++                self._lanes[i]=deque(row for row in lane if not ota_frame(row[0]))
++            return removed
++    def ota_taken(self,frame):
++        with self._cv:
++            rec=self._ota_requests.get(frame[3])
++            return bool(rec and rec['frame']==frame and rec['taken'])
++    def write_ota(self,frame,part,write):
++        with self._cv:
++            rec=self._ota_requests.get(frame[3])
++            if (rec is None or rec['frame']!=frame or rec['cancelled'] or
++                    rec['generation']!=self._ota_generation):return None
++            # Admission is the irrevocable transport attempt boundary. An OS write may
++            # block/partially fail; no bytes/ACK are inferred, and UI never waits on it.
++            rec['submitted']=True
++        return write(part)
++
+@@ -94 +130,3 @@ class TxQueue:
+-                    if row[0] is not None and row[0][3]==seq:found=True
++                    if row[0] is not None and row[0][3]==seq:
++                        found=True
++                        if ota_frame(row[0]):self._ota_requests[seq]['cancelled']=True
+diff --git a/README.md b/README.md
+index 422a018..a2b3d35 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,4 @@
++## PR #28复审P1补修：撤销尚未发送的OTA命令（2026-10-24）
++
++应用异常现在会撤销队列中及writer已取出但尚未获首次write准入的CMD40/40～43；已进入write尝试的帧完整收尾、安装保持未知，不重放。仅改PC，MCU逻辑/协议不变。见[本批验证](docs/audit/20261024-ota-tx-revoke/VERIFICATION.txt)及[唯一交接](交接文档.md)；同PR #28待审，未合并。下方6983702及此前记录为历史阶段。
++
+diff --git a/交接文档.md b/交接文档.md
+index c199ea9..bc4ede7 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -5457,0 +5458,22 @@ F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还
++
++## 2026-10-24：PR #28复审P1——跨队列撤销未发送OTA激活
++
++基线6983702，同分支codex/fix-ota-usb-reconnect-20261023。审查指出的P1成立：discard_for_stop保留有序写入通道，abort_application去回调并不撤掉排队的0x43。独立旧版四项边界中两项失败，分别是queued激活及writer已取出但未进入write的激活；均真实经过App→Session→writer模拟USB写，不是只看回调。
++
++### 具体修复
++
++- PC/tx_scheduler.py新增仅CMD40/0x40～0x43的OTA代次与每SEQ状态，入队时记录generation，取出时标taken，异常revoke_ota在同一Condition锁内推进代次并取消queued/taken尚未首次write准入的帧。普通配置写/顺序、普通STOP的原有保序行为不变；记录每连接最多256个，SEQ复用会替换旧记录。
++- writer在首次write前经过write_ota最终准入，取消先取得锁则完全不调用该帧write；首次write准入先取得锁则视作在途传输尝试，哪怕OS随后报错或尚未证明任何USB字节到达，结果也只能未知。这里是软件提交线性化点，不是物理USB发送或MCU ACK证明。锁只保护状态更新，不持锁做OS写，不让UI等擦除窗口。
++- 已开始write的帧不截断、不在中间插STOP，余帧按原写循环收尾；可能部分/完整到达但未ACK的0x43保持unknown，只读核验，不自动重发上传/激活。真实I/O失败仍走原断连处理，不因取消而伪造ACK。
++- App._handle_application_failure先撤销OTA，清除取消帧的Session.jobs/pending；只释放仍在队列的SEQ，writer已取帧的SEQ保留到finally退出，之后仍经过原250ms隔离。已提交非运动写保留ACK归属、回调置None，不续旧上传流程。
++- FirmwareController.application_error只有确知0x43仍未获发送准入且被撤销时显示error（未激活）；已提交/已ACK或缺乏可撤销证据仍保持unknown。准备/上传/激活正在进行时，同签名异常不会被1秒重复限流跳过，否则新授权升级可能漏撤。
++
++### 验证、未改动与交付
++
++新增PC/test_ota_tx_revocation.py共14项：queued/taken取消、四类OTA子命令、部分帧完整收尾、完整写但未ACK、ACK后未知、写尝试失败、SEQ保留/复用、新代次、重复异常、新配置保序、UI二次异常等。初版测试把优先级0的None结束哨兵放在有序写前，造成错误提前退出；修正为排空后空队列结束，再重跑旧版确认2项失败。FIRST_FIXTURE_ATTEMPT.log保留该夹具错误，不把它当生产缺陷或四项复现。
++
++本批没有连接COM、没有烧录、没有运行电机；重点为可控线程/串口故障时序。MCU控制逻辑、CAN、Bootloader、引脚、协议与现有2026102304固件版本不变。完整回归、三板重建、源指纹、独立副本回滚以docs/audit/20261024-ota-tx-revoke/VERIFICATION.txt为准；修正版留在活动407，同原PR等待最新SHA审核，不自动合并。用户Keil配置、轮向及OTA原始日志不覆盖。
++
++### 本批最终验证：OTA跨队列撤销
++
++最终14项专项及实际PC入口Python测试通过；PC734项、布局7项、完整34/34组回归通过，三应用/三Bootloader重建成功。9份MCU发布载荷与原2026102304一致；3256项暂存源码与最终构建指纹匹配。独立副本回滚10项哈希后，旧版四项恢复两项失败；活动407保持修正版。本批无物理I/O，不刷新下位机，同PR #28待最终SHA审查，未合并。
+diff --git a/修改.md b/修改.md
+index 74c92e9..0a5d22b 100644
+--- a/修改.md
++++ b/修改.md
+@@ -1524,0 +1525,22 @@ Git规范源快照3252项一致；活动目录严格源检查退出1，唯一差
++
++## 2026-10-24：PR #28复审P1——跨队列撤销未发送OTA激活
++
++基线6983702，同分支codex/fix-ota-usb-reconnect-20261023。审查指出的P1成立：discard_for_stop保留有序写入通道，abort_application去回调并不撤掉排队的0x43。独立旧版四项边界中两项失败，分别是queued激活及writer已取出但未进入write的激活；均真实经过App→Session→writer模拟USB写，不是只看回调。
++
++### 具体修复
++
++- PC/tx_scheduler.py新增仅CMD40/0x40～0x43的OTA代次与每SEQ状态，入队时记录generation，取出时标taken，异常revoke_ota在同一Condition锁内推进代次并取消queued/taken尚未首次write准入的帧。普通配置写/顺序、普通STOP的原有保序行为不变；记录每连接最多256个，SEQ复用会替换旧记录。
++- writer在首次write前经过write_ota最终准入，取消先取得锁则完全不调用该帧write；首次write准入先取得锁则视作在途传输尝试，哪怕OS随后报错或尚未证明任何USB字节到达，结果也只能未知。这里是软件提交线性化点，不是物理USB发送或MCU ACK证明。锁只保护状态更新，不持锁做OS写，不让UI等擦除窗口。
++- 已开始write的帧不截断、不在中间插STOP，余帧按原写循环收尾；可能部分/完整到达但未ACK的0x43保持unknown，只读核验，不自动重发上传/激活。真实I/O失败仍走原断连处理，不因取消而伪造ACK。
++- App._handle_application_failure先撤销OTA，清除取消帧的Session.jobs/pending；只释放仍在队列的SEQ，writer已取帧的SEQ保留到finally退出，之后仍经过原250ms隔离。已提交非运动写保留ACK归属、回调置None，不续旧上传流程。
++- FirmwareController.application_error只有确知0x43仍未获发送准入且被撤销时显示error（未激活）；已提交/已ACK或缺乏可撤销证据仍保持unknown。准备/上传/激活正在进行时，同签名异常不会被1秒重复限流跳过，否则新授权升级可能漏撤。
++
++### 验证、未改动与交付
++
++新增PC/test_ota_tx_revocation.py共14项：queued/taken取消、四类OTA子命令、部分帧完整收尾、完整写但未ACK、ACK后未知、写尝试失败、SEQ保留/复用、新代次、重复异常、新配置保序、UI二次异常等。初版测试把优先级0的None结束哨兵放在有序写前，造成错误提前退出；修正为排空后空队列结束，再重跑旧版确认2项失败。FIRST_FIXTURE_ATTEMPT.log保留该夹具错误，不把它当生产缺陷或四项复现。
++
++本批没有连接COM、没有烧录、没有运行电机；重点为可控线程/串口故障时序。MCU控制逻辑、CAN、Bootloader、引脚、协议与现有2026102304固件版本不变。完整回归、三板重建、源指纹、独立副本回滚以docs/audit/20261024-ota-tx-revoke/VERIFICATION.txt为准；修正版留在活动407，同原PR等待最新SHA审核，不自动合并。用户Keil配置、轮向及OTA原始日志不覆盖。
++
++### 本批最终验证：OTA跨队列撤销
++
++最终14项专项及实际PC入口Python测试通过；PC734项、布局7项、完整34/34组回归通过，三应用/三Bootloader重建成功。9份MCU发布载荷与原2026102304一致；3256项暂存源码与最终构建指纹匹配。独立副本回滚10项哈希后，旧版四项恢复两项失败；活动407保持修正版。本批无物理I/O，不刷新下位机，同PR #28待最终SHA审查，未合并。
+diff --git a/固件/BUILD_MANIFEST.json b/固件/BUILD_MANIFEST.json
+index 1e19490..01963c6 100644
+--- a/固件/BUILD_MANIFEST.json
++++ b/固件/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
++  "git_base_commit": "6983702a450fa2109a8a5a3ef674946e9941b720",
+@@ -3158 +3158 @@
+-    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
++    "PC/firmware_update.py": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac",
+@@ -3164 +3164 @@
+-    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
++    "PC/pc_vqf_module.py": "b5b29cfd76a2af120c698dee949b746d8b6bd5c51b9d9d7f052dbe18b1c937c7",
+@@ -3194,0 +3195 @@
++    "PC/test_ota_tx_revocation.py": "afb5b06ea6cd046bcc77e525ffaf8d16bddc8563bf30f04a674c109f16ed7966",
+@@ -3212 +3213 @@
+-    "PC/tx_scheduler.py": "7d42109d7d11386af4d5ea8aaacda861b53550800d597ca77131d433ea598831",
++    "PC/tx_scheduler.py": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7",
+@@ -3263,3 +3264,3 @@
+-    "F407Project": "8eddfa2462d3551fc3d91975238013cdf4a929d402b6d68eb8cf85796dadf447",
+-    "103wit": "fd1f5c08639ef54395598768ca1095c9172b5f99163bfc49bada7231f8841f67",
+-    "103arm": "db96afdbeb0cace7680fa0cbdf73341cfe49afec1fd5a999ca6491ed2226b788"
++    "F407Project": "58f93bbd5ba2fdb8a7e4227a1a381688782e433c383648106b768ba5a43f0fcd",
++    "103wit": "57872f334bc8daa6e4bcb4ec6b6649a709a0bc506b4f1f9bc4d16689e5103f46",
++    "103arm": "80bd80939603532a87c25f5644a459e23f0eb98083af6c67c61ef0fcfcba149f"
+diff --git a/固件/SHA256.json b/固件/SHA256.json
+index 3736f5f..0d03dea 100644
+--- a/固件/SHA256.json
++++ b/固件/SHA256.json
+@@ -3,2 +3,2 @@
+-    "sha256": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
+-    "size": 481692
++    "sha256": "2e31d2a99ede9158b121af0543f2ae11a6d9fb24479b96bae1fb18b1552104f8",
++    "size": 481797

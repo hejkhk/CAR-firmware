@@ -79,7 +79,7 @@ extern UART_HandleTypeDef huart1;
 #define GW_VQF_SCHEMA_VERSION   2u
 #define GW_BUILD_ID             CAR_FIRMWARE_BUILD_ID
 #define GW_CAP_UART_RECOVERY_DIAG 0x00000080u
-#define GW_CAPABILITIES         (0x0000007Fu | GW_CAP_UART_RECOVERY_DIAG | 0x00000200u | 0x00000400u | 0x00000800u)
+#define GW_CAPABILITIES         (0x0000007Fu | GW_CAP_UART_RECOVERY_DIAG | 0x00000200u | 0x00000400u | 0x00000800u | 0x00001000u)
 #define GW_UART_RECOVERY_SCHEMA_VERSION 1u
 #define GW_UART_RX_RETRY_MS      10u
 
@@ -1179,7 +1179,7 @@ jy_write_done:
         return;
     }
 
-    if (sub == JY_SUB_VQF_GET || sub == 0x11u || sub == 0x12u)
+    if (sub == JY_SUB_VQF_GET || sub == 0x11u || sub == 0x12u || sub == 0x13u)
     {
         ImuVqfStatus status;
         uint8_t flags = 0u;
@@ -1201,6 +1201,18 @@ jy_write_done:
         if (status.timing_overrun) flags |= 0x40u;
         if (status.use_magnetometer) flags |= 0x80u;
 
+        if(sub==0x13u) {
+            /* Dedicated inertial packet: old compact/full schemas untouched. */
+            rsp[0]=GW_STATUS_OK;rsp[1]=sub;rsp[2]=flags;rsp[3]=status.addr7;
+            wr_u32_le(rsp+4,status.sample_count);wr_u64_le(rsp+8,status.sample_time_us);
+            for(i=0;i<4;i++)wr_f32_le(rsp+16+i*4,status.quat_wxyz[i]);
+            wr_f32_le(rsp+32,status.roll_rad);wr_f32_le(rsp+36,status.pitch_rad);
+            wr_f32_le(rsp+40,status.yaw_rad);wr_f32_le(rsp+44,status.yaw_unwrapped_rad);
+            wr_f32_le(rsp+48,status.nav_yaw_rads);wr_f32_le(rsp+52,status.gyr_rads[0]);
+            wr_f32_le(rsp+56,status.gyr_rads[1]);
+            for(i=0;i<3;i++)wr_f32_le(rsp+60+4*i,status.level_acc_mps2[i]);
+            send_frame(GW_RSP_JY901B,seq,rsp,72u);return;
+        }
         if(sub==0x11u||sub==0x12u) {
             /* 源采样时刻原样传递，绝不改成串口发送/407接收时刻。 */
             rsp[0]=GW_STATUS_OK;rsp[1]=sub;rsp[2]=flags;rsp[3]=status.addr7;

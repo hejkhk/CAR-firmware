@@ -1,0 +1,10 @@
+{
+  "label": "BUILD_FINAL",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/build_release.py",
+  "input": [
+    "F407Project/Bootloader/build_release.py"
+  ],
+  "exit": 0,
+  "seconds": 66.86387609998928,
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nWIFI_CONFIG checks=28 failures=0 physical_IO=0\nF407 BOOT_BYTES 3424 APP_BYTES 91560 EXIT 0\nF103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0\nF103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026110901 APP_BYTES 91560 VECTOR 0x20017038 0x8020331 HEX PASS\nF103_IMU VERSION 2026110901 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026110901 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026110901 OTA=3 STLink=6\n"
+}

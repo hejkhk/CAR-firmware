@@ -1,0 +1,12 @@
+{
+  "operation": "SWD read-only attach; no halt/reset/erase/program",
+  "state_before": "State.RUNNING",
+  "state_after": "State.RUNNING",
+  "flash_bytes": 524288,
+  "flash_sha256": "66fe70e3f35d5c7741ddcdaba6c2fa7f37693f7c0e85052971858c863cb2fc2c",
+  "options_bytes": 16,
+  "options_sha256": "52d5979da03bd7be45e385920ec7d5901793bab3f6bc1daa0c1c1997f9e91687",
+  "application_matches_0205": true,
+  "installed_0402": false,
+  "backup_directory": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_field_20261104\\physical"
+}

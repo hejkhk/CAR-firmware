@@ -1,0 +1,10 @@
+{
+  "label": "STAGE3_EQUIVALENCE",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 validation_runs/staged_optimization_20261109/stage3_verify.py",
+  "input": [
+    "validation_runs/staged_optimization_20261109/stage3_verify.py"
+  ],
+  "exit": 0,
+  "seconds": 1.2781912000209559,
+  "output": "EXTRACTION_AST_EQUIVALENT functions=7 classes=2 public_imports_preserved=True\n"
+}

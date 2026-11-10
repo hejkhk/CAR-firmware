@@ -1,0 +1,19 @@
+{
+  "head": "dfee51dc93f7b406b42a2c2f086b963740948640",
+  "comments": [
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/35#discussion_r4521145566",
+      "id": 4521145566,
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "line": 522,
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Verify the active odometry profile before starting a route**\n\nOn USB, CMD40/0x60 can configure different wheel signs, diameter, ratio, and track width, but route admission checks only that the resulting pose is valid. `route_step()` then generates motor targets using the fixed `ODOM_PROFILE_*` geometry and directions. For example, recording with different wheel directions and subsequently restoring the UI directions to 0/0/1/1 leaves the embedded odometry signs unchanged: `DriveUI.invalidate_direction()` only invalidates the PC recording, so the route can start with reversed feedback and drive away from its target. Reject mismatched embedded profiles, or configure the required profile and wait for a valid matching epoch before admitting the route.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->"
+    },
+    {
+      "url": "https://github.com/hejkhk/CAR-firmware/pull/35#discussion_r4521145572",
+      "id": 4521145572,
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "line": 398,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Apply route ownership checks to the other chassis controls**\n\nWhile a local route is running, this check rejects only manual four-wheel targets (0x13). With valid chassis geometry configured, the existing NORMAL differential command (0x11) still accepts a fresh epoch/token, changes `wheel_control` to zero, and submits its own motor targets without stopping the route. The next 20 ms route step switches back to route targets, allowing two control paths to alternate commands while reporting success. Independent enable/disable requests (0x12) likewise remain admissible. Apply the route ownership gate to these competing controls as well, or explicitly stop and revoke the route before handing control over.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->"
+    }
+  ]
+}

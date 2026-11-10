@@ -1,0 +1,18 @@
+[
+  {
+    "command": "\"C:/Program Files/Git/bin/bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261102-wifi-route\\ROLLBACK.sh --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy",
+    "output": "ROLLBACK_HASH_PASS files=76 physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\rollback_test",
+    "input": "restored independent baseline copy",
+    "output": "WIFI_ROUTE_FEATURE_ABSENT physical_IO=0\n",
+    "exit": 1
+  },
+  {
+    "active_modified_hashes_match": true,
+    "physical_IO": 0
+  }
+]

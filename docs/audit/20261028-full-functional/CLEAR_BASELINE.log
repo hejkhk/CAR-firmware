@@ -1,0 +1,1 @@
+FULL_AUDIT_CONTROL failures=1 assertions=33 cases={"stop_during_velocity":0,"enable_atomic_gate":0,"invalid_telemetry_no_mutation":0,"drained_stop_velocity":0,"drained_stop_enable":0,"drained_stop_wheels":0,"enable_dispatch_stop":0,"legacy_stop_gate":0,"clear_dispatch_stop":133} physical_IO=0

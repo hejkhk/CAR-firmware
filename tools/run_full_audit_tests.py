@@ -9,8 +9,10 @@ src=(proj/'Tests/drive_profile_test.c').read_text(encoding='utf8')
 prefix=src.split('int main(void)',1)[0]
 prefix=prefix.replace('#define taskENTER_CRITICAL() ((void)0)', '#define taskENTER_CRITICAL() audit_enter()').replace('#define taskEXIT_CRITICAL() ((void)0)', '#define taskEXIT_CRITICAL() audit_exit()')
 prefix=prefix.replace('(void)e;return fail_enable?', 'audit_enables++;(void)e;return fail_enable?')
+prefix=prefix.replace('MotorCAN_Result_t Chassis_ClearFaults(void){return', 'MotorCAN_Result_t Chassis_ClearFaults(void){if(audit_preempt){audit_preempt=0;audit_injected++;VehicleApp_Stop();}audit_clears++;return')
+
 tail=src[src.index('IWDG_HandleTypeDef hiwdg;'):]
-fixture='static unsigned audit_preempt,audit_injected,audit_critical,audit_drain,audit_enables;\nstatic void audit_enter(void);static void audit_exit(void);\n'+prefix+(t/'tools/fixtures/full_audit_control.c').read_text(encoding='utf8')+tail
+fixture='static unsigned audit_preempt,audit_injected,audit_critical,audit_drain,audit_enables,audit_clears;\nstatic void audit_enter(void);static void audit_exit(void);\n'+prefix+(t/'tools/fixtures/full_audit_control.c').read_text(encoding='utf8')+tail
 (o/'state_fixture.c').write_text(fixture,encoding='utf8')
 incs=[o,proj/'Core/Inc',proj/'Core/Src',proj/'Middlewares/Third_Party/FreeRTOS/Source/include',proj/'Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F',proj/'Drivers/CMSIS/Include',proj/'Drivers/CMSIS/Device/ST/STM32F4xx/Include',proj/'Drivers/STM32F4xx_HAL_Driver/Inc',proj/'USB_DEVICE/App',proj/'USB_DEVICE/Target',proj/'Middlewares/ST/STM32_USB_Device_Library/Core/Inc',proj/'Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc']
 axf=o/'state.axf';cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M4','--fpu=SoftVFP','--c99','-O2','--split_sections','-DUSE_HAL_DRIVER','-DSTM32F407xx',*['-I'+str(x) for x in incs],str(o/'state_fixture.c'),'-o',str(axf)]
@@ -24,7 +26,7 @@ with axf.open('rb') as f:
   if seg['p_type']=='PT_LOAD' and seg['p_filesz']:u.mem_write(seg['p_vaddr'],seg.data())
  symbols={s.name:s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols()}
 u.reg_write(UC_ARM_REG_SP,0x2003fff0);u.reg_write(UC_ARM_REG_LR,0x30000001);u.emu_start(symbols['main']|1,0x30000000,count=100000000)
-row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,assertions=int.from_bytes(u.mem_read(symbols['tests_run'],4),'little'),cases=dict(zip(['stop_during_velocity','enable_atomic_gate','invalid_telemetry_no_mutation','drained_stop_velocity','drained_stop_enable','drained_stop_wheels','enable_dispatch_stop','legacy_stop_gate'],struct.unpack('<8I',u.mem_read(symbols['audit_cases'],32)))))
+row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,assertions=int.from_bytes(u.mem_read(symbols['tests_run'],4),'little'),cases=dict(zip(['stop_during_velocity','enable_atomic_gate','invalid_telemetry_no_mutation','drained_stop_velocity','drained_stop_enable','drained_stop_wheels','enable_dispatch_stop','legacy_stop_gate','clear_dispatch_stop'],struct.unpack('<9I',u.mem_read(symbols['audit_cases'],36)))))
 (o/'results.json').write_text(json.dumps(row,ensure_ascii=False,indent=2),encoding='utf8')
 print('FULL_AUDIT_CONTROL failures='+str(row['result'])+' assertions='+str(row['assertions'])+' cases='+json.dumps(row['cases'],separators=(',',':'))+' physical_IO=0')
 sys.exit(bool(row['result'] or not row['returned'] or 'warning:' in row['compile_output'].lower()))

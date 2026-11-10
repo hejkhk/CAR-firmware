@@ -51,13 +51,38 @@ static void event(OdomLive *s,uint64_t t,uint8_t kind,float a,float b,float vari
  /* 固定32项插入排序，迟到事件只允许在60ms有界窗口内对齐，不回写滤波历史。 */
  if(s->started&&t<s->ekf.time_us){OdomLive_Fault(s,OL_GAP);return;}
  i=s->count++;while(i&&s->events[i-1].t>t){s->events[i]=s->events[i-1];i--;}
- s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;
+ s->events[i].t=t;s->events[i].kind=kind;s->events[i].a=a;s->events[i].b=b;s->events[i].variance=variance;s->events[i].c=0;
+ if(kind==2||kind==4)for(unsigned k=0;k<4;k++){
+  s->events[i].wheel[k]=s->speeds[k];
+  s->events[i].wheel_var[k]=variance;
+ }
 }
-void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
+void OdomLive_GyroRest(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now,uint8_t rest){
  if(!s->configured||!boot||!source||source>now||now-source>100000||!isfinite(gz)||fabsf(gz)>10)return;
  if(s->gyro_boot&&s->gyro_boot!=boot){OdomLive_Fault(s,OL_SOURCE_RESET);return;}
  if(source<=s->last_gyro)return;
- s->gyro_boot=boot;s->last_gyro=source;event(s,source,1,gz,0,.0004f);
+ s->gyro_boot=boot;s->last_gyro=source;event(s,source,(uint8_t)(rest&&fabsf(gz)<.05f?3:1),gz,0,.0004f);
+}
+void OdomLive_Inertial(OdomLive *s,uint64_t source,uint64_t boot,const float gyro[3],const float accel[3],uint64_t now,uint8_t rest){
+ unsigned i;uint64_t previous=s->last_gyro;
+ /* Do not learn from impacts, invalid values or large out-of-plane rotations.
+  * Missing/rejected acceleration cannot refresh the inertial freshness budget. */
+ if(!gyro||!accel)return;
+ for(i=0;i<3;i++)if(!isfinite(gyro[i])||!isfinite(accel[i]))return;
+ if(fabsf(gyro[0])>.5f||fabsf(gyro[1])>.5f||fabsf(accel[0])>8||fabsf(accel[1])>8||fabsf(accel[2])>2){
+  OdomLive_GyroRest(s,source,boot,gyro[2],now,0);return;
+ }
+ rest=(uint8_t)(rest&&fabsf(gyro[0])<.05f&&fabsf(gyro[1])<.05f&&
+               fabsf(accel[0])<.3f&&fabsf(accel[1])<.3f&&fabsf(accel[2])<.3f);
+ OdomLive_GyroRest(s,source,boot,gyro[2],now,rest);
+ if(s->last_gyro==previous||s->fault_latched)return;
+ for(i=0;i<s->count;i++)if(s->events[i].t==source&&(s->events[i].kind==1||s->events[i].kind==3)){
+  s->events[i].kind=(uint8_t)(s->events[i].kind==3?6:5);
+  s->events[i].b=accel[0];s->events[i].c=accel[1];return;
+ }
+}
+void OdomLive_Gyro(OdomLive *s,uint64_t source,uint64_t boot,float gz,uint64_t now){
+ OdomLive_GyroRest(s,source,boot,gz,now,0);
 }
 /* 使用驱动器真实有符号RPM，不对无启动标识的可清零位置计数做位移差分。
  * 电机快速重启/清位置不会被误当成倒退距离；1RPM量化约3.40mm/s。 */
@@ -70,7 +95,13 @@ static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
  for(i=0;i<4;i++){if(s->wheel_t[i]<lo)lo=s->wheel_t[i];if(s->wheel_t[i]>hi)hi=s->wheel_t[i];}
  s->updated=0;
  /* 四轮必须属于同一轮询周期；不把数百毫秒旧轮速拼成新观测。 */
- if(hi-lo>60000){OdomLive_Fault(s,OL_GAP);return;}
+ if(hi-lo>60000){
+  /* 驾驶批次可抢占一次轮询，不能把这一次错位永久锁成断段。
+   * 拒绝整组且仅保留60ms窗口内的新轮；不推进EKF/源新鲜度。
+   * 后续重收齐四轮再融合；真正缺测仍由原250ms门禁封段。 */
+  for(i=0;i<4;i++)if(hi-s->wheel_t[i]<=60000u)s->updated|=(uint8_t)(1u<<i);
+  s->errors++;return;
+ }
  /* 单次轮询错位/短时滑动只拒绝本周期，不把异常轮速写入EKF。
   * 连续三组不一致仍锁存；未收合格观测的250ms期限不因此延长。 */
  if(fabsf(s->speeds[0]-s->speeds[1])>.25f||fabsf(s->speeds[2]-s->speeds[3])>.25f){
@@ -85,7 +116,16 @@ static void speed(OdomLive *s,uint8_t k,int16_t rpm,uint64_t t){
  /* 未超拒绝阈值的前后轮分歧也降低轮观测权重，不宣称可消除共同打滑。 */
  var+=.25f*((s->speeds[0]-s->speeds[1])*(s->speeds[0]-s->speeds[1])+
             (s->speeds[2]-s->speeds[3])*(s->speeds[2]-s->speeds[3]));
- event(s,hi,2,left,right,var);
+ /* RPM quantisation: the zero-speed observation has no timing-skew term
+  * (all four observed values are zero). The previous .0004+skew floor gave
+  * centimetres/second uncertainty to actual standstill and fed IMU noise back.
+  * Moving groups retain their conservative slip/timing uncertainty. */
+ if(s->ekf.have_accel&&s->speeds[0]==0&&s->speeds[1]==0&&s->speeds[2]==0&&s->speeds[3]==0){
+  float quantum=3.14159265358979323846f*s->diameter/(60.0f*s->ratio);
+  var=quantum*quantum/12.0f;
+ }
+ /* Kind 4 requires all FOUR actual RPMs exactly zero. Opposing wheels must not cancel. */
+ event(s,hi,(uint8_t)((s->speeds[0]==0&&s->speeds[1]==0&&s->speeds[2]==0&&s->speeds[3]==0)?4:2),left,right,var);
 }
 void OdomLive_Rx(OdomLive *s,uint32_t id,const uint8_t *p,uint8_t n,uint64_t t){
  uint8_t i,expected=s->pending_node,sum;uint16_t bits;int16_t rpm;
@@ -118,8 +158,25 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
  while(s->count&&s->events[0].t+HOLD_US<=now&&!s->ekf.continuity_lost){
   e=s->events[0];s->count--;memmove(s->events,s->events+1,s->count*sizeof(e));
   if(!s->started){OdomConfig c=s->ekf.config;OdomEKF_Reset(&s->ekf,&c,e.t,s->epoch);s->started=1;}
-  if(e.kind==1)rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
-  else rc=OdomEKF_Wheels(&s->ekf,e.t,e.a,e.b,e.variance,e.variance,.0002f);
+  if(e.kind==1||e.kind==3||e.kind==5||e.kind==6){
+   if(s->rest_gyro_us&&e.t-s->rest_gyro_us>100000u)s->rest_since=0;
+   s->rest_gyro_us=e.t;s->rest_imu=(uint8_t)(e.kind==3||e.kind==6);
+   rc=OdomEKF_Gyro(&s->ekf,e.t,e.a,e.variance);
+   if(rc==ODOM_OK&&(e.kind==5||e.kind==6))rc=OdomEKF_Accel(&s->ekf,e.t,e.b,e.c,.04f);
+  }else{
+   if(s->rest_wheel_us&&e.t-s->rest_wheel_us>100000u)s->rest_since=0;
+   s->rest_wheel_us=e.t;s->rest_zero_wheels=(uint8_t)(e.kind==4);
+   rc=OdomEKF_FourWheels(&s->ekf,e.t,e.wheel,e.wheel_var);
+  }
+  if(rc!=ODOM_OK||!s->rest_imu||!s->rest_zero_wheels||!s->rest_gyro_us||!s->rest_wheel_us||
+     e.t-s->rest_gyro_us>100000u||e.t-s->rest_wheel_us>100000u)s->rest_since=0;
+  else{
+   if(!s->rest_since)s->rest_since=e.t;
+   if(e.t-s->rest_since>=500000u){
+    rc=OdomEKF_ZeroMotion(&s->ekf);if(rc==ODOM_OK)s->zero_updates++;
+    else s->rest_since=0;
+   }
+  }
   if(rc==ODOM_GAP||rc==ODOM_NUMERIC){OdomLive_Fault(s,rc==ODOM_NUMERIC?OL_NUMERIC:OL_GAP);break;}
  }
  /* have_* 尚为0也必须有界终止；重复相同配置不能延长启动预算。
@@ -128,6 +185,7 @@ void OdomLive_Process(OdomLive *s,uint64_t now){
   if(!s->ekf.have_gyro)OdomLive_Fault(s,OL_GYRO_MISSING);
   else if(!s->ekf.have_wheel)OdomLive_Fault(s,OL_CAN_TIMEOUT);
  }
+ if(s->ekf.have_accel&&now-s->ekf.accel_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_gyro&&now-s->ekf.gyro_us>250000)OdomLive_Fault(s,OL_GYRO_MISSING);
  if(s->ekf.have_wheel&&now-s->ekf.wheel_us>250000)OdomLive_Fault(s,OL_CAN_TIMEOUT);
  OdomEKF_Snapshot(&s->ekf,now,&s->snapshot);

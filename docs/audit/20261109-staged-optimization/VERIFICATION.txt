@@ -1,0 +1,53 @@
+CAR staged optimization — 2026-11-09 Asia/Shanghai
+Branch: codex/staged-optimization-20261109
+Base: 63c1f867502f662c1e7fce044d3ee45f4110f58d
+Changed fields/branches: FirmwarePanel.set_busy widget state; App.refresh_profile transport state; DriveUI.render_debug changed text range; host_protocol/PoseCanvas module boundaries; ARM compiler cwd/output; arm_task active && mode==APP_DEBUG period; CAR_FIRMWARE_BUILD_ID=2026110901; README current-state entry.
+
+STAGES
+1. Baseline 769 PC tests PASS; original UI 500 refreshes performed 1000 unnecessary firmware button configurations. New state checks remove all 1000; unchanged DEBUG text no longer deleted/reinserted. 208 real Tk text transitions validate blank/repeated/Chinese/unterminated lines. New PC total 773 PASS. Full test stderr contains baseline-existing Tk after callbacks after fixture destruction; not claimed repaired.
+2. 16 ARM runners isolated. 17 affected groups PASS; existing root .o hashes unchanged. No existing .o files were deleted. Compiler cwd guard covers 17 runners including the new schedule probe.
+3. Main file 4716 -> 4213 lines. 7 pure functions and 2 classes have identical AST; 98 names re-exported. No transport/OTA/control state machine relocation.
+4. Disabled/idle arm DEBUG period 1ms -> 10ms; heartbeat retained; pending arm-backend discovery bounded by this period. Active DEBUG remains 1ms; NORMAL/MAINT remains 10ms. True production task executed in ARM emulator across enabled=0/1, modes=0/1/2, backends=0/1/2/3: 24/24 PASS. Future enabled macro only tested in emulator, not enabled in release. Nine control-race cases/33 assertions PASS. Motor/gateway/odometry deadlines unchanged.
+5. README consolidated; historical records retained by Git, 修改.md and unique 交接文档.md. Final 49/49 groups and 7 layout tests PASS; three apps/three Bootloaders built with zero errors/warnings; 9 release payloads checked. No physical IO, flashing, WiFi switching, or motor movement. Candidate is not hardware acceptance. PC changes work on restart; RTOS change requires later F407 installation. Prior observed hardware versions remain F4070402/IMU0104, not overwritten.
+
+DEVELOPMENT FAILURES (preserved)
+- Initial UI helper missed setting disabled on unchanged empty text; real Tk then exposed a reverse-edit sentinel-newline bug. Replaced with a single changed-middle-region algorithm; 208 real-widget cases pass. STAGE1_PC and STAGE1_PC_FINAL preserve failures, STAGE1_PC_VERIFIED passes.
+- Initial ARM schedule fixture lacked USB include paths, then reported unused fixture helpers. Fixture corrected without suppressing warnings; actual baseline 24 cases/15 failures, modified zero.
+- First patch-copy check used a fresh Git repo without the project's .gitattributes, allowing line-ending conversion. Repeat preserves .gitattributes and explicitly sets core.autocrlf=false; every changed file hash matches. No global Git setting changed.
+- Final diff check found only trailing blank lines in two newly extracted modules. Removed; AST unchanged; rebuilt release and repeated all 49 regression groups. All 9 MCU payloads byte-identical to pre-cleanup candidate. No source edits after final build.
+
+ARTIFACTS
+C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\ROLLBACK.sh
+
+BASELINE / MODIFIED / ROLLBACK REPRODUCTION
+CWD: C:\Users\Administrator\Desktop\407
+
+BASELINE
+Exact command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\verify.py BASELINE
+Input: BASELINE
+Literal stdout: BASELINE ui_exit=1 arm_exit=1 active_modified=True
+Exit status: 1
+
+MODIFIED
+Exact command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\verify.py MODIFIED
+Input: MODIFIED
+Literal stdout: MODIFIED ui_exit=0 arm_exit=0 active_modified=True
+Exit status: 0
+
+ROLLBACK
+Exact command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\verify.py ROLLBACK
+Input: ROLLBACK
+Literal stdout: ROLLBACK ui_exit=1 arm_exit=1 active_modified=True
+Exit status: 1
+Rollback exact command: "C:\Program Files\Git\bin\bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261109-staged-optimization\ROLLBACK.sh C:\Users\Administrator\Desktop\407\validation_runs\staged_optimization_20261109\rollback C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe
+Rollback input: explicitly marked independent copy, not live repository
+Rollback literal stdout: ROLLBACK_HASH_MATCH files=57 active_workspace_untouched=True
+Rollback exit status: 0
+
+Exit 1 in BASELINE and ROLLBACK is EXPECTED: these optimization targets fail on original behavior (1000 redundant widget writes; idle DEBUG scheduling at 1ms; unnecessary storage reads in future enabled configuration). Original supported functionality was not claimed broken: its baseline 769 PC tests pass. Independent rollback restores original file hashes and original measured behavior; live working files stay modified. No device rollback was performed.
+Raw individual commands, stdout/stderr and exits are in *_RESULT.json and stage JSON files; complete final run in FULL_SUITE_RESULTS.json. Zero-context binary DIFF uses git -c core.autocrlf=false apply --unidiff-zero with repository .gitattributes. Git 2.54.0.windows.1 diff check uses explicit core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol; comparison base63c1f86 to current staged files.
+
+Final summary: {"branch": "codex/staged-optimization-20261109", "base": "63c1f867502f662c1e7fce044d3ee45f4110f58d", "candidate": 2026110901, "full_groups": 49, "pc_tests": 773, "layout_tests": 7, "arm_idle_cases": 24, "root_objects_unchanged": true, "mcu_identical_after_eof_cleanup": 9, "source_inputs": 3298, "physical_IO": 0, "flashed": false, "merged": false, "files": 57}

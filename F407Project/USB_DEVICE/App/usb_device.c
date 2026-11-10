@@ -27,6 +27,7 @@
 #include "usbd_cdc_if.h"
 
 /* USER CODE BEGIN Includes */
+#include "wifi_port.h"
 
 /* USER CODE END Includes */
 
@@ -64,6 +65,7 @@ USBD_HandleTypeDef hUsbDeviceFS;
 void MX_USB_DEVICE_Init(void)
 {
   /* USER CODE BEGIN USB_DEVICE_Init_PreTreatment */
+  if(WifiPort_Selected())return;
 
   /* USER CODE END USB_DEVICE_Init_PreTreatment */
 

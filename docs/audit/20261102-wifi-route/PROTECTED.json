@@ -1,0 +1,18 @@
+{
+  "PC/drive_settings.json": {
+    "expected": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "actual": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c"
+  },
+  "\u56fa\u4ef6/OTA/1.jsonl": {
+    "expected": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9",
+    "actual": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  },
+  "docs/model/CAR_V4.urdf": {
+    "expected": "f27a6bc1d0a2424423b9236e0b4c76ba363d550a956ee6db369cdbc42a919558",
+    "actual": "f27a6bc1d0a2424423b9236e0b4c76ba363d550a956ee6db369cdbc42a919558"
+  },
+  "F407Project/Core/Src/odometry_port.c": {
+    "expected": "a133b416ca6a3906fa0d645d4e1372c10ef1fac03bd748015aeb966344afac4f",
+    "actual": "a133b416ca6a3906fa0d645d4e1372c10ef1fac03bd748015aeb966344afac4f"
+  }
+}

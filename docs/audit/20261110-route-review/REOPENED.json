@@ -1,0 +1,32 @@
+[
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\MODIFIED_FILE.zip",
+    "size": 1412467,
+    "sha256": "329435fd430815b64317688f5bd3e43803363be958b5941b629bf27c24d17aa9"
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\DIFF_FILE.patch",
+    "size": 844599,
+    "sha256": "1784656bc7887ecd737b7641ecd174f5bd2181d59a2271a07e47242d80134752"
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\VERIFICATION.txt",
+    "size": 8073,
+    "sha256": "50211b45b33f6ebd31958640976876979fba082c38960960816ba10fec268948"
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\ROLLBACK.sh",
+    "size": 222,
+    "sha256": "57ccb0f23c1aa7fe9069ef18f53c21ef04751460a6c9996a939da3eb7d7bca14"
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\REPORT.md",
+    "size": 973,
+    "sha256": "4abc90000de59dcd38a400cf3a5a4cbf12292786ec66889cfded539b5689675f"
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\FULL_SUITE_RESULTS.json",
+    "size": 30209,
+    "sha256": "df93bae289d54e49952c712625137c028681735798975c4a62d1c4389d65d007"
+  }
+]

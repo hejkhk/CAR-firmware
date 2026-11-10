@@ -1,0 +1,122 @@
+{
+  "AUTONOMOUS_STATIC.json": {
+    "bytes": 1724,
+    "sha256": "a13ac5e981a7aa06a2d019284805863ccb0a6ff99e7bf5c0dacd1ee47febbeb8"
+  },
+  "BASELINE_ARM.json": {
+    "bytes": 3315,
+    "sha256": "ec754d9cda0a514b43b7bce322a7b91b2df170bd2800e908f48c42baae5bd60d"
+  },
+  "BASELINE_FILES.zip": {
+    "bytes": 1396656,
+    "sha256": "22386aef48c73faafe67cd088ad3288c8b844a96267d1cbb9bc2ece7e17f19ab"
+  },
+  "BASELINE_LIVE_SUMMARY.json": {
+    "bytes": 413,
+    "sha256": "79a860dcc3a8d7225a41b3f00337e9106f9e75ecfdb14c5fe2abb136f46a23aa"
+  },
+  "BASELINE_MODIFIED_SUMMARY.json": {
+    "bytes": 3056,
+    "sha256": "23b1437604653299a1acd11d3ee8eedbdce111e00db943af961f599096733e95"
+  },
+  "BUILD.log": {
+    "bytes": 989,
+    "sha256": "20c2000a713b46a8e280a4cca4c1caaac514e60d9c27e931491b346ba0c8089f"
+  },
+  "DELTA.json": {
+    "bytes": 7963,
+    "sha256": "70924347bdd0674c6dab73a1873f465b76786cd4e281a6e9ebb81e75c4c4beb5"
+  },
+  "DIFF_FILE.patch": {
+    "bytes": 813395,
+    "sha256": "7cab5e314b15a9a233064aa6ecf5873932de0ffac86f278536c294d6c400bf65"
+  },
+  "FAILED_0105_SUMMARY.json": {
+    "bytes": 1153,
+    "sha256": "1bab176152f1737b567d259e18cd16cafd3e9001b08baa71f352a4ef42172801"
+  },
+  "FAILED_2026110105_SUMMARY.json": {
+    "bytes": 1153,
+    "sha256": "1bab176152f1737b567d259e18cd16cafd3e9001b08baa71f352a4ef42172801"
+  },
+  "FAILED_2026110106_SUMMARY.json": {
+    "bytes": 1159,
+    "sha256": "57af5aaece44e22c8e5a2ea911fdba047d478dc90a46a0f813a6d90577c4e941"
+  },
+  "FAILED_CANDIDATES.json": {
+    "bytes": 730,
+    "sha256": "7fa74d0dff4db1c66f61f1388db43ccae691c78310bd80bdff342a51640dc802"
+  },
+  "FULL_SUITE.json": {
+    "bytes": 26318,
+    "sha256": "1467cada7846f860f65a2fa464ff1a62650d9690916dff8f31abd6917c439b73"
+  },
+  "INTERMEDIATE_LOG_NOTES.json": {
+    "bytes": 313,
+    "sha256": "cc2d05441933f578c30d45c819c8c3bd820eda16a63d615cc51eb559e787b1b1"
+  },
+  "LIVE_EVIDENCE.zip": {
+    "bytes": 14912679,
+    "sha256": "ffb691b725dff5ed5a6278a0f689e7a67f061243593dd87129e91a52163306d3"
+  },
+  "LIVE_EVIDENCE_INDEX.json": {
+    "bytes": 22625,
+    "sha256": "e95206b277e6030a13ead274ff081cb28eb84787456619ef29ea4bac63fe6c92"
+  },
+  "LIVE_SUMMARY.json": {
+    "bytes": 6333,
+    "sha256": "c6f9624b85ce90c307eb3ea385546cf58d233d8bcdb92e1e115c7961cd89d75d"
+  },
+  "MODIFIED_ARM.json": {
+    "bytes": 3012,
+    "sha256": "a38e15c1329998e04a9c8d50af1c7cf23ad0f1fc10d1a6d91c90f7eae829ee74"
+  },
+  "MODIFIED_FILE.zip": {
+    "bytes": 1408010,
+    "sha256": "541dfb4e6a28c042db0d90ed4d13d9147a45478f4f4943485f8a9554b4d2a5c2"
+  },
+  "PROTECTED_FILES.json": {
+    "bytes": 404,
+    "sha256": "096b98e2bf54698653a82b27fb851bd227f4ed44979d3b801cbad20d70385e99"
+  },
+  "RAW_GYRO_SPIKES.json": {
+    "bytes": 3209,
+    "sha256": "b285db5953776ec65986c45e76f2cc79c7327679bc2824a13c72bfdd6960fc25"
+  },
+  "REPORT.md": {
+    "bytes": 4475,
+    "sha256": "4cf32e3d408e49a6f7e725b4acc4f79cdda1b439a00a178539daa12b9fac982d"
+  },
+  "rollback.py": {
+    "bytes": 1225,
+    "sha256": "384315f195fd4a3e0af84c6dd482429a45b42ae832e777a13ec675be5edadfb7"
+  },
+  "ROLLBACK.sh": {
+    "bytes": 168,
+    "sha256": "5e750d85dabe3af7b6a749e3c267d4bb6a9046e3035ca7d99d1e0e2949f50415"
+  },
+  "ROLLBACK_RESULTS.json": {
+    "bytes": 1349,
+    "sha256": "4ba0fa6fdf84207983f4133e5db9ae219ea80acec9175941ff6d922189adc992"
+  },
+  "STATIONARY_LIVE.json": {
+    "bytes": 18678,
+    "sha256": "e46cc497123e6a42f74d3dffd39f85af43e39722773338d658cee31e4a02d349"
+  },
+  "TEMP_DIAGNOSTIC_REMOVED.json": {
+    "bytes": 223,
+    "sha256": "1dc336e565504c654358581c8a0b812da1ed411df74464cb4b170cd0734cc714"
+  },
+  "TILT_ANALYSIS.json": {
+    "bytes": 1268,
+    "sha256": "60a18f5f75a8cac99a585e18b08195a229e0071e8faaa0c49d11bd2a00b328c5"
+  },
+  "TX_COMMAND_AUDIT.json": {
+    "bytes": 21038,
+    "sha256": "897fb84fd8df6bbf78bb04ed94a22d3b63c21ce989f813b4e2e2192e3a7bc3c6"
+  },
+  "VERIFICATION.txt": {
+    "bytes": 8148,
+    "sha256": "8caec3a5826feb6da124aaebfbc8b47dcc974b25f8ef04f94ea28f9c1dde8203"
+  }
+}

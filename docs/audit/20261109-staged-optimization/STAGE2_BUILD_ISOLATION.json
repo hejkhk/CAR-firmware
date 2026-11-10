@@ -1,0 +1,10 @@
+{
+  "label": "STAGE2_BUILD_ISOLATION",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 validation_runs/staged_optimization_20261109/stage2_verify.py",
+  "input": [
+    "validation_runs/staged_optimization_20261109/stage2_verify.py"
+  ],
+  "exit": 0,
+  "seconds": 214.68484589998843,
+  "output": "stationary_distance 0\ninertial_odometry 0\ninertial_reference 0\nautonomous_odometry 0\nhealth_confirmation 0\npps 0\nsync 0\nbridge 0\nnode 0\nnode_boundaries 0\nscanner 0\nboot 0\nstorage 0\nodometry 0\nodometry_startup 0\nodometry_review 0\nodometry_live 0\nBUILD_ISOLATION 17 FAILURES 0 ROOT_OBJECTS_UNCHANGED True\n"
+}

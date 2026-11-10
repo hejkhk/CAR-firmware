@@ -1,0 +1,275 @@
+VERIFICATION — 2026-11-04 Asia/Shanghai
+Branch: codex/wifi-route-20261102; baseline commit a36d80c87f5fd3cc3902cd697cbb8df59f73d69a
+Changed fields: F407 service_usb_tx complete-frame FIFO batching <=520B; WifiCore commands/server cleanup and final step; PC per-socket ACK and DriveUI.ready freshness gate. Build ID 2026110402.
+No changes to IMU/EKF algorithms, pins, 80ms RTT/150ms command deadline/350ms lease/STOP/50RPM restrictions.
+Installed: F407 2026110402; 103-1 and 103-2 not flashed. PC updated.
+
+Four artifacts:
+C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\ROLLBACK.sh
+
+Original file hashes: BASELINE_HASHES.json; preserved original bytes: BASELINE_FILES.zip.
+Modified copy: MODIFIED_FILE.zip; exact binary zero-context patch: DIFF_FILE.patch (git apply --unidiff-zero).
+Working directory for every command: C:\Users\Administrator\Desktop\407
+
+Shared concise reproduction commands (PowerShell):
+$p='C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe'
+$v='C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\verify_stage.py'
+
+Command: & $p -X utf8 $v BASELINE
+Input: same batching and server-state regressions; baseline/modified/independently restored C
+Literal output: BASELINE batch_exit=1 reinit_exit=1 pc_exit=1 active_modified=True
+Exit: 1
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 docs/audit/20261104-wifi-field/run_baseline_probe.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\BASELINE\0
+  Literal child output: WIFI_LINK_ARM assertions=58 result=61 returned=True physical_IO=0
+  Child exit: 1
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 docs/audit/20261104-wifi-field/run_reinit_baseline.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\BASELINE\1
+  Literal child output: WIFI_ROUTE_ARM assertions=66685 result=1 returned=True failure_line=56 cases=[0, 0, 0, 0, 0, 0, 0, 56] physical_IO=0
+  Child exit: 1
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\verify_pc_stage.py BASELINE
+  Literal child output: PC_ACK_READY tests=8 failures=4 errors=5 physical_IO=0
+EEEEEFF
+======================================================================
+ERROR: test_connection_applies_option_and_keeps_nodelay (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 37, in test_connection_applies_option_and_keeps_nodelay
+    with patch.object(wt.socket,'create_connection',return_value=fake),patch.object(wt,'_set_immediate_ack',return_value=True) as ack:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1447, in __enter__
+    original, local = self.get_original()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1420, in get_original
+    raise AttributeError(
+AttributeError: <module 'wifi_transport' from 'C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261104-wifi-field\\baseline_pc_modules\\wifi_transport.py'> does not have the attribute '_set_immediate_ack'
+
+======================================================================
+ERROR: test_missing_library_is_false (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 33, in test_missing_library_is_false
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',side_effect=OSError('not supported'),create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_other_platform_leaves_socket_unchanged (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 15, in test_other_platform_leaves_socket_unchanged
+    with patch.object(wt.sys,'platform','linux'):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_unsupported_ioctl_is_false (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 29, in test_unsupported_ioctl_is_false
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_windows_socket_only_exact_sdk_control (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 21, in test_windows_socket_only_exact_sdk_control
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+FAIL: test_no_sync_not_ready_even_with_fresh_status (test_wifi_route.WirelessReadyTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 52, in test_no_sync_not_ready_even_with_fresh_status
+    with self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(False,10000).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_slow_or_negative_rtt_not_ready (test_wifi_route.WirelessReadyTests) (rtt=80001)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 55, in test_slow_or_negative_rtt_not_ready
+    with self.subTest(rtt=rtt),self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(True,rtt).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_slow_or_negative_rtt_not_ready (test_wifi_route.WirelessReadyTests) (rtt=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 55, in test_slow_or_negative_rtt_not_ready
+    with self.subTest(rtt=rtt),self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(True,rtt).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_valid_sync_keeps_normal_drive_entry (test_wifi_route.WirelessReadyTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 57, in test_valid_sync_keeps_normal_drive_entry
+    x=self.panel(True,30000);self.assertEqual(x.ready()['mode'],0);x.app.f407_check_sync_freshness.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 908, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+FAILED (failures=4, errors=5)
+  Child exit: 1
+
+Command: & $p -X utf8 $v MODIFIED
+Input: same batching and server-state regressions; baseline/modified/independently restored C
+Literal output: MODIFIED batch_exit=0 reinit_exit=0 pc_exit=0 active_modified=True
+Exit: 0
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_wifi_link_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\MODIFIED\0
+  Literal child output: WIFI_LINK_ARM assertions=79 result=0 returned=True physical_IO=0
+  Child exit: 0
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\MODIFIED\1
+  Literal child output: WIFI_ROUTE_ARM assertions=66706 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+  Child exit: 0
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\verify_pc_stage.py MODIFIED
+  Literal child output: PC_ACK_READY tests=8 failures=0 errors=0 physical_IO=0
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.007s
+
+OK
+  Child exit: 0
+
+Command: & $p -X utf8 $v ROLLBACK
+Input: same batching and server-state regressions; baseline/modified/independently restored C
+Literal output: ROLLBACK batch_exit=1 reinit_exit=1 pc_exit=1 active_modified=True
+Exit: 1
+  Exact child command: "C:/Program Files/Git/bin/bash.exe" C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\ROLLBACK.sh C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\rollback_workspace
+  Literal child output: ROLLBACK_HASH_MATCH files=38 active_workspace_untouched=True
+  Child exit: 0
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 docs/audit/20261104-wifi-field/run_rollback_probe.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\ROLLBACK\0
+  Literal child output: WIFI_LINK_ARM assertions=58 result=61 returned=True physical_IO=0
+  Child exit: 1
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 docs/audit/20261104-wifi-field/run_reinit_rollback.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\wifi_field_20261104\stages\ROLLBACK\1
+  Literal child output: WIFI_ROUTE_ARM assertions=66685 result=1 returned=True failure_line=56 cases=[0, 0, 0, 0, 0, 0, 0, 56] physical_IO=0
+  Child exit: 1
+  Exact child command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\docs\audit\20261104-wifi-field\verify_pc_stage.py ROLLBACK
+  Literal child output: PC_ACK_READY tests=8 failures=4 errors=5 physical_IO=0
+EEEEEFF
+======================================================================
+ERROR: test_connection_applies_option_and_keeps_nodelay (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 37, in test_connection_applies_option_and_keeps_nodelay
+    with patch.object(wt.socket,'create_connection',return_value=fake),patch.object(wt,'_set_immediate_ack',return_value=True) as ack:
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1447, in __enter__
+    original, local = self.get_original()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 1420, in get_original
+    raise AttributeError(
+AttributeError: <module 'wifi_transport' from 'C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261104-wifi-field\\rollback_workspace\\PC\\wifi_transport.py'> does not have the attribute '_set_immediate_ack'
+
+======================================================================
+ERROR: test_missing_library_is_false (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 33, in test_missing_library_is_false
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',side_effect=OSError('not supported'),create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_other_platform_leaves_socket_unchanged (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 15, in test_other_platform_leaves_socket_unchanged
+    with patch.object(wt.sys,'platform','linux'):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_unsupported_ioctl_is_false (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 29, in test_unsupported_ioctl_is_false
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+ERROR: test_windows_socket_only_exact_sdk_control (test_wifi_route.ImmediateAckTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 21, in test_windows_socket_only_exact_sdk_control
+    with patch.object(wt.sys,'platform','win32'),patch.object(ctypes,'WinDLL',return_value=dll,create=True):
+AttributeError: module 'wifi_transport' has no attribute 'sys'
+
+======================================================================
+FAIL: test_no_sync_not_ready_even_with_fresh_status (test_wifi_route.WirelessReadyTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 52, in test_no_sync_not_ready_even_with_fresh_status
+    with self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(False,10000).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_slow_or_negative_rtt_not_ready (test_wifi_route.WirelessReadyTests) (rtt=80001)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 55, in test_slow_or_negative_rtt_not_ready
+    with self.subTest(rtt=rtt),self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(True,rtt).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_slow_or_negative_rtt_not_ready (test_wifi_route.WirelessReadyTests) (rtt=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 55, in test_slow_or_negative_rtt_not_ready
+    with self.subTest(rtt=rtt),self.assertRaisesRegex(ValueError,'尚未就绪'):self.panel(True,rtt).ready()
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_valid_sync_keeps_normal_drive_entry (test_wifi_route.WirelessReadyTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_wifi_route.py", line 57, in test_valid_sync_keeps_normal_drive_entry
+    x=self.panel(True,30000);self.assertEqual(x.ready()['mode'],0);x.app.f407_check_sync_freshness.assert_called_once()
+  File "C:\Users\Administrator\miniconda3\envs\gemini_yolo\lib\unittest\mock.py", line 908, in assert_called_once
+    raise AssertionError(msg)
+AssertionError: Expected 'mock' to have been called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+FAILED (failures=4, errors=5)
+  Child exit: 1
+
+ROLLBACK process exit1 is expected detection of restored OLD defects, not failure to restore. ROLLBACK.sh itself returns0 and prints ROLLBACK_HASH_MATCH files=38 active_workspace_untouched=True.
+Independent marked rollback_workspace: all38 baseline hashes match. Active workspace: all38 modified hashes still match. No source rollback applied to active workspace.
+
+Build command: .venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py
+Input: final source+PC snapshot, Keil ARMCC; 3 applications and 3 Bootloaders.
+Literal outputs: F407 BOOT_BYTES 3424 APP_BYTES 91552 EXIT 0; F103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0; F103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0.
+Exit:0; BUILD_WITH_PC_ACK.log. All9 MCU payloads byte-identical to physically installed0402 before final PC-only changes; no repeat flash.
+Release exact source snapshot3292 entries, 9 artifacts, vectors/tails/HEX/FF metadata checked. FIRMWARE_FOLDER_CHECK_PASS 2026110402 OTA=3 STLink=6.
+
+Full regression command: .venv-test/Scripts/python.exe -X utf8 tools/run_regressions.py --out validation_runs/wifi_field_20261104/full_with_pc_ack
+Input: final frozen source/PC; offline ARM emulation, loopback, mocked GUI; no physical movement by this suite.
+Literal output: REGRESSION_SUITE 47 FAILURES 0
+Exit:0. Full results FULL_SUITE.json. PC Ran769 tests / OK; layout Ran7 tests / OK.
+WifiLink79 assertions/result0; WiFi/route66706 assertions/result0.
+
+Physical baseline command as executed: .venv-test/Scripts/python.exe -X utf8 docs/audit/20261104-wifi-field/backup_readonly.py
+Input: single connected F407 via ST-Link; attach, no halt/reset/program.
+Literal result: flash_bytes524288; application_matches_0205=True; state_before=State.RUNNING; state_after=State.RUNNING; options_bytes16. Exit0.
+Flash SHA256 66fe70e3f35d5c7741ddcdaba6c2fa7f37693f7c0e85052971858c863cb2fc2c; options SHA256 52d5979da03bd7be45e385920ec7d5901793bab3f6bc1daa0c1c1997f9e91687.
+
+Physical modified command as executed: .venv-test/Scripts/python.exe -X utf8 docs/audit/20261104-wifi-field/install_f407.py
+Input: user explicitly approved install after tests; F407_FIRST_INSTALL.hex verified ranges; original persisted config_length0; original backup/options hashes checked. Sector erase and keep_unwritten, no mass erase/option changes.
+Literal outputs: PROGRAM_VERIFIED all_524288_bytes_match=True options_unchanged=True; BOOT_VERIFIED version=2026110402 state=STABLE size=91552 RUNNING. Exit0.
+Full512KiB programmed readback equals expected before running bootloader; later metadata changes independently read and STABLE/version0402/CRC1367096908.
+F407 application SHA256 0fa0a6d4c4240e1a93bb9a08e1cadf4cf6b03188c1355042773cfbd84385af21.
+Physical rollback test: install script wrote EXPECTED_0402_FLASH to FLASH_ROLLBACK_COPY.bin, then restored original backup and checked original SHA256.
+Literal output: FLASH_ROLLBACK_COPY_VERIFIED original_hash_restored=True physical_F407_keeps_0402=True. Exit0. No successful board installation was undone.
+
+Physical network commands as executed: test_wifi_readonly.py; test_wifi_post0402.py; test_ack_experiment.py; test_ui_motion.py. Exact executed live tools archived LIVE_TOOLS.zip; do not automatically rerun actuating tools.
+User authorized temporary WLAN switch/restore; later explicitly approved raised-wheel motion. Read-only test had60 TX, only status/version/time requests, no actuation.
+Before: normal clock samples1/13 passed80ms on0205;0402 batching-only6/13. Per-socket ACK experiment13/13 passed, ~12.9~42.3ms. Production App sync ~21~28ms.
+Production App first motion attempt blocked by unstable clock, no movement. After PC correction and final UI gate: 2 groups N/S target5RPM about2s each (4 starts total), no bypass of production gates.
+Actual low-speed wheel feedback ranges include0~10RPM; target5RPM is not perfect speed calibration. Final20 fresh wheel snapshots all0, final lease0/motion_flags0/fatal0.
+Original WLAN restored after every attempt; no global registry/network-interface ACK settings changed.
+Final SWD State.RUNNING, firmware0402 bytes match; ESP LISTEN step9, errors5 stable/sessions5, no endless reset loop. Pending safety-disable bitmap0; this proves transmission completion, not driver-enable readback.
+Original user OTA/1.jsonl SHA256 unchanged:4a82644d10c269ba114d166d8ae8a393cfd451da66e0bf708d2f58d3e29c7916.
+Raw WLAN/RAM/UID/backup evidence kept locally in validation_runs/wifi_field_20261104/physical; only necessary summaries/line traces committed.
+Unverified: motor2 actual enabled bit/indicator awaiting user observation; moved-and-returned2deg event; ground route/2cm accuracy; not full vehicle acceptance.
+No merge executed.

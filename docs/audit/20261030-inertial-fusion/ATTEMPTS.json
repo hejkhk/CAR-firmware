@@ -1,0 +1,23 @@
+[
+  {
+    "attempt": "first full suite before rebuilding release",
+    "result": "40 groups, 3 failed: pc stale package identity; release_semantics stale source snapshot; stability C++ cosf/sinf/fabsf namespace compile errors",
+    "evidence": "FIRST_SUITE.json"
+  },
+  {
+    "attempt": "old EKF harness instruction budget",
+    "result": "16230 assertions, no assertion failure but returned=False; not counted PASS; budget increased with original assertions retained"
+  },
+  {
+    "attempt": "protocol fixture",
+    "result": "unused observed symbol stripped by linker; fixture references it; production behavior unchanged"
+  },
+  {
+    "attempt": "first build log decoding",
+    "result": "child stderr reader raised GBK UnicodeDecodeError; full build rerun under PYTHONUTF8=1, clean log BUILD.log"
+  },
+  {
+    "attempt": "stability correction",
+    "result": "production imu_vqf.cpp uses std::cos/sin/fabs consistently with existing C++ math; C-only extracted block fixture maps those to float math; full C++ compilation separately validated"
+  }
+]

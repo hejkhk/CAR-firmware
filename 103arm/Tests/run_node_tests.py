@@ -5,9 +5,10 @@ from unicorn.arm_const import UC_ARM_REG_SP,UC_ARM_REG_LR,UC_ARM_REG_R0,UC_ARM_R
 from elftools.elf.elffile import ELFFile
 T=Path(__file__).resolve().parent;R=T.parents[1];A=R/'103arm'
 incs=[A/'Core/Inc',A/'Core/Src',R/'F407Project/Core/Inc',R/'F407Project/Core/Src',R/'F407Project/TimeSync',A/'Drivers/STM32F1xx_HAL_Driver/Inc',A/'Drivers/CMSIS/Include',A/'Drivers/CMSIS/Device/ST/STM32F1xx/Include']
-axf=T/'node_test.axf'
+out=R/'validation_runs/offline-build/node';out.mkdir(parents=True,exist_ok=True)
+axf=out/'node_test.axf'
 cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M3','--fpu=SoftVFP','--c99','-O2','--split_sections','-DUSE_HAL_DRIVER','-DSTM32F103xB',*['-I'+str(x) for x in incs],str(A/'Tests/node_test.c'),'-o',str(axf)]
-p=subprocess.run(cmd,capture_output=True,text=True);print(p.stdout+p.stderr);assert p.returncode==0
+p=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);print(p.stdout+p.stderr);assert p.returncode==0
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
 for addr,size in [(0,0x200000),(0x20000000,0x40000),(0x30000000,4096),(0x40000000,0x30000),(0xe0000000,0x100000)]:u.mem_map(addr,size)
 with axf.open('rb') as f:

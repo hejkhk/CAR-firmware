@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "command": "git init --quiet C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\route_review_20261110\\patch_copy",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git -c core.autocrlf=false -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\route_review_20261110\\patch_copy apply --check --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\DIFF_FILE.patch",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git -c core.autocrlf=false -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\route_review_20261110\\patch_copy apply --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261110-route-review\\DIFF_FILE.patch",
+      "exit": 0,
+      "output": "C:/Users/Administrator/Desktop/407/docs/audit/20261110-route-review/DIFF_FILE.patch:8734: trailing whitespace.\n/* Check the published pose epoch against the commissioned route profile. */\nC:/Users/Administrator/Desktop/407/docs/audit/20261110-route-review/DIFF_FILE.patch:8735: trailing whitespace.\nuint8_t Odometry_RouteReady(uint64_t epoch);\nC:/Users/Administrator/Desktop/407/docs/audit/20261110-route-review/DIFF_FILE.patch:8741: trailing whitespace.\n/* Publication and accepted configuration generations bind profile to pose. */\nC:/Users/Administrator/Desktop/407/docs/audit/20261110-route-review/DIFF_FILE.patch:8742: trailing whitespace.\nstatic uint32_t config_generation,applied_generation,embedded_generation;\nC:/Users/Administrator/Desktop/407/docs/audit/20261110-route-review/DIFF_FILE.patch:8743: trailing whitespace.\nstatic uint8_t embedded_route_profile;\nwarning: squelched 54 whitespace errors\nwarning: 59 lines add whitespace errors.\n"
+    }
+  ],
+  "files": 38,
+  "active_modified": true,
+  "patch_hash_match": true
+}

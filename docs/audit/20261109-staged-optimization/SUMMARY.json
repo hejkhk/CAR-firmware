@@ -1,0 +1,16 @@
+{
+  "branch": "codex/staged-optimization-20261109",
+  "base": "63c1f867502f662c1e7fce044d3ee45f4110f58d",
+  "candidate": 2026110901,
+  "full_groups": 49,
+  "pc_tests": 773,
+  "layout_tests": 7,
+  "arm_idle_cases": 24,
+  "root_objects_unchanged": true,
+  "mcu_identical_after_eof_cleanup": 9,
+  "source_inputs": 3298,
+  "physical_IO": 0,
+  "flashed": false,
+  "merged": false,
+  "files": 57
+}

@@ -1,0 +1,15 @@
+{
+  "commands": [
+    {
+      "command": "git -c core.autocrlf=false -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\patch_check_final apply --check --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\DIFF_FILE.patch",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "git -c core.autocrlf=false -C C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\patch_check_final apply --unidiff-zero C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\DIFF_FILE.patch",
+      "exit": 0,
+      "output": "C:/Users/Administrator/Desktop/407/docs/audit/20261109-staged-optimization/DIFF_FILE.patch:4928: trailing whitespace.\n\"\"\"Host wire codec and register definitions; no GUI or physical IO.\"\"\"\nC:/Users/Administrator/Desktop/407/docs/audit/20261109-staged-optimization/DIFF_FILE.patch:4929: trailing whitespace.\nimport struct\nC:/Users/Administrator/Desktop/407/docs/audit/20261109-staged-optimization/DIFF_FILE.patch:4930: trailing whitespace.\n\nC:/Users/Administrator/Desktop/407/docs/audit/20261109-staged-optimization/DIFF_FILE.patch:4931: trailing whitespace.\nHEAD = b\"\\xAA\\x55\"\nC:/Users/Administrator/Desktop/407/docs/audit/20261109-staged-optimization/DIFF_FILE.patch:4932: trailing whitespace.\n\nwarning: squelched 709 whitespace errors\nwarning: 714 lines add whitespace errors.\n"
+    }
+  ],
+  "modified_hashes_match": 57
+}

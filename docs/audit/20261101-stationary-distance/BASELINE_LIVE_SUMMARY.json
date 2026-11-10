@@ -1,0 +1,12 @@
+{
+  "baseline_build": 2026110104,
+  "baseline_command": ".venv-test/Scripts/python.exe -X utf8 validation_runs/stationary_distance_20261101/baseline_live/baseline_live.py",
+  "baseline_exit": 0,
+  "baseline_elapsed_s": 30,
+  "baseline_path_growth_m": 0.02886296808719635,
+  "baseline_position_shift_m": 3.428937451483418e-05,
+  "baseline_pitch_deg": [
+    9.146572694941705,
+    9.561029427551725
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "baseline_files": [
+    {
+      "path": "F407Project/Core/Src/vehicle_app.c",
+      "sha256": "47c156807f01ab3f0fc1ce8d0a8969155e4df93d44a10b293255b9ddf8a960ca",
+      "exact_baseline": true
+    },
+    {
+      "path": "F407Project/Core/Inc/config.h",
+      "sha256": "fa895f4f991949a0f23debeb5084884dbe2b37247a3e4acb7b4dc756dd207f17",
+      "exact_baseline": true
+    },
+    {
+      "path": "F407Project/F407Project.ioc",
+      "sha256": "025a3b5f3cf217a7b10c006454b33630dc6204f6492ccd545a94d2782bd4d59a",
+      "exact_baseline": true
+    },
+    {
+      "path": "F407Project/MDK-ARM/F407Project.uvprojx",
+      "sha256": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+      "exact_baseline": true
+    }
+  ],
+  "live_source_residuals": []
+}

@@ -6,6 +6,7 @@ import queue
 import statistics
 import struct
 import threading
+import traceback
 import time
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -19,7 +20,7 @@ from vehicle_ui import VehicleUI
 from device_versions import f407_protocol_compatible
 from simple_ui import SimpleHome
 from raw_traffic import TrafficBuffer, TrafficPanel
-from tx_scheduler import TxQueue, TxExpired, priority as tx_priority
+from tx_scheduler import TxQueue, TxExpired, priority as tx_priority, ota_frame
 from vehicle_protocol import response_matches as vehicle_response_matches
 
 from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_DATA_LENGTHS as MOTOR_RESPONSE_DATA_LENGTHS
@@ -33,537 +34,34 @@ from motor_official_ui import FUNCTION_NAMES as MOTOR_FUNCTION_NAMES, RESPONSE_D
 # 4. JY901B / JY90x I2C 专用调试与配置
 # ============================================================
 
-HEAD = b"\xAA\x55"
-
-CMD_ECHO = 0x01
-CMD_I2C = 0x02
-CMD_CAN = 0x03
-CMD_JY901B = 0x10
-CMD_F407_DEBUG = 0x20
-CMD_SYSTEM_INFO = 0x21
-CMD_MOTOR = 0x30
-
-RSP_ECHO = 0x81
-RSP_I2C = 0x82
-RSP_CAN = 0x83
-RSP_JY901B = 0x90
-RSP_F407_DEBUG = 0xA0
-RSP_SYSTEM_INFO = 0xA1
-RSP_MOTOR = 0xB0
-RSP_ERROR = 0xFF
-
-F407_SUB_GET = 0x01
-F407_SUB_SET_MODE = 0x02
-F407_SUB_CONTROL = 0x03
-F407_SUB_TIME_SYNC = 0x04
-SYSTEM_SUB_PROTOCOL_INFO = 0x01
-SYSTEM_SUB_DIAGNOSTICS = 0x02
-SYSTEM_SUB_PPS = 0x04
-SYSTEM_SUB_UART_RECOVERY = 0x03
-MOTOR_SUB_STATUS = 0x01
-MOTOR_SUB_CHASSIS_SPEED = 0x02
-MOTOR_SUB_CONTROL = 0x03
-MOTOR_SUB_RAW_COMMAND = 0x04
-MOTOR_SUB_RX_POP = 0x05
-MOTOR_SUB_RAW_CAN_ID = 0x06
-
-PC_F407_SYNC_MAX_RTT_US = 10_000
-PC_F407_SYNC_MAX_OFFSET_STEP_US = 2_000.0
-PC_F407_SYNC_REBASE_COUNT = 3
-PC_F407_SYNC_MAX_AGE_S = 3.0
-PC_F407_SYNC_WINDOW_S = 5.0
-PC_SYNC_MAX_DISPATCH_US = 250_000
-F407_REQUIRED_CAPABILITIES = 0x0000007F
-F103_REQUIRED_CAPABILITIES = 0x00000027
-F103_VQF_PAYLOAD_LENGTH = 232
-F407_P3_PAYLOAD_LENGTH = 256
-F407_PROTOCOL_INFO_LENGTH = 64
-F407_DIAGNOSTICS_LENGTH = 128
-F407_UART_RECOVERY_LENGTH = 96
-F407_CAP_UART_RECOVERY_DIAG = 0x00000080
-F407_CAP_MOTOR_GATEWAY = 0x00000100
-MOTOR_PC_WATCHDOG_MS = 350
-# P3 reads are independent from 1 Hz time-sync/diagnostic traffic.  At 20 ms
-# the PC follows the F407's 50 Hz cache without the old periodic 50-150 ms gap.
-F407_POSE_POLL_MS = 20
-SERIAL_UI_POLL_MS = 5
-SERIAL_READ_TIMEOUT_S = 0.02
-
-STATUS = {
-    0: "OK",
-    1: "请求格式错误",
-    2: "I2C写失败",
-    3: "I2C读失败",
-    4: "CAN发送失败",
-    5: "CAN等待回复超时",
-    6: "JY901B动作执行失败",
-    7: "不支持的命令/功能",
-    8: "设备忙",
-    9: "下游F103响应超时",
-    10: "F407尚无姿态缓存",
-    11: "F407姿态缓存已陈旧",
-    12: "F103离线",
-    13: "F103与F407时间同步无效",
-    14: "F103协议/姿态结构不兼容",
-    15: "F407 CAN电机网关未就绪",
-}
-
-# JY901B 子命令
-JY_SUB_SCAN = 0x01
-JY_SUB_READ_REGS = 0x02
-JY_SUB_WRITE_REG = 0x03
-JY_SUB_ACTION = 0x04
-JY_SUB_PING = 0x05
-JY_SUB_MAG_PARAMS = 0x06          # 读取公开磁场校准参数：HX/Y/ZOFFSET + MAGRANGX/Y/Z
-JY_SUB_GYRO_AUTO_CFG = 0x07      # 读取/设置 GYROCALITHR + GYROCALTIME
-JY_SUB_VQF_CONTROL = 0x08        # STM32端VQF启动/停止/复位
-JY_SUB_VQF_GET = 0x09            # 读取STM32端VQF姿态
-JY_SUB_VQF_TUNING = 0x0B         # 陀螺比例参数
-JY_SUB_VQF_MOTION = 0x0A         # 向STM32端提供轮速运动提示
-JY_SUB_MAG_CAL_MATRIX = 0x0C     # F103保存磁场offset和3x3软铁矩阵
-JY_SUB_PROTOCOL_INFO = 0x0E      # F103协议、固件、能力和启动纪元
-JY_SUB_UART_RECOVERY = 0x0F      # F103 UART DMA恢复诊断
-
-# JY901B 写标志
-JY_WRITE_UNLOCK = 0x01
-JY_WRITE_SAVE = 0x02
-
-# JY901B 快捷动作（与 gateway.c 保持一致）
-JY_ACT_UNLOCK = 0
-JY_ACT_SAVE = 1
-JY_ACT_REBOOT = 2
-JY_ACT_FACTORY_RESET = 3
-JY_ACT_ACC_CALI_START = 4
-JY_ACT_ACC_CALI_STOP = 5
-JY_ACT_HEIGHT_ZERO = 6
-JY_ACT_YAW_ZERO = 7
-JY_ACT_MAG_SPHERE_START = 8
-JY_ACT_MAG_DUAL_START = 9
-JY_ACT_MAG_STOP = 10
-JY_ACT_ANGLE_REFERENCE = 11
-JY_ACT_NORMAL_MODE = 12
-
-JY_ACTION_NAMES = {
-    JY_ACT_UNLOCK: "解锁 KEY=0xB588",
-    JY_ACT_SAVE: "保存参数",
-    JY_ACT_REBOOT: "重启传感器",
-    JY_ACT_FACTORY_RESET: "恢复出厂设置",
-    JY_ACT_ACC_CALI_START: "开始自动加速度校准",
-    JY_ACT_ACC_CALI_STOP: "结束加速度校准并保存",
-    JY_ACT_HEIGHT_ZERO: "高度清零",
-    JY_ACT_YAW_ZERO: "航向角/Yaw 置零",
-    JY_ACT_MAG_SPHERE_START: "开始磁场校准（球型拟合）",
-    JY_ACT_MAG_DUAL_START: "开始磁场校准（双平面）",
-    JY_ACT_MAG_STOP: "结束磁场校准并保存",
-    JY_ACT_ANGLE_REFERENCE: "设置角度参考",
-    JY_ACT_NORMAL_MODE: "恢复正常工作模式并保存",
-}
-
-# 文档明确给出的枚举
-RRATE_MAP = {
-    "0.2 Hz": 0x01,
-    "0.5 Hz": 0x02,
-    "1 Hz": 0x03,
-    "2 Hz": 0x04,
-    "5 Hz": 0x05,
-    "10 Hz": 0x06,
-    "20 Hz": 0x07,
-    "50 Hz": 0x08,
-    "100 Hz": 0x09,
-    "200 Hz": 0x0B,
-    "单次回传": 0x0C,
-}
-
-BAUD_MAP = {
-    "4800": 0x01,
-    "9600": 0x02,
-    "19200": 0x03,
-    "38400": 0x04,
-    "57600": 0x05,
-    "115200": 0x06,
-    "230400": 0x07,
-}
-
-BANDWIDTH_MAP = {
-    "256 Hz": 0x00,
-    "188 Hz": 0x01,
-    "98 Hz": 0x02,
-    "42 Hz": 0x03,
-    "20 Hz": 0x04,
-    "10 Hz": 0x05,
-    "5 Hz": 0x06,
-}
-
-ORIENT_MAP = {
-    "水平安装": 0x00,
-    "垂直安装（Y轴箭头朝上）": 0x01,
-}
-
-AXIS6_MAP = {
-    "9轴算法（磁场绝对航向）": 0x00,
-    "6轴算法（积分相对航向）": 0x01,
-}
-
-D_MODE_MAP = {
-    "模拟输入": 0x00,
-    "数字输入": 0x01,
-    "输出数字高电平": 0x02,
-    "输出数字低电平": 0x03,
-}
-
-D1_MODE_MAP = dict(D_MODE_MAP)
-D1_MODE_MAP["设置相对姿态"] = 0x05
-
-# 快捷参数详细说明：全部依据用户提供的《IIC协议》。
-# 对协议没有说明清楚的字段，不自行猜测单位或枚举。
-PARAM_HELP = {
-    "输出速率 RRATE": (
-        "控制 JY901B 自身串口自动回传的频率（0.2~200Hz/单次回传）。"
-        "当前工具通过 I2C 主动读取，所以它不会改变“实时数据”页的 I2C 读取周期。"
-    ),
-    "串口波特率 BAUD": (
-        "设置 JY901B 自己的 UART/串口波特率，不影响 PC↔F103 的 460800 调试串口，也不影响 I2C 时钟。"
-    ),
-    "带宽 BANDWIDTH": (
-        "传感器内部滤波带宽。带宽越高，动作变化跟得更快，但通常也会让高频噪声更容易保留下来；"
-        "协议可选 256/188/98/42/20/10/5Hz。"
-    ),
-    "安装方向 ORIENT": (
-        "告诉姿态算法模块是水平安装还是垂直安装。垂直安装时，协议特别要求坐标轴 Y 轴箭头朝上。"
-    ),
-    "算法 AXIS6": (
-        "0=9轴算法：利用磁场解算绝对航向角；1=6轴算法：不依赖磁场，Yaw 由陀螺积分得到，属于相对航向，"
-        "长期会有积分漂移。"
-    ),
-    "D0MODE": "配置 D0 引脚为模拟输入、数字输入、数字高电平输出或数字低电平输出。",
-    "D1MODE": "配置 D1 引脚模式；除普通 I/O 模式外，协议还定义 0x05 为“设置相对姿态”。",
-    "D2MODE": "配置 D2 引脚为模拟输入、数字输入、数字高电平输出或数字低电平输出。",
-    "D3MODE": "配置 D3 引脚为模拟输入、数字输入、数字高电平输出或数字低电平输出。",
-    "FILTK": (
-        "K 值动态滤波，范围 1~10000，默认 30。值越小越相信角速度数据，抗震更强但实时性变弱；"
-        "值越大越相信加速度数据，实时性增强但抗震性下降。协议不建议随意修改，效果不理想时恢复 30。"
-    ),
-    "ACCFILT": (
-        "加速度滤波参数，范围 1~10000，默认 500。值越小抗震性能更强、实时性降低；"
-        "值越大实时性更强、抗震性能降低。协议举例：强振动环境可尝试约 100。"
-    ),
-    "GYROCALTIME": (
-        "陀螺仪自动校准时间，单位按协议示例为 ms。它与 GYROCALITHR 配合："
-        "当角速度变化小于静止阈值并持续指定时间后，传感器判定静止，并自动把小于 0.05°/s 的角速度归零。"
-    ),
-    "GYROCALITHR": (
-        "陀螺仪自动校准的“静止判定阈值”。协议没有给出该寄存器的物理单位/换算公式，"
-        "所以本工具按原始 16 位值读取和写入。需要与 GYROCALTIME 配合使用。"
-    ),
-    "WZTIME": (
-        "角速度连续静止时间寄存器。公开协议只给出了名称，没有给出单位和具体算法含义，因此按原始 16 位值处理。"
-    ),
-    "WZSTATIC": (
-        "角速度积分阈值寄存器。公开协议只给出了名称，没有给出单位和具体换算，因此按原始 16 位值处理。"
-    ),
-}
-
-# JY901B / JY-901 IIC 协议文档中的寄存器表。
-# 对协议只列出名字但没有给枚举/单位的项，不自行猜值，保留“原始16位寄存器”读写。
-JY_REGS = [
-    (0x00, "SAVE", "R/W", "保存/重启/恢复出厂；推荐使用快捷按钮"),
-    (0x01, "CALSW", "R/W", "校准模式；推荐使用快捷校准按钮"),
-    (0x02, "RSW", "R/W", "串口自动输出内容位掩码；I2C本身是一问一答"),
-    (0x03, "RRATE", "R/W", "串口输出速率；I2C主动读取周期由上位机决定"),
-    (0x04, "BAUD", "R/W", "传感器串口波特率，不影响本工具的USB/I2C链路"),
-    (0x05, "AXOFFSET", "R/W", "加速度X零偏（原始16位）"),
-    (0x06, "AYOFFSET", "R/W", "加速度Y零偏（原始16位）"),
-    (0x07, "AZOFFSET", "R/W", "加速度Z零偏（原始16位）"),
-    (0x08, "GXOFFSET", "R/W", "角速度X零偏（原始16位）"),
-    (0x09, "GYOFFSET", "R/W", "角速度Y零偏（原始16位）"),
-    (0x0A, "GZOFFSET", "R/W", "角速度Z零偏（原始16位）"),
-    (0x0B, "HXOFFSET", "R/W", "磁场X零偏（原始16位）"),
-    (0x0C, "HYOFFSET", "R/W", "磁场Y零偏（原始16位）"),
-    (0x0D, "HZOFFSET", "R/W", "磁场Z零偏（原始16位）"),
-    (0x0E, "D0MODE", "R/W", "D0端口模式"),
-    (0x0F, "D1MODE", "R/W", "D1端口模式；0x05为设置相对姿态"),
-    (0x10, "D2MODE", "R/W", "D2端口模式"),
-    (0x11, "D3MODE", "R/W", "D3端口模式"),
-    (0x1A, "IICADDR", "R/W", "I2C/Modbus设备地址，文档范围0x01~0x7F，默认0x50"),
-    (0x1B, "LEDOFF", "R/W", "关闭LED灯；文档未给值含义，使用原始16位值"),
-    (0x1C, "MAGRANGX", "R/W", "磁场X校准范围（原始16位）"),
-    (0x1D, "MAGRANGY", "R/W", "磁场Y校准范围（原始16位）"),
-    (0x1E, "MAGRANGZ", "R/W", "磁场Z校准范围（原始16位）"),
-    (0x1F, "BANDWIDTH", "R/W", "带宽"),
-    (0x20, "GYRORANGE", "R/W", "陀螺仪量程；本PDF未给枚举含义，使用原始16位值"),
-    (0x21, "ACCRANGE", "R/W", "加速度量程；本PDF未给枚举含义，使用原始16位值"),
-    (0x22, "SLEEP", "R/W", "休眠；本PDF未给值含义，使用原始16位值"),
-    (0x23, "ORIENT", "R/W", "安装方向"),
-    (0x24, "AXIS6", "R/W", "9轴/6轴算法选择"),
-    (0x25, "FILTK", "R/W", "K值动态滤波，文档范围1~10000，默认30"),
-    (0x26, "GPSBAUD", "R/W", "GPS波特率；本PDF未给枚举含义，使用原始16位值"),
-    (0x27, "READADDR", "R/W", "读取寄存器地址（原始16位）"),
-    (0x2A, "ACCFILT", "R/W", "加速度滤波，文档范围1~10000，默认500"),
-    (0x2D, "POWONSEND", "R/W", "指令启动；本PDF未给值含义，使用原始16位值"),
-    (0x2E, "VERSION", "R", "版本号"),
-    (0x30, "YYMM", "R/W", "片上时间：低8位年，高8位月"),
-    (0x31, "DDHH", "R/W", "片上时间：低8位日，高8位时"),
-    (0x32, "MMSS", "R/W", "片上时间：低8位分，高8位秒"),
-    (0x33, "MS", "R/W", "片上时间：毫秒"),
-    (0x34, "AX", "R", "加速度X，raw/32768*16g"),
-    (0x35, "AY", "R", "加速度Y，raw/32768*16g"),
-    (0x36, "AZ", "R", "加速度Z，raw/32768*16g"),
-    (0x37, "GX", "R", "角速度X，raw/32768*2000°/s"),
-    (0x38, "GY", "R", "角速度Y，raw/32768*2000°/s"),
-    (0x39, "GZ", "R", "角速度Z，raw/32768*2000°/s"),
-    (0x3A, "HX", "R", "磁场X，单位LSB"),
-    (0x3B, "HY", "R", "磁场Y，单位LSB"),
-    (0x3C, "HZ", "R", "磁场Z，单位LSB"),
-    (0x3D, "Roll", "R", "滚转角，raw/32768*180°"),
-    (0x3E, "Pitch", "R", "俯仰角，raw/32768*180°"),
-    (0x3F, "Yaw", "R", "航向角，raw/32768*180°"),
-    (0x40, "TEMP", "R", "温度，raw/100℃"),
-    (0x41, "D0Status", "R", "D0引脚状态"),
-    (0x42, "D1Status", "R", "D1引脚状态"),
-    (0x43, "D2Status", "R", "D2引脚状态"),
-    (0x44, "D3Status", "R", "D3引脚状态"),
-    (0x45, "PressureL", "R", "气压低16位"),
-    (0x46, "PressureH", "R", "气压高16位；组合后单位Pa"),
-    (0x47, "HeightL", "R", "高度低16位"),
-    (0x48, "HeightH", "R", "高度高16位；组合后单位cm"),
-    (0x51, "q0", "R", "四元数q0，raw/32768"),
-    (0x52, "q1", "R", "四元数q1，raw/32768"),
-    (0x53, "q2", "R", "四元数q2，raw/32768"),
-    (0x54, "q3", "R", "四元数q3，raw/32768"),
-    (0x59, "DELAYT", "R/W", "报警信号延时（原始16位）"),
-    (0x5A, "XMIN", "R/W", "X轴角度报警最小值（原始16位）"),
-    (0x5B, "XMAX", "R/W", "X轴角度报警最大值（原始16位）"),
-    (0x5D, "ALARMPIN", "R/W", "报警引脚映射（原始16位）"),
-    (0x5E, "YMIN", "R/W", "Y轴角度报警最小值（原始16位）"),
-    (0x5F, "YMAX", "R/W", "Y轴角度报警最大值（原始16位）"),
-    (0x61, "GYROCALITHR", "R/W", "陀螺仪静止阈值；与GYROCALTIME配合"),
-    (0x62, "ALARMLEVEL", "R/W", "角度报警电平；本PDF未给枚举，使用原始值"),
-    (0x63, "GYROCALTIME", "R/W", "陀螺仪自动校准时间，示例500ms=0x01F4"),
-    (0x68, "TRIGTIME", "R/W", "报警连续触发时间（原始16位）"),
-    (0x69, "KEY", "R/W", "写操作解锁：0xB588"),
-    (0x6A, "WERROR", "R", "陀螺仪变化值"),
-    (0x6E, "WZTIME", "R/W", "角速度连续静止时间（原始16位）"),
-    (0x6F, "WZSTATIC", "R/W", "角速度积分阈值（原始16位）"),
-    (0x79, "XREFROLL", "R", "横滚角零位参考值"),
-    (0x7A, "YREFPITCH", "R", "俯仰角零位参考值"),
-    (0x7F, "NUMBERID1", "R", "设备编号1-2"),
-    (0x80, "NUMBERID2", "R", "设备编号3-4"),
-    (0x81, "NUMBERID3", "R", "设备编号5-6"),
-    (0x82, "NUMBERID4", "R", "设备编号7-8"),
-    (0x83, "NUMBERID5", "R", "设备编号9-10"),
-    (0x84, "NUMBERID6", "R", "设备编号11-12"),
-    # PDF 还列出以下两项，但明确“仅支持JY901L”，因此JY901B模式禁止写入。
-    (0x8F, "D0MS", "JY901L ONLY", "仅JY901L：D0报警输出时间1~32000ms"),
-    (0x90, "ROUSE", "JY901L ONLY", "仅JY901L：震动唤醒阈值0~255"),
-]
-
-REG_BY_ADDR = {r[0]: r for r in JY_REGS}
-
-
-def crc16_ccitt(data: bytes) -> int:
-    crc = 0xFFFF
-    for value in data:
-        crc ^= value << 8
-        for _ in range(8):
-            crc = (((crc << 1) ^ 0x1021) if (crc & 0x8000) else (crc << 1)) & 0xFFFF
-    return crc
-
-
-def build_frame(cmd: int, seq: int, payload: bytes) -> bytes:
-    if len(payload) > 256:
-        raise ValueError("PAYLOAD 最大 256 字节")
-    body = bytes([cmd & 0xFF, seq & 0xFF]) + struct.pack("<H", len(payload)) + payload
-    return HEAD + body + struct.pack("<H", crc16_ccitt(body))
-
-
-def parse_hex(text: str) -> bytes:
-    s = text.strip().replace(",", " ").replace("\n", " ")
-    if not s:
-        return b""
-    toks = s.split()
-    if len(toks) == 1:
-        t = toks[0].replace("0x", "").replace("0X", "").replace("_", "")
-        if len(t) % 2:
-            raise ValueError("连续HEX字符串长度必须为偶数")
-        return bytes.fromhex(t)
-    vals = []
-    for t in toks:
-        if t.lower().startswith("0x"):
-            t = t[2:]
-        v = int(t, 16)
-        if not 0 <= v <= 255:
-            raise ValueError(f"{t} 超出1字节范围")
-        vals.append(v)
-    return bytes(vals)
-
-
-def hx(data: bytes) -> str:
-    return " ".join(f"{b:02X}" for b in data)
-
-
-def s16(v: int) -> int:
-    return v - 0x10000 if v & 0x8000 else v
-
-
-def s32(v: int) -> int:
-    return v - 0x100000000 if v & 0x80000000 else v
-
-
-def word_from_le(data: bytes, offset: int = 0) -> int:
-    return data[offset] | (data[offset + 1] << 8)
-
-
-class FrameParser:
-    def __init__(self):
-        self.buf = bytearray()
-
-    def feed(self, data: bytes):
-        self.buf.extend(data)
-        out = []
-        while True:
-            idx = self.buf.find(HEAD)
-            if idx < 0:
-                self.buf[:] = b"\xAA" if self.buf[-1:] == b"\xAA" else b""
-                break
-            if idx:
-                del self.buf[:idx]
-            if len(self.buf) < 8:
-                break
-            cmd, seq = self.buf[2], self.buf[3]
-            ln = struct.unpack_from("<H", self.buf, 4)[0]
-            if ln > 256:
-                del self.buf[0]
-                continue
-            total = 8 + ln
-            if len(self.buf) < total:
-                break
-            frame = bytes(self.buf[:total])
-            payload = frame[6:6 + ln]
-            recv = struct.unpack_from("<H", frame, 6 + ln)[0]
-            calc = crc16_ccitt(frame[2:6 + ln])
-            if recv == calc:
-                del self.buf[:total]
-                out.append((cmd, seq, payload))
-            else:
-                # 坏长度/CRC可能包住后面的好帧；失败只滑动一字节重新找帧头。
-                del self.buf[0]
-        return out
-
-
-class PoseCanvas(tk.Canvas):
-    """A small dependency-free 3D vehicle/cube view driven by a quaternion."""
-
-    _VERTICES = (
-        (-1.15, -0.70, -0.35), (1.15, -0.70, -0.35),
-        (1.15, 0.70, -0.35), (-1.15, 0.70, -0.35),
-        (-1.15, -0.70, 0.35), (1.15, -0.70, 0.35),
-        (1.15, 0.70, 0.35), (-1.15, 0.70, 0.35),
-    )
-    _FACES = (
-        ((0, 1, 2, 3), "#355c9a"),
-        ((4, 7, 6, 5), "#79a8f2"),
-        ((0, 4, 5, 1), "#527fc4"),
-        ((1, 5, 6, 2), "#ff9f43"),  # front (+X)
-        ((2, 6, 7, 3), "#426fb3"),
-        ((3, 7, 4, 0), "#638fd0"),
-    )
-
-    def __init__(self, master, **kwargs):
-        kwargs.setdefault("highlightthickness", 1)
-        kwargs.setdefault("highlightbackground", "#b8c0cc")
-        kwargs.setdefault("background", "#f4f7fb")
-        super().__init__(master, **kwargs)
-        self.quat = (1.0, 0.0, 0.0, 0.0)
-        self.yaw_deg = 0.0
-        self.bind("<Configure>", lambda _event: self.redraw())
-
-    @staticmethod
-    def _rotate(q, v):
-        w, x, y, z = q
-        vx, vy, vz = v
-        tx = 2.0 * (y * vz - z * vy)
-        ty = 2.0 * (z * vx - x * vz)
-        tz = 2.0 * (x * vy - y * vx)
-        return (
-            vx + w * tx + (y * tz - z * ty),
-            vy + w * ty + (z * tx - x * tz),
-            vz + w * tz + (x * ty - y * tx),
-        )
-
-    @staticmethod
-    def _project(v, cx, cy, scale):
-        # Fixed isometric camera: screen-right and screen-up unit vectors.
-        sx = 0.83205 * v[0] + 0.55470 * v[1]
-        sy = -0.30237 * v[0] + 0.45356 * v[1] + 0.83957 * v[2]
-        depth = -0.46569 * v[0] + 0.69854 * v[1] - 0.54308 * v[2]
-        return cx + scale * sx, cy - scale * sy, depth
-
-    def set_pose(self, quat_wxyz, yaw_deg):
-        norm = math.sqrt(sum(x * x for x in quat_wxyz))
-        if norm > 1e-9:
-            self.quat = tuple(x / norm for x in quat_wxyz)
-        self.yaw_deg = yaw_deg % 360.0
-        self.redraw()
-
-    def redraw(self):
-        self.delete("all")
-        width = max(self.winfo_width(), 300)
-        height = max(self.winfo_height(), 260)
-        cx = width * 0.50
-        cy = height * 0.52
-        scale = min(width, height) * 0.20
-
-        # Fixed earth-frame compass on the ground plane.
-        radius = min(width, height) * 0.36
-        self.create_oval(cx - radius, cy - radius * 0.46,
-                         cx + radius, cy + radius * 0.46,
-                         outline="#b3bcc9", width=2)
-        for label, angle in (("N 0°", 90), ("E 90°", 0),
-                             ("S 180°", 270), ("W 270°", 180)):
-            a = math.radians(angle)
-            x = cx + math.cos(a) * radius * 1.10
-            y = cy - math.sin(a) * radius * 0.56
-            self.create_text(x, y, text=label, fill="#445066",
-                             font=("Microsoft YaHei UI", 10, "bold"))
-
-        # Heading arrow remains readable even when the body is highly tilted.
-        heading = math.radians(self.yaw_deg)
-        hx = cx + math.sin(heading) * radius * 0.82
-        hy = cy - math.cos(heading) * radius * 0.42
-        self.create_line(cx, cy, hx, hy, fill="#e5534b", width=3,
-                         arrow=tk.LAST, arrowshape=(12, 14, 5))
-
-        points3 = [self._rotate(self.quat, v) for v in self._VERTICES]
-        projected = [self._project(v, cx, cy, scale) for v in points3]
-
-        faces = []
-        for indices, color in self._FACES:
-            depth = sum(projected[i][2] for i in indices) / len(indices)
-            faces.append((depth, indices, color))
-        for _depth, indices, color in sorted(faces, reverse=True):
-            coords = []
-            for i in indices:
-                coords.extend(projected[i][:2])
-            self.create_polygon(coords, fill=color, outline="#24364f", width=2)
-
-        # Vehicle front marker (+X body axis).
-        front3 = self._rotate(self.quat, (1.65, 0.0, 0.0))
-        fx, fy, _ = self._project(front3, cx, cy, scale)
-        self.create_line(cx, cy, fx, fy, fill="#d94841", width=4,
-                         arrow=tk.LAST, arrowshape=(12, 15, 6))
-        self.create_text(fx, fy - 14, text="车头 +X", fill="#b52f2a",
-                         font=("Microsoft YaHei UI", 10, "bold"))
-
-        # Body axes make roll/pitch direction unambiguous.
-        for vec, color, label in (((1.45, 0, 0), "#d94841", "X"),
-                                  ((0, 1.45, 0), "#2f9e44", "Y"),
-                                  ((0, 0, 1.25), "#3267d6", "Z")):
-            end3 = self._rotate(self.quat, vec)
-            ex, ey, _ = self._project(end3, cx, cy, scale)
-            self.create_line(cx, cy, ex, ey, fill=color, width=2,
-                             arrow=tk.LAST)
-            self.create_text(ex + 8, ey - 8, text=label, fill=color,
-                             font=("Consolas", 10, "bold"))
+from host_protocol import (
+    HEAD, CMD_ECHO, CMD_I2C, CMD_CAN,
+    CMD_JY901B, CMD_F407_DEBUG, CMD_SYSTEM_INFO, CMD_MOTOR,
+    RSP_ECHO, RSP_I2C, RSP_CAN, RSP_JY901B,
+    RSP_F407_DEBUG, RSP_SYSTEM_INFO, RSP_MOTOR, RSP_ERROR,
+    F407_SUB_GET, F407_SUB_SET_MODE, F407_SUB_CONTROL, F407_SUB_TIME_SYNC,
+    SYSTEM_SUB_PROTOCOL_INFO, SYSTEM_SUB_DIAGNOSTICS, SYSTEM_SUB_PPS, SYSTEM_SUB_UART_RECOVERY,
+    MOTOR_SUB_STATUS, MOTOR_SUB_CHASSIS_SPEED, MOTOR_SUB_CONTROL, MOTOR_SUB_RAW_COMMAND,
+    MOTOR_SUB_RX_POP, MOTOR_SUB_RAW_CAN_ID, PC_F407_SYNC_MAX_RTT_US, PC_F407_SYNC_MAX_OFFSET_STEP_US,
+    PC_F407_SYNC_REBASE_COUNT, PC_F407_SYNC_MAX_AGE_S, PC_F407_SYNC_WINDOW_S, PC_SYNC_MAX_DISPATCH_US,
+    F407_REQUIRED_CAPABILITIES, F103_REQUIRED_CAPABILITIES, F103_VQF_PAYLOAD_LENGTH, F407_P3_PAYLOAD_LENGTH,
+    F407_PROTOCOL_INFO_LENGTH, F407_DIAGNOSTICS_LENGTH, F407_UART_RECOVERY_LENGTH, F407_CAP_UART_RECOVERY_DIAG,
+    F407_CAP_MOTOR_GATEWAY, MOTOR_PC_WATCHDOG_MS, F407_POSE_POLL_MS, SERIAL_UI_POLL_MS,
+    SERIAL_READ_TIMEOUT_S, STATUS, JY_SUB_SCAN, JY_SUB_READ_REGS,
+    JY_SUB_WRITE_REG, JY_SUB_ACTION, JY_SUB_PING, JY_SUB_MAG_PARAMS,
+    JY_SUB_GYRO_AUTO_CFG, JY_SUB_VQF_CONTROL, JY_SUB_VQF_GET, JY_SUB_VQF_TUNING,
+    JY_SUB_VQF_MOTION, JY_SUB_MAG_CAL_MATRIX, JY_SUB_PROTOCOL_INFO, JY_SUB_UART_RECOVERY,
+    JY_WRITE_UNLOCK, JY_WRITE_SAVE, JY_ACT_UNLOCK, JY_ACT_SAVE,
+    JY_ACT_REBOOT, JY_ACT_FACTORY_RESET, JY_ACT_ACC_CALI_START, JY_ACT_ACC_CALI_STOP,
+    JY_ACT_HEIGHT_ZERO, JY_ACT_YAW_ZERO, JY_ACT_MAG_SPHERE_START, JY_ACT_MAG_DUAL_START,
+    JY_ACT_MAG_STOP, JY_ACT_ANGLE_REFERENCE, JY_ACT_NORMAL_MODE, JY_ACTION_NAMES,
+    RRATE_MAP, BAUD_MAP, BANDWIDTH_MAP, ORIENT_MAP,
+    AXIS6_MAP, D_MODE_MAP, D1_MODE_MAP, PARAM_HELP,
+    JY_REGS, REG_BY_ADDR, crc16_ccitt, build_frame,
+    parse_hex, hx, s16, s32,
+    word_from_le, FrameParser,
+)
+from pose_canvas import PoseCanvas
 
 
 class App(tk.Tk):
@@ -677,24 +175,25 @@ class App(tk.Tk):
     # 总界面
     # ========================================================
     def _ui(self):
-        top = ttk.LabelFrame(self, text="连接设备（F407 板载 USB / F103 USB-TTL）")
-        top.pack(fill="x", padx=10, pady=8)
+        connection_box = ttk.LabelFrame(self, text="连接设备（USB / WiFi 二选一；无线先连F407_Debug热点）")
+        connection_box.pack(fill="x", padx=10, pady=8)
+        top=ttk.Frame(connection_box);top.pack(fill='x')
 
+        self.transport=tk.StringVar(value='USB')
+        self.transport_choice=ttk.Combobox(top,textvariable=self.transport,values=('USB','WiFi'),state='readonly',width=5)
+        self.transport_choice.pack(side='left',padx=5)
+        self.wifi_address=tk.StringVar(value='192.168.4.1:3333')
+        ttk.Entry(top,textvariable=self.wifi_address,width=21).pack(side='left',padx=4)
         ttk.Label(top, text="COM：").pack(side="left", padx=(8, 2), pady=8)
         self.port = tk.StringVar()
         self.cb_port = ttk.Combobox(top, textvariable=self.port, width=18, state="readonly")
         self.cb_port.pack(side="left")
         ttk.Button(top, text="刷新", command=self.refresh_ports).pack(side="left", padx=5)
 
-        ttk.Label(
-            top,
-            text="选择串口 → 连接；程序自动完成协议握手"
-        ).pack(side="left", padx=16)
-
         self.btn_conn = ttk.Button(top, text="连接", command=self.toggle)
-        self.btn_conn.pack(side="right", padx=10)
+        self.btn_conn.pack(side="right", padx=10, before=self.transport_choice)
         self.lbl_conn = ttk.Label(top, text="未连接")
-        self.lbl_conn.pack(side="right")
+        self.lbl_conn.pack(side="right", before=self.transport_choice)
 
         tools = ttk.Frame(self)
         tools.pack(fill="x", padx=12, pady=(0, 3))
@@ -745,6 +244,9 @@ class App(tk.Tk):
         from drive_ui import DriveUI
         self.t_drive=ttk.Frame(nb);nb.insert(2,self.t_drive,text='小车移动')
         self.drive_ui=DriveUI(self,self.t_drive)
+        from route_ui import RouteUI
+        self.t_route=ttk.Frame(nb);nb.insert(3,self.t_route,text='路线测试')
+        self.route_ui=RouteUI(self,self.t_route)
         self.advanced_pages = (self.t_pose,)
         self.set_advanced_ui()
         self.home = SimpleHome(self, self.t_home)
@@ -762,6 +264,8 @@ class App(tk.Tk):
         self.set_log_visible()
 
     def select_run_mode(self,event=None):
+        if getattr(self.__dict__.get('ser'),'_car_wifi',False):
+            self.run_mode.set('NORMAL');self.stop_notice.set('无线仅支持NORMAL');return
         if self.vehicle.firmware.flow.busy:
             self.stop_notice.set('升级期间不可切换模式');self.refresh_profile();return
         if self.vehicle.session.status is None:
@@ -780,9 +284,14 @@ class App(tk.Tk):
         fresh=s is not None and 0<=self.vehicle.session.clock()-self.vehicle.session.status_at<=1.5
         debug=(fresh and s['mode']==1 and not self.vehicle.session.transition) or (
             s is None and self.run_mode.get()=='DEBUG' and self.advanced_ui.get())
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
+        if wireless:debug=False
         self.motor_can_push()
         changing=self.vehicle.session.transition
-        selector_state='disabled' if changing or self.vehicle.firmware.flow.busy else 'readonly'
+        selector_state='disabled' if wireless or changing or self.vehicle.firmware.flow.busy else 'readonly'
+        from ui_updates import set_state
+        set_state(self.transport_choice, 'disabled' if self.serial_opening or (self.ser and self.ser.is_open) else 'readonly')
+        self.firmware_panel.set_busy(self.vehicle.firmware.flow.busy)
         if str(self.mode_selector.cget('state'))!=selector_state:self.mode_selector.configure(state=selector_state)
         if changing:
             label='正在切换/核验模式；禁止驾驶'
@@ -795,10 +304,10 @@ class App(tk.Tk):
         elif not self.ser or not self.ser.is_open:label='未连接 · 模式未确认'
         else:label='主控模式未确认；禁止驾驶'
         if self.mode_actual.get()!=label:self.mode_actual.set(label)
-        signature=(bool(debug),self.advanced_ui.get())
+        signature=(bool(debug),self.advanced_ui.get(),wireless)
         if not force and signature==self.__dict__.get('_profile_signature'):return
         self._profile_signature=signature
-        show={self.t_pose:self.advanced_ui.get(),self.t_motor:debug,self.t_jy:debug,self.vehicle.frame:False,self.t_debug:debug}
+        show={self.t_pose:self.advanced_ui.get() and not wireless,self.t_motor:debug,self.t_jy:debug,self.vehicle.frame:False,self.t_debug:debug}
         for page,visible in show.items():
             if visible:self.main_tabs.add(page)
             else:
@@ -1546,6 +1055,8 @@ class App(tk.Tk):
             self.port.set(vals[0])
 
     def toggle(self):
+        # 手动连接/取消优先于升级后的自动只读重连。
+        self.__dict__.pop('_firmware_reconnect', None)
         if self.serial_opening:
             self._cancel_serial_open("已取消连接")
             return
@@ -1554,35 +1065,51 @@ class App(tk.Tk):
             self.close_serial()
             return
 
+        if 'transport' in self.__dict__ and self.transport.get()=='WiFi':
+            self._start_serial_connection('tcp://'+self.wifi_address.get());return
         if not self.port.get():
             messagebox.showwarning("提示", "没有选择COM口")
             return
 
-        port_name = self.port.get()
+        self._start_serial_connection(self.port.get())
+
+    def _start_serial_connection(self, port_name, expected_identity=None):
         self.serial_open_token += 1
         token = self.serial_open_token
         self.serial_opening = True
-        self.serial_open_deadline = time.monotonic() + 5.0
+        self.serial_open_deadline = time.monotonic() + (7.0 if port_name.startswith('tcp://') else 5.0)
         self.btn_conn.config(text="取消连接")
         self.lbl_conn.config(text=f"正在打开 {port_name}…")
         threading.Thread(
             target=self._serial_open_worker,
-            args=(token, port_name),
+            args=(token, port_name, expected_identity),
             name="serial-open",
             daemon=True,
         ).start()
 
-    def _serial_open_worker(self, token, port_name):
+    def _serial_open_worker(self, token, port_name, expected_identity=None):
         candidate = None
         error = None
         traffic = self.__dict__.get("traffic_log")
         probe_frame = None
         try:
+            if expected_identity is not None:
+                matches = [p for p in list_ports.comports()
+                           if (p.vid, p.pid, p.serial_number) == expected_identity]
+                if len(matches) != 1:
+                    raise OSError('等待原F407的USB重新枚举')
+                port_name = matches[0].device
             # Windows上的蓝牙/异常虚拟COM可能在CreateFile阶段长时间阻塞，
             # 因此整个打开和设备握手都只能放在后台线程。
-            candidate = serial.Serial(
-                port_name, 460800, timeout=0, write_timeout=0.5
-            )
+            if port_name.startswith('tcp://'):
+                from wifi_transport import SocketPort
+                candidate=SocketPort(port_name[6:])
+            else:
+                candidate = serial.Serial(
+                    port_name, 460800, timeout=0, write_timeout=0.5
+                )
+            if token != self.__dict__.get('serial_open_token', token):
+                raise OSError('连接尝试已过期')
             try:
                 candidate.reset_input_buffer()
             except (AttributeError, OSError):
@@ -1595,6 +1122,8 @@ class App(tk.Tk):
             probe_frame = build_frame(CMD_ECHO, probe_seq, probe_payload)
             try:
                 count = candidate.write(probe_frame)
+                if getattr(candidate,'_car_wifi',False) and count!=len(probe_frame):
+                    raise OSError('无线握手短写，连接未接纳')
             except Exception as exc:
                 if traffic is not None:
                     traffic.record("TX", token, probe_frame, "write_error", str(exc))
@@ -1604,7 +1133,15 @@ class App(tk.Tk):
             probe_parser = FrameParser()
             handshake_deadline = time.monotonic() + 2.0
             matched = False
+            next_probe=time.monotonic()+.3
             while time.monotonic() < handshake_deadline:
+                if token != self.__dict__.get('serial_open_token', token):
+                    raise OSError('连接尝试已过期')
+                if getattr(candidate,'_car_wifi',False) and time.monotonic()>=next_probe:
+                    count=candidate.write(probe_frame)
+                    if count!=len(probe_frame):raise OSError('无线握手发生短写，请重新连接')
+                    if traffic is not None:traffic.written(token,probe_frame,count)
+                    next_probe=time.monotonic()+.3
                 waiting = min(int(candidate.in_waiting), 512)
                 if waiting:
                     data = candidate.read(waiting)
@@ -1619,9 +1156,32 @@ class App(tk.Tk):
                 time.sleep(0.01)
             if not matched:
                 raise TimeoutError("串口已打开，但未收到本项目协议握手。F407请检查板载USB及应用启动；F103直连请检查460800和TX/RX接线")
+            if getattr(candidate,'_car_wifi',False):
+                from wifi_handshake import verify_normal
+                verify_normal(candidate,FrameParser,build_frame,token,traffic,
+                              lambda:token==self.__dict__.get('serial_open_token',token))
             # 握手后改为后台限时阻塞读：数据到达即唤醒，不靠Windows短sleep轮询。
             # 超时只用于空闲时检查连接代次；这不改变协议/事务超时门限。
             candidate.timeout = SERIAL_READ_TIMEOUT_S
+            # 只凭完整USB身份自动找回原板；不扫描并打开其他串口。
+            candidate._car_usb_identity = None
+            try:
+                ports = list_ports.comports()
+                entries = [p for p in ports if p.device == port_name]
+                if len(entries) == 1 and entries[0].vid is not None and entries[0].pid is not None and entries[0].serial_number:
+                    candidate._car_usb_identity = (entries[0].vid, entries[0].pid, entries[0].serial_number)
+                if expected_identity is not None:
+                    matches = [p for p in ports if (p.vid, p.pid, p.serial_number) == expected_identity]
+                    if len(matches) != 1 or matches[0].device != port_name:
+                        raise OSError('握手后USB身份不唯一或端口已变化')
+            except OSError:
+                if expected_identity is not None:
+                    raise
+            if expected_identity is not None and candidate._car_usb_identity != expected_identity:
+                raise OSError('握手后USB身份已变化，候选连接未接纳')
+            if token != self.__dict__.get('serial_open_token', token):
+                raise OSError('连接尝试已过期')
+
         except Exception as exc:
             error = exc
             if candidate is not None:
@@ -1632,12 +1192,24 @@ class App(tk.Tk):
                 candidate = None
         self.serial_open_results.put((token, port_name, candidate, error))
 
-    def _cancel_serial_open(self, status_text):
+    def _cancel_serial_open(self, status_text, preserve_reconnect=False):
+        if not preserve_reconnect:
+            self.__dict__.pop('_firmware_reconnect', None)
         self.serial_open_token += 1
         self.serial_opening = False
         self.serial_open_deadline = 0.0
         self.btn_conn.config(text="连接")
         self.lbl_conn.config(text=status_text)
+
+    def _serial_open_timed_out(self):
+        ticket = self.__dict__.get('_firmware_reconnect')
+        self._cancel_serial_open('本次打开超时，等待原USB恢复' if ticket else '打开超时，请重新选择COM口',
+                                 preserve_reconnect=ticket is not None)
+        if ticket is not None:
+            # 仅使本次token失效；旧线程若迟到取得句柄，会先关闭而不发送握手。
+            self.after(500, lambda: self._retry_firmware_connection(ticket))
+        else:
+            messagebox.showerror('打开超时', '该COM口在5秒内没有完成打开，请重新选择端口。')
 
     def _finish_serial_open(self, token, port_name, candidate, error):
         if token != self.serial_open_token or not self.serial_opening:
@@ -1648,15 +1220,34 @@ class App(tk.Tk):
                     pass
             return
 
+        ticket = self.__dict__.get('_firmware_reconnect')
+        if ticket is not None:
+            flow = self.vehicle.firmware.flow
+            if (flow is not ticket['flow'] or flow.generation != ticket['generation'] or
+                    not flow.awaiting_install or time.perf_counter() >= ticket['deadline']):
+                if candidate is not None:
+                    candidate.close()
+                self._cancel_serial_open('自动重连已结束；安装结果仍待核验')
+                return
+            if candidate is not None and getattr(candidate, '_car_usb_identity', None) != ticket['identity']:
+                candidate.close();candidate = None
+                error = OSError('候选连接USB身份未通过最终检查')
         self.serial_opening = False
         self.serial_open_deadline = 0.0
         if error is not None or candidate is None:
             self.ser = None
             self.btn_conn.config(text="连接")
             self.lbl_conn.config(text="连接失败")
+            ticket = self.__dict__.get('_firmware_reconnect')
+            if ticket is not None:
+                self.after(500, lambda: self._retry_firmware_connection(ticket))
+                return
             messagebox.showerror("打开失败", str(error or "未知串口错误"))
             return
 
+        self.__dict__.pop('_firmware_reconnect', None)
+        self._connected_usb_identity = getattr(candidate, '_car_usb_identity', None)
+        if not getattr(candidate,'_car_wifi',False):self.port.set(port_name)
         self.ser = candidate
         self.parser = FrameParser()
         self.pending.clear()
@@ -1717,7 +1308,11 @@ class App(tk.Tk):
                         if cancelled or stale:
                             self.serial_tx_results.put((token,TxExpired(frame[3], '停止已撤销未写出的控制请求' if cancelled else None,control_generation)))
                             break
-                    part=frame[offset:];count=serial_port.write(part)
+                    part=frame[offset:]
+                    if offset==0 and isinstance(tx_queue,TxQueue) and ota_frame(frame):
+                        count=tx_queue.write_ota(frame,part,serial_port.write)
+                        if count is None:break  # revoked after dequeue but before transport admission
+                    else:count=serial_port.write(part)
                     if not isinstance(count,int) or not 0<count<=len(part):raise OSError('串口write未完整接收数据')
                     if traffic is not None:traffic.written(token,part,count)
                     offset+=count
@@ -1768,6 +1363,7 @@ class App(tk.Tk):
                 self.serial_rx_results.put((token, exc))
 
     def close_serial(self, _final=False):
+        self.__dict__.pop('_firmware_reconnect', None)
         vehicle = self.__dict__.get("vehicle")
         if not _final and vehicle and vehicle.online and self.ser and self.ser.is_open:
             if self.__dict__.get("_closing", False):
@@ -1922,6 +1518,12 @@ class App(tk.Tk):
                     self.pose_btn.config(text="开始姿态显示")
                     return None
                 raise
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
+        if wireless:
+            from wifi_transport import allowed
+            if not allowed(cmd,payload):
+                self.last_send_error='无线仅支持NORMAL普通数据/驾驶/路线；升级或高级调试请切USB'
+                raise ValueError(self.last_send_error)
         # STOP must not sit behind queued motion/debug traffic.
         if cmd == 0x40 and payload == b"\x03" and self.serial_tx_queue is not None:
             self._tx_control_generation=self.__dict__.get('_tx_control_generation',0)+1
@@ -1959,7 +1561,11 @@ class App(tk.Tk):
             self.last_send_error='事务ID仍在发送/等待回复/250ms隔离窗口'
             self.log("SEQ仍在发送/事务/250ms隔离窗口；命令未发送，未覆盖旧上下文")
             return None
-        frame = build_frame(cmd, seq, payload)
+        wire_cmd,wire_payload=cmd,payload
+        if wireless:
+            from wifi_transport import prepare
+            wire_cmd,wire_payload=prepare(self,cmd,payload)
+        frame = build_frame(wire_cmd, seq, wire_payload)
         # 必须先预留再入队；否则TX线程可能已结束，前台却随后留下永久预留。
         self._seq_quarantine_until[seq] = None
         self._seq_tx_pending.add(seq)
@@ -2960,7 +2566,8 @@ class App(tk.Tk):
             pc_t3_us = rx_pc_us
             path_delay_us = ((pc_t3_us - pc_t0_us) -
                              (f407_t2_us - f407_t1_us))
-            if 0 <= path_delay_us <= PC_F407_SYNC_MAX_RTT_US:
+            max_rtt=80000 if getattr(self.__dict__.get('ser'),'_car_wifi',False) else PC_F407_SYNC_MAX_RTT_US
+            if 0 <= path_delay_us <= max_rtt:
                 offset_us = ((f407_t1_us - pc_t0_us) +
                              (f407_t2_us - pc_t3_us)) / 2.0
                 if self.f407_pc_sync_samples:
@@ -3802,7 +3409,10 @@ class App(tk.Tk):
             except queue.Empty:
                 break
             if token == self.serial_open_token:
-                self.handle(cmd, seq, payload, rx_pc_us)
+                try:
+                    self.handle(cmd, seq, payload, rx_pc_us)
+                except Exception as exc:
+                    self._handle_application_failure('响应分派', exc)
         return frames.empty()
 
     def _handle_serial_failure(self, title, error):
@@ -3810,23 +3420,131 @@ class App(tk.Tk):
         if self.__dict__.get('_serial_error_token') == token:
             return  # 同一连接TX/RX同时失败时只报告一次。
         self._serial_error_token = token
+        wireless=getattr(self.__dict__.get('ser'),'_car_wifi',False)
         vehicle = self.__dict__.get('vehicle')
         controller = getattr(vehicle, 'firmware', None)
         flow = getattr(controller, 'flow', None)
         started = getattr(flow, 'wait_started', None)
         package = getattr(flow, 'package', None)
         # 只有收到真实激活ACK后的F407短重启窗口才免弹错误框；结果仍为未知，绝不自动重发。
-        expected_reset = (getattr(flow, 'activation_acknowledged', False) and
+        now = time.perf_counter()
+        deadline = getattr(flow, 'usb_reconnect_deadline', None)
+        expected_reset = (not wireless and getattr(flow, 'activation_acknowledged', False) and
                           getattr(flow, 'awaiting_install', False) and package and package['target'] == 0 and
-                          started is not None and 0 <= time.perf_counter()-started <= 15)
-        self.log(f"SERIAL ERROR: {error}")
+                          started is not None and now >= started and
+                          (now-started <= 15 or deadline is not None and now < deadline))
+        try:
+            self.log(f"SERIAL ERROR: {error}")
+        except Exception:
+            self._transport_log_error = traceback.format_exc()
         if expected_reset:
+            identity = self.__dict__.get('_connected_usb_identity')
+            port_name = getattr(self.__dict__.get('ser'), 'port', None)
             self.close_serial(_final=True)
-            controller.progress.set('F407已接受安装并重启USB；请重新连接，等待读取新启动身份及镜像CRC，尚未判定成功。')
+            controller.progress.set('F407已接受安装并重启USB；等待原设备重连及镜像CRC核验，尚未判定成功。')
+            if identity and port_name:
+                # 再次掉线沿用第一次重连总期限，不无限续期，也不重放安装。
+                if deadline is None:
+                    deadline = now+30
+                    flow.usb_reconnect_deadline = deadline
+                ticket = dict(flow=flow, generation=flow.generation, identity=identity,
+                              port=port_name, deadline=deadline)
+                self._firmware_reconnect = ticket
+                self.after(500, lambda: self._retry_firmware_connection(ticket))
             return
         self.close_serial()
+        if wireless:
+            messagebox.showerror('无线连接中断',f'本次控制已撤销，不自动续跑。请检查F407_Debug热点、供电和PB0选择，再重新连接。\n\n{error}');return
         messagebox.showerror(title, f'串口通信中断，请重新连接后读取设备状态。\n\n{error}\n\n'
                              'F407使用板载USB；F103直连使用USB-TTL。升级结果未知时不要重复烧录。')
+
+    def _retry_firmware_connection(self, ticket):
+        if self.__dict__.get('_firmware_reconnect') is not ticket:
+            return
+        flow = self.vehicle.firmware.flow
+        if flow is not ticket['flow'] or flow.generation != ticket['generation'] or not flow.awaiting_install:
+            self.__dict__.pop('_firmware_reconnect', None)
+            return
+        if time.perf_counter() >= ticket['deadline']:
+            self.__dict__.pop('_firmware_reconnect', None)
+            self.vehicle.firmware.progress.set('原设备USB重连超时；安装结果仍待核验，请连接后读取固件。不重复烧录。')
+            return
+        if self.serial_opening or self.ser and self.ser.is_open:
+            return
+        self.vehicle.firmware.progress.set('正在等待原F407 USB恢复；仅协议握手和只读核验，不重新上传或恢复运动。')
+        self._start_serial_connection(ticket['port'], ticket['identity'])
+
+    def report_callback_exception(self, exc_type, exc_value, exc_traceback):
+        self._handle_application_failure('Tk回调', exc_value.with_traceback(exc_traceback))
+
+    def _handle_application_failure(self, where, error):
+        # 业务异常不冒充USB故障；先撤权/停后续步骤，UI清理异常不应阻断STOP。
+        now = time.perf_counter()
+        v = self.__dict__.get('vehicle')
+        session = v.__dict__.get('session') if v is not None else None
+        signature = (self.__dict__.get('serial_open_token'), where, type(error).__name__, str(error))
+        previous = self.__dict__.get('_last_application_fault')
+        drive = self.__dict__.get('drive_ui')
+        controller = v.__dict__.get('firmware') if v is not None else None
+        flow = getattr(controller,'flow',None)
+        active = bool(session and session.lease_until or self.__dict__.get('motor_running') or
+                      drive is not None and drive.active or
+                      getattr(flow,'transferring',False) or getattr(flow,'phase',None)=='ready')
+        if previous and previous[0] == signature and now-previous[1] < 1 and not active:
+            previous[2]['repeats'] += 1
+            return
+        row = dict(where=where, error=str(error), traceback=''.join(traceback.format_exception(
+            type(error), error, error.__traceback__)), repeats=0, cleanup_errors=[])
+        self.__dict__.setdefault('_application_errors', deque(maxlen=16)).append(row)
+        self._last_application_fault = (signature, now, row)
+        if self.__dict__.get('_handling_application_fault'):
+            return
+        self._handling_application_fault = True
+        def attempt(fn):
+            try: return fn()
+            except Exception as secondary:
+                row['cleanup_errors'].append(''.join(traceback.format_exception(
+                    type(secondary), secondary, secondary.__traceback__)))
+        try:
+            self.__dict__.pop('_firmware_reconnect', None)
+            self.motor_running = False
+            self.motor_tick_generation = self.__dict__.get('motor_tick_generation', 0)+1
+            self._tx_control_generation = self.__dict__.get('_tx_control_generation', 0)+1
+            drive = self.__dict__.get('drive_ui')
+            if drive is not None:
+                drive.active = False;drive.generation = drive.__dict__.get('generation', 0)+1
+            controller = v.__dict__.get('firmware') if v is not None else None
+            lane = self.__dict__.get('serial_tx_queue')
+            cancelled_ota = lane.revoke_ota() if isinstance(lane,TxQueue) else []
+            activation_unsent = any(f[6:7]==b'\x43' and f[3] in session.jobs
+                                    for f in cancelled_ota) if session is not None else False
+            for frame in cancelled_ota:
+                seq=frame[3]
+                self.pending.pop(seq,None);self._pending_since.pop(seq,None)
+                if session is not None:session.jobs.pop(seq,None)
+                # Keep writer-owned SEQ reserved until its finally block retires it.
+                if not lane.ota_taken(frame):self.__dict__.get('_seq_tx_pending',set()).discard(seq)
+            notice = attempt(lambda: controller.application_error(str(error), activation_unsent)) if controller is not None else None
+            if session is not None:
+                # 撤销未开始的OTA；已提交配置/升级帧保留应答归属，旧回调不续管线。
+                lane = self.__dict__.get('serial_tx_queue')
+                if isinstance(lane, TxQueue):
+                    for frame in lane.discard_for_stop():
+                        seq = frame[3]
+                        self.pending.pop(seq, None);self._pending_since.pop(seq, None)
+                        self.__dict__.get('_seq_tx_pending', set()).discard(seq)
+                        session.jobs.pop(seq, None)
+                row['cleanup_errors'].extend(session.abort_application())
+            if notice is not None:
+                attempt(lambda: controller.render(*notice))
+            if v is not None:
+                attempt(lambda: v.unlocked.set(False))
+                attempt(lambda: v.result.set('应用异常，控制已撤销；连接保留：'+str(error)))
+            armed = self.__dict__.get('motor_armed')
+            if armed is not None: attempt(lambda: armed.set(False))
+            attempt(lambda: self.log('APPLICATION ERROR ['+where+']\n'+row['traceback']))
+        finally:
+            self._handling_application_fault = False
 
     def _handle_tx_expired(self, error):
         context=self.pending.get(error.seq)
@@ -3860,7 +3578,9 @@ class App(tk.Tk):
                 if token == self.serial_open_token:
                     if isinstance(tx_error,TxExpired):
                         self._handle_tx_expired(tx_error)
-                    else:self._handle_serial_failure("串口发送失败", tx_error)
+                    elif isinstance(tx_error, (OSError, serial.SerialException, BufferError)):
+                        self._handle_serial_failure("串口发送失败", tx_error)
+                    else:self._handle_application_failure('TX后台', tx_error)
 
             while True:
                 try:
@@ -3868,16 +3588,14 @@ class App(tk.Tk):
                 except queue.Empty:
                     break
                 if token == self.serial_open_token:
-                    self._handle_serial_failure("串口接收失败", rx_error)
+                    if isinstance(rx_error, (OSError, serial.SerialException, BufferError)):
+                        self._handle_serial_failure("串口接收失败", rx_error)
+                    else:self._handle_application_failure('RX后台', rx_error)
 
             rx_drained = self.drain_serial_frames()
 
             if self.serial_opening and time.monotonic() >= self.serial_open_deadline:
-                self._cancel_serial_open("打开超时，请重新选择COM口")
-                messagebox.showerror(
-                    "打开超时",
-                    "该COM口在5秒内没有完成打开。界面不会被阻塞，请选择其他端口。",
-                )
+                self._serial_open_timed_out()
 
             now = time.monotonic()
             for pending_seq, since in list(self._pending_since.items()):
@@ -3910,8 +3628,7 @@ class App(tk.Tk):
                 self.motor_rx_pending = False
 
         except Exception as e:
-            self.log(f"SERIAL ERROR: {e}")
-            self.close_serial()
+            self._handle_application_failure('串口轮询业务', e)
         self.after(SERIAL_UI_POLL_MS, self.poll)
 
     @staticmethod
@@ -4456,7 +4173,18 @@ class App(tk.Tk):
         self.logbox.delete("1.0", "end")
         self.logbox.config(state="disabled")
 
+    def _finish_close_app(self, journal):
+        if journal is not None and journal.worker is not None and journal.worker.is_alive():
+            self.lbl_conn.config(text="正在保存里程日志，窗口保持响应…")
+            self.after(50, lambda: self._finish_close_app(journal))
+            return
+        if journal is not None and journal.error:
+            messagebox.showwarning('里程日志未完整保存', str(journal.path)+'\n'+journal.error)
+        self.after(150, self.destroy)
+
     def close_app(self):
+        if self.__dict__.get('_app_close_pending'):return
+        self._app_close_pending=True
         try:
             if self.mag_cal_window is not None and self.mag_cal_window.winfo_exists():
                 self.mag_cal_window.stop_sampling_only()
@@ -4470,7 +4198,13 @@ class App(tk.Tk):
             pass
         self.close_serial()
         self.vehicle.inbox.stop_record()
-        self.after(150, self.destroy)
+        drive=self.__dict__.get('drive_ui');panel=getattr(drive,'recording_panel',None)
+        journal=getattr(panel,'journal',None)
+        if panel is not None:
+            panel.start_generation+=1;panel.start_pending=False
+            panel.model.stop()
+            journal.close(wait=False)
+        self._finish_close_app(journal)
 
 
 if __name__ == "__main__":

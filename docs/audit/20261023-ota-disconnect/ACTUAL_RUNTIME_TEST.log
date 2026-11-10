@@ -1,0 +1,23 @@
+test_failed_status_does_not_render (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_normal_status_still_renders (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_acknowledged_f407_schedules_identity_bound_reconnect (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_already_connected_or_opening_does_not_spawn_another_open (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_ambiguous_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_cancelled_timer_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_changed_flow_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_changed_generation_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_expired_retry_leaves_install_unknown (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_manual_connect_cancels_old_retry (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_missing_usb_identity_does_not_guess_other_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_open_failure_retries_without_error_popup (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_retry_only_opens_original_identity_without_any_commands (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_same_usb_identity_can_return_with_different_com_number (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_wrong_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.025s
+
+OK

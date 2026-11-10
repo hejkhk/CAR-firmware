@@ -1,0 +1,9 @@
+{
+  "gateway_task": " (Thumb, 32 bytes, Stack size 8 bytes, vehicle_app.o(i.gateway_task))\n  [Stack]  Max Depth = 4496 Call Chain = gateway_task \u21d2 F103Link_Process \u21d2 parser_feed \u21d2 on_usb_message \u21d2 VehicleApp_Command \u21d2 Odometry_Configure \u21d2 OdomLive_Configure \u21d2 OdomEKF_Reset \u21d2 config_valid \u21d2 positive\n \n ",
+  "task": " (Thumb, 26 bytes, Stack size 8 bytes, odometry_port.o(i.task))\n  [Stack]  Max Depth = 3528 Call Chain = task \u21d2 step \u21d2 OdomLive_Process \u21d2 OdomEKF_FourWheels \u21d2 OdomEKF_Wheels \u21d2 correct \u21d2 healthy \u21d2 __hardfp_sqrtf \u21d2 __set_errno\n \n ",
+  "step": " (Thumb, 704 bytes, Stack size 288 bytes, odometry_port.o(i.step))\n  [Stack]  Max Depth = 3520 Call Chain = step \u21d2 OdomLive_Process \u21d2 OdomEKF_FourWheels \u21d2 OdomEKF_Wheels \u21d2 correct \u21d2 healthy \u21d2 __hardfp_sqrtf \u21d2 __set_errno\n \n ",
+  "Odometry_Configure": " (Thumb, 82 bytes, Stack size 2928 bytes, odometry_port.o(i.Odometry_Configure))\n  [Stack]  Max Depth = 3128 Call Chain = Odometry_Configure \u21d2 OdomLive_Configure \u21d2 OdomEKF_Reset \u21d2 config_valid \u21d2 positive\n \n ",
+  "OdomLive_Process": " (Thumb, 852 bytes, Stack size 152 bytes, odometry_live.o(i.OdomLive_Process))\n  [Stack]  Max Depth = 3232 Call Chain = OdomLive_Process \u21d2 OdomEKF_FourWheels \u21d2 OdomEKF_Wheels \u21d2 correct \u21d2 healthy \u21d2 __hardfp_sqrtf \u21d2 __set_errno\n \n ",
+  "OdomEKF_FourWheels": " (Thumb, 788 bytes, Stack size 744 bytes, odometry_ekf.o(i.OdomEKF_FourWheels))\n  [Stack]  Max Depth = 3080 Call Chain = OdomEKF_FourWheels \u21d2 OdomEKF_Wheels \u21d2 correct \u21d2 healthy \u21d2 __hardfp_sqrtf \u21d2 __set_errno\n \n ",
+  "correct": " (Thumb, 1228 bytes, Stack size 1808 bytes, odometry_ekf.o(i.correct))\n  [Stack]  Max Depth = 2192 Call Chain = correct \u21d2 healthy \u21d2 __hardfp_sqrtf \u21d2 __set_errno\n \n "
+}

@@ -1,0 +1,261 @@
+[
+  {
+    "test": "autonomous_odometry",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_autonomous_odometry_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\autonomous_odometry",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "AUTONOMOUS_ARM assertions=29 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0\n"
+  },
+  {
+    "test": "review_followup",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_review_followup_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\review_followup",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "FOLLOWUP_ARM control cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=211 result=0 physical_IO=0\nFOLLOWUP_ARM can cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] assertions=55 result=0 physical_IO=0\n"
+  },
+  {
+    "test": "review_hardening",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_review_hardening_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\review_hardening",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "i2c result 0 assertions 8 line 0 physical_IO=0\nrecovery result 0 assertions 5 line 0 physical_IO=0\nodom result 0 assertions 7 line 0 physical_IO=0\ncan result 0 assertions 6 line 0 physical_IO=0\n"
+  },
+  {
+    "test": "pc",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19360 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=78868 chunks=411 requests=413 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=51048 chunks=266 requests=268 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 740 tests in 30.309s\n\nOK\n"
+  },
+  {
+    "test": "pc_layout",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_pc_layout.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.841s\n\nOK\n"
+  },
+  {
+    "test": "full_audit_control",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_full_audit_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\full_audit_control",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "FULL_AUDIT_CONTROL failures=0 assertions=33 cases={\"stop_during_velocity\":0,\"enable_atomic_gate\":0,\"invalid_telemetry_no_mutation\":0,\"drained_stop_velocity\":0,\"drained_stop_enable\":0,\"drained_stop_wheels\":0,\"enable_dispatch_stop\":0,\"legacy_stop_gate\":0,\"clear_dispatch_stop\":0} physical_IO=0\n"
+  },
+  {
+    "test": "full_audit_legacy",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_full_audit_legacy_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\full_audit_legacy",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "FULL_AUDIT_LEGACY failures=0 assertions=9 cases={\"legacy_atomic_dispatch\":0} physical_IO=0\n"
+  },
+  {
+    "test": "odometry_capabilities",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_capability_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry_capabilities",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_CAPABILITY_ROUTE cases=12 failures=0 errors=0 physical_IO=0\n"
+  },
+  {
+    "test": "firmware_recovery",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_firmware_reconnect_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\firmware_recovery",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "FIRMWARE_RECOVERY cases=15 failures=0 errors=0 physical_IO=0\n"
+  },
+  {
+    "test": "control_profile",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_control_profile.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\control_profile.json",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "CONTROL_PROFILE checks=24 failures=0\n"
+  },
+  {
+    "test": "health_confirmation",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_health_confirmation_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\health_confirmation",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "NODE_HEALTH 103wit assertions 5 result 0 physical_IO=0\nNODE_HEALTH 103arm assertions 5 result 0 physical_IO=0\n"
+  },
+  {
+    "test": "arm_config",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 103arm/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\n"
+  },
+  {
+    "test": "imu_config",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 103wit/check_cubemx_ota.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "CONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\n"
+  },
+  {
+    "test": "pps_config",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Tests/check_pps_config.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "PPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\n"
+  },
+  {
+    "test": "pps",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Tests/run_pps_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "pps_core ARM_ASSERTIONS 22887 RESULT 0\npps_capture ARM_ASSERTIONS 217 RESULT 0\npps_output ARM_ASSERTIONS 20008 RESULT 0\n"
+  },
+  {
+    "test": "sync",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Tests/run_sync_test.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "\nSYNC_ARM_ASSERTIONS 44 RESULT 0\n"
+  },
+  {
+    "test": "bridge",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Tests/run_bridge_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "\nARM_BRIDGE production ARM_ASSERTIONS 26 RESULT 0\n"
+  },
+  {
+    "test": "node",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 103arm/Tests/run_node_tests.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "\nARM_NODE production ARM_ASSERTIONS 356 RESULT 0\n"
+  },
+  {
+    "test": "node_boundaries",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_review_node.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\node_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "BASELINE_NODE_TEST ARM_ASSERTIONS 356 RESULT 0\nCURRENT_NODE_REPRO ARM_ASSERTIONS 22 RESULT 0\nLATE_CAN lateness_us=4500 timeouts=1 status=7\nREPLY_OWNERSHIP before_seq=99 before_status=4 after_seq=99 after_status=4 after_len=2\nINVALID_REQUEST last_host=123 host_lost=1\nON_TIME_LATE_DISPATCH status=0 timeouts=0\nREVIEW_NODE failures 0\n"
+  },
+  {
+    "test": "scanner",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_review_scanner.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\scanner",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "SCANNER ARM_ASSERTIONS 56 RESULT 0\n"
+  },
+  {
+    "test": "release_semantics",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_release.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "test_app_vector_invalid_even_when_rehashed (__main__.ReleaseSemanticTests) ... ok\ntest_boot_extra_separate_address (__main__.ReleaseSemanticTests) ... ok\ntest_boot_hole (__main__.ReleaseSemanticTests) ... ok\ntest_changed_source_bytes (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_pc_source (__main__.ReleaseSemanticTests) ... ok\ntest_deleted_source (__main__.ReleaseSemanticTests) ... ok\ntest_each_target_tail_must_match_package (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f103_address (__main__.ReleaseSemanticTests) ... ok\ntest_extra_f407_reserved_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_bad_checksum (__main__.ReleaseSemanticTests) ... ok\ntest_hex_duplicate_address (__main__.ReleaseSemanticTests) ... ok\ntest_hex_empty (__main__.ReleaseSemanticTests) ... ok\ntest_hex_missing_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_record_after_eof (__main__.ReleaseSemanticTests) ... ok\ntest_hex_truncated_record (__main__.ReleaseSemanticTests) ... ok\ntest_invalid_boot_vector (__main__.ReleaseSemanticTests) ... ok\ntest_manifest_version_differs_from_all_tails (__main__.ReleaseSemanticTests) ... ok\ntest_missing_entire_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_missing_one_metadata_byte (__main__.ReleaseSemanticTests) ... ok\ntest_new_checker_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_pc_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_new_source_not_in_manifest (__main__.ReleaseSemanticTests) ... ok\ntest_non_ff_metadata (__main__.ReleaseSemanticTests) ... ok\ntest_renamed_source (__main__.ReleaseSemanticTests) ... ok\ntest_valid_current_package (__main__.ReleaseSemanticTests) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 203.691s\n\nOK\n"
+  },
+  {
+    "test": "publisher",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_publish_firmware.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\nFIRMWARE_FOLDER_CHECK_PASS 2026102903 OTA=3 STLink=6\n.............\n----------------------------------------------------------------------\nRan 13 tests in 0.732s\n\nOK\n"
+  },
+  {
+    "test": "pr20_review",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_pr20_tests.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\pr20_review",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "flow ASSERTIONS 19 RESULT 0 RETURNED True\nprobe ASSERTIONS 13 RESULT 0 RETURNED True\ncache ASSERTIONS 10 RESULT 0 RETURNED True\nPR20_REVIEW_ARM suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "drive_profile",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_drive_tests.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\drive_profile",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "profile ASSERTIONS 53 RESULT 0 RETURNED True\ncompact ASSERTIONS 35 RESULT 0 RETURNED True\nacks ASSERTIONS 3 RESULT 0 RETURNED True\nDRIVE_PROFILE_ARM suites=3 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "optimization_fixes",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_optimization_tests.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\optimization_fixes",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "config ASSERTIONS 303 RESULT 0 RETURNED True\ncan ASSERTIONS 139 RESULT 0 RETURNED True\nuart ASSERTIONS 21 RESULT 0 RETURNED True\nusb ASSERTIONS 14 RESULT 0 RETURNED True\nOPTIMIZATION_ARM_FIXES suites=4 failures=0 physical_board_IO=0\n"
+  },
+  {
+    "test": "link_boundaries",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_review_boundaries.py C:\\Users\\Administrator\\Desktop\\407 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\link_boundaries",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "node_prequery_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [1, 0, 0, 0, 0]\nbridge_late_and_clock ASSERTIONS 2 CORRECTNESS_FAILURES 0 OBSERVED [0, 1, 1, 1000110, 1, 3]\nimu_link_late_reply ASSERTIONS 1 CORRECTNESS_FAILURES 0 OBSERVED [150000, 0, 123, 1]\nREVIEW_BOUNDARIES failures 0\n"
+  },
+  {
+    "test": "stability",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Tests/run_stability_review.py C:\\Users\\Administrator\\Desktop\\407 20261008",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "GATEWAY REVIEW assertions=56 failures=0\nIMU REVIEW assertions=12 failures=0\nCLOCK_SOAK REVIEW assertions=863974 failures=0\n......\n----------------------------------------------------------------------\nRan 6 tests in 0.007s\n\nOK\n\nREVIEW 20261008 DETECTED_FAILURES 0\n"
+  },
+  {
+    "test": "flash_wait",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/tests/run_flash_wait_test.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\flash_wait",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "F407_FLASH_WAIT_MMIO_PASS 13 CASES; no hardware IO\n"
+  },
+  {
+    "test": "boot",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/tests/run.py boot",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1265 RESULT 0 PC 0x30000000\nPASS: boot actual ARM code; includes 270 torn-operation reset scenarios\n"
+  },
+  {
+    "test": "storage",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/tests/run.py storage_bridge",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "\nARM_BOOT_ASSERTIONS 1296 RESULT 0 PC 0x30000000\nPASS: storage_bridge actual ARM code; includes 270 torn-operation reset scenarios\n"
+  },
+  {
+    "test": "odometry",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_tests.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_ARM assertions=24236 result=0 returned=True failure_line=0 physical_IO=0\nTRACE straight_x/y/yaw/bias circle_x/y/yaw/path: (4.00007438659668, 0.00013510555436369032, 4.437255483935587e-05, 0.01999916136264801, -0.7567589282989502, 1.6535989046096802, -2.283116102218628, 4.00007438659668)\n"
+  },
+  {
+    "test": "odometry_reference",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_odometry_reference.py",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.089s\n\nOK\n"
+  },
+  {
+    "test": "ota_node",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_ota_node_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\ota_node",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "OTA_BOOT_WINDOW assertions=10 failure_line=0 source=actual_uart_window physical_IO=0\nOTA_NODE_ARM assertions=112 result=0 returned=True failure_line=0 diagnostics_supported=True physical_IO=0\n"
+  },
+  {
+    "test": "odometry_startup",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_startup_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry_startup",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "STARTUP_ARM_CASES=9 FAILURES=0; HANDOFF_RPM=1; physical_IO=0\n"
+  },
+  {
+    "test": "odometry_state",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_state_tests.py --root C:\\Users\\Administrator\\Desktop\\407 --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry_state",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_STATE_ARM failures=0 cases={\"position_read_no_fault\":0,\"independent_topic8\":0} physical_IO=0\nODOMETRY_STATE_PC exit=0 physical_IO=0\n............\n----------------------------------------------------------------------\nRan 12 tests in 0.019s\n\nOK\n"
+  },
+  {
+    "test": "odometry_review",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_review_tests.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry_review",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_REVIEW_ARM failures=0 cases={\"yield_cancel\":0,\"halt_cancel\":0,\"ekf_gap_reason\":0,\"ekf_numeric_reason\":0,\"position_reset_not_distance\":0,\"signed_actual_rpm\":0,\"serial_across_rearm\":0,\"cancel_not_freshness\":0} physical_IO=0\nODOMETRY_REVIEW_PC exit=0 physical_IO=0\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.587s\n\nOK\n"
+  },
+  {
+    "test": "odometry_live",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_odometry_live_tests.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\autonomous_20261029\\verified_suite\\odometry_live",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "exit": 0,
+    "output": "ODOMETRY_LIVE_ARM assertions=32 result=0 returned=True failure_line=0 physical_IO=0\nCAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50\n"
+  }
+]

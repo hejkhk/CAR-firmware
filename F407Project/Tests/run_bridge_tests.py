@@ -6,9 +6,10 @@ from elftools.elf.elffile import ELFFile
 T=Path(__file__).resolve().parent;R=T.parents[1];A=R/'F407Project'
 incs=[A/'Core/Inc',A/'Core/Src',R/'F407Project/Core/Inc',R/'F407Project/Core/Src',R/'F407Project/TimeSync',A/'Drivers/STM32F4xx_HAL_Driver/Inc',A/'Drivers/CMSIS/Include',A/'Drivers/CMSIS/Device/ST/STM32F4xx/Include']
 incs += [A/'Middlewares/Third_Party/FreeRTOS/Source/include',A/'Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F']
-axf=T/'bridge_test.axf'
+out=R/'validation_runs/offline-build/bridge';out.mkdir(parents=True,exist_ok=True)
+axf=out/'bridge_test.axf'
 cmd=[r'C:\Keil_v5\ARM\ARMCC\bin\armcc.exe','--cpu=Cortex-M4','--fpu=SoftVFP','--c99','-O2','--split_sections','-DUSE_HAL_DRIVER','-DSTM32F407xx',*['-I'+str(x) for x in incs],str(A/'Tests/arm_bridge_test.c'),'-o',str(axf)]
-p=subprocess.run(cmd,capture_output=True,text=True);print(p.stdout+p.stderr);assert p.returncode==0
+p=subprocess.run(cmd,cwd=Path(cmd[-1]).resolve().parent,capture_output=True,text=True);print(p.stdout+p.stderr);assert p.returncode==0
 u=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
 for addr,size in [(0,0x200000),(0x20000000,0x40000),(0x30000000,4096),(0x40000000,0x30000),(0xe0000000,0x100000)]:u.mem_map(addr,size)
 with axf.open('rb') as f:

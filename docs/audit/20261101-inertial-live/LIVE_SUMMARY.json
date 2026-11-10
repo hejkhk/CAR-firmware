@@ -1,0 +1,585 @@
+{
+  "candidate": 2026110104,
+  "branch": "codex/inertial-wheel-fusion-20261030",
+  "base": "755f7d03dc5e08184215847d320edfda630b3fae",
+  "hardware": {
+    "f407": {
+      "phase": "complete",
+      "progress": "已核验F407当前运行构建号、稳定启动元数据及所选镜像长度/CRC；已观察到启动标识变化；已解除本地烧录等待，未恢复运动。不是Flash全字节读回验收。",
+      "online": true,
+      "serial": true,
+      "open_token": 13,
+      "connection_generation": 3,
+      "status": {
+        "build": 2026110104,
+        "time_us": 10584115,
+        "epoch": 2,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 17,
+        "free_heap": 0,
+        "mode": 0,
+        "stack_words": [
+          488,
+          861,
+          1615,
+          994,
+          1162,
+          484
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 8191
+      },
+      "versions": {
+        "at": 101643.963231,
+        "boot": 352257532397355012,
+        "imu_boot": 138474,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110104,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110102
+      },
+      "boot_metadata": {
+        "at": 101641.9190559,
+        "queried_at": 101641.9035542,
+        "connection": 3,
+        "flow_generation": 1,
+        "identity_boot": 352257532397355012,
+        "state": 0,
+        "current": 2026110104,
+        "pending": 2026110104,
+        "size": 82376,
+        "crc": 355310778
+      },
+      "install_baseline": {
+        "at": 101621.484179,
+        "boot": 352257532397355011,
+        "imu_boot": 138474,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110103,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110102
+      },
+      "activation_acknowledged": true,
+      "failure": null
+    },
+    "imu": {
+      "phase": "complete",
+      "progress": "已核验设备的新启动身份和目标构建号；不是Flash全字节读回验收，未恢复运动。",
+      "online": true,
+      "serial": true,
+      "open_token": 1,
+      "connection_generation": 1,
+      "status": {
+        "build": 2026110104,
+        "time_us": 245495130,
+        "epoch": 10,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 4087,
+        "free_heap": 0,
+        "mode": 2,
+        "stack_words": [
+          487,
+          861,
+          1597,
+          994,
+          1132,
+          484
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 8191
+      },
+      "versions": {
+        "at": 101880.893648,
+        "boot": 352257532397355012,
+        "imu_boot": 531692,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110104,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110104
+      },
+      "boot_metadata": null,
+      "install_baseline": {
+        "at": 101865.28471,
+        "boot": 352257532397355012,
+        "imu_boot": 466152,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026110104,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026110102
+      },
+      "activation_acknowledged": true,
+      "failure": null
+    }
+  },
+  "static": {
+    "exit": 0,
+    "phases": 12,
+    "samples": 2394,
+    "valid": 2394,
+    "max_wheel_age_us": 121601,
+    "max_gyro_age_us": 104057,
+    "probe_mask": 15,
+    "last": {
+      "flags": 5,
+      "reason": 1,
+      "epoch": 3,
+      "source": 593244557,
+      "values": [
+        0.0005818730569444597,
+        7.522152009187266e-05,
+        -0.00011243058543186635,
+        0.29756516218185425,
+        -0.0002676198200788349,
+        1.1800639185821638e-05,
+        -1.2158519894001074e-05
+      ],
+      "wheel_age": 86559,
+      "gyro_age": 87446,
+      "wheels": [
+        0.0,
+        0.0,
+        -0.0,
+        -0.0
+      ]
+    }
+  },
+  "motion": {
+    "exit": 0,
+    "cases": 8,
+    "max_requested_rpm": 5,
+    "stop_request_range_s": [
+      1.104225699993549,
+      1.1418228999973508
+    ],
+    "final_rpm": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "cases_detail": [
+      {
+        "mode": 0,
+        "direction": "N",
+        "rpm": [
+          5,
+          5,
+          -5,
+          -5
+        ],
+        "delta_counts": [
+          4533,
+          4561,
+          -4548,
+          -4526
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 0,
+        "direction": "S",
+        "rpm": [
+          -5,
+          -5,
+          5,
+          5
+        ],
+        "delta_counts": [
+          -4558,
+          -4558,
+          4554,
+          4519
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 0,
+        "direction": "W",
+        "rpm": [
+          -5,
+          -5,
+          -5,
+          -5
+        ],
+        "delta_counts": [
+          -4524,
+          -4483,
+          -4535,
+          -4513
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 0,
+        "direction": "E",
+        "rpm": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "delta_counts": [
+          4499,
+          4477,
+          4510,
+          4469
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 1,
+        "direction": "N",
+        "rpm": [
+          5,
+          5,
+          -5,
+          -5
+        ],
+        "delta_counts": [
+          4524,
+          4521,
+          -4529,
+          -4497
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 1,
+        "direction": "S",
+        "rpm": [
+          -5,
+          -5,
+          5,
+          5
+        ],
+        "delta_counts": [
+          -4562,
+          -4556,
+          4567,
+          4545
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 18,
+        "odom_valid": 18
+      },
+      {
+        "mode": 1,
+        "direction": "W",
+        "rpm": [
+          -5,
+          -5,
+          -5,
+          -5
+        ],
+        "delta_counts": [
+          -4573,
+          -4514,
+          -4557,
+          -4532
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      },
+      {
+        "mode": 1,
+        "direction": "E",
+        "rpm": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "delta_counts": [
+          4667,
+          4615,
+          4632,
+          4632
+        ],
+        "stopped_rpm": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stopped_drift_counts": [
+          0,
+          -3,
+          0,
+          0
+        ],
+        "odom_samples": 17,
+        "odom_valid": 17
+      }
+    ]
+  },
+  "autonomous": {
+    "motion": false,
+    "serial_closed_seconds": 10,
+    "before": {
+      "flags": 5,
+      "reason": 1,
+      "boot": 352257532397355009,
+      "epoch": 4,
+      "source": 673929373,
+      "values": [
+        0.0007794579141773283,
+        -0.0008196482667699456,
+        -8.082792191999033e-05,
+        0.1226368099451065,
+        -0.00018296181224286556,
+        -0.00108708709012717,
+        0.0010871078120544553
+      ],
+      "wheel_age": 84215,
+      "gyro_age": 66739
+    },
+    "trace_before": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\link_trace_1793536364133625900.jsonl",
+    "after": {
+      "flags": 5,
+      "reason": 1,
+      "boot": 352257532397355009,
+      "epoch": 4,
+      "source": 685091918,
+      "values": [
+        0.0007561657694168389,
+        -0.0008304992807097733,
+        -0.007262238301336765,
+        0.1486247479915619,
+        -0.0006013881647959352,
+        -0.0005117555847391486,
+        0.0007847165688872337
+      ],
+      "wheel_age": 64192,
+      "gyro_age": 77242
+    },
+    "pps": {
+      "source": 2,
+      "tx": 685,
+      "rx": 685,
+      "accepted": 684,
+      "rejected": 0,
+      "rate_ppb": -45577,
+      "residual_us": -1,
+      "age_us": 150953,
+      "master_us": 685000000,
+      "local_us": 684748319,
+      "tx_faults": 0,
+      "rx_faults": 0,
+      "boot_id": 72970
+    },
+    "status": {
+      "build": 2026110104,
+      "time_us": 685189113,
+      "epoch": 67,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 16034,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        759,
+        923,
+        993,
+        1308,
+        484
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 8191
+    },
+    "path_growth_m": 0.025987938046455383,
+    "position_shift_m": 2.5695690515452808e-05,
+    "final": {
+      "build": 2026110104,
+      "time_us": 685393115,
+      "epoch": 68,
+      "fatal": 0,
+      "previous_fatal": 0,
+      "reply_drops": 0,
+      "telemetry_drops": 16034,
+      "free_heap": 0,
+      "mode": 0,
+      "stack_words": [
+        487,
+        759,
+        923,
+        993,
+        1308,
+        484
+      ],
+      "geometry_valid": 0,
+      "lease": 0,
+      "motion_flags": 0,
+      "arm_online": 0,
+      "arm_synced": 0,
+      "arm_homed": 0,
+      "flash_ready": 1,
+      "image_verified": 0,
+      "token": 0,
+      "caps": 8191
+    },
+    "trace_after": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\inertial_live_20261101\\candidate0104\\link_trace_1793536375800273200.jsonl",
+    "exit": 0
+  },
+  "final_state": {
+    "build": 2026110104,
+    "time_us": 685393115,
+    "epoch": 68,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 16034,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      759,
+      923,
+      993,
+      1308,
+      484
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  },
+  "precision_accepted": false,
+  "remaining": [
+    "Static cumulative path inflated to 0.297565m over about four minutes, net position norm about 0.000587m. Continuity pass is NOT distance accuracy pass.",
+    "One IMU OTA attempt timed out after 21696 bytes; no activation. Subsequent full restart upload passed; intermittent corruption cause not proven.",
+    "Earlier static runs saw unsolicited nonzero motor4 RPM; raw frames checksum-valid; physical cause not established. Later quiet repeat and bounded motion passed.",
+    "No ground path, square return, common slip, hardware emergency stop, power-cut OTA acceptance in this batch."
+  ]
+}

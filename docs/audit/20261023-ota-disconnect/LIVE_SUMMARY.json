@@ -1,0 +1,334 @@
+{
+  "BASELINE_TRACE": [
+    {
+      "t": 1.164,
+      "phase": "idle",
+      "online": false,
+      "serial": false,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.199571399949491,
+      "log": "OPEN COM8（STM32协议握手通过）"
+    },
+    {
+      "t": 1.216,
+      "phase": "idle",
+      "online": true,
+      "serial": true,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\live_upgrade.py\", line 17, in drain\n    try:return original_drain()\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\pc_vqf_module.py\", line 3805, in drain_serial_frames\n    self.handle(cmd, seq, payload, rx_pc_us)\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\pc_vqf_module.py\", line 4063, in handle\n    vehicle.session.receive(cmd, seq, p, received_at=received_at,\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\vehicle_session.py\", line 149, in receive\n    self.event('response', (sub, p, error))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\PC\\vehicle_ui.py\", line 492, in event\n    self.state.set(f\"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}\")\nTypeError: 'NoneType' object is not subscriptable\n"
+    },
+    {
+      "t": 1.2809057999402285,
+      "log": "SERIAL ERROR: 'NoneType' object is not subscriptable"
+    },
+    {
+      "t": 1.324,
+      "phase": "idle",
+      "online": false,
+      "serial": true,
+      "progress": "已取消；不会自动继续上传或安装。本地解锁已撤销，设备状态请查看反馈。"
+    },
+    {
+      "t": 1.447,
+      "phase": "idle",
+      "online": false,
+      "serial": false,
+      "progress": "已取消；不会自动继续上传或安装。本地解锁已撤销，设备状态请查看反馈。"
+    },
+    {
+      "final_status": null,
+      "versions": null,
+      "elapsed": 5.0251695001497865,
+      "phase": "idle"
+    }
+  ],
+  "MODIFIED_LIVE_1": [
+    {
+      "t": 1.457,
+      "phase": "idle",
+      "online": false,
+      "serial": false,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.4999840999953449,
+      "log": "OPEN COM8（STM32协议握手通过）"
+    },
+    {
+      "t": 1.508,
+      "phase": "idle",
+      "online": true,
+      "serial": true,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.624,
+      "phase": "prepare",
+      "online": true,
+      "serial": true,
+      "progress": "正在释放旧升级会话并重新核对维护状态…"
+    },
+    {
+      "t": 9.207,
+      "phase": "activate",
+      "online": true,
+      "serial": true,
+      "progress": "校验通过，正在读取新状态并安装固件…"
+    },
+    {
+      "t": 9.258,
+      "phase": "submitted",
+      "online": true,
+      "serial": true,
+      "progress": "安装结果待核验：当前运行构建号与目标不同；只读检查，不重复烧录。"
+    },
+    {
+      "t": 9.735366099979728,
+      "log": "SERIAL ERROR: ClearCommError failed (PermissionError(13, '设备不识别此命令。', None, 22))"
+    },
+    {
+      "t": 9.768,
+      "phase": "unknown",
+      "online": false,
+      "serial": false,
+      "progress": "F407已接受安装并重启USB；请重新连接，等待读取新启动身份及镜像CRC，尚未判定成功。"
+    },
+    {
+      "final_status": null,
+      "versions": null,
+      "elapsed": 25.00674710003659,
+      "phase": "unknown"
+    }
+  ],
+  "MODIFIED_LIVE_FINAL": [
+    {
+      "t": 1.175,
+      "phase": "idle",
+      "online": false,
+      "serial": false,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.2109662999864668,
+      "log": "OPEN COM8（STM32协议握手通过）"
+    },
+    {
+      "t": 1.228,
+      "phase": "idle",
+      "online": true,
+      "serial": true,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.352,
+      "phase": "prepare",
+      "online": true,
+      "serial": true,
+      "progress": "正在释放旧升级会话并重新核对维护状态…"
+    },
+    {
+      "t": 8.852,
+      "phase": "activate",
+      "online": true,
+      "serial": true,
+      "progress": "校验通过，正在读取新状态并安装固件…"
+    },
+    {
+      "t": 8.975,
+      "phase": "submitted",
+      "online": true,
+      "serial": true,
+      "progress": "安装结果待核验：等待本连接、本次向导和当前启动身份的启动元数据；只读检查，不重复烧录。"
+    },
+    {
+      "t": 9.443908700020984,
+      "log": "SERIAL ERROR: ClearCommError failed (PermissionError(13, '设备不识别此命令。', None, 22))"
+    },
+    {
+      "t": 9.472,
+      "phase": "unknown",
+      "online": false,
+      "serial": false,
+      "progress": "F407已接受安装并重启USB；等待原设备重连及镜像CRC核验，尚未判定成功。"
+    },
+    {
+      "t": 10.003,
+      "phase": "unknown",
+      "online": false,
+      "serial": false,
+      "progress": "正在等待原F407 USB恢复；仅协议握手和只读核验，不重新上传或恢复运动。"
+    },
+    {
+      "t": 15.259849000023678,
+      "log": "OPEN COM8（STM32协议握手通过）"
+    },
+    {
+      "t": 15.266,
+      "phase": "unknown",
+      "online": true,
+      "serial": true,
+      "progress": "连接断开；安装结果仍待核验，重连只读查询，不重复烧录。"
+    },
+    {
+      "t": 15.322,
+      "phase": "unknown",
+      "online": true,
+      "serial": true,
+      "progress": "安装结果待核验：等待本连接、本次向导和当前启动身份的启动元数据；只读检查，不重复烧录。"
+    },
+    {
+      "t": 17.356,
+      "phase": "unknown",
+      "online": true,
+      "serial": true,
+      "progress": "安装结果待核验：启动镜像尚未确认稳定；只读检查，不重复烧录。"
+    },
+    {
+      "t": 21.395,
+      "phase": "complete",
+      "online": true,
+      "serial": true,
+      "progress": "已核验F407当前运行构建号、稳定启动元数据及所选镜像长度/CRC；已观察到启动标识变化；已解除本地烧录等待，未恢复运动。不是Flash全字节读回验收。"
+    },
+    {
+      "final_status": {
+        "build": 2026102304,
+        "time_us": 6788126,
+        "epoch": 2,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 28,
+        "free_heap": 0,
+        "mode": 0,
+        "stack_words": [
+          488,
+          873,
+          1615,
+          994,
+          1162,
+          492
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 8191
+      },
+      "versions": {
+        "at": 1384765.42434,
+        "boot": 352257532397355011,
+        "imu_boot": 72945,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026102304,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026102104
+      },
+      "elapsed": 21.395454599987715,
+      "phase": "complete"
+    }
+  ],
+  "MODIFIED_IMU_LIVE": [
+    {
+      "t": 1.168,
+      "phase": "idle",
+      "online": false,
+      "serial": false,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.2019678000360727,
+      "log": "OPEN COM8（STM32协议握手通过）"
+    },
+    {
+      "t": 1.221,
+      "phase": "idle",
+      "online": true,
+      "serial": true,
+      "progress": "连接后自动读取版本；也可以点击“读取已烧录固件”刷新。"
+    },
+    {
+      "t": 1.342,
+      "phase": "prepare",
+      "online": true,
+      "serial": true,
+      "progress": "正在释放旧升级会话并重新核对维护状态…"
+    },
+    {
+      "t": 6.476,
+      "phase": "activate",
+      "online": true,
+      "serial": true,
+      "progress": "校验通过，正在读取新状态并安装固件…"
+    },
+    {
+      "t": 6.773,
+      "phase": "submitted",
+      "online": true,
+      "serial": true,
+      "progress": "安装请求已接受，等待设备重启并自动刷新版本供核验；F407可能需要重连USB。此回执不是烧录验收。"
+    },
+    {
+      "t": 12.78,
+      "phase": "complete",
+      "online": true,
+      "serial": true,
+      "progress": "已核验设备的新启动身份和目标构建号；不是Flash全字节读回验收，未恢复运动。"
+    },
+    {
+      "final_status": {
+        "build": 2026102304,
+        "time_us": 155878120,
+        "epoch": 5,
+        "fatal": 0,
+        "previous_fatal": 0,
+        "reply_drops": 0,
+        "telemetry_drops": 6912,
+        "free_heap": 0,
+        "mode": 2,
+        "stack_words": [
+          487,
+          873,
+          1597,
+          994,
+          1127,
+          492
+        ],
+        "geometry_valid": 0,
+        "lease": 0,
+        "motion_flags": 0,
+        "arm_online": 0,
+        "arm_synced": 0,
+        "arm_homed": 0,
+        "flash_ready": 1,
+        "image_verified": 0,
+        "token": 0,
+        "caps": 8191
+      },
+      "versions": {
+        "at": 1384914.947248,
+        "boot": 352257532397355011,
+        "imu_boot": 138384,
+        "f407_compatible": true,
+        "version": "0.10.5",
+        "build": 2026102304,
+        "imu_valid": true,
+        "imu_version": "1.1.8",
+        "imu_build": 2026102304
+      },
+      "elapsed": 12.780410399893299,
+      "phase": "complete"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "input": "C:\\Users\\Administrator\\Desktop\\407\\固件\\OTA\\1.jsonl",
+  "sha256": "4a82644d10c269ba114d166d8ae8a393cfd451da66e0bf708d2f58d3e29c7916",
+  "logger_header": {
+    "schema": "CAR-raw-serial-v1",
+    "enabled": true,
+    "dropped": {
+      "TX": 985,
+      "RX": 8335
+    },
+    "display_drops": 0,
+    "note": "RX=read块，可含分片/多帧/坏CRC；TX written=驱动接受，非设备ACK；write_error=尝试帧，已发送字节数未知。"
+  },
+  "physical_IO": false,
+  "code_changed": false,
+  "retained": {
+    "TX": {
+      "frames": 512,
+      "start_qpc_s": 59797.2998576,
+      "end_qpc_s": 59910.4857804
+    },
+    "RX": {
+      "frames": 266,
+      "start_qpc_s": 59892.2402216,
+      "end_qpc_s": 59910.554617
+    }
+  },
+  "clock_path_delay_us": {
+    "n": 32,
+    "minimum": 104584.30000305176,
+    "median": 190115.40000152588,
+    "maximum": 832129.4000015259,
+    "within_existing_80000us_gate": 0
+  },
+  "last_status": {
+    "build": 2026110205,
+    "time_us": 201564156,
+    "epoch": 7,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 133,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      488,
+      861,
+      1551,
+      993,
+      1308,
+      484
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 32767
+  },
+  "telemetry": {
+    "7": {
+      "n": 82,
+      "median_gap_s": 0.18936220000614412,
+      "maximum_gap_s": 1.076592500001425,
+      "flags_reason_counts": {
+        "1/0": 82
+      },
+      "euler_degrees_range": {
+        "roll": [
+          0.40659214330672055,
+          0.5784339398521291
+        ],
+        "pitch": [
+          0.1220965016237876,
+          0.32666086736886785
+        ],
+        "yaw": [
+          21.480224354732666,
+          21.633531365748187
+        ],
+        "yaw_unwrapped": [
+          21.48022093963808,
+          21.6335279506536
+        ]
+      }
+    },
+    "8": {
+      "n": 107,
+      "median_gap_s": 0.12597900000037043,
+      "maximum_gap_s": 1.0280117000002065,
+      "flags_reason_counts": {
+        "5/1": 47,
+        "6/2": 60
+      }
+    }
+  },
+  "motion_frames_in_retained_tx": []
+}

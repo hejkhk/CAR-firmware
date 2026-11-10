@@ -1,0 +1,217 @@
+BRANCH codex/fix-ota-usb-reconnect-20261023
+BASE main c352fa2883dac249872c239181e44c2b3a1d2ac8
+CHANGED FIELD VehicleUI.event response status invalidation; App firmware reconnect lifecycle; no MCU source/algorithm/protocol change.
+ARTIFACTS C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\MODIFIED_FILE.zip | C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\DIFF_FILE.patch | C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\VERIFICATION.txt | C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\ROLLBACK.sh
+
+BASELINE COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 -m unittest discover -s PC -p test_upgrade_status_lifecycle.py
+INPUT baseline PC c352fa2 + five new callback-order tests; physical IO=0
+EXIT 1
+..EEE
+======================================================================
+ERROR: test_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 30, in test_real_upgrade_prepare_can_advance_to_stop
+    self.assertTrue(self.s.receive(0xc0,0,status()))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 22, in test_status_callback_stop_does_not_crash_or_restore_old_status
+    self.assertTrue(self.s.receive(0xc0,seq,status()))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_upgrade_status_lifecycle.py", line 35, in test_stop_ack_then_new_query_does_not_restore_pre_stop_mode
+    self.s.receive(0xc0,seq,status(mode=1))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_session.py", line 149, in receive
+    self.event('response', (sub, p, error))
+  File "C:\Users\Administrator\Desktop\407\PC\vehicle_ui.py", line 492, in event
+    self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.010s
+
+FAILED (errors=3)
+
+
+MODIFIED ACTUAL RUNTIME
+test_failed_status_does_not_render (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_normal_status_still_renders (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok
+test_acknowledged_f407_schedules_identity_bound_reconnect (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_already_connected_or_opening_does_not_spawn_another_open (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_ambiguous_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_cancelled_timer_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_changed_flow_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_changed_generation_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_expired_retry_leaves_install_unknown (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_manual_connect_cancels_old_retry (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_missing_usb_identity_does_not_guess_other_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_open_failure_retries_without_error_popup (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_retry_only_opens_original_identity_without_any_commands (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_same_usb_identity_can_return_with_different_com_number (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+test_wrong_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.025s
+
+OK
+
+
+MODIFIED PC699
+OTA_SEQ target=2 bytes=19348 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=0 bytes=77868 chunks=406 requests=408 verified=1 simulated_ACK=1 physical_IO=0
+OTA_SEQ target=1 bytes=51032 chunks=266 requests=268 verified=1 simulated_ACK=1 physical_IO=0
+BOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]
+POSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None
+STATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False
+...........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 699 tests in 30.065s
+
+OK
+
+
+=== C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\BUILD.json ===
+{
+  "label": "BUILD",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 F407Project/Bootloader/build_release.py",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work",
+  "exit": 0,
+  "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nF407 BOOT_BYTES 3424 APP_BYTES 77868 EXIT 0\nF103_IMU BOOT_BYTES 5268 APP_BYTES 51032 EXIT 0\nF103_ARM BOOT_BYTES 5268 APP_BYTES 19348 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026102304 APP_BYTES 77868 VECTOR 0x20015638 0x8020329 HEX PASS\nF103_IMU VERSION 2026102304 APP_BYTES 51032 VECTOR 0x20001e60 0x80021cd HEX PASS\nF103_ARM VERSION 2026102304 APP_BYTES 19348 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026102304 OTA=3 STLink=6\n"
+}
+
+=== C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\REGRESSIONS.json ===
+{
+  "label": "REGRESSIONS",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 tools/run_regressions.py --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\regressions",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\odometry_segments_20261022\\work",
+  "exit": 0,
+  "output": "PYTHON C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe\nDEPENDENCY serial C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\serial\\__init__.py\nDEPENDENCY numpy C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\numpy\\__init__.py\nDEPENDENCY matplotlib C:\\Users\\Administrator\\miniconda3\\envs\\gemini_yolo\\lib\\site-packages\\matplotlib\\__init__.py\nDEPENDENCY unicorn C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\unicorn\\__init__.py\nDEPENDENCY elftools C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\lib\\site-packages\\elftools\\__init__.py\nTOOL C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe OK\nTOOL C:\\Keil_v5\\UV4\\UV4.exe OK\nreview_followup EXIT 0\nreview_hardening EXIT 0\npc EXIT 0\npc_layout EXIT 0\nfull_audit_control EXIT 0\nfull_audit_legacy EXIT 0\nodometry_capabilities EXIT 0\nfirmware_recovery EXIT 0\narm_config EXIT 0\nimu_config EXIT 0\npps_config EXIT 0\npps EXIT 0\nsync EXIT 0\nbridge EXIT 0\nnode EXIT 0\nnode_boundaries EXIT 0\nscanner EXIT 0\nrelease_semantics EXIT 0\npublisher EXIT 0\npr20_review EXIT 0\ndrive_profile EXIT 0\noptimization_fixes EXIT 0\nlink_boundaries EXIT 0\nstability EXIT 0\nflash_wait EXIT 0\nboot EXIT 0\nstorage EXIT 0\nodometry EXIT 0\nodometry_reference EXIT 0\nota_node EXIT 0\nodometry_startup EXIT 0\nodometry_state EXIT 0\nodometry_review EXIT 0\nodometry_live EXIT 0\nREGRESSION_SUITE 34 FAILURES 0\n"
+}
+
+=== C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\FIRMWARE_IDENTICAL.json ===
+[
+  {
+    "path": "F407Project/Bootloader/release/F407_OTA.bin",
+    "sha256": "07b2b154a81c4f91dff3e619639c6511c1abebf1b7491120e9cb51634d442be8"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F407_BOOT.hex",
+    "sha256": "2cd4dd82ac84e8a0e3b9f110749e123f23a26558d308984cb8d5b3ba62feb433"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex",
+    "sha256": "4d9413b850c2beb56d1f287314cf981b6f6955e86993c8a7c2dc8a868bb36bed"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_OTA.bin",
+    "sha256": "8bdae1b00ce6ac621ea93d5f7922702271fd273158637c6c14ec5295e230438c"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_BOOT.hex",
+    "sha256": "c42d34b01e62e6a1099dfd597777f60d7359c1bd6d11f8bb877beb95f8a8198a"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex",
+    "sha256": "5c0cbc6d37bf272fc878471218c1abdb37c711bd323ac9bc2084744d688930fa"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_OTA.bin",
+    "sha256": "57b13097232a970c573754f4c448100269126cdcc2a6c81adb2056d798a20946"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_BOOT.hex",
+    "sha256": "ff7c62c73987f149eaed07f8cd2dfa6fa34aadc0cf72cf1a42b98a831adee082"
+  },
+  {
+    "path": "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex",
+    "sha256": "22ece2395264ca9c063bf5478dda90ff079a9bd8ea6537636d8861f6cc8dbbe7"
+  }
+]
+
+=== C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\SOURCE_CHECK.json ===
+{
+  "source_files": 3254,
+  "index_differences": [],
+  "protected": {
+    "F407Project/MDK-ARM/F407Project.uvprojx": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "PC/drive_settings.json": "59831795dccd102c5457467f4bcc940153f9805349cfb66640254d73af33cc7c",
+    "固件/OTA/1.jsonl": "3f14c2c9ac10106481d4419c8357d3e1faaa79aef5c13a640d89392608c581b9"
+  }
+}
+
+=== C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\ROLLBACK_RESULTS.json ===
+[
+  {
+    "label": "MODIFIED_COPY",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy",
+    "exit": 0,
+    "output": "test_failed_status_does_not_render (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_normal_status_still_renders (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_acknowledged_f407_schedules_identity_bound_reconnect (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_already_connected_or_opening_does_not_spawn_another_open (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_ambiguous_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_cancelled_timer_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_changed_flow_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_changed_generation_is_inert (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_expired_retry_leaves_install_unknown (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_manual_connect_cancels_old_retry (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_missing_usb_identity_does_not_guess_other_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_open_failure_retries_without_error_popup (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_retry_only_opens_original_identity_without_any_commands (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_same_usb_identity_can_return_with_different_com_number (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\ntest_wrong_usb_identity_never_opens_port (test_firmware_usb_reconnect.FirmwareUsbReconnectTests) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.026s\n\nOK\n"
+  },
+  {
+    "label": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261023-ota-disconnect/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/ota_disconnect_20261023/rollback_copy",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy",
+    "exit": 0,
+    "output": "ROLLBACK_HASH_MATCH 10\n"
+  },
+  {
+    "label": "RESTORED_BEHAVIOR",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy --lifecycle-only",
+    "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy",
+    "exit": 1,
+    "output": "test_failed_status_does_not_render (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_normal_status_still_renders (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ok\ntest_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ERROR\ntest_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ERROR\ntest_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests) ... ERROR\n\n======================================================================\nERROR: test_real_upgrade_prepare_can_advance_to_stop (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\test_upgrade_status_lifecycle.py\", line 30, in test_real_upgrade_prepare_can_advance_to_stop\n    self.assertTrue(self.s.receive(0xc0,0,status()))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_session.py\", line 149, in receive\n    self.event('response', (sub, p, error))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_ui.py\", line 492, in event\n    self.state.set(f\"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}\")\nTypeError: 'NoneType' object is not subscriptable\n\n======================================================================\nERROR: test_status_callback_stop_does_not_crash_or_restore_old_status (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\test_upgrade_status_lifecycle.py\", line 22, in test_status_callback_stop_does_not_crash_or_restore_old_status\n    self.assertTrue(self.s.receive(0xc0,seq,status()))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_session.py\", line 149, in receive\n    self.event('response', (sub, p, error))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_ui.py\", line 492, in event\n    self.state.set(f\"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}\")\nTypeError: 'NoneType' object is not subscriptable\n\n======================================================================\nERROR: test_stop_ack_then_new_query_does_not_restore_pre_stop_mode (test_upgrade_status_lifecycle.UpgradeStatusLifecycleTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\test_upgrade_status_lifecycle.py\", line 35, in test_stop_ack_then_new_query_does_not_restore_pre_stop_mode\n    self.s.receive(0xc0,seq,status(mode=1))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_session.py\", line 149, in receive\n    self.event('response', (sub, p, error))\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\ota_disconnect_20261023\\rollback_copy\\PC\\vehicle_ui.py\", line 492, in event\n    self.state.set(f\"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}\")\nTypeError: 'NoneType' object is not subscriptable\n\n----------------------------------------------------------------------\nRan 5 tests in 0.007s\n\nFAILED (errors=3)\n"
+  }
+]
+
+LIVE COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_disconnect_20261023\live_upgrade.py MODIFIED_LIVE_FINAL 0
+INPUT real COM8; F407 existing 2026102304 OTA, 77868 bytes. EXIT 0. phase complete at 21.395s, serial=true, online=true, lease=0, fatal=0. No motor movement.
+LIVE COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_disconnect_20261023\live_upgrade.py MODIFIED_IMU_LIVE 1
+INPUT real COM8 gateway to103-1; existing 2026102304 OTA, 51032 bytes. EXIT 0. phase complete at12.78s, gateway online=true.
+BASELINE LIVE COMMAND C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -B -X utf8 C:\Users\Administrator\Desktop\407\validation_runs\ota_disconnect_20261023\live_upgrade.py BASELINE_TRACE
+INPUT real COM8 before modification; script process EXIT0 after recording the observed application error; operational result FAILED before upload: TypeError NoneType object is not subscriptable, phase idle, serial=false.
+ROLLBACK: bash wrapper EXIT0, ROLLBACK_HASH_MATCH10. Restored behavior test EXIT1, FAILED(errors=3). Active changed files remain after hashes; no board rollback was attempted.
+
+RAW LIVE LOG DIRECTORY C:\Users\Administrator\Desktop\407\validation_runs\ota_disconnect_20261023
+
+CLONE-RUNNABLE BOUNDARY DRIVER: C:\Users\Administrator\Desktop\407\docs\audit\20261023-ota-disconnect\run_boundary.py ROOT [--lifecycle-only]; tests are loaded from active repository, production modules from ROOT/PC.
+
+FIRST ROLLBACK ATTEMPT
+ROLLBACK exit 1: line 3 dirname: command not found; line 3 cd: null directory. Fixture wrapper depended on unavailable dirname in the inherited Windows PATH. No rollback write occurred. Replaced path discovery with bash builtins; production code unchanged.
+
+SHA256 MODIFIED_FILE.zip 1973fb79479a049b6080554ae92ef5a61a3c4ba9518020e54e5228fbb9347de2
+SHA256 DIFF_FILE.patch 725f6eb68492e1e58d67023516ee53e8fd2646b369284c420bad415dac70017b
+SHA256 ROLLBACK.sh e1e77b28ada32f07578f97380f39f93714970da3a0d9a065137f73dd5dc54e73
+SHA256 BASELINE_FILES.zip 9589702fc82e88300a8e19266e154f5ae4f39490ff8aa09807f1e70821256fff
+FINAL DIFF CHECK
+TOOL git version 2.54.0.windows.1
+COMMAND git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --cached --check HEAD
+INPUT main c352fa2 to staged repair files; original user uvprojx excluded
+LITERAL OUTPUT (empty)
+EXIT 0
+ROLLBACK_EXECUTABLE_MODE 100755
+STAGED_SOURCE_SNAPSHOT MATCH 3254
+PROTECTED_FILES_HASH_MATCH 3
+DIFF_FILE uses zero context to avoid treating unified-diff blank context lines as added trailing spaces; actual source whitespace checks remain enabled.

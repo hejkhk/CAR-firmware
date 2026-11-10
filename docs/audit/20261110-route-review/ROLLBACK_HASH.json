@@ -1,0 +1,8 @@
+{
+  "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" docs/audit/20261110-route-review/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/route_review_20261110/rollback_copy C:/Users/Administrator/Desktop/407/.venv-test/Scripts/python.exe",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "exit": 0,
+  "output": "ROLLBACK_HASH_MATCH files=38 active_workspace_untouched=True\n",
+  "seconds": 0.25,
+  "physical_IO": 0
+}

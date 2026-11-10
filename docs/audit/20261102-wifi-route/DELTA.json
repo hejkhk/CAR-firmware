@@ -1,0 +1,306 @@
+{
+  "F407Project/Bootloader/build_release.py": {
+    "baseline": "afa16335d5f567183439db194ddc806e3e2beb10f1249bd120d7758f175558db",
+    "modified": "c25b403f8a58c02f7ad914d07e87cbc3272ce860df1bae6d46596f83fb9fd19e"
+  },
+  "F407Project/Bootloader/release/BUILD_MANIFEST.json": {
+    "baseline": "877144b16e548529c372803317a90f492fad6514dbde572e0252727146b55f4e",
+    "modified": "de81dcc4fe938b8a89af8f6190f4191c7431b25f4e6f3c6255fbf5f723aa03b0"
+  },
+  "F407Project/Bootloader/release/F103_ARM_BOOT.hex": {
+    "baseline": "417a1fe6dab8061394fd318d8eca526a97d3fa79a957a3db2ee7c580010dbf3c",
+    "modified": "b8895f5c5a53a4c62032d72e5277339701f4195e88d7d8c2e98c21ac8b6d0999"
+  },
+  "F407Project/Bootloader/release/F103_ARM_FIRST_INSTALL.hex": {
+    "baseline": "a372421e1232554ace12d0575341a71a5a2f264d808b00d6e192f5c7ce39af77",
+    "modified": "4cdded4b79e742a4277b7c5089338ff425dfc516038a684ddbc5f314e064f4bd"
+  },
+  "F407Project/Bootloader/release/F103_ARM_OTA.bin": {
+    "baseline": "060f115199d2464d7b258c11c2c15ca97bea7d380d72fed9bfb3d5e007ad581d",
+    "modified": "47c9f0280389175c7cbdbd8072d3bac00be88a4f426f3db49ae7353002622810"
+  },
+  "F407Project/Bootloader/release/F103_IMU_BOOT.hex": {
+    "baseline": "e28d1993633ba1a5fa841a75077bb66f7b014840e71c927c7b63dade596c1f1a",
+    "modified": "661cba77b837835a66e5c53aa59d76894644ab917b5c7869a538e973b0bf6436"
+  },
+  "F407Project/Bootloader/release/F103_IMU_FIRST_INSTALL.hex": {
+    "baseline": "634ff087b9eea61033f4c0531a30542bad86d9e8f8019c112006c2374dddf683",
+    "modified": "2628f870f65e41d18d78bc30027a8777f1941d11504f846c8fb535cd0b7990ba"
+  },
+  "F407Project/Bootloader/release/F103_IMU_OTA.bin": {
+    "baseline": "a3b0476dd44c9ad424179ebdd3e5949f1a7fa95ad49c6cf3c157ce2ab58564de",
+    "modified": "a08f95a797bf19541d69306481787a3223e073777436ee4113060212abdbbd33"
+  },
+  "F407Project/Bootloader/release/F407_BOOT.hex": {
+    "baseline": "e4dbede66acfb7d84b695a654e76b81e50835ea6ca7f63bd1be92becfe726d80",
+    "modified": "a46f517785b05d926a6b142c57e27b11bf7d21ce8ace8f8098087b38c3bcb112"
+  },
+  "F407Project/Bootloader/release/F407_FIRST_INSTALL.hex": {
+    "baseline": "38b5841558d4f026f53ea20163d42914add9af680041e5fca291daf63e50f408",
+    "modified": "d512f5527131d51df769e79e1108f112e5a9952426bc87af075dc2c56666e7d0"
+  },
+  "F407Project/Bootloader/release/F407_OTA.bin": {
+    "baseline": "82ee2316388302969974ccacc35c4a9199c60c847ec067a315a34fa805254e2c",
+    "modified": "7a7da81cd3f0df17256ef0fce52e6179f711de8b92d3ed1d2d71cd731617e692"
+  },
+  "F407Project/Bootloader/release/SHA256.json": {
+    "baseline": "4e8600c621c8fc786682daef0c45d61f496ee9b1d276b365ffae7a76eb555a16",
+    "modified": "e1137451d69ed619d37bfd90458352d8e439f6bd3e569c0fafdd4a51106a3bb6"
+  },
+  "F407Project/Core/Inc/f103_link.h": {
+    "baseline": "5f525c50b910c7b5fe8e9d800b6462edeebd307c6b8e3d790049675a2a94e03c",
+    "modified": "c6e60eafe298ace81bae64e30d3989fd760248ddf2c0ff4b4fdf2526fabf44aa"
+  },
+  "F407Project/Core/Inc/firmware_version.h": {
+    "baseline": "6edf8239cc04e32b107bcb9fa54b46f4ebf7e6b64d0000b6c18032af6ace21c3",
+    "modified": "5445d8643bff645fbaed217d70839c9e9e3d35e3747afe9c7de6da17f0a7f3e9"
+  },
+  "F407Project/Core/Inc/route_control.h": {
+    "baseline": null,
+    "modified": "4c1831d64093d1f25168e39381196a906e26fff7923e3ec572497ae1b7dccc37"
+  },
+  "F407Project/Core/Inc/stm32f4xx_it.h": {
+    "baseline": "d576901b5570913cdd60f62b3acda97369c4b1d46fbae0c43dc1f7843bf79223",
+    "modified": "86e08e14125f8f2c6ec51f943e47aa6b3e136784b4f71bcbe6ebad85bb58c3b6"
+  },
+  "F407Project/Core/Inc/wifi_core.h": {
+    "baseline": null,
+    "modified": "b3d976535de917c360e174f52761f8af9afe6b37e6c00b8648dcfee591c227be"
+  },
+  "F407Project/Core/Inc/wifi_policy.h": {
+    "baseline": null,
+    "modified": "ea87062e7cae76d7c1099d091a43bd4efbd556ce2995edcd1cacd1ff344dc266"
+  },
+  "F407Project/Core/Inc/wifi_port.h": {
+    "baseline": null,
+    "modified": "2b3e8c9be6241aea8b0e0b202a179ee663084dc5a33d4946a3cbe38c28672b4b"
+  },
+  "F407Project/Core/Src/f103_link.c": {
+    "baseline": "005d70a5b36869f88b75058688faf1f0a104c42b6899c5536a48dd89158b0ec4",
+    "modified": "408fbc6cb18804c284c84d4f014e7fbbf404f74c69fc79a0b2034c8db7e8a067"
+  },
+  "F407Project/Core/Src/main.c": {
+    "baseline": "de05799edbdacc6fe00660e803279b090546007372df9f85eb63ed5d36d58142",
+    "modified": "eea45e1af43135eead510592b9c81738788cb2e2d3e8b356353ac9bfc261baf7"
+  },
+  "F407Project/Core/Src/route_control.c": {
+    "baseline": null,
+    "modified": "5f6139b960376eeeaba8731c4ddeda300fdebb83bee9f670fa2b4d81e207f827"
+  },
+  "F407Project/Core/Src/stm32f4xx_hal_msp.c": {
+    "baseline": "8a9b5b185d1471f71baf9378ac6a1162c56da5cff280a8e176180c1d985b80a6",
+    "modified": "04a35093a575c4e2e393458545b2e7d1fcd2b8142cd8279c1c859d45c57deaa7"
+  },
+  "F407Project/Core/Src/stm32f4xx_it.c": {
+    "baseline": "dbe23634906e0c7e9e6d657769f727c8aee0c43248abaabafc37c3025f546316",
+    "modified": "b21b9ac9fb96b9e417d011db113f6b23e6f7634894fc477ff3f469f32d27de20"
+  },
+  "F407Project/Core/Src/vehicle_app.c": {
+    "baseline": "f932a4524ac207c78cefb867e3ed999cd0408f0ef5558216d5ec78eb73888acb",
+    "modified": "2fc85237a13c1752abf03b4adbea64abaf870c1c7438d31465e56d0bb391b035"
+  },
+  "F407Project/Core/Src/wifi_core.c": {
+    "baseline": null,
+    "modified": "f481cbfd98f0016b16c8c8bf07780ec5b665d8daca3aed855219f2a0d93100af"
+  },
+  "F407Project/Core/Src/wifi_policy.c": {
+    "baseline": null,
+    "modified": "ea15cf60ace565c4078c0fc72ae9dc0a69117285308c58ad7a41f8b3a357c96c"
+  },
+  "F407Project/Core/Src/wifi_port.c": {
+    "baseline": null,
+    "modified": "cda7967968e2443368c782cb53cc91174cc6a43f82ce4b591fa35b92656a3308"
+  },
+  "F407Project/F407Project.ioc": {
+    "baseline": "025a3b5f3cf217a7b10c006454b33630dc6204f6492ccd545a94d2782bd4d59a",
+    "modified": "f27adcb8705a4d20cc07b3604cb6656c7a0096ee6ede17bb81ac5752f662b867"
+  },
+  "F407Project/MDK-ARM/F407Project.uvprojx": {
+    "baseline": "df20dcd8ce0172e5cede383cf105c825cd13749e901af5e0d6c6bbb08f057043",
+    "modified": "1bff430e3a34cef48c4ce299737326721a41b6e09a96a60fc576b42687a26890"
+  },
+  "F407Project/USB_DEVICE/App/usb_device.c": {
+    "baseline": "4bf9062fc2a106eaa6bd2c68942da74051da9bb49eb2eced1b0a109ea7dae2af",
+    "modified": "495efbb6a46fd09923b8e5865ec7fb33706b7ea2204c772173973ba07653823a"
+  },
+  "F407Project/USB_DEVICE/App/usbd_cdc_if.c": {
+    "baseline": "f274fe10d232626a9e9abdacd10bc4a56d88331751efebb0747c6c13a0acf6a6",
+    "modified": "848e3864cd000394461d060894fc71d179c4f678fc6735cdd905019edeed50ca"
+  },
+  "PC/drive_ui.py": {
+    "baseline": "8020fc51887ad1177363f5455599f769fccaa484d965954f1100aed332125225",
+    "modified": "f97299355b5ad1590abfce0e28b29d035eea458ef25b12231ae8d703b4102be1"
+  },
+  "PC/firmware_update.py": {
+    "baseline": "c9838070ead89e485adefd17695b7c6ac8be5b58b41637c7a9e2334d97e6adac",
+    "modified": "a28908483b9ae5521a4b2eab0c56081bbfb4246035287a0f788dfaa40f344f45"
+  },
+  "PC/odometry_live.py": {
+    "baseline": "20c72f1519f7822f00a0d1dc1718497efa95baaa3c826cc64753c53c0373670d",
+    "modified": "fd73c897fa274c39b8defae55c2aefc2b239e751c686b2b3dd4d14e581b01115"
+  },
+  "PC/pc_vqf_module.py": {
+    "baseline": "f2ad2ef03a5b6cffbc2c5373e6c8592dbe1a4f2d603536fc9d647afcf8ae0bb9",
+    "modified": "21ed0a581e06f7d7b9da80ce3a1fced9f2456e8679230b0806b4486c8b60a984"
+  },
+  "PC/route_protocol.py": {
+    "baseline": null,
+    "modified": "cf0f6029439f3dca3a293aa5d7b9ddef241e09c1d1026b1ca0e6404c8c46563c"
+  },
+  "PC/route_ui.py": {
+    "baseline": null,
+    "modified": "537082932faf120185da5ab7002ac3a15a37655620ef740a2f6f2df27ff16146"
+  },
+  "PC/test_drive_ui.py": {
+    "baseline": "7e1ba30ae6db8695086e34b3c66a4854c533b90e803c71879bb28b4eff054437",
+    "modified": "a2a1055908f5411b844d291751f40837527813d8ea1b988f26862c1270825071"
+  },
+  "PC/test_odometry_live.py": {
+    "baseline": "f1e2d8dae99a3b6305eab7e3ff0f6cc0a84320e8a3580758079e62d049b4b466",
+    "modified": "d8b629f9edb919a18587eb25b8dfdc4937b1d10557496198cac534fb02110248"
+  },
+  "PC/test_simple_ui.py": {
+    "baseline": "85c9a3d1c6d80a9184b60f1bbe6db9f172f5a2aa89b01b9ce4fc93f47aa1e834",
+    "modified": "6ee3dcc9373e32bfb883fe775f0d98daebc7b5cca6eef11cefddccac6f348dd4"
+  },
+  "PC/test_vehicle.py": {
+    "baseline": "e00a2c92ac672cba394f4ec98f1579c20b4db63a3d2d95cfca77293a4110d0d9",
+    "modified": "0534954e664291bf0285454171580ee60530d9533ba2ea879d7236a0b4f7e1d3"
+  },
+  "PC/test_wifi_route.py": {
+    "baseline": null,
+    "modified": "e66f7ce73978f8a86623f7d635fde7bd268e553b20411d486bdb36920663fe80"
+  },
+  "PC/tx_scheduler.py": {
+    "baseline": "6eaecddf59fecfa90939b84e6c8915a11eb0f2bd3b61a3e645a93279eedfc7f7",
+    "modified": "a0ce4b16aa6e1e5fe8ce5f2585d991efe2ec30d75da52cf046702a7c7436d147"
+  },
+  "PC/vehicle_protocol.py": {
+    "baseline": "7aeb325295d71fa18fe6aa613d8eb323ac90996159d852d76e5a7f8d0f838b69",
+    "modified": "455b084e3ffe555bbe0ddfa4a06321081034acec7deec67088713ba4d0131eba"
+  },
+  "PC/vehicle_session.py": {
+    "baseline": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185",
+    "modified": "aaf2015e97e72188de105ea72f4954e23378f1bf3306d9ba433749107f2b104b"
+  },
+  "PC/vehicle_ui.py": {
+    "baseline": "6c8c721326cea0dff30bf4dcccd9a2211f90baec66ca8d5e25f24268c5fa18b0",
+    "modified": "9c52f77b902a5dd13cbb5d3dcca983d7ca6dd40b5005914dda9881aadca3e9e5"
+  },
+  "PC/wifi_handshake.py": {
+    "baseline": null,
+    "modified": "b6e4e998172bb82c94b463b5056f0bf40c1bfd3974b22990046f38e180971dc0"
+  },
+  "PC/wifi_transport.py": {
+    "baseline": null,
+    "modified": "43e7823c548ba1313de3637d7a57b48f3df409460a629b2cd14037da394ef8e8"
+  },
+  "README.md": {
+    "baseline": "b2046f23d0ecd6f8b1dde1c8a0d088368738316994f3a56acfe63cad4d2d40c8",
+    "modified": "ce72440dd59c0c7f5950798ed5a41e2ed116b0e5b37e27563edbaaa4fbef14dc"
+  },
+  "tools/check_control_profile.py": {
+    "baseline": "147d7829f13004981a30d4311e2751179f32c7afcce3f2382fbf4764413245c4",
+    "modified": "3ef3e1975ce0af14badeb93a616691345202f0e414cdb978602dd9dc20479243"
+  },
+  "tools/check_wifi_config.py": {
+    "baseline": null,
+    "modified": "64a7f1a82f6699cfc8efde7cf3bfc69640a849a4667e3d1ad8b6dff1238146ae"
+  },
+  "tools/fixtures/route_admission.c": {
+    "baseline": null,
+    "modified": "2cd41c2697c32013d9a4138a42ba93e43b8ad2bdc5b36de469c2790ba716d3f8"
+  },
+  "tools/fixtures/wifi_link.c": {
+    "baseline": null,
+    "modified": "d44284a4c3c72c9cc7c5c947981c6d1ecaa695b2d3c13d9a9f0fff0039cb5e8d"
+  },
+  "tools/fixtures/wifi_route.c": {
+    "baseline": null,
+    "modified": "b6ceaea31e3a4e0190e024714482d875150d04b6b6bb8796681bd4241b63e405"
+  },
+  "tools/run_regressions.py": {
+    "baseline": "e982f34341cbca4c68111933577c37951b197821af6b26a7409d95c9e384f244",
+    "modified": "87d6f21eecc147159d1ce382cb71a99ac345730478d1033b58bd7a427a44db6d"
+  },
+  "tools/run_review_followup_tests.py": {
+    "baseline": "0a849f5a388a38c960bce4e8dac5ef5d95775eef2edcff0b9f90cad96324f7ba",
+    "modified": "e2ab3566dd7dbb6b16d3cc134e2866c1f52ce168c20425a9c20dbe8fa22086e2"
+  },
+  "tools/run_route_admission_tests.py": {
+    "baseline": null,
+    "modified": "264c2eb847118d0dd46d075a535d83ad194a0a70d50bcb6d3c1aa7c2cf06a4d3"
+  },
+  "tools/run_wifi_link_tests.py": {
+    "baseline": null,
+    "modified": "29ec5b56a355b4f5939180268ee473fc396ed07ebeecdef178c2235a371e2cab"
+  },
+  "tools/run_wifi_route_tests.py": {
+    "baseline": null,
+    "modified": "3db2d32e1eaff86c9ba7671315ead4eb78499763abbbea569d8699a876c09d95"
+  },
+  "交接文档.md": {
+    "baseline": "e2fcce997ed2fe2c746b8d9092dc0de91e15d21348d00e414a2a1733081299a8",
+    "modified": "d877773bd955b90ec3ad5fd3e66b05dab7f4c4c904df8cc0f788fdb40d8e50ac"
+  },
+  "修改.md": {
+    "baseline": "846e3068108cf3f0752b95a54ad52a7207d6011854387d0741a4c00f603a58c0",
+    "modified": "1854d3f8f1e3f03b96c2106f8124865bfba2b6740cdc966fea45b61eb5457f9a"
+  },
+  "固件/BUILD_MANIFEST.json": {
+    "baseline": "877144b16e548529c372803317a90f492fad6514dbde572e0252727146b55f4e",
+    "modified": "de81dcc4fe938b8a89af8f6190f4191c7431b25f4e6f3c6255fbf5f723aa03b0"
+  },
+  "固件/OTA/F103_ARM_OTA.bin": {
+    "baseline": "060f115199d2464d7b258c11c2c15ca97bea7d380d72fed9bfb3d5e007ad581d",
+    "modified": "47c9f0280389175c7cbdbd8072d3bac00be88a4f426f3db49ae7353002622810"
+  },
+  "固件/OTA/F103_IMU_OTA.bin": {
+    "baseline": "a3b0476dd44c9ad424179ebdd3e5949f1a7fa95ad49c6cf3c157ce2ab58564de",
+    "modified": "a08f95a797bf19541d69306481787a3223e073777436ee4113060212abdbbd33"
+  },
+  "固件/OTA/F407_OTA.bin": {
+    "baseline": "82ee2316388302969974ccacc35c4a9199c60c847ec067a315a34fa805254e2c",
+    "modified": "7a7da81cd3f0df17256ef0fce52e6179f711de8b92d3ed1d2d71cd731617e692"
+  },
+  "固件/OTA/SHA256.json": {
+    "baseline": "0d727b4eba6ab224c5f7a7bfbbb8150878a27e44d311aad77e906c70aeb0b399",
+    "modified": "98fa5da5d451b5d9b53684d775d1d82c69fd217b0fef31b6325def0003cf1d7d"
+  },
+  "固件/README.md": {
+    "baseline": "125b237fc2c52ee5fa81c63f0d30d693da42a00f316e7aaba017161548e5f70c",
+    "modified": "68f743542b5840368b622b634b1444e0ba1648139d4b2b15f1acb2556d6e9dd2"
+  },
+  "固件/SHA256.json": {
+    "baseline": "5ad13eb58f32b2abbff20a3bdd2cdfa02504a443e7101ef079a2fb3c96e0c5bc",
+    "modified": "8af5b378f28d3cf972c3a615dd690f5c46579b7df6cc21bbcfcc561494e97998"
+  },
+  "固件/STLink/F103_ARM_BOOT.hex": {
+    "baseline": "417a1fe6dab8061394fd318d8eca526a97d3fa79a957a3db2ee7c580010dbf3c",
+    "modified": "b8895f5c5a53a4c62032d72e5277339701f4195e88d7d8c2e98c21ac8b6d0999"
+  },
+  "固件/STLink/F103_ARM_FIRST_INSTALL.hex": {
+    "baseline": "a372421e1232554ace12d0575341a71a5a2f264d808b00d6e192f5c7ce39af77",
+    "modified": "4cdded4b79e742a4277b7c5089338ff425dfc516038a684ddbc5f314e064f4bd"
+  },
+  "固件/STLink/F103_IMU_BOOT.hex": {
+    "baseline": "e28d1993633ba1a5fa841a75077bb66f7b014840e71c927c7b63dade596c1f1a",
+    "modified": "661cba77b837835a66e5c53aa59d76894644ab917b5c7869a538e973b0bf6436"
+  },
+  "固件/STLink/F103_IMU_FIRST_INSTALL.hex": {
+    "baseline": "634ff087b9eea61033f4c0531a30542bad86d9e8f8019c112006c2374dddf683",
+    "modified": "2628f870f65e41d18d78bc30027a8777f1941d11504f846c8fb535cd0b7990ba"
+  },
+  "固件/STLink/F407_BOOT.hex": {
+    "baseline": "e4dbede66acfb7d84b695a654e76b81e50835ea6ca7f63bd1be92becfe726d80",
+    "modified": "a46f517785b05d926a6b142c57e27b11bf7d21ce8ace8f8098087b38c3bcb112"
+  },
+  "固件/STLink/F407_FIRST_INSTALL.hex": {
+    "baseline": "38b5841558d4f026f53ea20163d42914add9af680041e5fca291daf63e50f408",
+    "modified": "d512f5527131d51df769e79e1108f112e5a9952426bc87af075dc2c56666e7d0"
+  },
+  "固件/STLink/SHA256.json": {
+    "baseline": "7b92557afc9465fbafbf5845420f3126b4ef56944188d139be4424021e279250",
+    "modified": "ee0e7d09068df7c662bad9a318bcc370129608f33125fa0239a1f852d8159953"
+  }
+}

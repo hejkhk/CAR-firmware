@@ -1,0 +1,8 @@
+{
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --root C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\baseline_copy --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\baseline_test",
+  "input": "independent copy of 51a1397927516aeba1c67e775e4d64c95e862133",
+  "output": "WIFI_ROUTE_FEATURE_ABSENT physical_IO=0\n",
+  "exit": 1,
+  "expected": "feature absent",
+  "physical_IO": 0
+}

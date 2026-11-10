@@ -131,6 +131,10 @@ class DriveUI:
         except (ValueError,RuntimeError,OSError) as exc:self.feedback.set(str(exc))
     def ready(self):
         s=self.vehicle.session.ready()
+        if getattr(self.app.__dict__.get('ser'),'_car_wifi',False):
+            self.app.f407_check_sync_freshness()
+            if not self.app.f407_pc_sync_valid or not 0<=self.app.f407_pc_sync_rtt_us<=80000:
+                raise ValueError('等待无线时钟同步（RTT≤80ms），尚未就绪')
         if s['caps']&0x500!=0x500:raise ValueError('请先更新F407至2026101901配套固件，旧固件没有按键自动使能/失能停止')
         if s['mode']==2 or self.vehicle.firmware.flow.busy:raise ValueError('维护/升级中，禁止驾驶')
         return s
@@ -162,6 +166,8 @@ class DriveUI:
             if (self.policy_identity!=self.identity(s) or not 0<=time.monotonic()-self.policy_ready_at<=1.5):
                 raise ValueError('正在准备驾驶链路；就绪后重新按方向，不会自动补发')
             rpm=wheel_rpm(key,self.speed.get(),[v.get() for v in self.dirs])
+            if getattr(self.app.__dict__.get('ser'),'_car_wifi',False) and any(abs(v)>50 for v in rpm):
+                raise ValueError('无线调试限每轮50RPM；速度请设≤0.15m/s')
             # 明确按方向就是本次驾驶意图，不再要求第二个勾选；租约/失焦停止仍保留。
             self.vehicle.unlocked.set(True)
             self.vehicle.movement(s['mode'],source='drive')
@@ -263,8 +269,8 @@ class DriveUI:
             for fn in range(0x20,0x33):
                 row=cache.get((addr,fn))
                 lines.append(f'  0x{fn:02X}: '+(f'{row[1].hex(" ")}；PC解析后 {now-row[0]:.2f}s' if row else '尚未回报'))
-        text='\n'.join(lines);self.debug_text.configure(state='normal')
-        self.debug_text.delete('1.0','end');self.debug_text.insert('end',text);self.debug_text.configure(state='disabled')
+        from ui_updates import update_text_lines
+        update_text_lines(self.debug_text, '\n'.join(lines))
     def tick(self):
         panel=self.__dict__.get('recording_panel')
         if panel is not None:panel.refresh()  # 复用现有100ms刷新，不新增轮询或串口任务。

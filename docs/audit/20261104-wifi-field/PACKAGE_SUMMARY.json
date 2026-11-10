@@ -1,0 +1,26 @@
+{
+  "candidate_version": 2026110402,
+  "candidate_installed": true,
+  "installed_reference_version": 2026110402,
+  "F407_OTA_size": 91552,
+  "F407_OTA_sha256": "0fa0a6d4c4240e1a93bb9a08e1cadf4cf6b03188c1355042773cfbd84385af21",
+  "source_count": 3292,
+  "actual_source_changes": [
+    "f103_link.c bounded whole-frame FIFO batch",
+    "wifi_core.c idempotent server reset order",
+    "PC/wifi_transport.py per-socket Windows ACK",
+    "PC/drive_ui.py truthful WiFi readiness"
+  ],
+  "motion_timeouts_limits_changed": false,
+  "physical_motion_test_done": true,
+  "wheel2_enable_readback_done": false,
+  "heading_return_2deg_reproduced": false,
+  "original_user_log_sha256": "4a82644d10c269ba114d166d8ae8a393cfd451da66e0bf708d2f58d3e29c7916",
+  "driver_enable_readback_done": false,
+  "physical_note": "target5RPM raised wheels N/S short starts; four wheel feedback and final zero speed; not ground accuracy",
+  "regressions_passed": 47,
+  "regressions_total": 47,
+  "pc_tests": 769,
+  "layout_tests": 7,
+  "mcu_payloads_unchanged_after_pc_fix": 9
+}

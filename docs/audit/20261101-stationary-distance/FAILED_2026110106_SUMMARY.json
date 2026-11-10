@@ -1,0 +1,41 @@
+{
+  "build": 2026110106,
+  "exit": 1,
+  "elapsed_source_s": 240.552668,
+  "path_growth_m": 0.11579401791095734,
+  "position_shift_m": 0.0003447420454570753,
+  "pitch_deg": [
+    9.150436020690993,
+    9.753021776252552
+  ],
+  "exception": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\stationary_distance_20261101\\candidate0106_live\\stationary_live.py\", line 28, in <module>\n    assert 0<=r['path_growth_m']<=.002 and r['position_shift_m']<=.002,'stationary distance/position criterion'\nAssertionError: stationary distance/position criterion\n",
+  "final": {
+    "build": 2026110106,
+    "time_us": 283678116,
+    "epoch": 18,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 73,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      861,
+      919,
+      993,
+      1162,
+      484
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  }
+}

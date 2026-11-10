@@ -1,0 +1,555 @@
+diff --git a/F407Project/Bootloader/release/BUILD_MANIFEST.json b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+index b79c12d..1e19490 100644
+--- a/F407Project/Bootloader/release/BUILD_MANIFEST.json
++++ b/F407Project/Bootloader/release/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "c352fa2883dac249872c239181e44c2b3a1d2ac8",
++  "git_base_commit": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
+@@ -3158 +3158 @@
+-    "PC/firmware_update.py": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
++    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
+@@ -3164 +3164 @@
+-    "PC/pc_vqf_module.py": "6dabe2bd671855d8a2920d7d4ffb14364dcdcc434096ff0e1b34f1672a24b824",
++    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
+@@ -3179 +3179 @@
+-    "PC/test_firmware_usb_reconnect.py": "79b52b8de5679de61bc8fbda578ee302b6690fef4a240ffc789507148250dabe",
++    "PC/test_firmware_usb_reconnect.py": "fd839754e9547a4f808516c40688fd92c14d144cf1d03ff340a0789f60ed96a1",
+@@ -3190,0 +3191 @@
++    "PC/test_ota_fault_isolation.py": "6353c35e8c4a8cacab5ca4c17ddb567cd14670b2031592a61c48e0b0430d2399",
+@@ -3213,2 +3214,2 @@
+-    "PC/vehicle_session.py": "00b2ab76c29f54239a17e0cf8c99c64fa7af7a4527b0c902dbd36fbea44f01b8",
+-    "PC/vehicle_ui.py": "d5489e70043f649cb57ea70ec15682fbbe809e6a7f54f18d91e94e712f21a1d0",
++    "PC/vehicle_session.py": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185",
++    "PC/vehicle_ui.py": "6c8c721326cea0dff30bf4dcccd9a2211f90baec66ca8d5e25f24268c5fa18b0",
+@@ -3262,3 +3263,3 @@
+-    "F407Project": "5ceca2185def949b68e51e91c3aa5e8763cd3b434fa3569b628fd7c68b3fa90a",
+-    "103wit": "61ea5ded7ef3ffdbfc28c03007c2a3dac799e324d976b8bcab747d73157a1f1a",
+-    "103arm": "f110abaf5af11662f67290755e8c4ae6309b72186109ec6d5902728d9dbb0993"
++    "F407Project": "8eddfa2462d3551fc3d91975238013cdf4a929d402b6d68eb8cf85796dadf447",
++    "103wit": "fd1f5c08639ef54395598768ca1095c9172b5f99163bfc49bada7231f8841f67",
++    "103arm": "db96afdbeb0cace7680fa0cbdf73341cfe49afec1fd5a999ca6491ed2226b788"
+diff --git a/PC/firmware_update.py b/PC/firmware_update.py
+index 985f577..c1a34c9 100644
+--- a/PC/firmware_update.py
++++ b/PC/firmware_update.py
+@@ -253,0 +254 @@ class OneClickUpgrade(UpgradeFlow):
++        self.usb_reconnect_deadline = None
+@@ -275,0 +277 @@ class OneClickUpgrade(UpgradeFlow):
++        self.usb_reconnect_deadline = None
+@@ -595,0 +598,14 @@ class FirmwareController:
++    def application_error(self, reason):
++        """Invalidate callbacks before rendering; keep submitted installation unknown."""
++        flow = self.flow
++        uncertain = flow.awaiting_install or flow.phase == 'activate'
++        active = flow.busy or flow.phase == 'ready'
++        flow.generation += 1; flow.install_authorization = None
++        flow.owns_transition = False; self.vehicle.session.transition = False
++        self.baseline_request = None; self.read_generation = None
++        if active:
++            flow.phase = 'unknown' if uncertain else 'error'
++            if uncertain and flow.wait_started is None: flow.wait_started = time.perf_counter()
++            return (flow.phase, '应用异常，安装结果仍待核验；仅允许只读查询，不重试烧录。' if uncertain else
++                    '应用异常，已停止后续烧录步骤；已提交Flash操作仍可能完成：'+reason)
++
+diff --git a/PC/pc_vqf_module.py b/PC/pc_vqf_module.py
+index caaf007..6198b33 100644
+--- a/PC/pc_vqf_module.py
++++ b/PC/pc_vqf_module.py
+@@ -8,0 +9,2 @@ import threading
++import traceback
++from collections import deque
+@@ -1595,0 +1598,2 @@ class App(tk.Tk):
++            if token != self.__dict__.get('serial_open_token', token):
++                raise OSError('连接尝试已过期')
+@@ -1617,0 +1622,2 @@ class App(tk.Tk):
++                if token != self.__dict__.get('serial_open_token', token):
++                    raise OSError('连接尝试已过期')
+@@ -1638 +1644,2 @@ class App(tk.Tk):
+-                entries = [p for p in list_ports.comports() if p.device == port_name]
++                ports = list_ports.comports()
++                entries = [p for p in ports if p.device == port_name]
+@@ -1640,0 +1648,4 @@ class App(tk.Tk):
++                if expected_identity is not None:
++                    matches = [p for p in ports if (p.vid, p.pid, p.serial_number) == expected_identity]
++                    if len(matches) != 1 or matches[0].device != port_name:
++                        raise OSError('握手后USB身份不唯一或端口已变化')
+@@ -1642 +1653,6 @@ class App(tk.Tk):
+-                pass
++                if expected_identity is not None:
++                    raise
++            if expected_identity is not None and candidate._car_usb_identity != expected_identity:
++                raise OSError('握手后USB身份已变化，候选连接未接纳')
++            if token != self.__dict__.get('serial_open_token', token):
++                raise OSError('连接尝试已过期')
+@@ -1654,2 +1670,3 @@ class App(tk.Tk):
+-    def _cancel_serial_open(self, status_text):
+-        self.__dict__.pop('_firmware_reconnect', None)
++    def _cancel_serial_open(self, status_text, preserve_reconnect=False):
++        if not preserve_reconnect:
++            self.__dict__.pop('_firmware_reconnect', None)
+@@ -1661,0 +1679,10 @@ class App(tk.Tk):
++    def _serial_open_timed_out(self):
++        ticket = self.__dict__.get('_firmware_reconnect')
++        self._cancel_serial_open('本次打开超时，等待原USB恢复' if ticket else '打开超时，请重新选择COM口',
++                                 preserve_reconnect=ticket is not None)
++        if ticket is not None:
++            # 仅使本次token失效；旧线程若迟到取得句柄，会先关闭而不发送握手。
++            self.after(500, lambda: self._retry_firmware_connection(ticket))
++        else:
++            messagebox.showerror('打开超时', '该COM口在5秒内没有完成打开，请重新选择端口。')
++
+@@ -1670,0 +1698,12 @@ class App(tk.Tk):
++        ticket = self.__dict__.get('_firmware_reconnect')
++        if ticket is not None:
++            flow = self.vehicle.firmware.flow
++            if (flow is not ticket['flow'] or flow.generation != ticket['generation'] or
++                    not flow.awaiting_install or time.perf_counter() >= ticket['deadline']):
++                if candidate is not None:
++                    candidate.close()
++                self._cancel_serial_open('自动重连已结束；安装结果仍待核验')
++                return
++            if candidate is not None and getattr(candidate, '_car_usb_identity', None) != ticket['identity']:
++                candidate.close();candidate = None
++                error = OSError('候选连接USB身份未通过最终检查')
+@@ -3833 +3872,4 @@ class App(tk.Tk):
+-                self.handle(cmd, seq, payload, rx_pc_us)
++                try:
++                    self.handle(cmd, seq, payload, rx_pc_us)
++                except Exception as exc:
++                    self._handle_application_failure('响应分派', exc)
+@@ -3846,0 +3889,2 @@ class App(tk.Tk):
++        now = time.perf_counter()
++        deadline = getattr(flow, 'usb_reconnect_deadline', None)
+@@ -3849,2 +3893,6 @@ class App(tk.Tk):
+-                          started is not None and 0 <= time.perf_counter()-started <= 15)
+-        self.log(f"SERIAL ERROR: {error}")
++                          started is not None and now >= started and
++                          (now-started <= 15 or deadline is not None and now < deadline))
++        try:
++            self.log(f"SERIAL ERROR: {error}")
++        except Exception:
++            self._transport_log_error = traceback.format_exc()
+@@ -3856,0 +3905,4 @@ class App(tk.Tk):
++                # 再次掉线沿用第一次重连总期限，不无限续期，也不重放安装。
++                if deadline is None:
++                    deadline = now+30
++                    flow.usb_reconnect_deadline = deadline
+@@ -3858 +3910 @@ class App(tk.Tk):
+-                              port=port_name, deadline=time.perf_counter()+30)
++                              port=port_name, deadline=deadline)
+@@ -3881,0 +3934,59 @@ class App(tk.Tk):
++    def report_callback_exception(self, exc_type, exc_value, exc_traceback):
++        self._handle_application_failure('Tk回调', exc_value.with_traceback(exc_traceback))
++
++    def _handle_application_failure(self, where, error):
++        # 业务异常不冒充USB故障；先撤权/停后续步骤，UI清理异常不应阻断STOP。
++        now = time.perf_counter()
++        v = self.__dict__.get('vehicle')
++        session = v.__dict__.get('session') if v is not None else None
++        signature = (self.__dict__.get('serial_open_token'), where, type(error).__name__, str(error))
++        previous = self.__dict__.get('_last_application_fault')
++        drive = self.__dict__.get('drive_ui')
++        active = bool(session and session.lease_until or self.__dict__.get('motor_running') or
++                      drive is not None and drive.active)
++        if previous and previous[0] == signature and now-previous[1] < 1 and not active:
++            previous[2]['repeats'] += 1
++            return
++        row = dict(where=where, error=str(error), traceback=''.join(traceback.format_exception(
++            type(error), error, error.__traceback__)), repeats=0, cleanup_errors=[])
++        self.__dict__.setdefault('_application_errors', deque(maxlen=16)).append(row)
++        self._last_application_fault = (signature, now, row)
++        if self.__dict__.get('_handling_application_fault'):
++            return
++        self._handling_application_fault = True
++        def attempt(fn):
++            try: return fn()
++            except Exception as secondary:
++                row['cleanup_errors'].append(''.join(traceback.format_exception(
++                    type(secondary), secondary, secondary.__traceback__)))
++        try:
++            self.__dict__.pop('_firmware_reconnect', None)
++            self.motor_running = False
++            self.motor_tick_generation = self.__dict__.get('motor_tick_generation', 0)+1
++            self._tx_control_generation = self.__dict__.get('_tx_control_generation', 0)+1
++            drive = self.__dict__.get('drive_ui')
++            if drive is not None:
++                drive.active = False;drive.generation = drive.__dict__.get('generation', 0)+1
++            controller = v.__dict__.get('firmware') if v is not None else None
++            notice = attempt(lambda: controller.application_error(str(error))) if controller is not None else None
++            if session is not None:
++                # 丢未开始的控制/查询，但保留已提交配置/升级帧及其应答归属。
++                lane = self.__dict__.get('serial_tx_queue')
++                if isinstance(lane, TxQueue):
++                    for frame in lane.discard_for_stop():
++                        seq = frame[3]
++                        self.pending.pop(seq, None);self._pending_since.pop(seq, None)
++                        self.__dict__.get('_seq_tx_pending', set()).discard(seq)
++                        session.jobs.pop(seq, None)
++                row['cleanup_errors'].extend(session.abort_application())
++            if notice is not None:
++                attempt(lambda: controller.render(*notice))
++            if v is not None:
++                attempt(lambda: v.unlocked.set(False))
++                attempt(lambda: v.result.set('应用异常，控制已撤销；连接保留：'+str(error)))
++            armed = self.__dict__.get('motor_armed')
++            if armed is not None: attempt(lambda: armed.set(False))
++            attempt(lambda: self.log('APPLICATION ERROR ['+where+']\n'+row['traceback']))
++        finally:
++            self._handling_application_fault = False
++
+@@ -3914 +4025,3 @@ class App(tk.Tk):
+-                    else:self._handle_serial_failure("串口发送失败", tx_error)
++                    elif isinstance(tx_error, (OSError, serial.SerialException, BufferError)):
++                        self._handle_serial_failure("串口发送失败", tx_error)
++                    else:self._handle_application_failure('TX后台', tx_error)
+@@ -3922 +4035,3 @@ class App(tk.Tk):
+-                    self._handle_serial_failure("串口接收失败", rx_error)
++                    if isinstance(rx_error, (OSError, serial.SerialException, BufferError)):
++                        self._handle_serial_failure("串口接收失败", rx_error)
++                    else:self._handle_application_failure('RX后台', rx_error)
+@@ -3927,5 +4042 @@ class App(tk.Tk):
+-                self._cancel_serial_open("打开超时，请重新选择COM口")
+-                messagebox.showerror(
+-                    "打开超时",
+-                    "该COM口在5秒内没有完成打开。界面不会被阻塞，请选择其他端口。",
+-                )
++                self._serial_open_timed_out()
+@@ -3964,2 +4075 @@ class App(tk.Tk):
+-            self.log(f"SERIAL ERROR: {e}")
+-            self.close_serial()
++            self._handle_application_failure('串口轮询业务', e)
+diff --git a/PC/test_firmware_usb_reconnect.py b/PC/test_firmware_usb_reconnect.py
+index 8de2b5f..ae68b99 100644
+--- a/PC/test_firmware_usb_reconnect.py
++++ b/PC/test_firmware_usb_reconnect.py
+@@ -64 +64 @@ class FirmwareUsbReconnectTests(unittest.TestCase):
+-        with patch.object(m.messagebox,'showerror') as e:a._finish_serial_open(7,'COM8',None,OSError('not enumerated'))
++        with patch.object(m.time,'perf_counter',return_value=100),patch.object(m.messagebox,'showerror') as e:a._finish_serial_open(7,'COM8',None,OSError('not enumerated'))
+diff --git a/PC/test_ota_fault_isolation.py b/PC/test_ota_fault_isolation.py
+new file mode 100644
+index 0000000..0763c58
+--- /dev/null
++++ b/PC/test_ota_fault_isolation.py
+@@ -0,0 +1,171 @@
++"""Fault injection at the real polling/open-worker boundaries; no physical IO."""
++import queue
++import unittest
++from types import SimpleNamespace
++from unittest.mock import Mock,patch
++import pc_vqf_module as m
++from test_firmware_usb_reconnect import ID,port
++
++class PollFaultTests(unittest.TestCase):
++    def app(self):
++        a=m.App.__new__(m.App);a.serial_open_token=7;a.serial_opening=False
++        a.serial_open_results=queue.Queue();a.serial_tx_results=queue.Queue();a.serial_rx_results=queue.Queue()
++        a.ser=SimpleNamespace(is_open=True);a.close_serial=Mock();a.log=Mock();a.after=Mock()
++        a.drain_serial_frames=Mock(return_value=True);a._handle_application_failure=Mock()
++        a._handle_serial_failure=Mock();a._pending_since={};a.pending={}
++        a.motor_status_pending=False;a.motor_rx_pending=False
++        return a
++    def test_ui_typeerror_does_not_disconnect_healthy_port(self):
++        a=self.app();a.drain_serial_frames.side_effect=TypeError('callback changed status')
++        a.poll();a.close_serial.assert_not_called();a._handle_application_failure.assert_called_once();a.after.assert_called_once()
++    def test_worker_typeerror_is_not_reported_as_io_failure(self):
++        for name in ('serial_rx_results','serial_tx_results'):
++            a=self.app();getattr(a,name).put((7,TypeError('internal codec')))
++            a.poll();a._handle_serial_failure.assert_not_called();a._handle_application_failure.assert_called_once()
++    def test_real_io_error_keeps_transport_failure_path(self):
++        a=self.app();error=OSError('device removed');a.serial_rx_results.put((7,error))
++        a.poll();a._handle_serial_failure.assert_called_once();a._handle_application_failure.assert_not_called()
++
++class ReconnectAttemptTests(unittest.TestCase):
++    def app(self):
++        a=m.App.__new__(m.App);a.serial_open_token=7;a.serial_opening=True;a.serial_open_deadline=5
++        a.serial_open_results=queue.Queue();a.serial_tx_results=queue.Queue();a.serial_rx_results=queue.Queue()
++        a.ser=None;a.log=Mock();a.close_serial=Mock();a.after=Mock();a.btn_conn=Mock();a.lbl_conn=Mock()
++        a.drain_serial_frames=Mock(return_value=True);a._pending_since={};a.pending={}
++        a.motor_status_pending=False;a.motor_rx_pending=False
++        a.vehicle=SimpleNamespace(firmware=SimpleNamespace(progress=Mock(),flow=SimpleNamespace(generation=3,awaiting_install=True)))
++        t=dict(flow=a.vehicle.firmware.flow,generation=3,identity=ID,port='COM8',deadline=130.)
++        a._firmware_reconnect=t;return a,t
++    def test_five_second_attempt_timeout_preserves_total_ticket(self):
++        a,t=self.app()
++        with patch.object(m.time,'monotonic',return_value=6),patch.object(m.time,'perf_counter',return_value=106),patch.object(m.messagebox,'showerror') as err:a.poll()
++        self.assertIs(a.__dict__.get('_firmware_reconnect'),t);self.assertFalse(a.serial_opening)
++        self.assertEqual(a.serial_open_token,8);err.assert_not_called()
++        self.assertTrue(any(call.args[0]==500 for call in a.after.call_args_list))
++    def test_late_candidate_from_timed_out_attempt_is_closed(self):
++        a,t=self.app();candidate=SimpleNamespace(close=Mock())
++        with patch.object(m.time,'monotonic',return_value=6),patch.object(m.time,'perf_counter',return_value=106),patch.object(m.messagebox,'showerror'):a.poll()
++        a._finish_serial_open(7,'COM8',candidate,None);candidate.close.assert_called_once();self.assertIsNone(a.ser)
++    def worker(self,after):
++        a=SimpleNamespace(serial_open_token=7,serial_open_results=queue.Queue())
++        reply=m.build_frame(0x81,0xfe,b'STM32-GW?')
++        c=SimpleNamespace(reset_input_buffer=Mock(),write=Mock(side_effect=len),in_waiting=len(reply),read=Mock(return_value=reply),close=Mock())
++        with patch.object(m.list_ports,'comports',side_effect=[[port()],after]),patch.object(m.serial,'Serial',return_value=c):m.App._serial_open_worker(a,7,'COM8',ID)
++        return a.serial_open_results.get_nowait(),c
++    def test_identity_changed_after_handshake_rejects_candidate(self):
++        result,c=self.worker([port(identity=(0x0483,0x5740,'other-board'))])
++        self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
++    def test_identity_disappeared_after_handshake_rejects_candidate(self):
++        result,c=self.worker([]);self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
++    def test_identity_enumeration_error_after_handshake_rejects_candidate(self):
++        result,c=self.worker(OSError('enumeration failed'));self.assertIsNone(result[2]);self.assertIsInstance(result[3],OSError);c.close.assert_called_once()
++
++
++class SessionAbortTests(unittest.TestCase):
++    def session(self):
++        from vehicle_session import VehicleSession
++        from test_vehicle import Clock,status
++        sent=[];c=Clock();event=Mock()
++        def send(cmd,p,context):sent.append(p);return len(sent)-1
++        s=VehicleSession(send,Mock(),event,c);q=s.request(b'\1');s.receive(0xc0,q,status())
++        return s,sent,event
++    def test_revoke_motion_and_submit_stop_without_ui_callback(self):
++        s,sent,event=self.session();s.start_lease(10,'drive');event.reset_mock()
++        self.assertEqual(s.abort_application(),[])
++        self.assertEqual(s.lease_until,0);self.assertIsNone(s.status);self.assertEqual(sent[-1],b'\3');event.assert_not_called()
++    def test_admitted_chunk_ack_does_not_resume_pipeline_after_abort(self):
++        s,sent,event=self.session();callback=Mock();seq=s.request(b'\x41\0\0\0\0x',callback)
++        s.stage={'generation':1};s.verified_image={'image':b'x'};s.abort_application();count=len(sent)
++        self.assertIn(seq,s.jobs);self.assertIsNone(s.jobs[seq][2]);self.assertIsNone(s.stage);self.assertIsNone(s.verified_image)
++        self.assertTrue(s.receive(0xc0,seq,b'\0\x41'));self.assertEqual(len(sent),count);callback.assert_not_called()
++    def test_bad_forget_callback_still_submits_stop(self):
++        s,sent,event=self.session();s.request(b'\x15');s.forget.side_effect=KeyError('broken cancel view')
++        errors=s.abort_application();self.assertEqual(sent[-1],b'\3');self.assertTrue(errors);self.assertIsNone(s.status)
++    def test_failed_stop_is_reported_without_reauthorizing(self):
++        s,sent,event=self.session();s.start_lease(10,'drive');s.send=Mock(side_effect=OSError('queue unavailable'))
++        errors=s.abort_application();self.assertEqual(s.lease_until,0);self.assertIsNone(s.status);self.assertIn('STOP submission',errors[-1])
++
++class RealDispatchIsolationTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.a=m.App();cls.a.withdraw()
++    @classmethod
++    def tearDownClass(cls):
++        cls.a.ser=None
++        for job in cls.a.tk.call('after','info'): cls.a.after_cancel(job)
++        cls.a.destroy()
++    def setUp(self):
++        from tx_scheduler import TxQueue
++        a=self.a;a.ser=SimpleNamespace(is_open=True);a.serial_tx_queue=TxQueue(maxsize=128)
++        a._seq_tx_pending=set();a._seq_quarantine_until={};a.pending.clear();a._pending_since.clear()
++        a.vehicle.session.jobs.clear();a.vehicle.session.status=None;a.vehicle.session.lease_until=0
++        a.vehicle.firmware.flow.phase='idle';a.vehicle.firmware.flow.install_authorization=None
++        a.__dict__.pop('_last_application_fault',None);a.__dict__.pop('_application_errors',None)
++        while not a.serial_rx_frames.empty():a.serial_rx_frames.get_nowait()
++    def tearDown(self):
++        self.a.ser=None;self.a.serial_tx_queue=None;self.a.vehicle.session.disconnect()
++    def inject(self):
++        import time
++        from test_vehicle import status
++        def broken_view(p,e):raise KeyError('deliberate callback fault')
++        s=self.a.vehicle.session;seq=s.request(b'\1',broken_view)
++        self.a.serial_rx_frames.put((self.a.serial_open_token,time.perf_counter_ns()//1000,0xc0,seq,status()))
++        self.a.drain_serial_frames()
++    def test_actual_response_callback_fault_keeps_port_and_revokes_control(self):
++        a=self.a;a.vehicle.unlocked.set(True);a.motor_running=True
++        a.drive_ui.active=True;a.motor_armed.set(True)
++        with patch.object(a,'close_serial') as close:self.inject()
++        close.assert_not_called();self.assertTrue(a.ser.is_open);self.assertFalse(a.motor_running)
++        self.assertFalse(a.drive_ui.active);self.assertFalse(a.motor_armed.get());self.assertFalse(a.vehicle.unlocked.get())
++        self.assertIsNone(a.vehicle.session.status);self.assertEqual(a.vehicle.session.lease_until,0)
++        self.assertTrue(a.vehicle.session.has(3));self.assertIn('broken_view',a._application_errors[-1]['traceback'])
++    def test_broken_error_view_does_not_prevent_stop(self):
++        a=self.a;c=a.vehicle.firmware;c.flow.phase='upload';c.flow.install_authorization=('old',)
++        with patch.object(a,'log',side_effect=TypeError('log widget broken')),patch.object(c,'render',side_effect=AttributeError('view broken')):
++            self.inject()
++        self.assertEqual(c.flow.phase,'error');self.assertIsNone(c.flow.install_authorization)
++        self.assertTrue(a.vehicle.session.has(3));self.assertGreaterEqual(len(a._application_errors[-1]['cleanup_errors']),2)
++    def test_activation_callback_fault_keeps_install_unknown_and_does_not_replay(self):
++        a=self.a;c=a.vehicle.firmware;c.flow.phase='activate';c.flow.wait_started=None;c.flow.install_authorization=('old',)
++        self.inject();self.assertEqual(c.flow.phase,'unknown');self.assertTrue(c.flow.awaiting_install)
++        self.assertIsNone(c.flow.install_authorization)
++        self.assertFalse(any(j[0][0] in (0x40,0x41,0x42,0x43) for j in a.vehicle.session.jobs.values()))
++    def test_repeated_fault_is_bounded_without_stop_flood(self):
++        a=self.a
++        with patch.object(m.time,'perf_counter',return_value=100):
++            for _ in range(20):a._handle_application_failure('same view',TypeError('repeat'))
++        self.assertEqual(len(a._application_errors),1);self.assertEqual(a._application_errors[0]['repeats'],19)
++        self.assertEqual(sum(j[0]==b'\3' for j in a.vehicle.session.jobs.values()),1)
++
++class ExtraUsbRaces(unittest.TestCase):
++    def test_expired_open_does_not_reset_buffer_or_send_echo(self):
++        a=SimpleNamespace(serial_open_token=7,serial_open_results=queue.Queue())
++        c=SimpleNamespace(reset_input_buffer=Mock(),write=Mock(),close=Mock())
++        def delayed(*args,**kwargs):a.serial_open_token=8;return c
++        with patch.object(m.list_ports,'comports',return_value=[port()]),patch.object(m.serial,'Serial',side_effect=delayed):
++            m.App._serial_open_worker(a,7,'COM8',ID)
++        c.close.assert_called_once();c.write.assert_not_called();c.reset_input_buffer.assert_not_called()
++    def test_post_handshake_duplicate_identity_is_rejected(self):
++        result,c=ReconnectAttemptTests().worker([port(),port('COM11')])
++        self.assertIsNone(result[2]);c.close.assert_called_once()
++    def test_second_drop_does_not_extend_total_recovery_deadline(self):
++        from test_firmware_usb_reconnect import FirmwareUsbReconnectTests
++        a=FirmwareUsbReconnectTests().app();flow=a.vehicle.firmware.flow
++        flow.wait_started=80;flow.usb_reconnect_deadline=120
++        with patch.object(m.time,'perf_counter',return_value=110),patch.object(m.messagebox,'showerror') as err:
++            a._handle_serial_failure('RX',OSError('second drop'))
++        err.assert_not_called();self.assertEqual(a._firmware_reconnect['deadline'],120)
++        self.assertTrue(flow.awaiting_install)
++    def test_expired_total_window_does_not_restart_after_second_drop(self):
++        from test_firmware_usb_reconnect import FirmwareUsbReconnectTests
++        a=FirmwareUsbReconnectTests().app();flow=a.vehicle.firmware.flow
++        flow.wait_started=80;flow.usb_reconnect_deadline=120
++        with patch.object(m.time,'perf_counter',return_value=121),patch.object(m.messagebox,'showerror') as err:a._handle_serial_failure('RX',OSError('late drop'))
++        err.assert_called_once();self.assertNotIn('_firmware_reconnect',a.__dict__)
++    def test_flow_changed_while_open_was_pending_rejects_candidate(self):
++        a,t=ReconnectAttemptTests().app();c=SimpleNamespace(close=Mock(),_car_usb_identity=ID)
++        a.vehicle.firmware.flow.generation+=1
++        a._finish_serial_open(7,'COM8',c,None);c.close.assert_called_once();self.assertIsNone(a.ser)
++        self.assertNotIn('_firmware_reconnect',a.__dict__)
++
++if __name__=='__main__':unittest.main()
+diff --git a/PC/vehicle_session.py b/PC/vehicle_session.py
+index 3515b08..f3cd0d5 100644
+--- a/PC/vehicle_session.py
++++ b/PC/vehicle_session.py
+@@ -197,0 +198,20 @@ class VehicleSession:
++    def abort_application(self):
++        """No UI callbacks: revoke motion, stop future stage work, retain admitted writes."""
++        errors = []
++        self.lease_until = 0; self.lease_source = None
++        self.status = None; self.status_at = 0
++        self.status_query_generation += 1
++        self.stage = None; self.verified_image = None; self.stage_generation += 1
++        self.transition = False
++        for seq, job in list(self.jobs.items()):
++            if job[0][0] in READ_SUBS or job[0][0] in (5,0x11,0x12,0x13,0x22,0x23,0x25):
++                self.jobs.pop(seq, None)
++                try: self.forget(seq)
++                except Exception as exc: errors.append('forget: '+repr(exc))
++            else:
++                # 已提交写操作仍可完成/消费ACK，但旧回调绝不继续上传或激活。
++                self.jobs[seq] = (*job[:2], None, *job[3:])
++        try: self.request(b'\x03')
++        except Exception as exc: errors.append('STOP submission: '+repr(exc))
++        return errors
++
+diff --git a/PC/vehicle_ui.py b/PC/vehicle_ui.py
+index ce21235..bfc30e2 100644
+--- a/PC/vehicle_ui.py
++++ b/PC/vehicle_ui.py
+@@ -657,3 +657,5 @@ class VehicleUI:
+-            self.session.halt(str(exc),send_stop=True)
+-            self.result.set(f'整车处理错误：{exc}')
+-        if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
++            self.app._handle_application_failure('整车轮询', exc)
++        try:
++            if 'drive_ui' in self.app.__dict__: self.app.refresh_profile()
++        except Exception as exc:
++            self.app._handle_application_failure('模式显示', exc)
+diff --git a/README.md b/README.md
+index fe5af89..422a018 100644
+--- a/README.md
++++ b/README.md
+@@ -2,0 +3,5 @@
++## PR #28复审补修：严重OTA故障的异常隔离与USB边界（2026-10-24）
++
++上次上位机NoneType故障阻断真实升级。本批补齐应用异常与I/O故障分层、单次打开超时保留总重连票据、握手后及接纳前USB身份复核；异常撤权/停止后续升级，不关闭健康串口、不重发安装。COM8仅做只读加UI异常注入验证，本批未再次烧录。仍在原PR #28等待最终提交审核，未合并。见[修改记录](修改.md)、[唯一交接](交接文档.md)、[本批验证](docs/audit/20261024-ota-reliability/VERIFICATION.txt)。下方正常OTA成功记录属于前一批，不替代本批故障时序验证。
++
++
+diff --git a/交接文档.md b/交接文档.md
+index b0e363f..c199ea9 100644
+--- a/交接文档.md
++++ b/交接文档.md
+@@ -5430,0 +5431,27 @@ F103未确认时，启动10秒后停止由OtaHealth_Poll喂狗；实际复位还
++
++## 2026-10-24：PR #28严重OTA故障复审补修——异常隔离与USB准入
++
++基线216a531，继续原分支codex/fix-ota-usb-reconnect-20261023，不另建PR。上次NoneType是上位机确定性生命周期故障，阻断真实升级；先前正常OTA成功及测试总数未覆盖下面的故障时序，按严重功能故障整改，不归因用户接线。
++
++### 确认与修改
++
++- **P1应用异常冒充串口故障**：App.poll中的业务异常、逐帧响应回调和Tk回调进入独立应用故障处理。后台队列明确区分OSError/SerialException/传输溢出与内部TypeError等异常；真实I/O故障仍关闭失效连接。业务异常保留健康串口、完整主/次堆栈与有界重复计数，不吞错伪装成功。
++- **先撤权再尝试UI清理**：清除旧驾驶/legacy运行意图、推进TX代次、丢弃未开始的控制/只读查询；VehicleSession.abort_application清除租约/旧状态/候选和后续分块，保留已提交非运动写操作及其ACK归属但移除旧回调。错误视图、日志视图或forget回调再次抛错也不阻断STOP提交；STOP提交失败记录为未确认，不重试运动。
++- **已提交安装保持未知**：FirmwareController.application_error先失效准备/安装授权和旧回调，再渲染；上传阶段停止后续步骤，activate/submitted/unknown阶段保留未知结果和只读核验，不宣称回退，不重放上传或激活。
++- **P2单次5秒超时**：自动重连的一次打开超时仅使该attempt token失效，保留原30秒总票据并退避重试；人工取消/关闭、代次变化和总期限结束才结束票据。阻塞打开迟到返回时，先关闭候选，不清缓冲、不发ECHO、不接受旧结果。操作系统里的阻塞CreateFile调用不在Python中强行终止，过期结果按token隔离。
++- **P2握手后二次身份核验**：ECHO后再枚举并要求原VID/PID/serial唯一、端口仍匹配；身份变化/消失/枚举失败/歧义时关闭候选。主线程接纳时再检查票据代次、总期限和候选身份。核验完成前再次掉线沿用首次30秒截止，不续期、不重发固件、不恢复运动。
++- 原有5秒普通连接超时、CRC/源时间/租约/STOP门禁及103-2运动锁保持；不改MCU逻辑、引脚或协议。现有USB重连测试原有假时钟未固定，新增最终准入检查后补齐其时间夹具，不放宽真实截止条件。
++
++### 证据与边界
++
++新增PC/test_ota_fault_isolation.py：初始8项复现6项失败，覆盖应用异常误断连、单次超时丢票据、握手后身份变化/消失/枚举异常。扩至21项覆盖真实App→Session响应回调、UI清理二次异常、STOP失败记录、已提交写ACK不续管线、过期句柄、核验前再掉线及总窗口不续期；最终完整结果见docs/audit/20261024-ota-reliability/VERIFICATION.txt。
++
++本批不重复刷机：COM8真实连接只查询状态/版本/时钟并注入一次UI回调KeyError，保持同一连接token，随后重新得到新鲜状态，build2026102304、NORMAL、lease=0、fatal=0；发送帧逐条核对只含ECHO/查询/时钟/STOP，无固件写入、使能或速度。USB慢打开/身份切换为受控故障注入，不扩称实体拔插、CAN/急停/掉电验收。前批正常OTA实机证据保持原样，不转记为本批新烧录。
++
++上次全项目审查的3项独立缺陷继续单独跟踪，不混入此次PC故障整改。原Keil配置、轮向设置、用户OTA日志保留；同PR待最终提交审核，未合并。
++
++### 本批最终验证（2026-10-24）
++
++最终源码重新全量构建三应用/三Bootloader，34/34组回归、PC720项、布局7项通过；新增21项故障边界全部通过。独立副本回滚12份变更哈希匹配，旧版8项边界重现6项失败，活动407保持修正版。3255项暂存源码与最终构建快照一致；9份MCU发布载荷与原2026102304相同，本批不用刷新下位机。
++
++最终代码COM8只读异常注入4.07秒：同一连接token保持打开并恢复新鲜状态，build2026102304、NORMAL、lease=0、fatal=0；18个实际TX帧解码确认只有握手/状态/时钟/STOP。未重复刷机或运行电机。详细命令、完整输出、回滚包和边界见docs/audit/20261024-ota-reliability/VERIFICATION.txt。原PR #28继续待审，未合并。
+diff --git a/修改.md b/修改.md
+index ad50791..74c92e9 100644
+--- a/修改.md
++++ b/修改.md
+@@ -1497,0 +1498,27 @@ Git规范源快照3252项一致；活动目录严格源检查退出1，唯一差
++
++## 2026-10-24：PR #28严重OTA故障复审补修——异常隔离与USB准入
++
++基线216a531，继续原分支codex/fix-ota-usb-reconnect-20261023，不另建PR。上次NoneType是上位机确定性生命周期故障，阻断真实升级；先前正常OTA成功及测试总数未覆盖下面的故障时序，按严重功能故障整改，不归因用户接线。
++
++### 确认与修改
++
++- **P1应用异常冒充串口故障**：App.poll中的业务异常、逐帧响应回调和Tk回调进入独立应用故障处理。后台队列明确区分OSError/SerialException/传输溢出与内部TypeError等异常；真实I/O故障仍关闭失效连接。业务异常保留健康串口、完整主/次堆栈与有界重复计数，不吞错伪装成功。
++- **先撤权再尝试UI清理**：清除旧驾驶/legacy运行意图、推进TX代次、丢弃未开始的控制/只读查询；VehicleSession.abort_application清除租约/旧状态/候选和后续分块，保留已提交非运动写操作及其ACK归属但移除旧回调。错误视图、日志视图或forget回调再次抛错也不阻断STOP提交；STOP提交失败记录为未确认，不重试运动。
++- **已提交安装保持未知**：FirmwareController.application_error先失效准备/安装授权和旧回调，再渲染；上传阶段停止后续步骤，activate/submitted/unknown阶段保留未知结果和只读核验，不宣称回退，不重放上传或激活。
++- **P2单次5秒超时**：自动重连的一次打开超时仅使该attempt token失效，保留原30秒总票据并退避重试；人工取消/关闭、代次变化和总期限结束才结束票据。阻塞打开迟到返回时，先关闭候选，不清缓冲、不发ECHO、不接受旧结果。操作系统里的阻塞CreateFile调用不在Python中强行终止，过期结果按token隔离。
++- **P2握手后二次身份核验**：ECHO后再枚举并要求原VID/PID/serial唯一、端口仍匹配；身份变化/消失/枚举失败/歧义时关闭候选。主线程接纳时再检查票据代次、总期限和候选身份。核验完成前再次掉线沿用首次30秒截止，不续期、不重发固件、不恢复运动。
++- 原有5秒普通连接超时、CRC/源时间/租约/STOP门禁及103-2运动锁保持；不改MCU逻辑、引脚或协议。现有USB重连测试原有假时钟未固定，新增最终准入检查后补齐其时间夹具，不放宽真实截止条件。
++
++### 证据与边界
++
++新增PC/test_ota_fault_isolation.py：初始8项复现6项失败，覆盖应用异常误断连、单次超时丢票据、握手后身份变化/消失/枚举异常。扩至21项覆盖真实App→Session响应回调、UI清理二次异常、STOP失败记录、已提交写ACK不续管线、过期句柄、核验前再掉线及总窗口不续期；最终完整结果见docs/audit/20261024-ota-reliability/VERIFICATION.txt。
++
++本批不重复刷机：COM8真实连接只查询状态/版本/时钟并注入一次UI回调KeyError，保持同一连接token，随后重新得到新鲜状态，build2026102304、NORMAL、lease=0、fatal=0；发送帧逐条核对只含ECHO/查询/时钟/STOP，无固件写入、使能或速度。USB慢打开/身份切换为受控故障注入，不扩称实体拔插、CAN/急停/掉电验收。前批正常OTA实机证据保持原样，不转记为本批新烧录。
++
++上次全项目审查的3项独立缺陷继续单独跟踪，不混入此次PC故障整改。原Keil配置、轮向设置、用户OTA日志保留；同PR待最终提交审核，未合并。
++
++### 本批最终验证（2026-10-24）
++
++最终源码重新全量构建三应用/三Bootloader，34/34组回归、PC720项、布局7项通过；新增21项故障边界全部通过。独立副本回滚12份变更哈希匹配，旧版8项边界重现6项失败，活动407保持修正版。3255项暂存源码与最终构建快照一致；9份MCU发布载荷与原2026102304相同，本批不用刷新下位机。
++
++最终代码COM8只读异常注入4.07秒：同一连接token保持打开并恢复新鲜状态，build2026102304、NORMAL、lease=0、fatal=0；18个实际TX帧解码确认只有握手/状态/时钟/STOP。未重复刷机或运行电机。详细命令、完整输出、回滚包和边界见docs/audit/20261024-ota-reliability/VERIFICATION.txt。原PR #28继续待审，未合并。
+diff --git a/固件/BUILD_MANIFEST.json b/固件/BUILD_MANIFEST.json
+index b79c12d..1e19490 100644
+--- a/固件/BUILD_MANIFEST.json
++++ b/固件/BUILD_MANIFEST.json
+@@ -3 +3 @@
+-  "git_base_commit": "c352fa2883dac249872c239181e44c2b3a1d2ac8",
++  "git_base_commit": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
+@@ -3158 +3158 @@
+-    "PC/firmware_update.py": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
++    "PC/firmware_update.py": "ebfdfea84a29d936b0f4aace7b5a09fed2c59ec2121d822a5e9bde2c1c272a26",
+@@ -3164 +3164 @@
+-    "PC/pc_vqf_module.py": "6dabe2bd671855d8a2920d7d4ffb14364dcdcc434096ff0e1b34f1672a24b824",
++    "PC/pc_vqf_module.py": "bb4fd069a0f39cb341292368e0220ad9a4194911cdfe1a235f1e3f346f7fe9a2",
+@@ -3179 +3179 @@
+-    "PC/test_firmware_usb_reconnect.py": "79b52b8de5679de61bc8fbda578ee302b6690fef4a240ffc789507148250dabe",
++    "PC/test_firmware_usb_reconnect.py": "fd839754e9547a4f808516c40688fd92c14d144cf1d03ff340a0789f60ed96a1",
+@@ -3190,0 +3191 @@
++    "PC/test_ota_fault_isolation.py": "6353c35e8c4a8cacab5ca4c17ddb567cd14670b2031592a61c48e0b0430d2399",
+@@ -3213,2 +3214,2 @@
+-    "PC/vehicle_session.py": "00b2ab76c29f54239a17e0cf8c99c64fa7af7a4527b0c902dbd36fbea44f01b8",
+-    "PC/vehicle_ui.py": "d5489e70043f649cb57ea70ec15682fbbe809e6a7f54f18d91e94e712f21a1d0",
++    "PC/vehicle_session.py": "85f6c61d3157e23ba87beacff6d6f8a45ad4e954a3e32abb10d4864dff1c2185",
++    "PC/vehicle_ui.py": "6c8c721326cea0dff30bf4dcccd9a2211f90baec66ca8d5e25f24268c5fa18b0",
+@@ -3262,3 +3263,3 @@
+-    "F407Project": "5ceca2185def949b68e51e91c3aa5e8763cd3b434fa3569b628fd7c68b3fa90a",
+-    "103wit": "61ea5ded7ef3ffdbfc28c03007c2a3dac799e324d976b8bcab747d73157a1f1a",
+-    "103arm": "f110abaf5af11662f67290755e8c4ae6309b72186109ec6d5902728d9dbb0993"
++    "F407Project": "8eddfa2462d3551fc3d91975238013cdf4a929d402b6d68eb8cf85796dadf447",
++    "103wit": "fd1f5c08639ef54395598768ca1095c9172b5f99163bfc49bada7231f8841f67",
++    "103arm": "db96afdbeb0cace7680fa0cbdf73341cfe49afec1fd5a999ca6491ed2226b788"
+diff --git a/固件/SHA256.json b/固件/SHA256.json
+index cb4d6d6..3736f5f 100644
+--- a/固件/SHA256.json
++++ b/固件/SHA256.json
+@@ -3,2 +3,2 @@
+-    "sha256": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
+-    "size": 481585
++    "sha256": "9d000c01bfa8cf97309b3700a07cbd4404f8df3a0146a7ddc2fa40ef27eefdd8",
++    "size": 481692

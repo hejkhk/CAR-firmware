@@ -1,0 +1,10 @@
+{
+  "label": "STAGE5_BUILD_GUARD",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_test_build_isolation.py",
+  "input": [
+    "tools/check_test_build_isolation.py"
+  ],
+  "exit": 0,
+  "seconds": 0.0928039999853354,
+  "output": "COMPILER_CWD_GUARD files=17 calls=17 PASS\n"
+}

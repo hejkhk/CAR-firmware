@@ -1,0 +1,12 @@
+{
+  "label": "BASELINE_ARM_IDLE",
+  "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_arm_idle_tests.py --out validation_runs/staged_optimization_20261109/arm_baseline",
+  "input": [
+    "tools/run_arm_idle_tests.py",
+    "--out",
+    "validation_runs/staged_optimization_20261109/arm_baseline"
+  ],
+  "exit": 1,
+  "seconds": 0.2505206000059843,
+  "output": "Traceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\tools\\run_arm_idle_tests.py\", line 23, in <module>\n    cp=subprocess.run(cmd,cwd=o,capture_output=True,text=True);assert cp.returncode==0 and 'warning:' not in (cp.stdout+cp.stderr).lower(),cp.stdout+cp.stderr\nAssertionError: \"C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\vehicle_app.c\", line 33: Error:  #5: cannot open source input file \"usb_device.h\": No such file or directory\n  #include \"usb_device.h\"\n                         ^\nC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\arm_baseline\\fixture.c: 0 warnings, 1 error\n\n"
+}

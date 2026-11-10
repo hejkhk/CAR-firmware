@@ -1,0 +1,25 @@
+{
+  "mode": "ROLLBACK",
+  "summary": "ROLLBACK ui_exit=1 arm_exit=1 active_modified=True",
+  "runs": [
+    {
+      "command": "\"C:\\Program Files\\Git\\bin\\bash.exe\" C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\rollback C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe",
+      "input": "ROLLBACK",
+      "exit": 0,
+      "output": "ROLLBACK_HASH_MATCH files=57 active_workspace_untouched=True\n"
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 -c \"import sys,unittest;sys.path[:0]=[sys.argv[1],sys.argv[2]];s=unittest.defaultTestLoader.loadTestsFromName('test_staged_ui.RefreshTests');r=unittest.TextTestRunner().run(s);sys.exit(not r.wasSuccessful())\" C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\rollback\\PC C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\testcases",
+      "input": "ROLLBACK",
+      "exit": 1,
+      "output": ".FF\n======================================================================\nFAIL: test_debug_no_full_replacement_for_unchanged_content (test_staged_ui.RefreshTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\testcases\\test_staged_ui.py\", line 52, in test_debug_no_full_replacement_for_unchanged_content\n    self.assertEqual(text.text,old);self.assertEqual((text.deletes,text.inserts),a)\nAssertionError: Tuples differ: (2, 2) != (1, 1)\n\nFirst differing element 0:\n2\n1\n\n- (2, 2)\n+ (1, 1)\n\n======================================================================\nFAIL: test_unchanged_firmware_controls_do_not_reconfigure (test_staged_ui.RefreshTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261109-staged-optimization\\testcases\\test_staged_ui.py\", line 35, in test_unchanged_firmware_controls_do_not_reconfigure\n    self.assertEqual(p.read_button.calls+p.burn_button.calls,0)\nAssertionError: 1000 != 0\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 C:\\Users\\Administrator\\Desktop\\407\\tools\\run_arm_idle_tests.py --source C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\rollback\\F407Project\\Core\\Src\\vehicle_app.c --out C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\staged_optimization_20261109\\rollback\\arm_probe",
+      "input": "ROLLBACK",
+      "exit": 1,
+      "output": "ARM_IDLE_SCHEDULE cases=24 failures=15 physical_IO=0\n"
+    }
+  ],
+  "active_modified": true
+}

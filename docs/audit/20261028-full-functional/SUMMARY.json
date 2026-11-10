@@ -1,0 +1,121 @@
+{
+  "date": "2026-10-28",
+  "branch": "codex/fix-live-odometry-20261028",
+  "base": "e9bd70175431d7831005fdddb3d5f8f943eb624b",
+  "firmware": 2026102801,
+  "pc_tests": 737,
+  "layout_tests": 7,
+  "regression_groups": 35,
+  "regression_failures": 0,
+  "f407_ota": "complete",
+  "imu_ota": "complete",
+  "lifted_wheel_max_command_rpm": 20,
+  "gui_directions": 8,
+  "record_stop_clear": "PASS",
+  "gui_recorded_path_m": 0.1679278165102005,
+  "odometry_5rpm_path_m": 0.022722061723470688,
+  "physical_ground_distance_measured": false,
+  "debug_nodes": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "raw_export": [
+    "RX",
+    "TX"
+  ],
+  "application_errors": [],
+  "final_status": {
+    "build": 2026102801,
+    "time_us": 1205344125,
+    "epoch": 45,
+    "fatal": 0,
+    "previous_fatal": 0,
+    "reply_drops": 0,
+    "telemetry_drops": 51726,
+    "free_heap": 0,
+    "mode": 0,
+    "stack_words": [
+      487,
+      759,
+      1317,
+      993,
+      1132,
+      484
+    ],
+    "geometry_valid": 0,
+    "lease": 0,
+    "motion_flags": 0,
+    "arm_online": 0,
+    "arm_synced": 0,
+    "arm_homed": 0,
+    "flash_ready": 1,
+    "image_verified": 0,
+    "token": 0,
+    "caps": 8191
+  },
+  "driver_feedback": [
+    {
+      "id": 1,
+      "rpm": 0,
+      "position": 338669,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.309303283691406
+    },
+    {
+      "id": 2,
+      "rpm": 0,
+      "position": 327701,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.225513458251953
+    },
+    {
+      "id": 3,
+      "rpm": 0,
+      "position": -259325,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.21504020690918
+    },
+    {
+      "id": 4,
+      "rpm": 0,
+      "position": -249453,
+      "enable_code": 1,
+      "stalled": 0,
+      "state": 0,
+      "current_mA": 0,
+      "bus_V": 24.235986709594727
+    }
+  ],
+  "pps": {
+    "source": 2,
+    "tx": 852,
+    "rx": 669,
+    "accepted": 668,
+    "rejected": 0,
+    "rate_ppb": -45321,
+    "residual_us": 0,
+    "age_us": 321949,
+    "master_us": 852000000,
+    "local_us": 668433185,
+    "tx_faults": 0,
+    "rx_faults": 0,
+    "boot_id": 204008
+  },
+  "not_physically_tested": [
+    "103-2 motion/homing/trajectory remains locked/not ready",
+    "WIT direct calibration writes (existing calibration preserved)",
+    "ground truth odometry/slip accuracy",
+    "physical emergency stop, induced Bus-Off, destructive OTA power-cut"
+  ]
+}

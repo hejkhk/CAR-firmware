@@ -1,0 +1,1 @@
+ROLLBACK exit 1: line 3 dirname: command not found; line 3 cd: null directory. Fixture wrapper depended on unavailable dirname in the inherited Windows PATH. No rollback write occurred. Replaced path discovery with bash builtins; production code unchanged.

@@ -1,0 +1,16 @@
+{
+  "head": "216a531ef24ddb7972ba3286f9feca704c7cb67e",
+  "files": {
+    "PC/pc_vqf_module.py": "6dabe2bd671855d8a2920d7d4ffb14364dcdcc434096ff0e1b34f1672a24b824",
+    "PC/vehicle_session.py": "00b2ab76c29f54239a17e0cf8c99c64fa7af7a4527b0c902dbd36fbea44f01b8",
+    "PC/vehicle_ui.py": "d5489e70043f649cb57ea70ec15682fbbe809e6a7f54f18d91e94e712f21a1d0",
+    "PC/firmware_update.py": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
+    "README.md": "c6cad65d15436f5336dcc3d7736ebe1c32ec65219d30b7b3c406ee94f4442ea3",
+    "修改.md": "34fa9733e1432df332a5a7d0280cdd1ec0344053ec3366914758c78858289405",
+    "交接文档.md": "9937c09a0eaa93f17351e3379a356268f2afd34e693eacc5c8fbacdb49eed0a7",
+    "F407Project/Bootloader/release/BUILD_MANIFEST.json": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
+    "固件/BUILD_MANIFEST.json": "ca6e794464256c155174f0113f37b48915c8865dbb56bd28f06e08c407cd5403",
+    "固件/SHA256.json": "26c6996b401e813013d130ab655bfd9c1109545eeb60b0fe3129740cef5e776f",
+    "PC/test_firmware_usb_reconnect.py": "79b52b8de5679de61bc8fbda578ee302b6690fef4a240ffc789507148250dabe"
+  }
+}

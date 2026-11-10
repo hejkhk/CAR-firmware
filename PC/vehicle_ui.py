@@ -472,6 +472,8 @@ class VehicleUI:
         firmware = self.__dict__.get('firmware')
         if firmware is not None: firmware.event(kind, value)
         if kind=='halt':
+            route=self.app.__dict__.get('route_ui')
+            if route is not None:route.revoked(str(value))
             self.clear_legacy_motion()
             self.result.set(str(value))
         elif kind=='stage': self.stage_status.set(value)
@@ -488,6 +490,11 @@ class VehicleUI:
             if sub==1:
                 self.online=True
                 s=self.session.status
+                # receive先执行请求回调；升级准备回调可能已STOP并撤下此旧状态。
+                # 只等新查询，不复活旧模式，也不把正常撤权当串口异常。
+                if s is None:
+                    self.state.set('旧状态已撤下，等待STOP后的新状态')
+                    return
                 if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
                 self.state.set(f"{vp.MODES[s['mode']]} | build {s['build']} | epoch {s['epoch']} | lease {s['lease']} | fatal 0x{s['fatal']:X} | ARM 在线/同步/归零 {s['arm_online']}/{s['arm_synced']}/0x{s['arm_homed']:02X}")
                 self.put(self.diagnostics,json.dumps(s,ensure_ascii=False,indent=2)+'\nstack_words 单位为32位字，不是字节')
@@ -649,7 +656,9 @@ class VehicleUI:
         except ReadDeferred:
             pass  # 只读轮询让路，不撤销仍正常的控制租约。
         except Exception as exc:
-            self.session.halt(str(exc),send_stop=True)
-            self.result.set(f'整车处理错误：{exc}')
-        if 'drive_ui' in self.app.__dict__:self.app.refresh_profile()
+            self.app._handle_application_failure('整车轮询', exc)
+        try:
+            if 'drive_ui' in self.app.__dict__: self.app.refresh_profile()
+        except Exception as exc:
+            self.app._handle_application_failure('模式显示', exc)
         self.app.after(20,self.tick)

@@ -272,6 +272,22 @@ static void updateOutput(void)
         selected_yaw = g_precise_yaw_rad;
         g_status.effective_fusion_mode = 6u;
     }
+    /* Navigation must not use display-smoothed tilt: it creates apparent
+     * horizontal acceleration when gravity removal lags. X forward/Y left/Z up.
+     * R_y(pitch) R_x(roll) removes tilt; yaw remains integrated by F407. */
+    {
+        float cr=std::cos(roll),sr=std::sin(roll),cp=std::cos(pitch),sp=std::sin(pitch);
+        float ax=g_status.acc_mps2[0],ay=g_status.acc_mps2[1],az=g_status.acc_mps2[2];
+        float vertical=sr*ay+cr*az;
+        /* Euler yaw derivative, not the tilted sensor Z rate. Near-vertical
+         * attitude is outside the planar chassis model: reject nav acceleration. */
+        g_status.nav_yaw_rads=std::fabs(cp)>.7f?
+            (sr*g_status.gyr_rads[1]+cr*g_status.gyr_rads[2])/cp:0;
+
+        g_status.level_acc_mps2[0]=cp*ax+sp*vertical;
+        g_status.level_acc_mps2[1]=cr*ay-sr*az;
+        g_status.level_acc_mps2[2]=std::fabs(cp)>.7f?-sp*ax+cp*vertical-9.80665f:100.0f;
+    }
     stabilizeTilt(roll, pitch, &roll, &pitch);
     eulerToQuaternion(roll, pitch, selected_yaw, q);
     sigma = g_vqf.getBiasEstimate(bias);

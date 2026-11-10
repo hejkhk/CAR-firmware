@@ -1,0 +1,48 @@
+{
+  "wifi_link": {
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\wifi_link -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\TimeSync -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\wifi_link\\fixture.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\wifi_policy.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\wifi_link\\wifi_link.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 0,
+    "returned": true,
+    "assertions": 57
+  },
+  "wifi_route": {
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc C:\\Users\\Administrator\\Desktop\\407\\tools\\fixtures\\wifi_route.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\wifi_core.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\wifi_policy.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\route_control.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\wifi_route\\wifi_route.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 0,
+    "returned": true,
+    "assertions": 66680,
+    "failure_line": 0,
+    "cases": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "simulation": [
+      2.0,
+      4.0,
+      -0.009387612342834473,
+      0.0033960342407226562,
+      6.248811721801758,
+      1845.0
+    ]
+  },
+  "route_admission": {
+    "command": "C:\\Keil_v5\\ARM\\ARMCC\\bin\\armcc.exe --cpu=Cortex-M4 --fpu=SoftVFP --c99 -O2 --split_sections -DUSE_HAL_DRIVER -DSTM32F407xx -IC:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\route_admission -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\Third_Party\\FreeRTOS\\Source\\portable\\RVDS\\ARM_CM4F -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Drivers\\STM32F4xx_HAL_Driver\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\App -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\USB_DEVICE\\Target -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Core\\Inc -IC:\\Users\\Administrator\\Desktop\\407\\F407Project\\Middlewares\\ST\\STM32_USB_Device_Library\\Class\\CDC\\Inc C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\route_admission\\fixture.c C:\\Users\\Administrator\\Desktop\\407\\F407Project\\Core\\Src\\route_control.c -o C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\wifi_route_20261102\\full_delivery\\route_admission\\admission.axf",
+    "compile_exit": 0,
+    "compile_output": "",
+    "physical_IO": 0,
+    "result": 0,
+    "returned": true,
+    "assertions": 17
+  }
+}

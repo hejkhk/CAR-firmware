@@ -1,0 +1,62 @@
+{
+  "note": "Independent arithmetic check of current R_y(pitch)R_x(roll) convention; not hardware accelerometer calibration",
+  "cases": [
+    {
+      "roll_deg": 0,
+      "pitch_deg": 0,
+      "body_gravity": [
+        -0.0,
+        0.0,
+        9.80665
+      ],
+      "compensated": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "roll_deg": -1.7,
+      "pitch_deg": 9.5,
+      "body_gravity": [
+        -1.6185641040136145,
+        -0.2869365909892336,
+        9.667900591982216
+      ],
+      "compensated": [
+        0.0,
+        -5.551115123125783e-17,
+        0.0
+      ]
+    },
+    {
+      "roll_deg": 10,
+      "pitch_deg": -20,
+      "body_gravity": [
+        3.354071838544669,
+        1.6002090492412986,
+        9.075236488549917
+      ],
+      "compensated": [
+        4.440892098500626e-16,
+        0.0,
+        -1.7763568394002505e-15
+      ]
+    },
+    {
+      "roll_deg": -20,
+      "pitch_deg": 30,
+      "body_gravity": [
+        -4.903324999999999,
+        -2.9047114182976617,
+        7.980629031804836
+      ],
+      "compensated": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "tilt_estimate_error_0_1_degree_horizontal_mps2": 0.01711582441943665
+}

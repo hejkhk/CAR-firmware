@@ -13,8 +13,8 @@ static OdomConfig config(void) {
     return c; /* 合成测试参数，不是用户小车已测轮距/噪声 */
 }
 static int spd(const OdomEKF *a) {
-    float L[6][6]={{0}},s;unsigned i,j,k;
-    for(i=0;i<6;i++)for(j=0;j<=i;j++){
+    float L[ODOM_DIM][ODOM_DIM]={{0}},s;unsigned i,j,k;
+    for(i=0;i<ODOM_DIM;i++)for(j=0;j<=i;j++){
         if(fabsf(a->p[i][j]-a->p[j][i])>1e-5f)return 0;
         s=a->p[i][j];for(k=0;k<j;k++)s-=L[i][k]*L[j][k];
         if(i==j){if(!(s>0))return 0;L[i][j]=sqrtf(s);}else L[i][j]=s/L[j][j];
@@ -34,7 +34,7 @@ static int config_tests(void) {
     v=123;CHECK(OdomEKF_RpmToMps(60,0.065f,0,1,&v)==ODOM_INVALID&&v==123);
     CHECK(OdomEKF_RpmToMps(60,0.065f,1,0,&v)==ODOM_INVALID&&v==123);
     CHECK(OdomEKF_RpmToMps(6001,0.065f,1,1,&v)==ODOM_INVALID&&v==123);
-    for(i=0;i<6;i++)CHECK(f.p[i][i]>0);
+    for(i=0;i<ODOM_DIM;i++)CHECK(f.p[i][i]>0);
     return 0;
 }
 static int timing_tests(void) {

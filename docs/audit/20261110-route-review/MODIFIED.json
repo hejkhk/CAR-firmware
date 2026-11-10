@@ -1,0 +1,8 @@
+{
+  "command": ".\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_route_admission_tests.py --out validation_runs/route_review_20261110/modified_verified",
+  "cwd": "C:\\Users\\Administrator\\Desktop\\407",
+  "exit": 0,
+  "output": "ROUTE_ADMISSION_ARM assertions=64 result=0 returned=True cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0\n",
+  "seconds": 1.0780000000086147,
+  "physical_IO": 0
+}

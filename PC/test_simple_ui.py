@@ -75,7 +75,7 @@ class SimpleGuiTests(unittest.TestCase):
     def test_default_has_four_tabs_and_no_io(self):
         app = self.app
         visible = [t for t in app.main_tabs.tabs() if app.main_tabs.tab(t, 'state') != 'hidden']
-        self.assertEqual(len(visible), 4)
+        self.assertEqual(len(visible), 5)
         self.assertEqual(app.main_tabs.select(), str(app.t_home))
         self.assertFalse(app.vehicle.session.jobs)
         self.assertFalse(app.vehicle.session.lease_until)

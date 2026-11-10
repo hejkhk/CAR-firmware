@@ -1,0 +1,84 @@
+[
+  {
+    "path": "C:\\Users\\Administrator\\Documents\\xwechat_files\\wxid_kf7qnmqk2fqp22_1e47\\msg\\file\\2026-11\\ESP-01S 产品规格书.pdf",
+    "sha256": "2a35205649673a4413b4e3f8db97cb9d0966fc77608de4ac78fe15aa83c7cfc1",
+    "pages": 16,
+    "relevant_pages": [
+      7,
+      11,
+      13
+    ]
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Documents\\xwechat_files\\wxid_kf7qnmqk2fqp22_1e47\\msg\\file\\2026-11\\ESP8266AT指令集.pdf",
+    "sha256": "c8d8397892d6f79ac7e5c063a5428e1cd6859aea59d0d868bbf2c5c7eade173b",
+    "pages": 69,
+    "relevant_pages": [
+      6,
+      47,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      60,
+      61,
+      62,
+      67
+    ]
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Documents\\xwechat_files\\wxid_kf7qnmqk2fqp22_1e47\\msg\\file\\2026-11\\ESP8266系列入门教程.pdf",
+    "sha256": "126c95a4c25d130503e679ad089a1f5a12b9d2121ba0856bc42d9481322dd3f6",
+    "pages": 60,
+    "relevant_pages": [
+      27,
+      29,
+      30,
+      32,
+      33,
+      35,
+      37,
+      39,
+      40,
+      45,
+      46,
+      57
+    ]
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Documents\\xwechat_files\\wxid_kf7qnmqk2fqp22_1e47\\msg\\file\\2026-11\\ESP8266AT指令使用示例.pdf",
+    "sha256": "c41d93d5c3fdf7b347b1904887c3f23f355973b2c8c6d49652d897aa88ab4a53",
+    "pages": 18,
+    "relevant_pages": [
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Documents\\xwechat_files\\wxid_kf7qnmqk2fqp22_1e47\\msg\\file\\2026-11\\esp8266系列使用手册.pdf",
+    "sha256": "60f5a502d399bba9dde02c4fecc381c2570581310ed453693f85787a67118b11",
+    "pages": 24,
+    "relevant_pages": [
+      18,
+      19,
+      20,
+      21
+    ]
+  },
+  {
+    "path": "C:\\Users\\Administrator\\Downloads\\ESP01S_F407_WiFi_UART_完整交接文档_2026-11-01.md",
+    "sha256": "9559e2d714a4d1663bf517f4fb872efe8145d143556aec5a98d8842143b1c8e5",
+    "kind": "user supplied handover, read only"
+  }
+]

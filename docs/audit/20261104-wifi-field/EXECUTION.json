@@ -1,0 +1,51 @@
+[
+  {
+    "label": "BASELINE_BATCH",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 docs/audit/20261104-wifi-field/run_baseline_probe.py --root . --out validation_runs/wifi_field_20261104/baseline_evidence_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_LINK_ARM assertions=58 result=61 returned=True physical_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "MODIFIED_BATCH",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_link_tests.py --out validation_runs/wifi_field_20261104/modified_evidence_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_LINK_ARM assertions=79 result=0 returned=True physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "label": "BASELINE_REINIT",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 docs/audit/20261104-wifi-field/run_reinit_baseline.py --root . --out validation_runs/wifi_field_20261104/reinit_baseline_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_ROUTE_ARM assertions=66685 result=1 returned=True failure_line=56 cases=[0, 0, 0, 0, 0, 0, 0, 56] physical_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "MODIFIED_REINIT",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/run_wifi_route_tests.py --out validation_runs/wifi_field_20261104/reinit_modified_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_ROUTE_ARM assertions=66706 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0\n",
+    "exit": 0
+  },
+  {
+    "label": "ROLLBACK_BATCH",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 docs/audit/20261104-wifi-field/run_rollback_probe.py --root . --out validation_runs/wifi_field_20261104/rollback_evidence_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_LINK_ARM assertions=58 result=61 returned=True physical_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "ROLLBACK_REINIT",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 docs/audit/20261104-wifi-field/run_reinit_rollback.py --root . --out validation_runs/wifi_field_20261104/reinit_rollback_final",
+    "input": "actual baseline/restored/modified C source + same new regression harness; no physical IO",
+    "output": "WIFI_ROUTE_ARM assertions=66685 result=1 returned=True failure_line=56 cases=[0, 0, 0, 0, 0, 0, 0, 56] physical_IO=0\n",
+    "exit": 1
+  },
+  {
+    "label": "ROLLBACK_HASH",
+    "command": "\"C:/Program Files/Git/bin/bash.exe\" docs/audit/20261104-wifi-field/ROLLBACK.sh C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261104-wifi-field\\rollback_workspace",
+    "input": "Independent marked copy; PYTHON_EXE=C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe",
+    "output": "ROLLBACK_HASH_MATCH files=35 active_workspace_untouched=True\n",
+    "exit": 0
+  }
+]

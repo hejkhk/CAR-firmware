@@ -1,0 +1,13 @@
+{
+  "PC/pc_vqf_module.py": "893834f4ac41ef22ae8ddffd0e3c4777b6eaa89eb413182376bc7f4cda7c7e5d",
+  "PC/firmware_update.py": "e00a2e7e00cde7b64d7b92f340ba508a60ddc184692a0ded94d3a4d8cc0e5bfc",
+  "PC/test_ota_transport.py": "f65534bd7c0c1fa6ac28e8114ede89567db4359cbcb65b788d42721a9fa7d48b",
+  "PC/test_firmware_reconnect.py": "dd0a842b1e77805b402fc8e0b4cd04769e2abcb2d786dd5ee2021def7ccaf4c6",
+  "修改.md": "c3b9d9cb1452fc100acda7fa4ad9d6e7d300a612e5abb3a0f3612dc58c58e8ae",
+  "交接文档.md": "622f744ebf8125e9962f30fad968f97aed247c80e395a8a43e55dadcf259a364",
+  "PC/vehicle_ui.py": "6cd5246dd0add2ff3bfa6f84db206670c28c6ba2ea48cc34b8622b78cffb55d6",
+  "README.md": "80edb6becb60688a239e484186e292cb161a401d9149ff2bb1a9dc53e7261963",
+  "F407Project/Bootloader/release/BUILD_MANIFEST.json": "b27c8843d691178a6129baded92b961104c4aadab1a4c3963c4a27dd5fc167ef",
+  "固件/BUILD_MANIFEST.json": "b27c8843d691178a6129baded92b961104c4aadab1a4c3963c4a27dd5fc167ef",
+  "固件/SHA256.json": "29ae32e67bdf8e2e0186a5e3b7feafa732af8d6f5bb856ae8861a25f4753064c"
+}

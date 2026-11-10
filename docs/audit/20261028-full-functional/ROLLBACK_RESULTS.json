@@ -1,0 +1,23 @@
+[
+  {
+    "label": "MODIFIED",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261028-full-functional\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_modified",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+    "exit": 0,
+    "output": "ODOMETRY_LIVE_ARM assertions=32 result=0 returned=True failure_line=0 physical_IO=0\nCAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.733766265999293 x_m=0.7337718688359018 records=50\nNODE_HEALTH 103wit assertions 5 result 0 physical_IO=0\nNODE_HEALTH 103arm assertions 5 result 0 physical_IO=0\nBOUNDARY_FAILURES 0\n"
+  },
+  {
+    "label": "ROLLBACK",
+    "command": "\"C:\\Program Files\\Git\\usr\\bin\\bash.exe\" C:/Users/Administrator/Desktop/407/docs/audit/20261028-full-functional/ROLLBACK.sh C:/Users/Administrator/Desktop/407/validation_runs/acceptance_fix_20261028/rollback_copy",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+    "exit": 0,
+    "output": "ROLLBACK_HASH_MATCH 45\n"
+  },
+  {
+    "label": "BASELINE_RESTORED",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -B -X utf8 C:\\Users\\Administrator\\Desktop\\407\\docs\\audit\\20261028-full-functional\\run_boundary.py C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_restored",
+    "input": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\acceptance_fix_20261028\\rollback_copy",
+    "exit": 1,
+    "output": "ODOMETRY_LIVE_ARM assertions=14 result=1 returned=True failure_line=68 physical_IO=0\nCAN_RPM_IMU_EKF_TOPIC8_PC distance_m=0.0 x_m=0.0 records=0\nNODE_HEALTH 103wit assertions 2 result 24 physical_IO=0\nNODE_HEALTH 103arm assertions 2 result 24 physical_IO=0\nBOUNDARY_FAILURES 2\n"
+  }
+]

@@ -76,6 +76,14 @@ def start(panel, resegment=False):
     if panel.model.clear_required and not resegment:
         panel.model.status='来源已重置，请先清零再开始'; return
     if panel.start_pending or (panel.model.recording and not resegment):return
+    if getattr(app.__dict__.get('ser'),'_car_wifi',False):
+        # Wireless observes the already running compiled profile; never send a
+        # configuration/reset command through the restricted normal-data link.
+        if not status['caps']&0x2000 or tuple(v.get() for v in drive.dirs)!=(0,0,1,1):
+            panel.model.status='无线记录须使用已确认的本车启动轮向0/0/1/1';return
+        if resegment or panel.model.rearm_required:
+            panel.model.status='里程断段需切USB显式重建；无线不会静默拼接历史';return
+        panel.model.start();panel.refresh();return
     if resegment:
         if status.get('mode') not in (0,1) or status.get('fatal',0):
             panel.model.status='请先退出维护并确认主控无致命故障，再新建记录段';return
@@ -95,7 +103,9 @@ def start(panel, resegment=False):
     panel.pending_connection=token
     panel.start_pending=True; panel.model.status='正在准备实际轮反馈采集（不会驱动电机）'
     directions=tuple(v.get() for v in drive.dirs)
-    payload=configuration(directions,rearm=resegment or not panel.model.have_data)
+    # A first PC recording must not reset an already running embedded trajectory.
+    # Explicit clear after a fault still requests a fresh epoch, preserving recovery semantics.
+    payload=configuration(directions,rearm=resegment or getattr(panel.model,'rearm_required',False))
     def prepared(response,error):
         if generation!=panel.start_generation or token!=panel.connection():return
         # 等ACK期间轮向仍可能变化；即使UI事件漏到，旧符号配置也不能启动记录。
@@ -109,7 +119,9 @@ def start(panel, resegment=False):
             panel.segment_wait['ack']=True
             panel.start_pending=True
             panel.model.status='配置已排队，等待新epoch的有效四轮/IMU观测；不会自动驾驶'
-        else:panel.model.start()
+        else:
+            panel.model.rearm_required=False
+            panel.model.start()
         panel.refresh()
     try:app.vehicle.session.request(payload,prepared)
     except (ValueError,RuntimeError,OSError) as exc:
@@ -146,6 +158,8 @@ def receive(app,stamp,payload):
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
     if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
     panel.observed_identity=identity;panel.observed_at_us=published_pc
+    route=app.__dict__.get('route_ui')
+    if route is not None:route.observe(s)
     check_segment_wait(panel,now)
     w=getattr(panel,'segment_wait',None)
     if w and panel.start_pending:

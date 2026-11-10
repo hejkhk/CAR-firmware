@@ -1,0 +1,4 @@
+{
+  "note": "0108-named logs contain old0107/13-case results after an edit assertion aborted; not final. 0202 was temporary read-only diagnostics, removed before0203. An autonomous waiter expired before the static result; the later direct autonomous test is the measured result.",
+  "final_build": 2026110203
+}

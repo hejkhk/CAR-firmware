@@ -1,0 +1,82 @@
+CWD: C:\Users\Administrator\Desktop\407
+Branch: codex/inertial-wheel-fusion-20261030
+Baseline commit: e9962503d4bb0ebe7b4a9eccdb6979e2478c5592
+Version installed: F407 2026110204; IMU stays 2026110104
+Changed fields: OdomEKF.path_wheel_us/path_speed_mps/posterior_x_m/posterior_y_m/posterior_world_vx/posterior_world_vy; remove stationary_distance_us and OdomLive distance-only classifiers; quantisation only when have_accel.
+
+FOUR_ARTIFACTS
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-posterior-distance\MODIFIED_FILE.zip
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-posterior-distance\DIFF_FILE.patch
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-posterior-distance\VERIFICATION.txt
+C:\Users\Administrator\Desktop\407\docs\audit\20261102-posterior-distance\ROLLBACK.sh
+
+BASELINE
+Command: .venv-test/Scripts/python.exe -X utf8 tools/run_stationary_distance_tests.py --sources validation_runs/posterior_distance_20261102/baseline --out validation_runs/posterior_distance_20261102/baseline_final_test
+Input: preserved original four core sources/headers; final 20-case fixture (new posterior accounting semantics documented in REPORT.md).
+Literal output:
+CASE_FAILURE_LINES [0, 0, 0, 0, 87, 0, 0, 0, 0, 0, 111, 0, 0, 0, 0, 0, 159, 159, 0, 0]
+STATIONARY_DISTANCE_ARM assertions=61 result=4 returned=True failure_line=159 cases=[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0] physical_IO=0
+Exit status: 1 (4 legacy/new-contract failures reproduced, not four separately claimed original physical defects).
+
+MODIFIED
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_stationary_distance_tests.py --root C:\Users\Administrator\Desktop\407 --out C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\suite0204_final\stationary_distance
+Input: actual active production source/headers, final 20-case fixture.
+Literal output:
+CASE_FAILURE_LINES [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+STATIONARY_DISTANCE_ARM assertions=69 result=0 returned=True failure_line=0 cases=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] physical_IO=0
+Exit status: 0
+
+ROLLBACK
+Command: "C:/Program Files/Git/bin/bash.exe" C:/Users/Administrator/Desktop/407/docs/audit/20261102-posterior-distance/ROLLBACK.sh --root C:/Users/Administrator/Desktop/407/validation_runs/posterior_distance_20261102/rollback_copy_0204
+Input: C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\rollback_copy_0204
+Literal output:
+ROLLBACK_HASH_PASS files=36 physical_IO=0
+Exit status: 0
+
+ROLLBACK_TEST
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 C:\Users\Administrator\Desktop\407\tools\run_stationary_distance_tests.py --sources C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\rollback_copy_0204 --out C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\rollback_test
+Input: C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\rollback_copy_0204
+Literal output:
+CASE_FAILURE_LINES [0, 0, 0, 0, 87, 0, 0, 0, 0, 0, 111, 0, 0, 0, 0, 0, 159, 159, 0, 0]
+STATIONARY_DISTANCE_ARM assertions=61 result=4 returned=True failure_line=159 cases=[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0] physical_IO=0
+Exit status: 1
+
+Restored behavior/status: independent copy hashes restored; final fixture exactly reproduces baseline case failures/61 assertions. Active modified hashes preserved; board remains F4072026110204. Rollback did not write any device.
+
+BUILD_FINAL
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 F407Project/Bootloader/build_release.py
+Exit status: 0
+FULL_SUITE_FINAL
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 tools/run_regressions.py --out C:\Users\Administrator\Desktop\407\validation_runs\posterior_distance_20261102\suite0204_final
+Exit status: 0
+UPDATE
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/update.py 0
+Exit status: 0
+STATIC
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/stationary_live.py
+Exit status: 0
+AUTONOMOUS
+Command: C:\Users\Administrator\Desktop\407\.venv-test\Scripts\python.exe -X utf8 validation_runs/posterior_distance_20261102/live0204/autonomous_static.py
+Exit status: 0
+
+Literal full-suite result: REGRESSION_SUITE 43 FAILURES 0
+Literal build results: RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+FIRMWARE_FOLDER_CHECK_PASS 2026110204 OTA=3 STLink=6
+Live input: COM8 USB 0483:5740 serial346536913034; production PC burn() target0, no motor enable/speed commands; 24 mode phases, exact zero wheel RPM, startup static included.
+Literal live outputs: STATIONARY_LIVE 0; ALL_LIVE_ACCEPTANCE_PASS; no motor enable/speed commands issued
+Live measurements: elapsed 481.139374s; valid 4807/4807; path_growth_m=0.00013473344915837515; position_shift_m=5.55121552280893e-07; pitch_deg=[4.952860023329148, 5.246971384084482]; warmup={'count': 299, 'path_growth': 1.6102187146316282e-05, 'position_shift': 5.968343064858582e-06, 'path_total': 1.6102187146316282e-05}
+Autonomous closed-port result: {"build": 2026110204, "closed_port_s": 20, "motion": false, "temporary_diag_removed": "056e", "before": {"boot": 352257532397355013, "epoch": 2, "source": 526877629, "values": [1.9465338141344546e-07, -8.189691470761318e-06, 1.642596544115804e-05, 0.00015163545322138816, 3.12652730372065e-08, -4.607305135144083e-21, -1.444439329252348e-17]}, "before_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\live0204\\link_trace_1793583126386785500.jsonl", "after": {"boot": 352257532397355013, "epoch": 2, "source": 547972528, "values": [1.7410009434115636e-07, -8.109488589980174e-06, 1.642596544115804e-05, 0.00015711315791122615, -4.883998205862383e-10, 1.459492013072767e-20, -5.85131435298067e-18]}, "after_trace": "C:\\Users\\Administrator\\Desktop\\407\\validation_runs\\posterior_distance_20261102\\live0204\\link_trace_1793583147588034700.jsonl", "path_growth_m": 5.477704689837992e-06, "position_shift_m": 8.279456319753314e-08, "final": {"build": 2026110204, "time_us": 548296120, "epoch": 31, "fatal": 0, "previous_fatal": 0, "reply_drops": 0, "telemetry_drops": 1120, "free_heap": 0, "mode": 0, "stack_words": [487, 861, 915, 993, 1162, 484], "geometry_valid": 0, "lease": 0, "motion_flags": 0, "arm_online": 0, "arm_synced": 0, "arm_homed": 0, "flash_ready": 1, "image_verified": 0, "token": 0, "caps": 8191}, "exit": 0}
+Final state: STOP/NORMAL, lease0/motion_flags0/fatal0, COM8 closed; protected file hashes PASS6.
+This verifies the stationary-overcount fix under the observed window, not a ground 2cm positioning certification.
+
+Git: git version 2.54.0.windows.1
+Diff check command: git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check e9962503d4bb0ebe7b4a9eccdb6979e2478c5592
+Scope: baseline to active worktree; literal output: empty; exit0.
+TX raw-frame check: NO_MOTION_WIRE_CHECK.json pass=true, motion_commands=[]; F407 bytes83252/CRC485741525 match actual OTA file.
+
+Post-document check command: .venv-test/Scripts/python.exe -X utf8 tools/check_release.py
+Literal result: RELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails
+Exit status: 0
+Post-document folder check command: .venv-test/Scripts/python.exe -X utf8 tools/publish_firmware.py --check
+Literal result: FIRMWARE_FOLDER_CHECK_PASS 2026110204 OTA=3 STLink=6
+Exit status: 0

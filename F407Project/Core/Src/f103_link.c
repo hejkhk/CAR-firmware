@@ -10,6 +10,16 @@
 #include "arm_link.h"
 #include "motor_can.h"
 #include "usbd_cdc_if.h"
+#include "wifi_port.h"
+#include "wifi_core.h"
+__weak uint8_t WifiPort_Selected(void){return 0;}
+__weak void WifiPort_RxEvent(UART_HandleTypeDef *h,uint16_t n){(void)h;(void)n;}
+__weak void WifiPort_TxComplete(void){}
+__weak void WifiPort_Error(void){}
+__weak uint8_t WifiPort_Send(const uint8_t *p,uint16_t n){(void)p;(void)n;return 0;}
+__weak uint8_t WifiPort_Allowed(uint8_t c,const uint8_t *p,uint16_t n,uint8_t f){(void)c;(void)p;(void)n;(void)f;return 0;}
+__weak uint8_t WifiPort_Envelope(const uint8_t *p,uint16_t n,uint64_t t){(void)p;(void)n;(void)t;return 0;}
+uint8_t F103Link_Wireless(void){return WifiPort_Selected();}
 #include <string.h>
 
 extern UART_HandleTypeDef huart3;
@@ -30,6 +40,8 @@ extern TIM_HandleTypeDef htim5;
 #define RSP_ERROR                0xFFu
 #define SUB_VQF_CONTROL          0x08u
 #define SUB_VQF_GET              0x09u
+#define CAP_INERTIAL_POSE         0x00001000u
+static uint8_t g_inertial_query_phase;
 #define CAP_COMPACT_POSE          0x00000400u
 static uint8_t g_pose_query_sub=SUB_VQF_GET;
 #define SUB_VQF_MOTION           0x0Au
@@ -199,7 +211,8 @@ static uint16_t g_usb_tx_length[USB_TX_QUEUE_SIZE];
 static volatile uint8_t g_usb_tx_head;
 static volatile uint8_t g_usb_tx_tail;
 static volatile uint8_t g_usb_tx_active;
-static uint8_t g_usb_tx_active_buffer[MAX_FRAME];
+/* WiFi aggregates whole FIFO frames into one bounded AT send; USB stays one frame. */
+static uint8_t g_usb_tx_active_buffer[WIFI_FRAME_MAX];
 
 static uint8_t g_uart_tx_buffer[MAX_FRAME];
 static volatile uint8_t g_uart_tx_busy;
@@ -217,6 +230,8 @@ static uint64_t g_next_motion_us;
 
 static volatile uint32_t g_pose_lock;
 static F103Pose g_pose;
+static F103Pose g_full_pose;
+static uint8_t g_full_payload[232],g_full_valid;
 static uint8_t g_pose_payload[232];
 static uint8_t g_pose_payload_valid;
 static uint8_t g_sync_valid;
@@ -465,6 +480,18 @@ static uint8_t queue_usb_frame(uint8_t cmd, uint8_t seq,
                                const uint8_t *payload, uint16_t len)
 {
     uint8_t next = (uint8_t)((g_usb_tx_head + 1u) % USB_TX_QUEUE_SIZE);
+    /* AT sends have an additional prompt/confirmation round trip. Replace only
+       NOT-YET-SENT snapshot topics, never replies or the modem-owned active copy. */
+    if(WifiPort_Selected()&&cmd==0xE0&&len>=2&&payload[1]==1&&
+       ((payload[0]==7&&len==80)||(payload[0]==8&&len==96))){
+        uint8_t i=g_usb_tx_tail;
+        while(i!=g_usb_tx_head){
+            if(g_usb_tx_queue[i][2]==0xE0&&g_usb_tx_queue[i][6]==payload[0]){
+                g_usb_tx_length[i]=build_frame(g_usb_tx_queue[i],cmd,seq,payload,len);return 1;
+            }
+            i=(uint8_t)((i+1u)%USB_TX_QUEUE_SIZE);
+        }
+    }
     if (next == g_usb_tx_tail)
     {
         g_diag.usb_tx_queue_drops++;
@@ -491,7 +518,7 @@ static void clear_pose_cache(void)
 {
     g_pose_lock++;
     __DMB();
-    memset(&g_pose, 0, sizeof(g_pose));
+    memset(&g_pose, 0, sizeof(g_pose));g_full_valid=0;
     memset(g_pose_payload, 0, sizeof(g_pose_payload));
     g_pose_payload_valid = 0u;
     __DMB();
@@ -588,10 +615,13 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     uint32_t sample_count;
     uint64_t sample_time_us;
     uint8_t expanded[232];
-    uint8_t compact=0u,upgrade=0u,compact_gyro=0u;float compact_gz=0;
-    if((len==48u&&p[1]==0x11u)||(len==52u&&p[1]==0x12u)) {
+    uint8_t compact=0u,upgrade=0u,compact_gyro=0u,inertial=0u;float compact_gz=0,inertial_data[5]={0};
+    if((len==48u&&p[1]==0x11u)||(len==52u&&p[1]==0x12u)||(len==72u&&p[1]==0x13u)) {
         if(p[0]!=0u)return;
-        compact_gyro=(uint8_t)(len==52u);if(compact_gyro)compact_gz=rd_f32(p+48);
+        compact_gyro=(uint8_t)(len>=52u);if(compact_gyro)compact_gz=rd_f32(p+48);
+        inertial=(uint8_t)(len==72u);
+        if(inertial&&!(g_f103_capabilities&CAP_INERTIAL_POSE))return;
+        if(inertial)for(i=0;i<5;i++)inertial_data[i]=rd_f32(p+52+4*i);
         /* 只在本地规范化缓存接口；串口上从未传输补零的原始传感器字段。 */
         compact=1u;memset(expanded,0,sizeof(expanded));expanded[1]=SUB_VQF_GET;
         expanded[2]=p[2];expanded[3]=p[3];
@@ -648,6 +678,10 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
         pose.gyro_rads[i] = (float)rd_i16(&p[26u + 2u * i]) *
                             RAW_GYRO_TO_RADS * rd_f32(&p[96u + 4u * i]);
     if(compact_gyro)pose.gyro_rads[2]=compact_gz;
+    if(inertial){
+        pose.accel_valid=1;pose.gyro_rads[0]=inertial_data[0];pose.gyro_rads[1]=inertial_data[1];
+        for(i=0;i<3;i++)pose.level_acc_mps2[i]=inertial_data[i+2];
+    }
     pose.measured_period_ms = rd_f32(&p[108]);
     /* 三种时刻分开保存：节点源时刻、F407 接收时刻，以及后续映射到 F407 的源时刻。 */
     pose.f103_sample_time_us = sample_time_us;
@@ -681,6 +715,7 @@ static void update_pose(const uint8_t *p, uint16_t len, uint64_t now)
     __DMB();
     pose.generation = g_pose.generation + 1u;
     g_pose = pose;
+    if(!compact){g_full_pose=pose;memcpy(g_full_payload,p,232);g_full_valid=1;}
     memcpy(g_pose_payload, p, sizeof(g_pose_payload));
     g_pose_payload_valid = 1u;
     __DMB();
@@ -888,7 +923,7 @@ static uint8_t uart_message_matches_transaction(TransactionKind transaction,
                m->len == 2u && m->payload[0] == CMD_JY901B;
     if (m->cmd != RSP_JY901B) return 0u;
     if (transaction == TXN_POSE)
-        return m->len == (g_pose_query_sub==0x11u?48u:(g_pose_query_sub==0x12u?52u:sizeof(g_pose_payload))) &&
+        return m->len == (g_pose_query_sub==0x11u?48u:(g_pose_query_sub==0x12u?52u:(g_pose_query_sub==0x13u?72u:sizeof(g_pose_payload)))) &&
                m->payload[0] == STATUS_OK &&
                m->payload[1] == g_pose_query_sub;
     if (transaction == TXN_PPS_CAPTURE)
@@ -1106,24 +1141,24 @@ static void send_f407_pose(uint8_t seq)
         (void)queue_usb_frame(RSP_F407_DEBUG, seq, response, 16u);
         return;
     }
-    if (g_pose_payload_valid && !g_pose.compact_only)
+    if (g_full_valid)
     {
-        sample_time = g_pose.f407_sample_time_us;
+        sample_time = g_full_pose.f407_sample_time_us;
         age = now >= sample_time ? now - sample_time : 0u;
         fresh = age <= F103_POSE_STALE_US;
         response[0] = fresh ? STATUS_OK : STATUS_CACHE_STALE;
         if (!fresh) g_diag.cache_stale_responses++;
         response[2] = fresh;
-        response[4] = g_pose.fusion_mode;
-        response[6] = g_pose.enabled;
+        response[4] = g_full_pose.fusion_mode;
+        response[6] = g_full_pose.enabled;
         wr_u32(&response[8], age > 0xFFFFFFFFu ? 0xFFFFFFFFu
                                                : (uint32_t)age);
         wr_u32(&response[12], g_sync_rtt_us);
-        memcpy(&response[16], g_pose_payload, sizeof(g_pose_payload));
+        memcpy(&response[16], g_full_payload, sizeof(g_full_payload));
         /* Expose the F103 sample mapped into the F407 monotonic clock
          * domain.  The PC can map this once more into its own monotonic
          * domain using F407_SUB_TIME_SYNC. */
-        wr_u64(&response[248], g_pose.f407_sample_time_us);
+        wr_u64(&response[248], g_full_pose.f407_sample_time_us);
         (void)queue_usb_frame(RSP_F407_DEBUG, seq, response,
                               sizeof(response));
     }
@@ -1558,7 +1593,26 @@ static void handle_motor_usb(const ProtocolMessage *m)
                               MOTOR_CAN_INVALID_ARGUMENT);
 }
 
+static void dispatch_host_message(const ProtocolMessage *m);
 static void on_usb_message(const ProtocolMessage *m)
+{
+ ProtocolMessage u;const ProtocolMessage *a=m;uint8_t fresh=0,error[2];
+ if(WifiPort_Selected()){
+  if(m->cmd==0x41){
+   if(!WifiPort_Envelope(m->payload,m->len,F103Link_NowUs())){
+    error[0]=0x40;error[1]=STATUS_BAD_PAYLOAD;(void)queue_usb_frame(RSP_ERROR,m->seq,error,2);return;
+   }
+   u.cmd=m->payload[0];u.seq=m->seq;u.len=(uint16_t)(m->len-9);
+   memcpy(u.payload,m->payload+9,u.len);a=&u;fresh=1;
+  }
+  if(!WifiPort_Allowed(a->cmd,a->payload,a->len,fresh)){
+   if(a->cmd==0x40){error[0]=APP_LOCKED;error[1]=a->len?a->payload[0]:0;(void)queue_usb_frame(0xC0,a->seq,error,2);}
+   else{error[0]=a->cmd;error[1]=STATUS_UNSUPPORTED;(void)queue_usb_frame(RSP_ERROR,a->seq,error,2);}return;
+  }
+ }
+ dispatch_host_message(a);
+}
+static void dispatch_host_message(const ProtocolMessage *m)
 {
     uint8_t error[2];
     if (VehicleApp_Command(m->cmd, m->seq, m->payload, m->len)) return;
@@ -1757,16 +1811,27 @@ static uint8_t begin_transaction(TransactionKind kind, uint8_t cmd,
 
 static void service_usb_tx(void)
 {
-    uint8_t tail;
+    uint8_t tail, next, wireless;
     uint16_t len;
     if (g_usb_tx_active || g_usb_tx_tail == g_usb_tx_head) return;
     tail = g_usb_tx_tail;
-    len = g_usb_tx_length[tail];
-    memcpy(g_usb_tx_active_buffer, g_usb_tx_queue[tail], len);
+    next = tail;
+    wireless = WifiPort_Selected();
+    len = 0u;
+    /* Prompt/SEND OK are per AT transaction, not per protocol frame. Pack
+       complete queued frames without waiting to fill, reordering, or splitting.
+       The gateway is the sole queue producer; the modem owns its accepted copy. */
+    do {
+        uint16_t size = g_usb_tx_length[next];
+        if ((uint32_t)len + size > sizeof(g_usb_tx_active_buffer)) break;
+        memcpy(g_usb_tx_active_buffer + len, g_usb_tx_queue[next], size);
+        len = (uint16_t)(len + size);
+        next = (uint8_t)((next + 1u) % USB_TX_QUEUE_SIZE);
+    } while (wireless && next != g_usb_tx_head);
     g_usb_tx_active = 1u; /* Publish before the completion IRQ can run. */
-    if (CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK)
+    if (wireless?WifiPort_Send(g_usb_tx_active_buffer,len):(CDC_Transmit_FS(g_usb_tx_active_buffer, len) == USBD_OK))
     {
-        g_usb_tx_tail = (uint8_t)((tail + 1u) % USB_TX_QUEUE_SIZE);
+        g_usb_tx_tail = next; /* Backpressure leaves the entire batch queued. */
     }
     else
     {
@@ -1882,7 +1947,7 @@ static void service_uart_rx_recovery(uint64_t now)
 void F103Link_Init(void)
 {
     uint64_t now;
-    memset(&g_pose, 0, sizeof(g_pose));
+    memset(&g_pose, 0, sizeof(g_pose));g_full_valid=0;
     memset(&g_usb_parser, 0, sizeof(g_usb_parser));
     memset(&g_uart_parser, 0, sizeof(g_uart_parser));
     memset(&g_diag, 0, sizeof(g_diag));
@@ -2143,6 +2208,12 @@ void F103Link_Process(void)
     if (now >= g_next_pose_us)
     {
         payload[0] = ((g_f103_capabilities&CAP_COMPACT_POSE)&&VehicleApp_Mode()!=APP_DEBUG)?((g_f103_capabilities&0x800u)?0x12u:0x11u):SUB_VQF_GET;
+        /* NORMAL remains compact toward PC. DEBUG alternates real full
+         * diagnostics with the dedicated navigation packet, never fabricated full data. */
+        if(g_f103_capabilities&CAP_INERTIAL_POSE){
+            g_inertial_query_phase^=1u;
+            if(VehicleApp_Mode()!=APP_DEBUG||g_inertial_query_phase)payload[0]=0x13u;
+        }
         g_pose_query_sub=payload[0];
         if (begin_transaction(TXN_POSE, CMD_JY901B, payload, 1u, now))
         {
@@ -2184,7 +2255,7 @@ uint8_t F103Link_GetPose(F103Pose *out)
         now < g_last_sync_sample_us ||
         now-g_last_sync_sample_us >= F103_TIME_SYNC_MAX_AGE_US ||
         (g_pps_used && !PpsFit_Locked(&g_pps,now))) out->valid=0u;
-    if(out->compact_only&&VehicleApp_Mode()==APP_DEBUG)out->valid=0u;
+    if(out->compact_only&&!out->accel_valid&&VehicleApp_Mode()==APP_DEBUG)out->valid=0u;
     if (!key) __enable_irq();
     return out->valid;
 }
@@ -2218,6 +2289,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     uint16_t count;
     HAL_UART_RxEventTypeTypeDef event_type;
+    if(huart&&huart->Instance==USART1){WifiPort_RxEvent(huart,size);return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) { ArmLink_RxEvent(huart, size); return; }
     if (huart == 0 || huart->Instance != USART3) return;
@@ -2255,6 +2327,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
+    if(huart&&huart->Instance==USART1){WifiPort_TxComplete();return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) ArmLink_TxComplete();
     if (huart != 0 && huart->Instance == USART3) g_uart_tx_busy = 0u;
@@ -2264,6 +2337,7 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     uint32_t error;
     uint8_t tx_was_busy;
+    if(huart&&huart->Instance==USART1){WifiPort_Error();return;}
     if (huart && ((huart->Instance==USART2 && OtaNode_Owns(2)) || (huart->Instance==USART3 && OtaNode_Owns(1)))) return;
     if (huart != 0 && huart->Instance == USART2) { ArmLink_Error(); return; }
     if (huart == 0 || huart->Instance != USART3) return;

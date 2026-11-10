@@ -81,6 +81,11 @@ def plan(root):
     return files, version
 
 
+def user_log(relative):
+    # Unmanaged operator recordings are never published, overwritten or deleted.
+    return relative.startswith('OTA/') and relative.count('/') == 1 and relative.endswith('.jsonl')
+
+
 def destination(root, names):
     top = root / '固件'
     guard(top)
@@ -94,7 +99,7 @@ def destination(root, names):
                 require(relative in {'OTA', 'STLink'}, 'unknown firmware directory: ' + relative)
                 pending.extend(path.iterdir())
             else:
-                require(path.is_file() and relative in names, 'unknown firmware file: ' + relative)
+                require(path.is_file() and (relative in names or user_log(relative)), 'unknown firmware file: ' + relative)
     return top
 
 
@@ -102,7 +107,7 @@ def verify_delivery(root):
     root = checked_root(root); files, version = plan(root)
     files['SHA256.json'] = encoded(hashes(files))
     top = destination(root, set(files))
-    actual = {p.relative_to(top).as_posix() for p in top.rglob('*') if p.is_file()}
+    actual = {p.relative_to(top).as_posix() for p in top.rglob('*') if p.is_file() and not user_log(p.relative_to(top).as_posix())}
     require(actual == set(files), 'delivery file set mismatch')
     for name, expected in files.items():
         require((top / name).read_bytes() == expected, 'delivery bytes mismatch: ' + name)

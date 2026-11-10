@@ -1,0 +1,40 @@
+FFFF
+======================================================================
+FAIL: test_non_ota_config_write_is_preserved (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 73, in test_non_ota_config_write_is_preserved
+    self.fault();self.run_writer();self.assertIn((1,200,b'config'),self.frames())
+AssertionError: (1, 200, b'config') not found in [(64, 0, b'\x03')]
+
+======================================================================
+FAIL: test_partial_activation_finishes_frame_but_stays_unknown (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 67, in test_partial_activation_finishes_frame_but_stays_unknown
+    self.assertEqual(sum(p[:1]==b'\x43' for _,_,p in self.frames()),1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_queued_activation_is_removed_before_usb_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 41, in test_queued_activation_is_removed_before_usb_write
+    self.assertEqual(self.a.vehicle.firmware.flow.phase,'error')
+AssertionError: 'unknown' != 'error'
+- unknown
++ error
+
+
+======================================================================
+FAIL: test_taken_activation_is_cancelled_before_first_write (test_ota_tx_revocation.OtaTxRevocationTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\Desktop\407\PC\test_ota_tx_revocation.py", line 55, in test_taken_activation_is_cancelled_before_first_write
+    self.assertTrue(ready.wait(3));self.fault()
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.354s
+
+FAILED (failures=4)
