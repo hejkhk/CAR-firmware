@@ -1,6 +1,6 @@
 {
   "package_version": 2026111001,
-  "git_base_commit": "1c16027ea5f55d084037f33859131c3bbca93933",
+  "git_base_commit": "dc7e89281dd3c522a7d76734be77cc487bd2fa29",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -3175,7 +3175,7 @@
     "PC/pose_canvas.py": "a114af42d6e930193744f34a113674d327d17317b719599ed0e86a387a6cf2bd",
     "PC/pps_diag.py": "a7ff5739701aa2e73735dc9b6ed2ca682fe3dc6d17f7d4d7f765a2d3d8e7e1aa",
     "PC/raw_traffic.py": "f54b66749550d407497a0db3ad2ef905464913a766c68aba2da0f1367e84042a",
-    "PC/remote_map.py": "8d26768c6662e4b5045311ff8beaf2583d6249b67e66f411ecac1b9a6d51e301",
+    "PC/remote_map.py": "bae430dfd617b069b82a6176356304e72fb8388ddf021453d610445dae5d0ed8",
     "PC/route_protocol.py": "cf0f6029439f3dca3a293aa5d7b9ddef241e09c1d1026b1ca0e6404c8c46563c",
     "PC/route_ui.py": "537082932faf120185da5ab7002ac3a15a37655620ef740a2f6f2df27ff16146",
     "PC/simple_ui.py": "fe48f0faf70d61c2b294670c8b44e2e952d96b85fc38c439ab52ae3a4e7fde8e",
@@ -3213,7 +3213,7 @@
     "PC/test_pr2_deadlines.py": "9fa09eeb2b09a6cbcc91bc10186602a94f1e409534e5fb8153facd1e5296a62c",
     "PC/test_protocol.py": "5ba5a24378720d0b4dc7314e8a5b4fc74727ae2fb29fb842f98868ae619637a5",
     "PC/test_raw_traffic.py": "3f0f4c35f15eea80d7519e054c87018614ed228b586879a198b16d963217fb78",
-    "PC/test_remote_map.py": "a7e4ff28ea538155a381827912f606126ed77b7c0bdc22c0122d9cf94ef0677d",
+    "PC/test_remote_map.py": "19666c12251defdffb67e4985e155f8a2f180e73b215cb1b7daaa0fb5fbee3c4",
     "PC/test_review2.py": "db32d16ebc3404a6120762d83a1f1d9e498cc363679ccaac93a1aad2db897726",
     "PC/test_review_boundaries.py": "b21e79d9a9c97e3c10ece1ed94dc92f3f7bfbd90408b55f542c38d0136459352",
     "PC/test_review_hardening.py": "f822dcca53692ce79349a3df54d0cd60650e782596979216bbdc90ce4c484d77",
@@ -3307,9 +3307,9 @@
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "7b47c983ee637529f46be7e67afc00fcdd4970c47a8af2310dfb61e6bcb1333b",
-    "103wit": "9a8d9e3eefcc58394943c0aa76fd83fbbbb22fbb5868e1165d3ec2429eb80ab6",
-    "103arm": "837742bbe084d395e2505c8b13137d1aba19da74216fa3253406de3b2b5c9456"
+    "F407Project": "d619fbcdc61e75e571e2ffe83230827e3932ea79e47f8362308b7dc88cb04276",
+    "103wit": "ef5966b6e0c04de03da0750c03e4545683f84c3abc266e0fc220e135921b23c6",
+    "103arm": "794114e6373e860a8e7b6aa931a402eff251f1add35aac58e3d358e69bcfc7a3"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {

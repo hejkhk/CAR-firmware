@@ -21,6 +21,48 @@ class TraceTests(unittest.TestCase):
     def feed(self, t=0, **kw):
         return self.r.feed(sample(t, **kw), 1_000_000+t)
 
+    def test_sensor_warmup_before_origin_waits_then_starts_automatically(self):
+        for t in (0, 100_000, 200_000):
+            self.assertFalse(self.feed(t, valid=False, continuous=True))
+            self.assertFalse(self.r.model.clear_required)
+            self.assertTrue(self.r.model.recording)
+            self.assertFalse(self.r.model.have_data)
+            self.assertIsNone(self.r.model.previous)
+            self.assertEqual((self.r.revision, len(self.r.points)), (0, 0))
+        self.assertTrue(self.feed(300_000, x=3, y=4, path=7))
+        self.assertEqual(self.r.pose, (0, 0, 0))
+        self.assertEqual(self.r.model.distance_m, 0)
+        self.assertTrue(self.feed(400_000, x=3.1, y=4, path=7.1))
+        self.assertAlmostEqual(self.r.model.distance_m, .1)
+
+    def test_reset_during_warmup_does_not_require_another_clear(self):
+        self.r.reset(1_050_000)
+        self.assertFalse(self.feed(100_000, valid=False))
+        self.assertFalse(self.r.model.clear_required)
+        self.assertTrue(self.feed(200_000, x=10, path=10))
+        self.assertEqual(self.r.pose, (0, 0, 0))
+        self.assertEqual(self.r.model.distance_m, 0)
+
+    def test_explicit_discontinuity_before_origin_still_latches(self):
+        self.assertFalse(self.feed(valid=False, continuous=False))
+        self.assertTrue(self.r.model.clear_required)
+        self.assertFalse(self.feed(100_000, valid=False, continuous=True))
+        self.assertFalse(self.feed(200_000))
+        self.assertTrue(self.r.model.clear_required)
+
+    def test_waiting_frame_after_origin_preserves_freeze(self):
+        self.feed(); self.feed(100_000, x=.1, path=.1)
+        before = list(self.r.points)
+        self.assertFalse(self.feed(200_000, valid=False, continuous=True))
+        self.assertTrue(self.r.model.clear_required)
+        self.assertFalse(self.feed(300_000, x=.3, path=.3))
+        self.assertEqual(list(self.r.points), before)
+        self.assertAlmostEqual(self.r.model.distance_m, .1)
+
+    def test_non_sample_input_still_rejected(self):
+        self.assertFalse(self.r.feed(None, 1_000_000))
+        self.assertFalse(self.r.model.have_data)
+
     def test_auto_anchor_transforms_to_first_vehicle_heading(self):
         self.assertTrue(self.feed(x=5, y=6, yaw=math.pi/2, path=10))
         self.assertTrue(self.feed(100_000, x=5, y=6.1, yaw=math.pi/2, path=10.1))
@@ -135,6 +177,33 @@ class WidgetTests(unittest.TestCase):
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_production_warmup_packet_recovers_without_clear_or_motion(self):
+        import odometry_live as live
+        from test_odometry_live import StartTests, packet
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        p = StartTests().panel(); a = p.app
+        r = RemoteTrace(); r.bind(1, 1_000_000)
+        a.drive_ui.remote_map = SimpleNamespace(trace=r, observe=r.feed)
+        a.drive_ui.recording_panel = p
+        a.drive_ui.on_odometry_sample = Mock(return_value=False)
+        a.f407_check_sync_freshness = Mock(); a.f407_pc_sync_valid = True
+        a.serial_open_token=1; a.f407_boot_id=42; a.f407_minus_pc_us=0
+        # Real OL_WAIT: snapshot has a nonzero filter source timestamp, but
+        # does not yet have both observations; continuity has not been lost.
+        warmup = packet(1_000_000, flags=4); warmup[3]=0; warmup[64]=0
+        with patch('odometry_live.time.perf_counter_ns', return_value=1_060_000_000):
+            live.receive(a, 1_060_000, warmup)
+        self.assertFalse(r.model.clear_required)
+        self.assertFalse(r.model.have_data)
+        for t, x in ((1_100_000, 3), (1_200_000, 3.1)):
+            with patch('odometry_live.time.perf_counter_ns', return_value=(t+60_000)*1000):
+                live.receive(a, t+60_000, packet(t, x=x, path=x))
+        self.assertTrue(r.model.have_data)
+        self.assertAlmostEqual(r.model.distance_m, .1, places=6)
+        self.assertFalse(p.model.recording)
+        a.vehicle.session.request.assert_not_called()
+
     def test_production_receive_tracks_without_recording_or_requests(self):
         import odometry_live as live
         from test_odometry_live import StartTests, packet

@@ -4,7 +4,7 @@ import math
 import tkinter as tk
 from tkinter import ttk
 
-from odometry_recording import OdomRecording, now_us
+from odometry_recording import OdomRecording, OdomSample, now_us
 
 
 class RemoteTrace:
@@ -39,6 +39,13 @@ class RemoteTrace:
             self.model.start(now_us() if stamp is None else stamp)
 
     def feed(self, sample, stamp=None):
+        # Production decoding already validates the envelope/time/identity.
+        # A filter timestamp alone is not an origin: wait until both wheel and
+        # gyro observations are valid. Never unfreeze an existing/faulted trace.
+        if (not self.model.have_data and not self.model.clear_required and
+                isinstance(sample, OdomSample) and sample.valid is False and
+                sample.continuous is True):
+            return False
         accepted = self.model.feed(sample, stamp)
         if accepted:
             if self.last_plot_us is None or sample.source_us-self.last_plot_us >= self.PLOT_PERIOD_US:
