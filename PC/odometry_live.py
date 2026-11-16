@@ -158,6 +158,10 @@ def receive(app,stamp,payload):
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
     if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
     panel.observed_identity=identity;panel.observed_at_us=published_pc
+    remote=getattr(app.drive_ui,'remote_map',None)
+    if remote is not None:
+        remote.trace.bind(panel.connection())
+        remote.observe(s)
     route=app.__dict__.get('route_ui')
     if route is not None:route.observe(s)
     check_segment_wait(panel,now)

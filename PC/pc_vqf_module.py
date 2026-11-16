@@ -242,7 +242,7 @@ class App(tk.Tk):
         self.firmware_panel = FirmwarePanel(self.vehicle, self.t_firmware)
         self.motor_ui.attach_vehicle_controls(self.vehicle)
         from drive_ui import DriveUI
-        self.t_drive=ttk.Frame(nb);nb.insert(2,self.t_drive,text='小车移动')
+        self.t_drive=ttk.Frame(nb);nb.insert(2,self.t_drive,text='遥控 / 小车移动')
         self.drive_ui=DriveUI(self,self.t_drive)
         from route_ui import RouteUI
         self.t_route=ttk.Frame(nb);nb.insert(3,self.t_route,text='路线测试')

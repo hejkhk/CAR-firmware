@@ -239,7 +239,8 @@ class DriveIntegrationTests(unittest.TestCase):
             try:
                 d = a.drive_ui; p = d.recording_panel
                 self.assertEqual(str(p.frame.master), str(d.pad))
-                self.assertEqual(str(d.pad.master), str(a.t_drive))
+                self.assertEqual(str(d.pad.winfo_toplevel()), str(a))
+                self.assertEqual(str(d.remote_map.frame.master), str(a.t_drive))
                 with patch.object(a, 'send_frame') as send, patch.object(a.vehicle, 'stop') as stop:
                     p.start_button.invoke(); p.stop_button.invoke(); p.clear_button.invoke()
                     send.assert_not_called(); stop.assert_not_called()
