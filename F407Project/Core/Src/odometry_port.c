@@ -18,7 +18,9 @@ static StaticQueue_t input_cb,config_cb;
 static uint8_t input_mem[32*sizeof(Input)],config_mem[20];
 static StaticTask_t tcb;static StackType_t stack[2048];
 static OdomLive live;
-static uint8_t published[96];
+/* Retain publication identity; wire encoding happens only when requested. */
+typedef struct {uint64_t boot,epoch,time;uint32_t errors;float speeds[4];uint8_t configured,mask,ready;} TelemetryMeta;
+static TelemetryMeta telemetry;
 static OdomSnapshot embedded_snapshot;static uint8_t embedded_reason=OL_UNCONFIGURED;
 /* Publication and accepted configuration generations bind profile to pose. */
 static uint32_t config_generation,applied_generation,embedded_generation;
@@ -56,27 +58,39 @@ uint8_t Odometry_Configure(const uint8_t *p,uint16_t n){
 void Odometry_Init(void){
  input=xQueueCreateStatic(32,sizeof(Input),input_mem,&input_cb);config=xQueueCreateStatic(1,20,config_mem,&config_cb);
  config_generation=applied_generation=embedded_generation=0;embedded_route_profile=0;
- configASSERT(input&&config);memset(published,0,sizeof(published));published[0]=8;published[1]=1;published[3]=OL_UNCONFIGURED;
+ configASSERT(input&&config);memset(&telemetry,0,sizeof(telemetry));
 }
 static void publish(uint64_t now){
  static const int8_t signs[4]=ODOM_PROFILE_SIGNS;
- uint8_t p[96];unsigned i;OdomSnapshot *s=&live.snapshot;
- memset(p,0,sizeof(p));p[0]=8;p[1]=1;
- p[2]=(uint8_t)((s->valid?1:0)|(s->continuity_lost?2:0)|(live.configured?4:0));p[3]=live.reason;
- VW_P64(p+4,F103Link_BootId());VW_P64(p+12,live.epoch);VW_P64(p+20,s->time_us);VW_P64(p+28,now);
- VW_PF32(p+36,s->x_m);VW_PF32(p+40,s->y_m);VW_PF32(p+44,s->yaw_rad);VW_PF32(p+48,s->path_m);
- VW_PF32(p+52,s->speed_mps);VW_PF32(p+56,s->rate_rads);VW_PF32(p+60,s->bias_rads);p[64]=live.mask;
- VW_P32(p+68,live.ekf.wheel_us&&now>=live.ekf.wheel_us?(uint32_t)(now-live.ekf.wheel_us):0xFFFFFFFFu);
- VW_P32(p+72,live.ekf.gyro_us&&now>=live.ekf.gyro_us?(uint32_t)(now-live.ekf.gyro_us):0xFFFFFFFFu);
- VW_P32(p+76,live.errors);for(i=0;i<4;i++)VW_PF32(p+80+i*4,live.speeds[i]);
+ uint64_t boot=F103Link_BootId();
+ uint8_t route_profile=(uint8_t)(live.configured&&live.ekf.config.track_m==ODOM_PROFILE_TRACK_M&&
+  live.diameter==ODOM_PROFILE_DIAMETER_M&&live.ratio==ODOM_PROFILE_RATIO&&memcmp(live.signs,signs,4)==0);
  taskENTER_CRITICAL();
  embedded_generation=applied_generation;
- embedded_route_profile=(uint8_t)(live.configured&&live.ekf.config.track_m==ODOM_PROFILE_TRACK_M&&
-  live.diameter==ODOM_PROFILE_DIAMETER_M&&live.ratio==ODOM_PROFILE_RATIO&&memcmp(live.signs,signs,4)==0);
- memcpy(published,p,sizeof(p));embedded_snapshot=*s;embedded_reason=live.reason;
+ embedded_route_profile=route_profile;
+ telemetry.boot=boot;telemetry.epoch=live.epoch;telemetry.time=now;telemetry.errors=live.errors;
+ memcpy(telemetry.speeds,live.speeds,sizeof(telemetry.speeds));
+ telemetry.configured=live.configured;telemetry.mask=live.mask;telemetry.ready=1;
+ embedded_snapshot=live.snapshot;embedded_reason=live.reason;
  embedded_wheel_us=live.ekf.wheel_us;embedded_gyro_us=live.ekf.gyro_us;embedded_accel_us=live.ekf.accel_us;taskEXIT_CRITICAL();
 }
-uint16_t Odometry_Telemetry(uint8_t *p){taskENTER_CRITICAL();memcpy(p,published,96);taskEXIT_CRITICAL();return 96;}
+uint16_t Odometry_Telemetry(uint8_t *p){
+ TelemetryMeta m;OdomSnapshot s;uint64_t wheel,gyro;uint8_t reason;unsigned i;
+ /* Copy one coherent publication, then encode with interrupts enabled.
+  * Do not replace publication/source timestamps with the query time. */
+ taskENTER_CRITICAL();m=telemetry;s=embedded_snapshot;reason=embedded_reason;
+ wheel=embedded_wheel_us;gyro=embedded_gyro_us;taskEXIT_CRITICAL();
+ memset(p,0,96);p[0]=8;p[1]=1;
+ if(!m.ready){p[3]=OL_UNCONFIGURED;return 96;}
+ p[2]=(uint8_t)((s.valid?1:0)|(s.continuity_lost?2:0)|(m.configured?4:0));p[3]=reason;
+ VW_P64(p+4,m.boot);VW_P64(p+12,m.epoch);VW_P64(p+20,s.time_us);VW_P64(p+28,m.time);
+ VW_PF32(p+36,s.x_m);VW_PF32(p+40,s.y_m);VW_PF32(p+44,s.yaw_rad);VW_PF32(p+48,s.path_m);
+ VW_PF32(p+52,s.speed_mps);VW_PF32(p+56,s.rate_rads);VW_PF32(p+60,s.bias_rads);p[64]=m.mask;
+ VW_P32(p+68,wheel&&m.time>=wheel?(uint32_t)(m.time-wheel):0xFFFFFFFFu);
+ VW_P32(p+72,gyro&&m.time>=gyro?(uint32_t)(m.time-gyro):0xFFFFFFFFu);
+ VW_P32(p+76,m.errors);for(i=0;i<4;i++)VW_PF32(p+80+i*4,m.speeds[i]);
+ return 96;
+}
 uint8_t Odometry_GetSnapshot(OdomSnapshot *out,uint8_t *reason){
  uint64_t now,wheel,gyro,accel;if(!out)return 0;
  taskENTER_CRITICAL();*out=embedded_snapshot;if(reason)*reason=embedded_reason;

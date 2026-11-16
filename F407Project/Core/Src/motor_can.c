@@ -45,6 +45,9 @@ static MotorTxCommand_t g_tx_queue[MOTOR_CAN_TX_QUEUE_DEPTH];
 static volatile uint16_t g_tx_head;
 static volatile uint16_t g_tx_tail;
 static volatile uint16_t g_tx_count;
+/* Conservative hint, not an exact count. Stale true only costs one scan.
+ * Only measurement admission sets it; cancellation clears it under the lock. */
+static uint8_t g_odometry_may_be_queued;
 static MotorRxItem_t g_rx_queue[MOTOR_RX_QUEUE_DEPTH];
 static volatile uint8_t g_rx_head;
 static volatile uint8_t g_rx_tail;
@@ -331,7 +334,10 @@ static MotorCAN_Result_t MotorCAN_QueueSimpleGroup(
 
 static void MotorCAN_DrainRxQueue(void)
 {
-    while (g_rx_tail != g_rx_head)
+    /* An IRQ may refill the ring during callbacks. Bound this control turn
+     * to one ring's usable capacity; leave remaining frames in FIFO order. */
+    unsigned budget = MOTOR_RX_QUEUE_DEPTH - 1u;
+    while (budget-- && g_rx_tail != g_rx_head)
     {
         MotorRxItem_t *item = &g_rx_queue[g_rx_tail];
         uint8_t length = item->header.DLC;
@@ -532,6 +538,7 @@ MotorCAN_Result_t MotorCAN_Init(CAN_HandleTypeDef *hcan)
     g_tx_tail = 0u;
     g_tx_count = 0u;
     g_rx_head = 0u;
+    g_odometry_may_be_queued = 0u;
     g_rx_tail = 0u;
     g_app_rx_head = 0u;
     g_app_rx_tail = 0u;
@@ -1080,6 +1087,7 @@ static MotorCAN_Result_t MotorCAN_QueueMeasurement(uint8_t address,uint8_t funct
  rc=MotorCAN_QueueBatch(commands,lengths,count);
  if(rc==MOTOR_CAN_OK){
   g_tx_queue[(first+index)%MOTOR_CAN_TX_QUEUE_DEPTH].odometry_serial=serial;
+  if(serial)g_odometry_may_be_queued=1;
   if(quiet)g_tx_queue[first].odometry_echo_open=1u;
  }
  MotorCAN_Unlock(key);return rc;
@@ -1089,9 +1097,12 @@ MotorCAN_Result_t MotorCAN_QueueOdometry(uint8_t address,uint32_t serial) {
 }
 void MotorCAN_CancelOdometry(void) {
  uint32_t key=MotorCAN_Lock();uint16_t used=g_tx_count,i,kept=0;
+ if(!g_odometry_may_be_queued){MotorCAN_Unlock(key);return;}
+ g_odometry_may_be_queued=0;
  for(i=0;i<used;i++){uint16_t src=(uint16_t)((g_tx_tail+i)%MOTOR_CAN_TX_QUEUE_DEPTH);
   if(g_tx_queue[src].odometry_serial&&g_tx_queue[src].offset==0){
    Odometry_CanCancelled(g_tx_queue[src].data[1],g_tx_queue[src].odometry_serial,VehicleTime_NowUs());continue;}
+  if(g_tx_queue[src].odometry_serial)g_odometry_may_be_queued=1;
   if(i!=kept)g_tx_queue[(g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH]=g_tx_queue[src];kept++;}
  g_tx_count=kept;g_tx_head=(uint16_t)((g_tx_tail+kept)%MOTOR_CAN_TX_QUEUE_DEPTH);MotorCAN_Unlock(key);
 }

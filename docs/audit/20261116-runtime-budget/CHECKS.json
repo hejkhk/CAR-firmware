@@ -1,0 +1,17 @@
+[
+  {
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_release.py",
+    "exit": 0,
+    "output": "F407 VERSION 2026111601 APP_BYTES 92028 VECTOR 0x20017018 0x8020331 HEX PASS\nF103_IMU VERSION 2026111601 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026111601 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/publish_firmware.py --check",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 2026111601 OTA=3 STLink=6\n"
+  },
+  {
+    "command": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check 90b6f85",
+    "exit": 0,
+    "output": ""
+  }
+]
