@@ -59,6 +59,10 @@ def compact_pose(p):
 class DriveUI:
     def __init__(self,app,parent):
         self.app=app;self.vehicle=app.vehicle;self.frame=parent
+        from remote_map import RemoteMap, control_column
+        host=parent
+        parent=control_column(host)
+        self.remote_map=RemoteMap(host)
         saved=load_directions()
         self.speed=tk.StringVar(value='0.10');self.confirmed=tk.BooleanVar(value=saved is not None)
         self.dirs=[tk.IntVar(value=d) for d in (saved or (0,0,1,1))]
@@ -68,16 +72,17 @@ class DriveUI:
         self.feedback=tk.StringVar(value='普通轮差速；按住运动，松开/失焦/离页停止。先架空确认四轮方向。')
         self.policy=tk.StringVar(value='等待设备模式和回响策略')
         self.active=False;self.probing=False;self.next_status=0;self.enter_pending=False;self.debug_next=0
-        ttk.Label(parent,text='小车移动 · 普通轮差速',font=('Microsoft YaHei UI',18,'bold')).pack(anchor='w',padx=18,pady=6)
+        ttk.Label(parent,text='可视化遥控 · 普通轮差速',font=('Microsoft YaHei UI',16,'bold')).pack(anchor='w',padx=18,pady=6)
         row=ttk.Frame(parent);row.pack(fill='x',padx=18)
         ttk.Label(row,text='速度 m/s（≤0.5）').pack(side='left');ttk.Entry(row,textvariable=self.speed,width=8).pack(side='left',padx=6)
-        ttk.Label(row,text='轮径65mm · 减速比1 · 斜向=弧线，左右=原地转向').pack(side='left',padx=12)
+        ttk.Label(parent,text='轮径65mm · 减速比1 · 斜向=弧线，左右=原地转向').pack(anchor='w',padx=18)
+        wheels=ttk.Frame(parent);wheels.pack(fill='x',padx=18,pady=3)
         for i,name in enumerate(WHEELS):
-            row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=2)
-            ttk.Label(row,text=name,width=15).pack(side='left')
-            ttk.Label(row,textvariable=self.labels[i]).pack(side='left',padx=10)
+            row=ttk.Frame(wheels);row.grid(row=i//2,column=i%2,sticky='w',padx=(0,8),pady=2)
+            ttk.Label(row,text=name).pack(anchor='w')
+            ttk.Label(row,textvariable=self.labels[i],wraplength=200).pack(anchor='w')
         row=ttk.Frame(parent);row.pack(fill='x',padx=18)
-        ttk.Label(row,textvariable=self.readiness).pack(side='left')
+        ttk.Label(parent,textvariable=self.readiness,wraplength=420).pack(anchor='w',padx=18)
         ttk.Label(row,text='最长连续按住 s').pack(side='left',padx=12)
         ttk.Entry(row,textvariable=self.vehicle.duration,width=6).pack(side='left')
         self.setup_open=tk.BooleanVar(value=saved is None)
@@ -97,19 +102,19 @@ class DriveUI:
         self.direction_buttons={}
         cells=[('NW','↖ 左前弧'),('N','↑ 前进'),('NE','↗ 右前弧'),('W','← 原地左转'),(None,'■ 停止'),('E','→ 原地右转'),('SW','↙ 左后弧'),('S','↓ 后退'),('SE','↘ 右后弧')]
         for i,(key,label) in enumerate(cells):
-            b=ttk.Button(pad,text=label,width=17);b.grid(row=i//3,column=i%3,padx=4,pady=4,ipady=8)
+            b=ttk.Button(pad,text=label,width=12);b.grid(row=i//3,column=i%3,padx=4,pady=4,ipady=8)
             if key:
                 self.direction_buttons[key]=b
                 b.bind('<ButtonPress-1>',lambda e,k=key:self.action(lambda:self.press(k)))
                 b.bind('<ButtonRelease-1>',lambda e:self.action(self.release))
             else:b.configure(command=lambda:self.action(self.stop))
         self.recording_panel=OdomRecordingPanel(app,pad,auto_pack=False)
-        self.recording_panel.frame.grid(row=0,column=3,rowspan=3,padx=(12,0),sticky='n')
+        self.recording_panel.frame.grid(row=3,column=0,columnspan=3,pady=8,sticky='ew')
+        ttk.Label(parent,textvariable=self.feedback,wraplength=420).pack(anchor='w',padx=18,pady=5,before=pad)
         row=ttk.Frame(parent);row.pack(fill='x',padx=18,pady=5)
-        for text,fn in [('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',self.vehicle.recover_can_lock)]:
-            ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).pack(side='left',padx=3)
-        ttk.Label(parent,textvariable=self.policy,wraplength=1000).pack(anchor='w',padx=18,pady=5)
-        ttk.Label(parent,textvariable=self.feedback,wraplength=1000).pack(anchor='w',padx=18,pady=5)
+        for i,(text,fn) in enumerate([('重新探测四轮',self.ping),('停止并失能',self.stop),('清除已排除的电机故障',self.clear),('解除已恢复总线锁',self.vehicle.recover_can_lock)]):
+            ttk.Button(row,text=text,command=lambda f=fn:self.action(f)).grid(row=i//2,column=i%2,padx=3,pady=3,sticky='ew')
+        ttk.Label(parent,textvariable=self.policy,wraplength=420).pack(anchor='w',padx=18,pady=5)
         app.main_tabs.bind('<<NotebookTabChanged>>',self.tab_changed,add='+')
         app.bind('<FocusOut>',self.focus_out,add='+');app.bind('<Unmap>',lambda e:self.action(self.release) if e.widget==app and self.active else None,add='+')
         app.bind('<ButtonRelease-1>',lambda e:self.action(self.release) if self.active else None,add='+')
@@ -151,6 +156,9 @@ class DriveUI:
     def invalidate_direction(self):
         panel=getattr(self,'recording_panel',None)
         if panel is not None:panel.invalidate_configuration()
+        remote=self.__dict__.get('remote_map')
+        if remote is not None and remote.trace.model.have_data:
+            remote.trace.model.break_segment('轮向配置变化；旧地图保留')
         self.confirmed.set(False);self.action(self.stop)
         # 清掉磁盘上的旧确认；重开软件也不能用已修改但尚未验证的方向。
         try:SETTINGS.unlink(missing_ok=True)
@@ -274,6 +282,9 @@ class DriveUI:
     def tick(self):
         panel=self.__dict__.get('recording_panel')
         if panel is not None:panel.refresh()  # 复用现有100ms刷新，不新增轮询或串口任务。
+        remote=self.__dict__.get('remote_map')
+        if remote is not None:
+            remote.refresh(panel.connection(),self.app.main_tabs.select()==str(self.frame))
         try:
             self.render_debug()
             if self.active and (not self.vehicle.session.lease_until or not self.vehicle.unlocked.get()):self.release()

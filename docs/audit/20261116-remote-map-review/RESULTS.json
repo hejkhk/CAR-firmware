@@ -1,0 +1,38 @@
+[
+  {
+    "name": "remote_map",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_remote_map.py",
+    "exit": 0,
+    "output": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 2.818s\n\nOK\n"
+  },
+  {
+    "name": "pc",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 -m unittest discover -s PC -p test_*.py",
+    "exit": 0,
+    "output": "OTA_SEQ target=2 bytes=19360 chunks=101 requests=103 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=0 bytes=91880 chunks=479 requests=481 verified=1 simulated_ACK=1 physical_IO=0\nOTA_SEQ target=1 bytes=51448 chunks=268 requests=270 verified=1 simulated_ACK=1 physical_IO=0\nBOOT_PROBE drain_stamps=[1001000, 1002000] final_boot=43 cached_boots=[43]\nPOSE_PROBE queued_us=5000000 render_calls=0 cache_fresh=None\nSTATUS_PROBE current=15.0 rx=10.001 status_at=0 ready=False\n........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................invalid command name \"1674208090496poll\"\n    while executing\n\"1674208090496poll\"\n    (\"after\" script)\ninvalid command name \"1674208091584tick\"\n    while executing\n\"1674208091584tick\"\n    (\"after\" script)\ninvalid command name \"1674208088768tick\"\n    while executing\n\"1674208088768tick\"\n    (\"after\" script)\ninvalid command name \"1674208090304tick\"\n    while executing\n\"1674208090304tick\"\n    (\"after\" script)\ninvalid command name \"1674208088512refresh\"\n    while executing\n\"1674208088512refresh\"\n    (\"after\" script)\ninvalid command name \"1674155015424flush_motor_log\"\n    while executing\n\"1674155015424flush_motor_log\"\n    (\"after\" script)\ninvalid command name \"1674208092416refresh\"\n    while executing\n\"1674208092416refresh\"\n    (\"after\" script)\ninvalid command name \"1674161386048tick\"\n    while executing\n\"1674161386048tick\"\n    (\"after\" script)\ninvalid command name \"1674161537792poll\"\n    while executing\n\"1674161537792poll\"\n    (\"after\" script)\ninvalid command name \"1674161462400tick\"\n    while executing\n\"1674161462400tick\"\n    (\"after\" script)\ninvalid command name \"1674161469568tick\"\n    while executing\n\"1674161469568tick\"\n    (\"after\" script)\ninvalid command name \"1674161533376refresh\"\n    while executing\n\"1674161533376refresh\"\n    (\"after\" script)\ninvalid command name \"1674161525440refresh\"\n    while executing\n\"1674161525440refresh\"\n    (\"after\" script)\n....................\n----------------------------------------------------------------------\nRan 796 tests in 42.382s\n\nOK\n"
+  },
+  {
+    "name": "layout",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/test_pc_layout.py",
+    "exit": 0,
+    "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.930s\n\nOK\n"
+  },
+  {
+    "name": "build",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 F407Project/Bootloader/build_release.py",
+    "exit": 0,
+    "output": "ARM CONFIG PASS: 87 checks; CAN PA11/12; dual-edge inputs; 1 MHz PPS; UART DMA; motion locked; 55 KiB OTA partition\nCONFIG PASS: SPI1/CS, existing IMU peripherals, OTA hooks, sources and 55KiB app partition.\nPPS CONFIG PASS: 42 checks; clocks/pins/IRQ/USER hooks/OTA partitions\nWIFI_CONFIG checks=28 failures=0 physical_IO=0\nF407 BOOT_BYTES 3424 APP_BYTES 91880 EXIT 0\nF103_IMU BOOT_BYTES 5268 APP_BYTES 51448 EXIT 0\nF103_ARM BOOT_BYTES 5268 APP_BYTES 19360 EXIT 0\nPACKAGING PASS; FIRST_INSTALL is for SWD; OTA.bin is for PC; all three application targets included; ARM motion locked pending commissioning\nF407 VERSION 2026111001 APP_BYTES 91880 VECTOR 0x20017048 0x8020331 HEX PASS\nF103_IMU VERSION 2026111001 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026111001 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\nFIRMWARE_FOLDER_CHECK_PASS 2026111001 OTA=3 STLink=6\n"
+  },
+  {
+    "name": "release",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/check_release.py",
+    "exit": 0,
+    "output": "F407 VERSION 2026111001 APP_BYTES 91880 VECTOR 0x20017048 0x8020331 HEX PASS\nF103_IMU VERSION 2026111001 APP_BYTES 51448 VECTOR 0x20001e70 0x80021cd HEX PASS\nF103_ARM VERSION 2026111001 APP_BYTES 19360 VECTOR 0x20002888 0x8002189 HEX PASS\nRELEASE CHECK PASS: 9 artifacts, exact source snapshot, exact HEX ranges/FF metadata, boot/app vectors, package-matched tails\n"
+  },
+  {
+    "name": "delivery",
+    "command": "C:\\Users\\Administrator\\Desktop\\407\\.venv-test\\Scripts\\python.exe -X utf8 tools/publish_firmware.py --check",
+    "exit": 0,
+    "output": "FIRMWARE_FOLDER_CHECK_PASS 2026111001 OTA=3 STLink=6\n"
+  }
+]
