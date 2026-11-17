@@ -52,7 +52,10 @@ void WifiCore_Tick(WifiCore *w,uint32_t now){
  }
  /* The port calls Tick only after draining published RX spans. Do not accept
   * a pre-buffered SEND OK as confirmation of bytes not yet submitted to UART. */
- if(w->phase==SEND_PAYLOAD){
+ /* Drained RX can still leave a partial AT line or IPD payload in the parser.
+  * Finish it before submission; its trailing newline cannot confirm this TX.
+  * Tick's existing preparation deadline bounds an unfinished fragment. */
+ if(w->phase==SEND_PAYLOAD&&!w->line_len&&!w->ipd_left){
   if(w->ops.write(w->tx,w->tx_len)){w->phase=WAIT_SEND;w->deadline=now+1500;}
   else WifiCore_FaultReason(w,now,WIFI_FAULT_UART);
  }

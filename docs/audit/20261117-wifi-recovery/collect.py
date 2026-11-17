@@ -16,14 +16,15 @@ def read(path):
 def write(name, value):
     (out / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
 
-suite = read(run / 'full_final/results.json')
+suite = read(run / 'full_review/results.json')
 if len(suite) != 51 or any(x['exit'] for x in suite):
     raise SystemExit('Incomplete/failed full regression suite')
 write('FULL_SUITE.json', suite)
-special = read(run / 'full_final/wifi_recovery/results.json')
-if special['result'] or len(special['cases']) != 26 or any(special['cases']):
+special = read(run / 'full_review/wifi_recovery/results.json')
+if special['result'] or len(special['cases']) != 29 or any(special['cases']):
     raise SystemExit('Special cases failed')
 write('SPECIAL.json', special)
+write('REVIEW_BASELINE.json', read(run / 'review_baseline/results.json'))
 write('BASELINE.json', read(run / 'baseline_final/results.json'))
 write('INITIAL_FAILURES.json', read(run / 'baseline/results.json'))
 checks = []
@@ -51,7 +52,7 @@ size = {key: int(re.search(pattern, link_map)[1]) for key, pattern in (
     ('rom', r'Total ROM Size .*?\s+(\d+) \('), ('ram', r'Total RW  Size .*?\s+(\d+) \('))}
 write('BUILD.json', dict(version=build['package_version'], source_changes=changed, logs=logs,
                         command='.venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py',
-                        package_log=(run / 'build.log').read_text('utf8', errors='replace'),
+                        package_log=(run / 'build_review.log').read_text('utf8', errors='replace'),
                         artifacts=build['artifacts'], f407_link_size=size,
                         source_count=len(build['source_sha256']), physical_IO=0, installed=False))
 if list(root.glob('*.o')):

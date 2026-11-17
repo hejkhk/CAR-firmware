@@ -1,4 +1,4 @@
-# WiFi recovery and receive timing — candidate 2026111701
+# WiFi recovery and receive timing — candidate 2026111702
 
 Base: `6a118c456de96df1124bce580e7b3f88eb4c24bd`, branch `codex/wifi-recovery-20261117`.
 All work is offline. No COM/TCP device connection, WLAN switch, SWD access, programming or motor motion. This candidate is NOT installed or physically accepted.
@@ -33,12 +33,20 @@ Run from `C:\Users\Administrator\Desktop\407`:
 
 The existing WiFi-route fixture's idle-close assertions now require no hardware reset; its payload assertion explicitly ticks after the prompt, matching the new RX-drain boundary. The original busy-disconnect/no-replay and whitelist assertions were not weakened.
 
-Build sizes: F407 OTA 92656 bytes (base 92028, +628); linker ROM 92640 bytes (+628), static RW+ZI 94856 bytes (+624). The timestamp descriptor table is 512 bytes. F103_IMU OTA remains 51448 bytes and F103_ARM OTA remains 19360 bytes; build IDs/tails and factory metadata are refreshed. These sizes describe resource cost, not CPU savings.
+Build sizes after review: F407 OTA 92668 bytes (base 92028, +640); linker ROM 92652 bytes (+640), static RW+ZI 94856 bytes (+624). The timestamp descriptor table is 512 bytes. F103_IMU OTA remains 51448 bytes and F103_ARM OTA remains 19360 bytes; build IDs/tails and factory metadata are refreshed. These sizes describe resource cost, not CPU savings.
 
 Initial baseline fixture used a constant failure that ARMCC warned was followed by unreachable code. The fixture was changed to a runtime assertion; warnings remain fatal. Original warning output is retained in `INITIAL_FAILURES.json`. A failed apply-patch attempt on a header signature made no changes and was corrected before compilation.
 
 ## Deployment limits
 
-Final offline results: 51/51 regression groups exited 0; PC 796 tests and layout 7 tests passed; new ARM recovery suite 26 cases / 49 assertions passed. Three application and three bootloader builds, exact-source release checks, delivery checks and explicit CRLF-aware diff check passed. Root-level `.o` count is zero. The PC run also printed Tk `invalid command name ... (after script)` teardown diagnostics despite unittest success; those messages are preserved in FULL_SUITE.json, not represented as a warning-free GUI run or a fix in this WiFi-only batch.
+### PR #38 review follow-up
+
+Codex reviewed `5057114e65e9d3ada15c023b28066458f3d4468e` and identified a real split-prefix confirmation gap. With `>\r\nSEND OK\r` received before payload submission, the parser retained the line prefix; a later newline could confirm the payload without a fresh SEND OK. The correction requires both `line_len == 0` and `ipd_left == 0` before SEND_PAYLOAD writes. Incomplete AT/IPD input is consumed in its original context, never discarded to manufacture a clean boundary. The existing 1000ms preparation deadline still bounds incomplete fragments.
+
+Three additional cases cover the old-prefix/newline sequence, partial IPD payload completion and an unfinished prefix timeout. The same updated fixture fails all three against `5057114` (`REVIEW_BASELINE.json`). The final suite uses 29 cases, not the first submission's 26. Rerun command uses `--out validation_runs/wifi_recovery_20261117/full_review`; build output is `build_review.log`. The earlier baseline (26 cases) remains in BASELINE.json as first-stage evidence and is not misrepresented as a 29-case comparison. Candidate build ID advances to 2026111702. No device operations or broader PC/MCU control changes.
+
+First-submission offline results: 51/51 regression groups exited 0; PC 796 tests and layout 7 tests passed; new ARM recovery suite 26 cases / 49 assertions passed. Three application and three bootloader builds, exact-source release checks, delivery checks and explicit CRLF-aware diff check passed. Root-level `.o` count is zero. The PC run also printed Tk `invalid command name ... (after script)` teardown diagnostics despite unittest success; original messages remain in the prior commit's FULL_SUITE.json, not represented as a warning-free GUI run or a fix in this WiFi-only batch. Current FULL_SUITE.json is replaced only after the post-review rerun completes successfully.
+
+Post-review final results (2026111702): 51/51 groups exited 0; PC 796 tests / layout 7 tests passed; ARM recovery 29 cases / 56 assertions passed. Three applications and three bootloaders built with zero compiler errors/warnings. Source/release/delivery checks and CRLF-aware diff check passed; root `.o` count remains zero. FULL_SUITE.json, SPECIAL.json, BUILD.json and CHECKS.json now contain this rerun. PC Tk teardown diagnostics also remain in this run; no GUI cleanup fix is claimed. The review baseline and correction are reproducible without hardware.
 
 F407 application installation is required to activate this change; nothing has been flashed. Still required: actual legacy ESP AT idle reconnect (including hotspot continuity), busy disconnect/reset, sustained small RX chunks and IRQ timing, network congestion and physical STOP/disable tests. The mock HAL does not establish hardware IRQ race coverage, RF throughput or vehicle safety acceptance. No percentage CPU/network speedup or ground positioning accuracy is claimed. PR review and user approval are required before merge.

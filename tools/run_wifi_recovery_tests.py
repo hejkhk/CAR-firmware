@@ -46,7 +46,7 @@ if not cp.returncode and 'warning:' not in row['compile_output'].lower():
     u.emu_start(sy['main'] | 1, 0x30000000, count=100000000)
     row.update(result=u.reg_read(UC_ARM_REG_R0), returned=u.reg_read(UC_ARM_REG_PC) == 0x30000000,
                assertions=int.from_bytes(u.mem_read(sy['tests_run'], 4), 'little'),
-               cases=list(struct.unpack('<26I', u.mem_read(sy['cases'], 104))))
+               cases=list(struct.unpack('<29I', u.mem_read(sy['cases'], 116))))
 (out / 'results.json').write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding='utf8')
 print('WIFI_RECOVERY_ARM', json.dumps(row), flush=True)
 sys.exit(int(bool(cp.returncode or 'warning:' in row['compile_output'].lower() or row.get('result') or not row.get('returned'))))

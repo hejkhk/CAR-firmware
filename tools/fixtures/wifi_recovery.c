@@ -4,7 +4,7 @@ UART_HandleTypeDef huart1={USART1};
 uint32_t fake_ms;
 unsigned resets,low,delivered,completed,writes,selector,tx_error,rx_error,rx_event;
 uint8_t tx[600];uint16_t tx_length;
-volatile unsigned tests_run,cases[26];
+volatile unsigned tests_run,cases[29];
 #define CHECK(x) do{tests_run++;if(!(x))return __LINE__;}while(0)
 uint32_t HAL_GetTick(void){return fake_ms;}
 void HAL_Delay(unsigned ms){fake_ms+=ms;}
@@ -118,8 +118,21 @@ static int uart_tx_fail(void){ready();tx_error=1;send();CHECK(failed);tick(2001)
 static int no_replay(void){unsigned n;ready();send();feed(">",2001);feed("0,CLOSED\r\n",2002);
  n=writes;feed("0,CONNECT\r\nSEND OK\r\n",2003);CHECK(writes==n&&!core.announced&&!completed&&!core.tx_pending);
  tick(2102);tick(3602);CHECK(tx_length==4&&!memcmp(tx,"AT\r\n",4));return 0;}
+static int partial_send_ok(void){unsigned n,before;ready();send();n=writes;
+ feed(">\r\nSEND OK\r",2001);before=writes;
+ feed("\n",2002);CHECK(!completed&&core.tx_pending);
+ CHECK(before==n&&writes==n+1);
+ feed("SEND OK\r\n",2003);CHECK(completed==1&&!core.tx_pending);return 0;}
+static int partial_ipd(void){unsigned n;ready();send();n=writes;
+ feed(">\r\n+IPD,0,3:a",2001);CHECK(writes==n&&delivered==1&&!completed);
+ feed("bc",2002);CHECK(writes==n+1&&delivered==3&&!completed);
+ feed("SEND OK\r\n",2003);CHECK(completed==1);return 0;}
+static int partial_stalls(void){unsigned n;ready();send();n=writes;
+ feed(">\r\nSEND OK\r",2001);tick(3001);
+ CHECK(core.errors==1&&low&&writes==n&&!completed&&!core.tx_pending);return 0;}
 int main(void){unsigned i,result=0;int (*tests[])(void)={idle_close,queued_close,prompt_close,send_close,prompt_timely,prompt_late,
  send_timely,split_late,init_timely,budget,no_reply,wrap,overflow,mark_overflow,cycles,selector_stop,uart_error,diagnostics,
- early_send_ok,prompt_then_close,init_late,secondary_close,send_timeout,mandatory_error,uart_tx_fail,no_replay};
- for(i=0;i<26;i++){cases[i]=(unsigned)tests[i]();result|=cases[i];}return (int)result;
+ early_send_ok,prompt_then_close,init_late,secondary_close,send_timeout,mandatory_error,uart_tx_fail,no_replay,
+ partial_send_ok,partial_ipd,partial_stalls};
+ for(i=0;i<29;i++){cases[i]=(unsigned)tests[i]();result|=cases[i];}return (int)result;
 }
