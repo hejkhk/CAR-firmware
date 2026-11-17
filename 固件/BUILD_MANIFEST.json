@@ -1,6 +1,6 @@
 {
-  "package_version": 2026111601,
-  "git_base_commit": "90b6f85f533c21a76021737bda8267bf290383b5",
+  "package_version": 2026111702,
+  "git_base_commit": "5057114e65e9d3ada15c023b28066458f3d4468e",
   "worktree_dirty": true,
   "source_sha256": {
     "F407Project/Bootloader/boot_engine.c": "249b0cc14fbf10dc863faf3180ccf29de4c8b016cd4dbd08beb8ef9dccf7bba1",
@@ -8,7 +8,7 @@
     "F407Project/Bootloader/boot_main.c": "b8dfe431c442b61f33df6fc6b765fb8dddc34c7638033d1c7bb69c9e0755daa5",
     "F407Project/Bootloader/boot_port.c": "91f722da84419cd1525e5b3b0133675d177e7c709bd3323898dc54203f662814",
     "F407Project/Bootloader/boot_port.h": "9a7c350ad4642a3e06a48854cd46925dc587a0a97167d15cf533a995e784a83d",
-    "F407Project/Bootloader/build_release.py": "3918b29197713123920047dc4910ba4366f6e1c040687829484058c2d5206e97",
+    "F407Project/Bootloader/build_release.py": "20ef2c817d7456abaecb516436ef4e1f697d7b865a2a5bf9447a6ec29ff55d77",
     "F407Project/Bootloader/release_inputs.py": "71a97324ee40a637e556ef226344d37cd0599b8bd9c77af7cacdfe58af74da8b",
     "F407Project/Bootloader/tests/boot_test.c": "eba4285a97d70d06c0b25e07e3701e50b0e0aa61cd00dd261e56441cb9547f3e",
     "F407Project/Bootloader/tests/flash_wait_test.c": "5611193d0f71f620a07b1f78c4769e4bdcc0e471cc66de289b4a133b1070daf8",
@@ -20,7 +20,7 @@
     "F407Project/Core/Inc/chassis.h": "50317c313be434ff1305852476966b791c8611ffd8b4819eeb2b1f82d13ffe6f",
     "F407Project/Core/Inc/config.h": "fa895f4f991949a0f23debeb5084884dbe2b37247a3e4acb7b4dc756dd207f17",
     "F407Project/Core/Inc/f103_link.h": "c6e60eafe298ace81bae64e30d3989fd760248ddf2c0ff4b4fdf2526fabf44aa",
-    "F407Project/Core/Inc/firmware_version.h": "f3d4640ada7c45a5ffc07c4584f7178e8a71cce9e8603e72d95d6b69bd415c78",
+    "F407Project/Core/Inc/firmware_version.h": "b6e597eed5f478b996a1185d221eae3688becedcd68128b2eacfe8590479d606",
     "F407Project/Core/Inc/FreeRTOSConfig.h": "82c96ae3d7910920568340e65cdd14019947a65e98f380084e634f97aee3d2b7",
     "F407Project/Core/Inc/main.h": "d8881d964660b16db9c93767778ad44dbc81dc50872da340a569d78a68b0c92b",
     "F407Project/Core/Inc/motor_can.h": "bf77436a506ae0fc7e098a1b2c7268ba673d792d3f03d71105af6febb60cf21d",
@@ -37,7 +37,7 @@
     "F407Project/Core/Inc/vehicle_storage.h": "8a061886f560e4211708f28b97b4c1c332d5c229122c8e2818f6ad14ff9e38fb",
     "F407Project/Core/Inc/vehicle_time.h": "778134aa3e67196838494d070501fe525133442047b9a77cb260827a332915d3",
     "F407Project/Core/Inc/vehicle_wire.h": "14022fbd736dae6198fc8034431ca223bc4f274b5e7a85ac271f1a40d235fc23",
-    "F407Project/Core/Inc/wifi_core.h": "b3d976535de917c360e174f52761f8af9afe6b37e6c00b8648dcfee591c227be",
+    "F407Project/Core/Inc/wifi_core.h": "99c3ef9bffa94fd3be379f837b2ece2261cc56d2b9b2c753acbe8ee487898b6a",
     "F407Project/Core/Inc/wifi_policy.h": "ea87062e7cae76d7c1099d091a43bd4efbd556ce2995edcd1cacd1ff344dc266",
     "F407Project/Core/Inc/wifi_port.h": "2b3e8c9be6241aea8b0e0b202a179ee663084dc5a33d4946a3cbe38c28672b4b",
     "F407Project/Core/Src/arm_link.c": "e470a0d89e3a7be53566a18904b22ab00594028d804b9221ed6f2fa36a8b1371",
@@ -62,9 +62,9 @@
     "F407Project/Core/Src/vehicle_storage.c": "593b482a15cfe9346822de81e90c4a4e3360097dc9fa731239c8ed8975983cac",
     "F407Project/Core/Src/vehicle_time.c": "49d67ae11f2c12ef6317ced8eb21e8e8ba25649b33e65d763b6002c3a6644d50",
     "F407Project/Core/Src/vehicle_wire.c": "21de56010607e1f23f214052bddae26fd17387c17e715a312b71b2ac7cb983b7",
-    "F407Project/Core/Src/wifi_core.c": "cac12ffa0380a02378102ccb7c3f273df7406aab4aaba0260bdea4d443a72c1c",
+    "F407Project/Core/Src/wifi_core.c": "79369f59fa272dfd1e2e63250d33a0bf7591ad89bfbf7ddfe306e8dd5c598c64",
     "F407Project/Core/Src/wifi_policy.c": "ea15cf60ace565c4078c0fc72ae9dc0a69117285308c58ad7a41f8b3a357c96c",
-    "F407Project/Core/Src/wifi_port.c": "cda7967968e2443368c782cb53cc91174cc6a43f82ce4b591fa35b92656a3308",
+    "F407Project/Core/Src/wifi_port.c": "2685b34c00857bb3f64366357b9eeaf27e1270b532a726f81659aa78b2f39303",
     "F407Project/Drivers/CMSIS/Core/Include/cachel1_armv7.h": "2e336a64f60a9c0eaf5a08e2c4845d94da86c3fd84d219d0d0c9f530e63bc9c3",
     "F407Project/Drivers/CMSIS/Core/Include/cmsis_armcc.h": "5bc0d7ed8e36e9bcb868c4042fff350c702eca305df4162fb00384789e35ee1c",
     "F407Project/Drivers/CMSIS/Core/Include/cmsis_armclang.h": "d5da2b48204f0d0cf1ff38ffccb527e5706cd0a091ff0a331eb41d6596c33fe5",
@@ -3267,8 +3267,10 @@
     "tools/fixtures/runtime_telemetry.c": "d7413d43afccff9afcb3972e1f8ff52e7362d31e08f4ad6febeb0ccc37659183",
     "tools/fixtures/send_ack.c": "553fc4d8b35365b5d7b3e08dab61a570542637841f41ffaf983ab16d606a0c52",
     "tools/fixtures/stationary_distance.c": "55c669ee72346969140e8f5affb9da6bda1d765442b129bd9d7d97cc1f22e7bc",
+    "tools/fixtures/wifi_hal.h": "03cd39e5ff8f128c69c61d37f97ab79d8aa1e1058997995c2b9745c850a11bcf",
     "tools/fixtures/wifi_link.c": "99d421ac88a053cf1e6d0a442b199d05d03038d1db015fcc4249fbdb48cefc37",
-    "tools/fixtures/wifi_route.c": "b1c2bd498f510737d3ad955991f2890822535fdcfc403779b5d46e83867d78ad",
+    "tools/fixtures/wifi_recovery.c": "777942c3029c5b0c02fc54a39fa4d5ff9b928937899de7db375aaaeb99576f14",
+    "tools/fixtures/wifi_route.c": "79c476bc0b39dc938a2db08562a3b8db637dfd507d5068a7a1dafc8ffa711b6b",
     "tools/publish_firmware.py": "6dd39aaeba10797a37146490cd3acd6987732a11f88d18dddb0666d93baa8c49",
     "tools/read_car_geometry.py": "673ddc5b9f805ae3725f666f81b1e90fb525f09fe3415c77c8acd704f6cea96b",
     "tools/run_arm_idle_tests.py": "48a02ee93fcc28497e0b434c98e1a9c8d48c9bcbc4e2e801a7ad2d04c460ee0a",
@@ -3291,7 +3293,7 @@
     "tools/run_optimization_tests.py": "0c16bc7cd66647a76f57012c48dffb568cb8833164683cd8ff1ae49049af9f21",
     "tools/run_ota_node_tests.py": "b950c3ceec1e949cbf7951f63d3ab9d02de4deaf531f3227d273306556b31d59",
     "tools/run_pr20_tests.py": "4a9423dabefe0644e468c6d6e6a796bd18630e80ca39d859d59a3185f32900a3",
-    "tools/run_regressions.py": "9ae0af6f39039b8a99975084abb1e709c8f2db3517b023a660c5846c9853f51d",
+    "tools/run_regressions.py": "913be639d51f5f83b5cb402b7c18ef3384053d24dcc5f270c0d9533a04b6e5dd",
     "tools/run_review_boundaries.py": "0ff430fd3d071f93667afaed64b9380ef549ccb7ee29f95b636660d0e9c8d9a9",
     "tools/run_review_followup_tests.py": "e2ab3566dd7dbb6b16d3cc134e2866c1f52ce168c20425a9c20dbe8fa22086e2",
     "tools/run_review_hardening_tests.py": "4e3c6c9b59b9543cd7120ea94f0c1ca6c8de103521b8ece8abf909fd0a6dca5c",
@@ -3301,6 +3303,7 @@
     "tools/run_runtime_budget_tests.py": "f586511c392a97eb83930ea700e23c86510e658b4b31d962de575dafcac3fe86",
     "tools/run_stationary_distance_tests.py": "729c289e64439a121a0bb7e1ee55ee3925abdd79251483cefd022d722f8d4ccd",
     "tools/run_wifi_link_tests.py": "908d1d4fe0020747a5f199ae38ed44a9fb54c6196c127f77083db3b07a9d8ea5",
+    "tools/run_wifi_recovery_tests.py": "ce325261bc848907f2b988758b973e11ead66e55799992efd0d6ffbbc27def27",
     "tools/run_wifi_route_tests.py": "3db2d32e1eaff86c9ba7671315ead4eb78499763abbbea569d8699a876c09d95",
     "tools/test_environment.py": "c73c6608b0aa943f8cbfb6dfcd3b9dad4fa915da6a96e6934f9b0507226ab29e",
     "tools/test_inertial_reference.py": "1fdb3fce56f9c231ac5f7a6a2702098f63f784cc7097e7ba54113f786022c86b",
@@ -3310,46 +3313,46 @@
     "tools/test_release.py": "b92d27e9d6d08dda18547f23fc1571586f782abf7610d281db7e557d3661f411"
   },
   "application_axf_sha256": {
-    "F407Project": "5e7a2939826eed57ff6cf0a7e0f708081c1df4793c5903b8d2348d0d1d8c2d7f",
-    "103wit": "197a4932d988a1595e3b3d6a674a8ebaf6bf29627d659a03b41d234974e78248",
-    "103arm": "969184542c3c1ff38b9bb8ae6c9dcea56de095bf27d18a36a8aa8025172528bf"
+    "F407Project": "d71591e7f530aaa04da5f342a610f83c6582c93504147322f10265cbb66c3d57",
+    "103wit": "ca7e523b6abcce4b45e4a1c0fe60ff5b6418a23a0ce419ae78f343b276d809f3",
+    "103arm": "3630fccb3ad9564de41377c48e16c023a63cdd0845c21e639c712dbb305c6102"
   },
   "artifacts": {
     "F103_ARM_BOOT.hex": {
       "size": 14856,
-      "sha256": "310965528d61e707e32e7811d9dce69ea0f07007828d1de9b9981e8a89ae053b"
+      "sha256": "0652c3a87d0ef62bf62d37f46beb03b13ef2468a2ce370c9f817e598e2145544"
     },
     "F103_ARM_FIRST_INSTALL.hex": {
       "size": 69306,
-      "sha256": "1b72540a78447d4a88f2e8f40900e66e736235b327f212511a6ad7dbf5a4c124"
+      "sha256": "b1f5a496b1ee83b66345e232ebe912fe92205993387942c232b16e60c38cb0a7"
     },
     "F103_ARM_OTA.bin": {
       "size": 19360,
-      "sha256": "9dbcff1c02970758f2a6491010787613b5b2328cdb4d09a4983477934409d70f"
+      "sha256": "662e69d11dc1d10d7e9a583e092b8dbd12b09327cb5b3622f18e73900a347515"
     },
     "F103_IMU_BOOT.hex": {
       "size": 14856,
-      "sha256": "3623e2be9f25ea48c502a116d6ffb816154ce4f8236b1426e5d28feb6e2928e7"
+      "sha256": "f7f232c50c4a97c96682efd970830a8e0c15bb094d540e628c7a2cce0865cca2"
     },
     "F103_IMU_FIRST_INSTALL.hex": {
       "size": 159560,
-      "sha256": "acb2d232a1d3263338157a9a3e8a43eaa142c200f46180ed4dcc25b001a1eff6"
+      "sha256": "64c6b1c60030be2cbbd193cc3754b5ec4b873a23424b54ad4ff60eb1d8fef723"
     },
     "F103_IMU_OTA.bin": {
       "size": 51448,
-      "sha256": "1e5ae348e62b41c36bb2deaae46638b88363814c6576ce9d394cabaf669dec2b"
+      "sha256": "1c7bfbcd8876784a710ba55c0b6071a73278e90c7abbaa4d23cc596bb0a85836"
     },
     "F407_BOOT.hex": {
       "size": 9660,
-      "sha256": "d03b60d1d8e457626f4cc40460ddda91ee22791af05282ab21a901485b92ad54"
+      "sha256": "057bf7735111d0677f178326adaba729379380c35712096c4f357a5c86b9a9c0"
     },
     "F407_FIRST_INSTALL.hex": {
-      "size": 360686,
-      "sha256": "8c571924d8d1077eb0abfc9ffee1e02c440982c485308664d3c7db9096ee0c1e"
+      "size": 362486,
+      "sha256": "4849fdfa523de2a90ddfb20cdc6d1919c0df8e027f1679db0a5d24c92c0a3754"
     },
     "F407_OTA.bin": {
-      "size": 92028,
-      "sha256": "8927d10b587e32f09d68be3f3346a598e2899259878d27f32f7ff6dc70ebca6b"
+      "size": 92668,
+      "sha256": "ea35ab0791142190f74cd8f157d8d2eb99a78b578ea98c40c3c395d39d3bd85d"
     }
   },
   "hardware_validated": false,

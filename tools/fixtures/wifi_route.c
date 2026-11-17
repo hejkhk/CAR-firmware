@@ -26,8 +26,8 @@ static int policy(void){unsigned c,s;uint8_t p[160]={0},e[20]={0x40};uint64_t un
 static int framing(void){WifiCore w;unsigned i,before;ready(&w);CHECK(w.announced&&ups);CHECK(w.owner==0&&!low);
  feed(&w,"+IPD,0,14:+++\r\nSEND OK\r\n");CHECK(received==14);CHECK(!memcmp(rx,"+++\r\nSEND OK\r\n",14));CHECK(sent==0);
  feed(&w,"+IPD,1,3:bad");CHECK(received==14);CHECK(WifiCore_Send(&w,(const uint8_t*)"abc+++",6));CHECK(!WifiCore_Send(&w,rx,1));
- WifiCore_Tick(&w,1700);CHECK(!memcmp(tx,"AT+CIPSEND=0,6\r\n",16));feed(&w,">");CHECK(txlen==6&&!memcmp(tx,"abc+++",6));CHECK(!sent);feed(&w,"\r\nRecv 6 bytes\r\nSEND OK\r\n");CHECK(sent==1&&!w.tx_pending);
- feed(&w,"1,CONNECT\r\n");CHECK(w.drop_client==1);WifiCore_Tick(&w,1800);before=writes;WifiCore_Tick(&w,1801);CHECK(writes==before);feed(&w,"1,CLOSED\r\n\r\nOK\r\n");CHECK(w.announced);feed(&w,"0,CLOSED\r\n");CHECK(!w.announced&&low&&downs);
+ WifiCore_Tick(&w,1700);CHECK(!memcmp(tx,"AT+CIPSEND=0,6\r\n",16));feed(&w,">");WifiCore_Tick(&w,1700);CHECK(txlen==6&&!memcmp(tx,"abc+++",6));CHECK(!sent);feed(&w,"\r\nRecv 6 bytes\r\nSEND OK\r\n");CHECK(sent==1&&!w.tx_pending);
+ feed(&w,"1,CONNECT\r\n");CHECK(w.drop_client==1);WifiCore_Tick(&w,1800);before=writes;WifiCore_Tick(&w,1801);CHECK(writes==before);feed(&w,"1,CLOSED\r\n\r\nOK\r\n");CHECK(w.announced);feed(&w,"0,CLOSED\r\n");CHECK(!w.announced&&!low&&downs&&!w.errors);
  ready(&w);before=w.errors;feed(&w,"+IPD,0,9999:");CHECK(w.errors==before+1&&!w.connected);
  ready(&w);before=w.errors;for(i=0;i<140;i++)WifiCore_Byte(&w,'A');CHECK(w.errors==before+1);return 0;}
 static int timeout(void){WifiCore w;unsigned before;ready(&w);CHECK(WifiCore_Send(&w,rx,1));WifiCore_Tick(&w,2000);before=sent;WifiCore_Tick(&w,3001);CHECK(w.errors==1&&sent==before&&!w.connected);feed(&w,"SEND OK\r\n");CHECK(sent==before);
@@ -57,7 +57,7 @@ static int server_reinit(void){WifiCore w;unsigned i,absent;
    feed(&w,(absent&&i==4)?"ERROR\r\n":"OK\r\n");WifiCore_Tick(&w,1601+i);
   }
   CHECK(!w.errors&&!w.announced);feed(&w,"0,CONNECT\r\n");CHECK(w.announced&&w.connected);
-  feed(&w,"0,CLOSED\r\n");CHECK(w.errors==1&&!w.announced&&low);
+  feed(&w,"0,CLOSED\r\n");CHECK(!w.errors&&!w.announced&&!low&&w.diag.soft_closes==1);
  }
  /* Only optional server deletion may report ERROR; mandatory MUX reset still fails closed. */
  WifiCore_Init(&w,&ops,0);WifiCore_Tick(&w,100);WifiCore_Tick(&w,1600);

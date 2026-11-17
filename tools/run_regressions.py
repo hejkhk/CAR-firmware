@@ -11,6 +11,7 @@ if preflight(root):
  print('REGRESSION_PREFLIGHT_FAILED: fix the listed environment before running the suite')
  sys.exit(2)
 tests=[
+ ('wifi_recovery',['tools/run_wifi_recovery_tests.py','--root',str(root),'--out',str(out/'wifi_recovery')]),
  ('runtime_budget',['tools/run_runtime_budget_tests.py','--root',str(root),'--out',str(out/'runtime_budget')]),
  ('build_isolation',['tools/check_test_build_isolation.py']),
  ('arm_idle',['tools/run_arm_idle_tests.py','--out',str(out/'arm_idle')]),
