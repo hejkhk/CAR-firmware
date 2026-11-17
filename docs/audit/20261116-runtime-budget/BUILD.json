@@ -1,0 +1,64 @@
+{
+  "command": ".venv-test/Scripts/python.exe -X utf8 F407Project/Bootloader/build_release.py",
+  "version": 2026111601,
+  "source_changes": [
+    "F407Project/Bootloader/build_release.py",
+    "F407Project/Core/Inc/firmware_version.h",
+    "F407Project/Core/Src/motor_can.c",
+    "F407Project/Core/Src/odometry_port.c",
+    "tools/fixtures/runtime_can.c",
+    "tools/fixtures/runtime_telemetry.c",
+    "tools/run_regressions.py",
+    "tools/run_runtime_budget_tests.py"
+  ],
+  "logs": {
+    "F407Project": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target 'F407Project'\ncompiling wifi_core.c...\nassembling startup_stm32f407xx.s...\ncompiling wifi_policy.c...\ncompiling route_control.c...\ncompiling odometry_live.c...\ncompiling odometry_ekf.c...\ncompiling stm32f4xx_hal_msp.c...\ncompiling wifi_port.c...\ncompiling odometry_port.c...\ncompiling f103_link.c...\ncompiling stm32f4xx_hal_timebase_tim.c...\ncompiling chassis.c...\ncompiling usb_device.c...\ncompiling stm32f4xx_it.c...\ncompiling motor_can.c...\ncompiling usbd_desc.c...\ncompiling main.c...\ncompiling usbd_conf.c...\ncompiling usbd_cdc_if.c...\ncompiling freertos.c...\ncompiling stm32f4xx_hal_tim.c...\ncompiling stm32f4xx_hal_pcd_ex.c...\ncompiling stm32f4xx_hal_rcc_ex.c...\ncompiling stm32f4xx_hal_pcd.c...\ncompiling stm32f4xx_ll_usb.c...\ncompiling stm32f4xx_hal_tim_ex.c...\ncompiling stm32f4xx_hal_flash_ramfunc.c...\ncompiling stm32f4xx_hal_flash_ex.c...\ncompiling stm32f4xx_hal_flash.c...\ncompiling stm32f4xx_hal_rcc.c...\ncompiling stm32f4xx_hal_gpio.c...\ncompiling stm32f4xx_hal.c...\ncompiling stm32f4xx_hal_exti.c...\ncompiling stm32f4xx_hal_pwr_ex.c...\ncompiling stm32f4xx_hal_pwr.c...\ncompiling stm32f4xx_hal_dma.c...\ncompiling croutine.c...\ncompiling stm32f4xx_hal_cortex.c...\ncompiling event_groups.c...\ncompiling list.c...\ncompiling stream_buffer.c...\ncompiling queue.c...\ncompiling timers.c...\ncompiling tasks.c...\ncompiling stm32f4xx_hal_iwdg.c...\ncompiling heap_4.c...\ncompiling stm32f4xx_hal_dma_ex.c...\ncompiling stm32f4xx_hal_can.c...\ncompiling vehicle_wire.c...\ncompiling port.c...\ncompiling usbd_core.c...\ncompiling ota_engine.c...\ncompiling system_stm32f4xx.c...\ncompiling stm32f4xx_hal_uart.c...\ncompiling usbd_ioreq.c...\ncompiling pps_core.c...\ncompiling usbd_cdc.c...\ncompiling usbd_ctlreq.c...\ncompiling ota_port.c...\ncompiling vehicle_time.c...\ncompiling ota_node.c...\ncompiling cmsis_os2.c...\ncompiling pps_output.c...\ncompiling vehicle_storage.c...\ncompiling arm_link.c...\ncompiling vehicle_app.c...\nlinking...\nProgram Size: Code=90828 RO-data=968 RW-data=1192 ZI-data=93040  \nFromELF: creating hex file...\n\"F407Project\\F407Project.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:47\n",
+    "103wit": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target '103wit'\nassembling startup_stm32f103xb.s...\ncompiling vqf.cpp...\ncompiling stm32f1xx_hal.c...\ncompiling stm32f1xx_it.c...\ncompiling stm32f1xx_hal_gpio_ex.c...\ncompiling module_config.c...\ncompiling stm32f1xx_hal_msp.c...\ncompiling main.c...\ncompiling imu_vqf.cpp...\ncompiling stm32f1xx_hal_rcc_ex.c...\ncompiling module_gateway.c...\ncompiling stm32f1xx_hal_i2c.c...\ncompiling stm32f1xx_hal_rcc.c...\ncompiling stm32f1xx_hal_gpio.c...\ncompiling stm32f1xx_hal_dma.c...\ncompiling stm32f1xx_hal_cortex.c...\ncompiling ota_engine.c...\ncompiling stm32f1xx_hal_pwr.c...\ncompiling stm32f1xx_hal_exti.c...\ncompiling stm32f1xx_hal_flash_ex.c...\ncompiling stm32f1xx_hal_flash.c...\ncompiling stm32f1xx_hal_tim_ex.c...\ncompiling pps_core.c...\ncompiling stm32f1xx_hal_spi.c...\ncompiling stm32f1xx_hal_uart.c...\ncompiling system_stm32f1xx.c...\ncompiling ota_health.c...\ncompiling pps_capture.c...\ncompiling stm32f1xx_hal_tim.c...\ncompiling ota_port.c...\nlinking...\nProgram Size: Code=50624 RO-data=788 RW-data=304 ZI-data=7488  \nFromELF: creating hex file...\n\"103wit\\103wit.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:09\n",
+    "103arm": "*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'C:\\Keil_v5\\ARM\\ARMCC\\Bin'\nRebuild target '103arm'\nassembling startup_stm32f103xb.s...\ncompiling stm32f1xx_hal_can.c...\ncompiling stm32f1xx_hal_dma.c...\ncompiling stm32f1xx_hal_msp.c...\ncompiling stm32f1xx_hal_gpio_ex.c...\ncompiling stm32f1xx_hal.c...\ncompiling stm32f1xx_it.c...\ncompiling stm32f1xx_hal_rcc_ex.c...\ncompiling stm32f1xx_hal_gpio.c...\ncompiling main.c...\ncompiling stm32f1xx_hal_cortex.c...\ncompiling stm32f1xx_hal_rcc.c...\ncompiling stm32f1xx_hal_pwr.c...\ncompiling stm32f1xx_hal_exti.c...\ncompiling arm_motor.c...\ncompiling stm32f1xx_hal_iwdg.c...\ncompiling stm32f1xx_hal_flash_ex.c...\ncompiling stm32f1xx_hal_flash.c...\ncompiling ota_engine.c...\ncompiling system_stm32f1xx.c...\ncompiling vehicle_wire.c...\ncompiling pps_core.c...\ncompiling stm32f1xx_hal_spi.c...\ncompiling arm_node.c...\ncompiling stm32f1xx_hal_tim.c...\ncompiling stm32f1xx_hal_uart.c...\ncompiling stm32f1xx_hal_tim_ex.c...\ncompiling pps_capture.c...\ncompiling ota_port.c...\ncompiling ota_health.c...\nlinking...\nProgram Size: Code=18748 RO-data=400 RW-data=196 ZI-data=10180  \nFromELF: creating hex file...\n\"103arm\\103arm.axf\" - 0 Error(s), 0 Warning(s).\nBuild Time Elapsed:  00:00:09\n"
+  },
+  "artifacts": {
+    "F103_ARM_BOOT.hex": {
+      "size": 14856,
+      "sha256": "310965528d61e707e32e7811d9dce69ea0f07007828d1de9b9981e8a89ae053b"
+    },
+    "F103_ARM_FIRST_INSTALL.hex": {
+      "size": 69306,
+      "sha256": "1b72540a78447d4a88f2e8f40900e66e736235b327f212511a6ad7dbf5a4c124"
+    },
+    "F103_ARM_OTA.bin": {
+      "size": 19360,
+      "sha256": "9dbcff1c02970758f2a6491010787613b5b2328cdb4d09a4983477934409d70f"
+    },
+    "F103_IMU_BOOT.hex": {
+      "size": 14856,
+      "sha256": "3623e2be9f25ea48c502a116d6ffb816154ce4f8236b1426e5d28feb6e2928e7"
+    },
+    "F103_IMU_FIRST_INSTALL.hex": {
+      "size": 159560,
+      "sha256": "acb2d232a1d3263338157a9a3e8a43eaa142c200f46180ed4dcc25b001a1eff6"
+    },
+    "F103_IMU_OTA.bin": {
+      "size": 51448,
+      "sha256": "1e5ae348e62b41c36bb2deaae46638b88363814c6576ce9d394cabaf669dec2b"
+    },
+    "F407_BOOT.hex": {
+      "size": 9660,
+      "sha256": "d03b60d1d8e457626f4cc40460ddda91ee22791af05282ab21a901485b92ad54"
+    },
+    "F407_FIRST_INSTALL.hex": {
+      "size": 360686,
+      "sha256": "8c571924d8d1077eb0abfc9ffee1e02c440982c485308664d3c7db9096ee0c1e"
+    },
+    "F407_OTA.bin": {
+      "size": 92028,
+      "sha256": "8927d10b587e32f09d68be3f3346a598e2899259878d27f32f7ff6dc70ebca6b"
+    }
+  },
+  "f407_link_size": {
+    "rom": 92012,
+    "ram": 94232
+  },
+  "source_count": 3305,
+  "physical_IO": 0,
+  "linked_firmware_not_installed": true
+}
