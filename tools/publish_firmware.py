@@ -70,7 +70,7 @@ def plan(root):
     files['STLink/SHA256.json'] = encoded(stlink)
     files['BUILD_MANIFEST.json'] = build_bytes
     files['README.md'] = (f'# 固件下载与更新\n\n当前候选包版本：**{version}**；尚未实机验收。\n\n'
-        '## PC上位机升级\n\n打开OTA文件夹，选择对应目标的*_OTA.bin。上位机会自动识别目标和版本；'
+        '## PC上位机升级\n\n用 F407 板载 USB 连接上位机（WiFi 不支持烧录）。打开 OTA 文件夹，选择对应目标的 *_OTA.bin。上位机会自动识别目标和版本；'
         '先读取设备当前版本，再确认烧录，不手填版本号。\n\n'
         '## ST-Link首次安装\n\nSTLink内的*_FIRST_INSTALL.hex用于首次安装完整Bootloader+应用；'
         '*_BOOT.hex只含Bootloader。不要把HEX当作PC升级文件。\n\n'

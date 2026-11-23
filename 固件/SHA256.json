@@ -1,6 +1,6 @@
 {
   "BUILD_MANIFEST.json": {
-    "sha256": "10d8cee92d6111477e78858e11cb811023c5cb11fc2cbd599c6fc8612db38af5",
+    "sha256": "cccc2acf3027d4144774e3bf74de581eea8500ca77b81efb1df5d411984b285f",
     "size": 487332
   },
   "OTA/F103_ARM_OTA.bin": {
@@ -20,8 +20,8 @@
     "size": 386
   },
   "README.md": {
-    "sha256": "ad47aae90c02ffc5213e6caef9ff5eba1ae9ca212f18c2f300c708cf8d4e3756",
-    "size": 805
+    "sha256": "fd5d80b9aeeda1a4265e7d2a03dc3bf3beeafa7944c54975454f469d3e1fcda5",
+    "size": 872
   },
   "STLink/F103_ARM_BOOT.hex": {
     "sha256": "0652c3a87d0ef62bf62d37f46beb03b13ef2468a2ce370c9f817e598e2145544",
