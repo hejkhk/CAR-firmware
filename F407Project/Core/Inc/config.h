@@ -1,11 +1,6 @@
 #ifndef APP_CONFIG_H
 #define APP_CONFIG_H
 
-/* ============================================================
- * F407 application configuration
- * Keep future vehicle/application choices in this file.
- * ============================================================ */
-
 /* F103 VQF boot mode selected by the F407:
  *   0 = 6-axis VQF (default/recommended near motors)
  *   1 = 9-axis VQF (magnetometer enabled with disturbance rejection)
@@ -26,10 +21,8 @@
 #define F103_POSE_STALE_US                 200000u
 #define F103_OFFLINE_TIMEOUT_US            500000u
 
-/* Vehicle-motion hint transport to F103.  The future chassis-control layer
- * calls F103Link_SetVehicleMotion() whenever its commanded/estimated vx,wz
- * changes.  F407 refreshes a still-fresh hint every 20 ms; F103 expires it
- * after 150 ms and therefore never treats a stale command as real motion. */
+/* Refresh a still-valid motion hint for the IMU. A command hint is not
+ * measured wheel speed and must not be integrated as odometry. */
 #define F103_MOTION_REFRESH_US               20000u
 #define F103_MOTION_HINT_VALIDITY_MS           150u
 #define F103_CAP_VEHICLE_MOTION          0x00000040u
@@ -52,7 +45,7 @@
 #define MOTOR_ID_RIGHT_1                   0x03u
 #define MOTOR_ID_RIGHT_2                   0x04u
 
-/* The right-side motors are mounted in the opposite physical direction. */
+/* Chassis defaults, not a measurement of the installed wheel directions. */
 #define MOTOR_LEFT_FORWARD_DIR             0u
 #define MOTOR_RIGHT_FORWARD_DIR            1u
 
