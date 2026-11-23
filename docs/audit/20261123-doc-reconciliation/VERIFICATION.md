@@ -15,6 +15,7 @@
 
 - 使用 Keil 工具链重建三应用与三 Bootloader，构建、打包及发布结构检查均成功。构建号仍为 **2026111702**；F407 应用 92668 B，F103-1 51448 B，F103-2 19360 B。
 - 51/51 组离线回归退出 0（[逐组结果](RESULTS.json)），含 796 项 PC 测试、7 项布局测试。PC 及模拟 HAL 测试不等于真实硬件验收。
+- 补核无线记录与 USB 重建的区别后，在 PC 目录单独运行 `..\.venv-test\Scripts\python.exe -X utf8 -m unittest test_odometry_segments test_odometry_live test_remote_map test_wifi_route`，100 项通过；这些用例是全量回归的子集。
 - 对照基线 Git 对象逐一比较交付文件 SHA-256：3 个 OTA BIN、6 个 ST-Link HEX 全部相同。重建更新了源快照/构建清单及交付说明哈希，不是新应用版本。
 - [核验脚本](verify.py)扫描第一方现行 Markdown 中可解析的相对链接路径，并校验上述九个文件。脚本不检查外部网站、页内锚点或历史报告中的所有路径，也不能证明所有说明在所有板卡上已实测。
 
