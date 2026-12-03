@@ -13,6 +13,21 @@ GitHub `hejkhk/CAR-firmware` 负责版本管理；用户指定唯一工作副本
 
 其他开发者克隆整个仓库，保持 F407Project、103wit、103arm 三个目录相邻。PC 当前目录为 PC；不要只复制某一个板卡而遗漏共享源码。
 
+## 新维护机：先验原包，再决定是否重建
+
+克隆整个仓库并从根目录执行。操作员只需[PC 运行环境](PC/PC-RTOS上位机使用说明-20261003.md)；要复现完整回归还需带 Tk 的 Python、[测试依赖](tools/requirements-test.txt)与已授权的 Keil MDK/ARMCC5。现有脚本检查 `C:\Keil_v5\UV4\UV4.exe` 和 `C:\Keil_v5\ARM\ARMCC\bin\armcc.exe`。不要从旧测试目录拷贝工具链或虚拟环境。
+
+```powershell
+# 新机器首次建立环境；已有 .venv-test 时直接使用其解释器
+py -3.10 -m venv .venv-test
+.\.venv-test\Scripts\python.exe -m pip install -r tools/requirements-test.txt
+.\.venv-test\Scripts\python.exe -X utf8 tools/test_environment.py --check-source
+.\.venv-test\Scripts\python.exe -X utf8 tools/check_release.py
+.\.venv-test\Scripts\python.exe -X utf8 tools/publish_firmware.py --check
+```
+
+分别检查环境/源快照、内部发布镜像、`固件/` 交付副本；每条退出码都应为 0。快照不符时先看列出的实际差异（包括 `.ioc` 与 `.uvprojx`），不要覆盖个人配置或先重建来消除证据。**只核对现成交付不需要烧录或重建。** 变更固件或有意重建时，再按[首页的构建与回归顺序](README.md)执行，将回归输出放到新的 `validation_runs/<本轮名称>`，保留 `results.json`；提交可复验的摘要到 `docs/audit/`。历史 51 组全绿不是本次新改动的测试结果。
+
 ## 独立分支与用户批准合并（2026-10-09确认）
 
 - 所有功能、配置、测试、发布包及文档修改先创建独立 `codex/` 分支，禁止直接在main修改、提交或推送。

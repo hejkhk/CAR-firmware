@@ -2,6 +2,8 @@
 
 历史基线：协议 1.3 扩展、F407 0.7.0（20260919）。下文用于解读早期 USB 原始网关，不是当前发布版本或 NORMAL 驾驶操作流程；现行入口见[PC 操作指南](../PC/PC-RTOS上位机使用说明-20261003.md)。
 
+**移交原始抓包**时注明是 PC 的 TX/RX、F407 网关应答还是驱动器回复，保留时间与原始字节。仅从网关受理不能推断某个车轮已转或已失能。核对现行原始网关行为见 [motor_can.c](../F407Project/Core/Src/motor_can.c)，整车的 STOP、租约和模式门禁另见 [vehicle_app.c](../F407Project/Core/Src/vehicle_app.c)。
+
 ## 1. 数据链路
 
 `PC上位机 → USB CDC → STM32F407 → CAN1(PD0/PD1) → 四个闭环步进驱动器`
