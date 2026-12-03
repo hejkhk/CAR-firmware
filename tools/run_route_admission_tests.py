@@ -30,5 +30,5 @@ with axf.open('rb') as f:
   if seg['p_type']=='PT_LOAD' and seg['p_filesz']:u.mem_write(seg['p_vaddr'],seg.data())
  sy={s.name:s['st_value'] for s in e.get_section_by_name('.symtab').iter_symbols()}
 u.reg_write(UC_ARM_REG_SP,0x2003fff0);u.reg_write(UC_ARM_REG_LR,0x30000001);u.emu_start(sy['main']|1,0x30000000,count=100000000)
-row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,cases=list(struct.unpack('<11I',u.mem_read(sy['review_cases'],44))),assertions=int.from_bytes(u.mem_read(sy['tests_run'],4),'little'))
+row.update(result=u.reg_read(UC_ARM_REG_R0),returned=u.reg_read(UC_ARM_REG_PC)==0x30000000,cases=list(struct.unpack('<13I',u.mem_read(sy['review_cases'],52))),assertions=int.from_bytes(u.mem_read(sy['tests_run'],4),'little'))
 (o/'results.json').write_text(json.dumps(row,indent=2),encoding='utf8');print('ROUTE_ADMISSION_ARM assertions={assertions} result={result} returned={returned} cases={cases} physical_IO=0'.format(**row));sys.exit(bool(row['result'] or not row['returned']))

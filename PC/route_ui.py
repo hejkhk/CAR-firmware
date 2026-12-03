@@ -18,6 +18,8 @@ class RouteUI:
         self.kind=tk.StringVar(value='正方形');self.size=tk.StringVar(value='0.5')
         self.speed=tk.StringVar(value='0.10');self.seconds=tk.StringVar(value='120')
         self.message=tk.StringVar(value='进入页面自动探测；路线由F407本地执行，断线停车，不自动续跑。')
+        self.outcome=tk.StringVar(value='')
+        self.outcome_key=None
         ttk.Label(parent,text='路线测试 · 下位机融合里程计闭环',font=('Microsoft YaHei UI',16,'bold')).pack(anchor='w',padx=14,pady=5)
         row=ttk.Frame(parent);row.pack(fill='x',padx=14)
         ttk.Combobox(row,textvariable=self.kind,values=('直线','正方形','航点列表'),width=10,state='readonly').pack(side='left')
@@ -32,6 +34,7 @@ class RouteUI:
         self.waypoints=tk.Text(parent,height=2,width=70);self.waypoints.pack(fill='x',padx=14,pady=3)
         self.waypoints.insert('1.0','0.5,0\n0.5,0.5\n0,0.5\n0,0')
         ttk.Label(parent,textvariable=self.message,wraplength=1200).pack(anchor='w',padx=14,pady=4)
+        ttk.Label(parent,textvariable=self.outcome,wraplength=1200).pack(anchor='w',padx=14)
         ttk.Label(parent,text='蓝=目标路线，绿=融合估计轨迹，箭头=估计航向；终点回到初始航向。此图不是独立真值，不能据此证明2cm精度。').pack(anchor='w',padx=14)
         self.canvas=tk.Canvas(parent,bg='#f5f8fc',height=300,highlightthickness=1)
         self.canvas.pack(fill='both',expand=True,padx=14,pady=6)
@@ -46,8 +49,9 @@ class RouteUI:
         except (ValueError,RuntimeError,OSError) as exc:self.message.set(str(exc))
     def revoked(self,reason):
         if self.pending or self.active:
-            self.generation+=1;self.pending=self.active=False;self.message.set('路线已撤销：'+reason)
+            self.generation+=1;self.pending=self.active=False;self.outcome.set('上次路线已撤销：'+reason)
     def stop(self):
+        if self.pending or self.active:self.outcome.set('上次路线已请求停止；等待设备状态')
         self.generation+=1;self.pending=self.active=False
         self.app.vehicle.stop();self.message.set('STOP已提交，等待设备确认；不自动继续路线。')
     def clear_plot(self):
@@ -62,7 +66,9 @@ class RouteUI:
         # Called only after the production boot/epoch/source/publication/time mapping gates.
         if not s.valid or not s.continuous:
             self.sample=None
-            if self.active:self.action(self.stop)
+            if self.active:
+                self.action(self.stop)
+                self.outcome.set('上次路线中止：融合里程数据无效或断段')
             return
         identity=(s.connection,s.boot,s.epoch)
         if self.identity!=identity:
@@ -92,6 +98,7 @@ class RouteUI:
         pts=points_for(kind,self.waypoints.get('1.0','end') if kind=='航点列表' else self.size.get())
         seconds=float(self.seconds.get());payload=configuration(s['epoch'],pts,self.speed.get(),seconds,[d.get() for d in self.app.drive_ui.dirs])
         self.generation+=1;g=self.generation;connection=self.app.serial_open_token
+        self.outcome.set('');self.outcome_key=None
         self.pending=True;self.prepare_until=time.monotonic()+1.0;self.target=pts;self.trace.clear();self.origin=None
         deadline=time.monotonic()+1.0;identity=self.identity;epoch=s['epoch']
         def current():
@@ -99,7 +106,7 @@ class RouteUI:
                     self.visible() and time.monotonic()<deadline and identity==self.identity)
         def started(p,error):
             if not current():return
-            if error:self.action(self.stop);self.message.set('启动被拒绝：'+str(error));return
+            if error:self.action(self.stop);self.outcome.set('启动被拒绝：'+str(error));return
             self.pending=False;self.active=True
             try:
                 self.app.vehicle.unlocked.set(True)
@@ -108,9 +115,10 @@ class RouteUI:
             self.message.set('F407本地路线已启动；等待带起点身份的状态。');self.next_query=0
         def configured(p,error):
             if not current():return
-            if error:self.pending=False;self.message.set('路线配置失败：'+str(error));return
+            if error:self.pending=False;self.outcome.set('路线配置失败：'+str(error));return
             current_status=self.app.vehicle.session.ready(0)
             if current_status['epoch']!=epoch:self.pending=False;return
+            self.outcome_key=(connection,identity[2],epoch)
             self.app.vehicle.session.request(b'\x71'+struct.pack('<I',epoch),started,timeout=.25)
         try:self.app.vehicle.session.request(payload,configured,timeout=.3)
         except Exception:self.pending=False;raise
@@ -118,9 +126,16 @@ class RouteUI:
     def drive_response(self,p,error):
         if error:return
         self.drive_data=drive_status(p);self.drive_at=time.monotonic()
+        # 探测的请求由 DriveUI 共用；离开遥控页也须消费探测完成状态。
+        self.app.drive_ui.probing=self.drive_data['ping']
     def route_response(self,p,error,g,connection):
         if g!=self.generation or connection!=self.app.serial_open_token or error:return
         r=status(p);self.route_state=r
+        if (r['state'] in (2,3) and (connection,r['epoch'],r['control_epoch'])==self.outcome_key):
+            reasons={1:'停止/撤权',2:'融合里程来源失效',3:'达到运行时限',4:'控制授权或输出不可用'}
+            reason=reasons.get(r['reason'],'未知原因')
+            self.outcome.set(('上次路线完成' if r['state']==2 else '上次路线中止：'+reason)+
+                             f"；航点{r['index']}/{r['count']}，估计剩余距离{r['distance']:.3f}m")
         if not self.active:return
         if r['epoch']!=self.identity[2] or not r['control_epoch']:
             self.action(self.stop);self.message.set('路线来源身份变化，已停止');return
@@ -135,7 +150,7 @@ class RouteUI:
     def tick(self):
         try:
             if self.pending and time.monotonic()>=self.prepare_until:
-                self.stop();self.message.set('路线准备超时，已撤销，不自动补发。')
+                self.stop();self.outcome.set('路线准备超时，已撤销，不自动补发。')
             if self.active and (not self.app.vehicle.session.lease_until or not self.sample or
                     time.perf_counter_ns()//1000-self.sample.source_pc_us>250000):self.stop()
             if self.visible() and self.app.ser and self.app.ser.is_open:
@@ -153,6 +168,7 @@ class RouteUI:
                 ok=False
                 if not self.active and not self.pending and self.visible():self.message.set(str(exc))
             self.start_button.configure(state='normal' if ok else 'disabled')
+            if ok and self.visible():self.message.set('就绪：可开始新路线；不会继续上次动作')
             self.draw()
         except ReadDeferred:pass
         except (ValueError,RuntimeError,OSError) as exc:

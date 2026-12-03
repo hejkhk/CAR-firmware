@@ -203,5 +203,20 @@ class GuiTests(unittest.TestCase):
         r=self.app.route_ui;r.active=True;r.pending=False;self.app.main_tabs.select(self.app.t_home)
         with patch.object(self.app.vehicle,'stop') as stop:r.tab_changed();stop.assert_called_once()
         self.assertFalse(r.active)
+    def test_probe_completion_shared_even_on_route_page(self):
+        a=self.app;r=a.route_ui;a.drive_ui.probing=True
+        reply=bytearray(40);reply[:3]=b'\0\x15\1';reply[6]=15
+        r.drive_response(bytes(reply),None)
+        self.assertFalse(a.drive_ui.probing)
+        self.assertEqual(r.drive_data['mask'],15)
+    def test_route_terminal_reason_survives_already_stopped_ui(self):
+        a=self.app;r=a.route_ui;r.active=False;r.pending=False
+        r.outcome_key=(a.serial_open_token,3,7)
+        response=bytearray(44);response[:7]=bytes([0,0x73,1,3,2,0,4])
+        struct.pack_into('<IQ5fI',response,8,7,3,1,2,0,.5,0,1)
+        r.route_response(response,None,r.generation,a.serial_open_token)
+        self.assertIn('融合里程来源失效',r.outcome.get())
+        r.message.set('等待四轮新鲜探测')
+        self.assertIn('融合里程来源失效',r.outcome.get())
 
 if __name__=='__main__':unittest.main()

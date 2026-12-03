@@ -57,7 +57,9 @@ class OdomRecording:
 
     def clear(self, stamp=None):
         """只清PC这一份统计；若正在记录，下一有效样本重新建基准。"""
-        self.rearm_required = bool(getattr(self, 'rearm_required', False) or self.clear_required)
+        self.rearm_required = bool(getattr(self, 'rearm_required', False) or
+                                   self.clear_required and not getattr(self, 'transport_break', False))
+        self.transport_break = self.gap_skipped = False
         if getattr(self, 'have_data', False):
             self.emit_event('CLEAR', distance_m=self.distance_m, duration_s=self.duration_s)
             self.segment_id += 1
@@ -79,7 +81,7 @@ class OdomRecording:
         if self.event_sink is not None:
             self.event_sink(event)
 
-    def break_segment(self, reason):
+    def break_segment(self, reason, *, transport_only=False):
         # BREAK只封存已知量；缺测期间的位移/转角不填零，也不连线。
         if not self.break_logged:
             self.emit_event('BREAK', reason=reason, identity=self.source_identity,
@@ -88,6 +90,7 @@ class OdomRecording:
                             total_distance_m=self.distance_m, x_m=self.dx_m, y_m=self.dy_m)
             self.break_logged = True
         # 异常封段只写BREAK，不再混写表示用户主动暂停的PAUSE。
+        self.transport_break = transport_only and (not self.clear_required or self.transport_break)
         self.recording = False
         self.previous = None
         self.status = reason
@@ -109,7 +112,7 @@ class OdomRecording:
         self.last_source_us = self.last_source_pc_us = None
         self.previous = None
         self.have_data = False
-        self.clear_required = self.break_logged = False
+        self.clear_required = self.break_logged = self.transport_break = False
         self.rearm_required = False
         self.recording = False
         self.start(sample.source_pc_us)
@@ -144,11 +147,13 @@ class OdomRecording:
     def tick(self, stamp=None):
         stamp = now_us() if stamp is None else stamp
         if self.recording and self.previous is not None and stamp-self.previous.source_pc_us > self.MAX_AGE_US:
-            self.break_segment('融合里程数据已过期；旧段封存，请新建记录段，或清零后重新开始')
+            self.break_segment('上位机未收到新鲜里程数据；旧段封存，请新建记录段或清零',
+                               transport_only=True)
 
-    def feed(self, s, stamp=None):
+    def feed(self, s, stamp=None, *, passive_gap=False):
         """接入点，不负责解码未知协议；缺源/旧队列不会生成距离。"""
         stamp = now_us() if stamp is None else stamp
+        self.gap_skipped = False
         if not self.recording or not isinstance(s, OdomSample):
             return False
         integers = (s.connection, s.boot, s.epoch, s.source_us, s.source_pc_us, s.received_pc_us)
@@ -183,17 +188,25 @@ class OdomRecording:
             pc_dt = (s.source_pc_us-p.source_pc_us)/1e6
             dx, dy, path = s.x_m-p.x_m, s.y_m-p.y_m, s.path_m-p.path_m
             chord = math.hypot(dx, dy)
-            if (dt > self.MAX_AGE_US/1e6 or pc_dt > self.MAX_AGE_US/1e6 or
-                    abs(dt-pc_dt) > max(.005, dt*.05) or path < 0 or
+            transport_gap = (dt > self.MAX_AGE_US/1e6 or pc_dt > self.MAX_AGE_US/1e6 or
+                             abs(dt-pc_dt) > max(.005, dt*.05))
+            if (path < 0 or
                     path > self.max_speed*dt+.02 or chord > self.max_speed*dt+.02 or
                     chord > path+.02 or abs(angle(s.yaw_rad-p.yaw_rad)) > self.max_rate*dt+.05):
                 self.break_segment('融合数据跳变/采样间隔过长；旧段封存，不跨断段补算路程')
                 return False
+            if transport_gap and not passive_gap:
+                self.break_segment('上位机里程接收间隔或时钟映射变化；旧段封存，不跨缺口统计',
+                                   transport_only=True)
+                return False
             c, sn = math.cos(self.origin_yaw), math.sin(self.origin_yaw)
             self.dx_m += c*dx+sn*dy
             self.dy_m += -sn*dx+c*dy
-            self.distance_m += path
-            self.duration_s += dt
+            if transport_gap:
+                self.gap_skipped = True
+            else:
+                self.distance_m += path
+                self.duration_s += dt
         if self.origin_yaw is None:
             self.origin_yaw = s.yaw_rad
             self.emit_event('SEGMENT', boot=s.boot, epoch=s.epoch, connection=s.connection,

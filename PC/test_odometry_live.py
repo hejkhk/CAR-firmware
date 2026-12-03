@@ -88,6 +88,26 @@ class StartTests(unittest.TestCase):
         p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
         p.model.rearm_required=True;live.start(p)
         self.assertFalse(p.model.recording);p.app.vehicle.session.request.assert_not_called();self.assertIn('USB',p.model.status)
+    def test_wifi_host_gap_can_start_new_local_record_only_for_current_epoch(self):
+        for same_epoch in (False,True):
+            with self.subTest(same_epoch=same_epoch):
+                p=self.panel();p.app.ser=NS(_car_wifi=True);p.app.vehicle.session.status['caps']|=0x2000
+                p.app.f407_pc_sync_valid=True
+                p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
+                t=1_000_000
+                p.model.bind_connection(1);p.model.start(t)
+                self.assertTrue(p.model.feed(live.decode(packet(t),1,42,0,t+60000,t+60000),t+60000))
+                p.model.tick(t+250001)
+                self.assertTrue(p.model.transport_break)
+                epoch=1 if same_epoch else 2
+                t2=t+500000
+                p.last_good_sample=live.decode(packet(t2,x=.2,path=.2,epoch=epoch),1,42,0,t2+60000,t2+60000)
+                p.observed_identity=(42,epoch)
+                with patch('odometry_live.time.perf_counter_ns',return_value=(t2+60000)*1000):
+                    live.start(p,resegment=True)
+                self.assertEqual(p.model.recording,same_epoch)
+                self.assertEqual(p.model.distance_m,0)
+                p.app.vehicle.session.request.assert_not_called()
     def test_first_record_preserves_embedded_epoch(self):
         p=self.panel();live.start(p)
         self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],0)

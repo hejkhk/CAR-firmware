@@ -81,6 +81,17 @@ def start(panel, resegment=False):
         # configuration/reset command through the restricted normal-data link.
         if not status['caps']&0x2000 or tuple(v.get() for v in drive.dirs)!=(0,0,1,1):
             panel.model.status='无线记录须使用已确认的本车启动轮向0/0/1/1';return
+        if resegment and panel.model.clear_required and panel.model.transport_break and not panel.model.rearm_required:
+            # A PC receive gap is not an MCU epoch change. Begin a new local
+            # record from a verified current sample, without counting the gap.
+            sample=getattr(panel,'last_good_sample',None)
+            now=time.perf_counter_ns()//1000
+            if (sample is None or not app.f407_pc_sync_valid or sample.connection!=panel.connection() or
+                    (sample.boot,sample.epoch)!=panel.model.source_identity or
+                    (sample.boot,sample.epoch)!=getattr(panel,'observed_identity',None) or
+                    not 0<=now-sample.source_pc_us<=250000):
+                panel.model.status='等待同一里程段的新鲜数据，再新建本地记录段';return
+            panel.model.begin_segment(sample,now);panel.refresh();return
         if resegment or panel.model.rearm_required:
             panel.model.status='里程断段需切USB显式重建；无线不会静默拼接历史';return
         panel.model.start();panel.refresh();return
@@ -158,6 +169,7 @@ def receive(app,stamp,payload):
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
     if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
     panel.observed_identity=identity;panel.observed_at_us=published_pc
+    panel.last_good_sample=s if s.valid and s.continuous else None
     remote=getattr(app.drive_ui,'remote_map',None)
     if remote is not None:
         remote.trace.bind(panel.connection())
