@@ -98,14 +98,32 @@ class TraceTests(unittest.TestCase):
         self.assertFalse(self.feed(50_000, x=.05, path=.05))
         self.assertEqual(list(self.r.points), before)
 
-    def test_freeze_after_gap_never_connects_new_positions(self):
+    def test_transport_gap_resumes_current_position_without_join_or_distance(self):
         self.feed(); self.r.tick(1_250_001)
-        self.assertTrue(self.r.model.clear_required)
-        self.assertFalse(self.feed(300_000, x=.3, path=.3))
-        self.assertEqual(len(self.r.points), 1)
+        self.assertTrue(self.r.stale)
+        self.assertFalse(self.r.model.clear_required)
+        self.assertTrue(self.feed(300_000, x=.3, path=.3))
+        self.assertEqual(list(self.r.points), [(0.,0.),None,(.3,0.)])
+        self.assertEqual(self.r.model.distance_m, 0)
+        self.assertFalse(self.r.stale)
+        self.assertTrue(self.feed(400_000, x=.4, path=.4))
+        self.assertAlmostEqual(self.r.model.distance_m,.1)
         self.r.reset(1_350_000)
         self.assertTrue(self.feed(400_000, x=4, path=4))
         self.assertEqual(self.r.pose, (0, 0, 0))
+
+    def test_clock_offset_jump_keeps_display_segmented(self):
+        self.feed()
+        s=sample(100_000,x=.1,path=.1,source_pc_us=1_090_000)
+        self.assertTrue(self.r.feed(s,1_100_000))
+        self.assertTrue(self.r.had_gap)
+        self.assertIn(None,self.r.points)
+        self.assertEqual(self.r.model.distance_m,0)
+
+    def test_host_gap_does_not_authorize_impossible_jump(self):
+        self.feed()
+        self.assertFalse(self.feed(300_000,x=3,path=3))
+        self.assertTrue(self.r.model.clear_required)
 
     def test_disconnect_reconnect_requires_new_origin(self):
         self.feed(); self.r.bind(None); self.r.bind(2)

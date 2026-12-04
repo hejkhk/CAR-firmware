@@ -1,5 +1,6 @@
 """Passive, bounded view of validated F407 odometry. Never sends commands."""
 from collections import deque
+from itertools import groupby
 import math
 import tkinter as tk
 from tkinter import ttk
@@ -16,6 +17,7 @@ class RemoteTrace:
         self.points = deque(maxlen=self.MAX_POINTS)
         self.last_plot_us = None
         self.trimmed = False
+        self.stale = self.had_gap = False
         self.revision = 0
 
     def reset(self, stamp=None):
@@ -27,6 +29,7 @@ class RemoteTrace:
         self.points.clear()
         self.last_plot_us = None
         self.trimmed = False
+        self.stale = self.had_gap = False
         self.revision += 1
 
     def bind(self, connection, stamp=None):
@@ -41,13 +44,20 @@ class RemoteTrace:
     def feed(self, sample, stamp=None):
         # Production decoding already validates the envelope/time/identity.
         # A filter timestamp alone is not an origin: wait until both wheel and
-        # gyro observations are valid. Never unfreeze an existing/faulted trace.
+        # gyro observations are valid. Valid samples of the same epoch may
+        # resume display after a missing host packet, but not a device break.
         if (not self.model.have_data and not self.model.clear_required and
                 isinstance(sample, OdomSample) and sample.valid is False and
                 sample.continuous is True):
             return False
-        accepted = self.model.feed(sample, stamp)
+        accepted = self.model.feed(sample, stamp, passive_gap=True)
         if accepted:
+            self.stale = False
+            if self.model.gap_skipped:
+                self.trimmed |= len(self.points) >= self.MAX_POINTS-1
+                self.points.append(None)  # No edge across missing observations.
+                self.had_gap = True
+                self.last_plot_us = None
             if self.last_plot_us is None or sample.source_us-self.last_plot_us >= self.PLOT_PERIOD_US:
                 self.trimmed |= len(self.points) == self.MAX_POINTS
                 self.points.append((self.model.dx_m, self.model.dy_m))
@@ -56,7 +66,9 @@ class RemoteTrace:
         return accepted
 
     def tick(self, stamp=None):
-        self.model.tick(stamp)
+        stamp = now_us() if stamp is None else stamp
+        p = self.model.previous
+        self.stale = p is not None and stamp-p.source_pc_us > self.model.MAX_AGE_US
 
     @property
     def pose(self):
@@ -109,7 +121,8 @@ class RemoteMap:
             return
         m = self.trace.model
         if m.have_data:
-            text = (f'累计路程 {m.distance_m:.3f} m    距起点 {m.displacement_m:.3f} m\n'
+            label = '已观测路程' if self.trace.had_gap else '累计路程'
+            text = (f'{label} {m.distance_m:.3f} m    距起点 {m.displacement_m:.3f} m\n'
                     f'相对航向 {math.degrees(m.heading_rad):+.1f}°    X {m.dx_m:+.3f} / Y {m.dy_m:+.3f} m')
         else:
             text = '累计路程 —    距起点 —\n相对航向 —    X — / Y —'
@@ -121,13 +134,15 @@ class RemoteMap:
             state = '未连接；请先选择 USB 或 WiFi 并连接'
         elif not m.have_data:
             state = '等待新鲜有效融合里程计；不会按指令速度推算位置'
+        elif self.trace.stale:
+            state = '等待新鲜里程数据；同一设备里程段恢复后继续显示，缺口不连线'
         else:
             state = '实时跟踪 · 下位机计算 · 起点车头朝上 / 左侧为 +Y'
         if self.trace.trimmed:
             state += '；仅显示最近6000点，累计统计与起点保留'
         if self.status.get() != state:
             self.status.set(state)
-        key = (self.trace.revision, m.clear_required, connection, self.zoom,
+        key = (self.trace.revision, m.clear_required, self.trace.stale, connection, self.zoom,
                self.canvas.winfo_width(), self.canvas.winfo_height())
         if key != self.draw_key:
             self.draw_key = key
@@ -138,7 +153,7 @@ class RemoteMap:
         self.status_label.configure(wraplength=max(180, w-20))
         self.note.configure(wraplength=max(180, w-20))
         x, y, yaw = self.trace.pose
-        points = [(0., 0.), *self.trace.points, (x, y)]
+        points = [(0., 0.), *(p for p in self.trace.points if p is not None), (x, y)]
         span = max(.25, *(abs(v) for p in points for v in p))*1.2
         scale = max(1, min(w, h)-64)/(2*span)*self.zoom
         xy = lambda a, b: screen_point(a, b, w, h, scale)
@@ -159,14 +174,16 @@ class RemoteMap:
         r = .02*scale
         c.create_oval(w/2-r, h/2-r, w/2+r, h/2+r, outline='#b88421', dash=(3, 3), tags='reference')
         trail = [*self.trace.points, (x, y)] if self.trace.model.have_data else []
-        if len(trail) > 1:
-            c.create_line(*[v for p in trail for v in xy(*p)], fill='#2784ca', width=2, tags='trail')
+        for has_point, group in groupby(trail, lambda p:p is not None):
+            if has_point:
+                coords = [v for p in group for v in xy(*p)]
+                if len(coords)>2:c.create_line(*coords, fill='#2784ca', width=2, tags='trail')
         c.create_oval(w/2-4, h/2-4, w/2+4, h/2+4, fill='#15846d', outline='', tags='origin')
         c.create_text(w/2+8, h/2+10, anchor='nw', text='起点', fill='#157561')
         if self.trace.model.have_data:
             sx, sy = xy(x, y)
             # Pixel-sized arrow stays legible at every zoom; historical pose becomes gray.
-            color = '#8794a5' if self.trace.model.clear_required else '#df493e'
+            color = '#8794a5' if self.trace.model.clear_required or self.trace.stale else '#df493e'
             fx, fy = -math.sin(yaw), -math.cos(yaw)
             rx, ry = -fy, fx
             vertices = (sx+fx*20, sy+fy*20, sx-fx*12+rx*10, sy-fy*12+ry*10,

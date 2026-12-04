@@ -17,7 +17,12 @@ __weak uint8_t Route_Start(RouteControl *r,const RoutePose *p,uint32_t t){(void)
 __weak void Route_Stop(RouteControl *r,uint8_t why){(void)r;(void)why;}
 __weak void Route_Step(RouteControl *r,const RoutePose *p,uint32_t t,uint8_t a,float *v,float *w){(void)r;(void)p;(void)t;(void)a;*v=*w=0;}
 static RouteControl route;
-static uint32_t route_control_epoch,route_step_ms;
+static uint32_t route_control_epoch,route_step_ms,route_output_ms;
+/* Keep feedback/STOP checks at 20 ms; four fragmented F1 commands must not
+ * consume every control step on the same FIFO used by the 0x29 feedback. */
+#define ROUTE_STEP_MS 20u
+#define ROUTE_OUTPUT_MS 50u
+#define ROUTE_OUTPUT_LIMIT_MS 100u
 
 __weak void Odometry_Init(void){}
 __weak void Odometry_Start(void){}
@@ -175,8 +180,8 @@ static RoutePose route_pose(void){
  return p;
 }
 static void route_step(uint32_t now){
- RouteControl next;RoutePose pose;float v,w,rpm[4],lr,rr;uint32_t admitted=stop_generation;
- if(route.state!=ROUTE_RUNNING||now-route_step_ms<20)return;route_step_ms=now;next=route;pose=route_pose();
+ RouteControl next;RoutePose pose;float v,w,rpm[4],lr,rr;uint32_t admitted=stop_generation;uint8_t blocked=0;
+ if(route.state!=ROUTE_RUNNING||now-route_step_ms<ROUTE_STEP_MS)return;route_step_ms=now;next=route;pose=route_pose();
  Route_Step(&next,&pose,now,VehicleApp_LeaseActive()&&mode==APP_NORMAL&&!stop_latch,&v,&w);
  if(next.state!=ROUTE_RUNNING){
   taskENTER_CRITICAL();if(admitted==stop_generation&&route.state==ROUTE_RUNNING)route=next;taskEXIT_CRITICAL();
@@ -187,10 +192,22 @@ static void route_step(uint32_t now){
  for(unsigned i=0;i<4;i++)rpm[i]=(i<2?lr:rr)*(next.dirs[i]?-1.0f:1.0f);
  taskENTER_CRITICAL();
  if(admitted==stop_generation&&route.state==ROUTE_RUNNING&&route_control_epoch==control_epoch&&VehicleApp_LeaseActive()&&!stop_latch&&Odometry_RouteReady(pose.epoch)){
-  route=next;if(!velocity_active||!wheel_control)drive_start_pending=1;
-  memcpy(wheel_target,rpm,sizeof(rpm));wheel_control=1;velocity_active=velocity_dirty=1;drive_received_ms=now;
+  uint8_t first=(uint8_t)(!velocity_active||!wheel_control);
+  route=next;
+  if(first||now-route_output_ms>=ROUTE_OUTPUT_MS) {
+   /* Wait behind current CAN work rather than burying the wheel read under
+    * another batch. A healthy lease is not permission to hold stale output. */
+   if(!velocity_dirty&&!ping_active&&!echo_dirty&&MotorCAN_GetQueueFree()>=28u) {
+    if(first)drive_start_pending=1;
+    memcpy(wheel_target,rpm,sizeof(rpm));wheel_control=1;velocity_active=velocity_dirty=1;
+    drive_received_ms=route_output_ms=now;
+   }else if(now-route_output_ms>=ROUTE_OUTPUT_LIMIT_MS) {
+    Route_Stop(&route,ROUTE_AUTH_LOSS);blocked=1;
+   }
+  }
  }
  taskEXIT_CRITICAL();
+ if(blocked)VehicleApp_Stop();
 }
 /* 单次有界控制步可独立验证；电机控制不等待USB、Flash或诊断消费者。 */
 static void motor_step(uint32_t now) {
@@ -526,7 +543,7 @@ uint8_t VehicleApp_Command(uint8_t cmd,uint8_t seq,const uint8_t *p,uint16_t n) 
   taskENTER_CRITICAL();
   if(admitted_stop!=stop_generation||VW_U32(p+1)!=control_epoch||stop_latch||fatal_reason||motion_inhibit||lease_active||route.state==ROUTE_RUNNING){result=APP_LOCKED;}
   else if(!Odometry_RouteReady(pose.epoch)){result=APP_NOT_READY;}
-  else{route=candidate;route_control_epoch=control_epoch;route_step_ms=HAL_GetTick()-20u;refresh_lease();result=APP_OK;}
+  else{route=candidate;route_control_epoch=control_epoch;route_output_ms=HAL_GetTick();route_step_ms=route_output_ms-ROUTE_STEP_MS;refresh_lease();result=APP_OK;}
   taskEXIT_CRITICAL();
  }break;
  case 0x72:

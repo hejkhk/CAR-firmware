@@ -73,6 +73,49 @@ class CodecTests(unittest.TestCase):
             self.assertFalse(panel.start_pending);self.assertEqual(str(panel.start_button['state']),'normal')
         finally:root.destroy()
 
+class WirelessTimeTests(unittest.TestCase):
+    def app(self,wifi=True):
+        panel=NS(model=OdomRecording(),observed_identity=None)
+        return NS(serial_open_token=3,f407_boot_id=42,f407_capabilities=0x800,
+                  f407_pc_sync_valid=True,f407_pc_sync_rtt_us=44174,
+                  f407_minus_pc_us=85459331,
+                  f407_check_sync_freshness=Mock(),ser=NS(_car_wifi=wifi),
+                  route_ui=Mock(),drive_ui=NS(recording_panel=panel,on_odometry_sample=Mock(return_value=True)))
+
+    def receive(self,a,source,publication,rx,now):
+        payload=packet(source)
+        struct.pack_into('<Q',payload,28,publication)
+        with patch('odometry_live.time.perf_counter_ns',return_value=now*1000):
+            return live.receive(a,rx,payload)
+
+    def test_captured_wifi_route_gap_accepts_fresh_valid_samples(self):
+        # 平移 PC 时轴，保留 4.jsonl 的 RTT、时差和连续帧；没有会话凭据。
+        for source,published,rx,now in (
+            (86256623,86325119,865264,891021),
+            (86354341,86425131,965463,990000),
+        ):
+            a=self.app();self.assertTrue(self.receive(a,source,published,rx,now))
+            s=a.route_ui.observe.call_args.args[0]
+            self.assertEqual(s.source_pc_us,source-85481418)
+            self.assertLess(1000000-s.source_pc_us,250000)
+        # 旧的中点校验（仍用于 USB）误拒首帧的发布时刻。
+        a=self.app(wifi=False);self.assertFalse(self.receive(a,86256623,86325119,865264,891021))
+        a.route_ui.observe.assert_not_called()
+
+    def test_wifi_keeps_possible_future_and_conservative_staleness_checks(self):
+        for published,rx,now in ((86481419,1000000,1000000), (86325119,990000,1000000)):
+            a=self.app()
+            # 未来超出上界 1µs；或中点年龄 240ms、保守龄 262ms。
+            source=published-66000 if published==86481419 else 86219331
+            self.assertFalse(self.receive(a,source,published,rx,now))
+            a.route_ui.observe.assert_not_called()
+
+    def test_wifi_refuses_invalid_bounds(self):
+        for delay in (-1,80001,float('nan')):
+            a=self.app();a.f407_pc_sync_rtt_us=delay
+            self.assertFalse(self.receive(a,86256623,86325119,865264,891021))
+            a.route_ui.observe.assert_not_called()
+
 class StartTests(unittest.TestCase):
     def panel(self):
         session=NS(status={'caps':0x800},status_at=time.monotonic(),request=Mock())
@@ -88,6 +131,26 @@ class StartTests(unittest.TestCase):
         p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
         p.model.rearm_required=True;live.start(p)
         self.assertFalse(p.model.recording);p.app.vehicle.session.request.assert_not_called();self.assertIn('USB',p.model.status)
+    def test_wifi_host_gap_can_start_new_local_record_only_for_current_epoch(self):
+        for same_epoch in (False,True):
+            with self.subTest(same_epoch=same_epoch):
+                p=self.panel();p.app.ser=NS(_car_wifi=True);p.app.vehicle.session.status['caps']|=0x2000
+                p.app.f407_pc_sync_valid=True
+                p.app.drive_ui.dirs=[NS(get=lambda d=d:d) for d in (0,0,1,1)]
+                t=1_000_000
+                p.model.bind_connection(1);p.model.start(t)
+                self.assertTrue(p.model.feed(live.decode(packet(t),1,42,0,t+60000,t+60000),t+60000))
+                p.model.tick(t+250001)
+                self.assertTrue(p.model.transport_break)
+                epoch=1 if same_epoch else 2
+                t2=t+500000
+                p.last_good_sample=live.decode(packet(t2,x=.2,path=.2,epoch=epoch),1,42,0,t2+60000,t2+60000)
+                p.observed_identity=(42,epoch)
+                with patch('odometry_live.time.perf_counter_ns',return_value=(t2+60000)*1000):
+                    live.start(p,resegment=True)
+                self.assertEqual(p.model.recording,same_epoch)
+                self.assertEqual(p.model.distance_m,0)
+                p.app.vehicle.session.request.assert_not_called()
     def test_first_record_preserves_embedded_epoch(self):
         p=self.panel();live.start(p)
         self.assertEqual(p.app.vehicle.session.request.call_args.args[0][3],0)
