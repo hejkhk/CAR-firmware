@@ -7,6 +7,7 @@ import route_protocol as rp
 from tx_scheduler import TxQueue,priority
 from pc_vqf_module import App,build_frame,FrameParser
 from vehicle_protocol import response_matches
+from vehicle_session import VehicleSession
 from odometry_recording import OdomSample
 
 class ImmediateAckTests(unittest.TestCase):
@@ -126,6 +127,27 @@ class SocketTests(unittest.TestCase):
         t=threading.Thread(target=respond);t.start()
         s=verify_normal(self.port,FrameParser,build_frame,1,None,lambda:True);t.join();self.assertEqual(s['caps'],0x7fff)
 
+class LeaseDiagnosticTests(unittest.TestCase):
+    def test_lease_guards_keep_stop_and_report_distinct_causes(self):
+        for last,until,status_at,reason in ((9.74,11,10,'调度停顿'),
+                (10,10,10,'运行时限'),(10,11,8.49,'整车状态')):
+            send=Mock(return_value=9);event=Mock()
+            s=VehicleSession(send,Mock(),event,clock=lambda:10.)
+            s.last_tick=last;s.lease_until=until;s.status_at=status_at
+            self.assertTrue(s._check_lease(10.))
+            self.assertEqual(s.lease_until,0)
+            self.assertIn(reason,event.call_args.args[1])
+            send.assert_called_once_with(0x40,b'\3',('vehicle',b'\3'))
+
+    def test_missing_heartbeat_ack_stops_and_notifies(self):
+        clock=Mock(return_value=10.);send=Mock(side_effect=(9,10));event=Mock()
+        s=VehicleSession(send,Mock(),event,clock=clock)
+        s.lease_until=12.;s.status_at=10.;s.heartbeat_at=11.
+        s.request(b'\5'+struct.pack('<I',7),timeout=.22)
+        clock.return_value=10.23;s.tick()
+        event.assert_any_call('halt','心跳应答超时')
+        self.assertEqual([call.args[1][0] for call in send.call_args_list],[5,3])
+
 class GuiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -143,6 +165,8 @@ class GuiTests(unittest.TestCase):
     def setUp(self):
         a=self.app;a.ser=SimpleNamespace(is_open=True,_car_wifi=True);s=a.vehicle.session
         s.status=dict(mode=0,caps=0x7fff,epoch=7,fatal=0,motion_flags=0);s.status_at=s.clock();s.transition=False;s.lease_until=0
+        r=a.route_ui;r.stop_cause=None;r.run_connection=a.serial_open_token;r.run_transport='WiFi'
+        r.last_odom_reject=None;r.outcome_key=None;a.traffic_log.clear()
     def tearDown(self):
         a=self.app;a.route_ui.pending=a.route_ui.active=False;a.vehicle.session.jobs.clear();a.vehicle.session.lease_until=0;a.ser=None
     def test_app_send_wraps_only_wire_frame_and_denies_ota(self):
@@ -218,5 +242,32 @@ class GuiTests(unittest.TestCase):
         self.assertIn('融合里程来源失效',r.outcome.get())
         r.message.set('等待四轮新鲜探测')
         self.assertIn('融合里程来源失效',r.outcome.get())
+    def test_wifi_stale_pose_sends_stop_and_preserves_first_cause(self):
+        a=self.app;r=a.route_ui;c=a.serial_open_token;s=a.vehicle.session
+        now=time.perf_counter_ns()//1000
+        r.active=True;r.identity=(c,2,3);r.outcome_key=(c,3,7)
+        r.sample=OdomSample(c,2,3,100,now-251000,now-70000,0,0,0,0)
+        r.note_odom_reject(c,now-30000,'发布时刻无效')
+        s.lease_until=s.clock()+5
+        a.traffic_log.record('RX',c,b'pre')
+        def stop_sent():
+            a.traffic_log.written(c,b'stop',4)
+            r.revoked('停止请求')
+        with patch.object(a.vehicle,'stop',side_effect=stop_sent) as stop,patch.object(r,'visible',return_value=False),patch.object(a,'after'):
+            r.tick();stop.assert_called_once_with()
+        self.assertFalse(r.active)
+        response=bytearray(44);response[:7]=bytes([0,0x73,1,3,1,1,4])
+        struct.pack_into('<IQ5fI',response,8,7,3,0,0,0,.011,0,1)
+        r.route_response(response,None,r.generation,c)
+        self.assertIn('PC：融合里程来源超过 250ms 未更新；F407：停止/撤权',r.outcome.get())
+        snap=a.traffic_log.snapshot();incident=snap['route_stop']
+        self.assertEqual((incident['pre_rows'],incident['post_rows']),(1,1))
+        self.assertGreater(incident['context']['pose_source_age_us'],250000)
+        self.assertEqual(incident['context']['odom_last_reject'],'发布时刻无效')
+    def test_recorder_failure_does_not_prevent_stop(self):
+        a=self.app;r=a.route_ui;r.active=True
+        with patch.object(a.traffic_log,'mark_route_stop',side_effect=OSError('diagnostics failed')) as log,patch.object(a.vehicle,'stop') as stop:
+            r.stop('指定原因');stop.assert_called_once_with();log.assert_called_once()
+        self.assertFalse(r.active);self.assertIn('指定原因',r.outcome.get())
 
 if __name__=='__main__':unittest.main()

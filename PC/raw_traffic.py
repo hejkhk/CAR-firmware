@@ -13,6 +13,8 @@ class TrafficBuffer:
     BLOCK = 256
     LIMIT = 512  # 每个方向最多保存128KiB原始字节；不是无限记录器。
     PENDING = 1024
+    ROUTE_PRE_NS = 2_000_000_000
+    ROUTE_POST_NS = 4_000_000_000
 
     def __init__(self):
         self.lock = threading.Lock()
@@ -23,6 +25,9 @@ class TrafficBuffer:
         self.display_drops = 0
         self.next_id = 0
         self.generation = 0
+        self.route_stop = None
+        self.route_context = ()
+        self.route_post = {'TX': [], 'RX': []}
 
     def set_enabled(self, enabled):
         with self.lock:
@@ -48,6 +53,24 @@ class TrafficBuffer:
                     self.display_drops += 1
                 history.append(row)
                 self.pending.append(row)
+                incident = self.route_stop
+                if (incident is not None and incident['connection']==connection and
+                        incident['pc_monotonic_ns'] <= mono <= incident['capture_until_ns'] and
+                        len(self.route_post[direction])<self.LIMIT):
+                    self.route_post[direction].append(row)
+
+    def mark_route_stop(self, connection, reason, context):
+        """保留最近一次路线停车前后窗口；只存内存引用，不等待磁盘或串口。"""
+        with self.lock:
+            if not self.enabled or connection is None:
+                return
+            now = time.perf_counter_ns()
+            self.route_stop = dict(connection=connection, reason=str(reason)[:240],
+                                   pc_monotonic_ns=now, wall_ns=time.time_ns(),
+                                   capture_until_ns=now+self.ROUTE_POST_NS, context=dict(context))
+            self.route_context = tuple(row for history in self.history.values() for row in history
+                                       if row['connection']==connection and row['pc_monotonic_ns']>=now-self.ROUTE_PRE_NS)
+            self.route_post = {'TX': [], 'RX': []}
 
     def written(self, connection, data, count):
         # 仅把write明确返回的字节数称为已写入；入队不等于发送，驱动接收不等于设备ACK。
@@ -62,6 +85,9 @@ class TrafficBuffer:
             self.dropped = {'TX': 0, 'RX': 0}
             self.display_drops = 0
             self.generation += 1
+            self.route_stop = None
+            self.route_context = ()
+            self.route_post = {'TX': [], 'RX': []}
 
     def drain(self, limit=32):
         with self.lock:
@@ -91,10 +117,19 @@ class TrafficBuffer:
 
     def snapshot(self):
         with self.lock:
-            rows = sorted([*self.history['TX'], *self.history['RX']], key=lambda r: r['id'])
+            rolling = [*self.history['TX'], *self.history['RX']]
+            incident = self.route_stop.copy() if self.route_stop is not None else None
+            if incident is not None:
+                pinned = [*self.route_context, *self.route_post['TX'], *self.route_post['RX']]
+                incident.update(pre_rows=len(self.route_context), post_rows=len(pinned)-len(self.route_context),
+                                first_row=min((r['id'] for r in pinned),default=None),
+                                last_row=max((r['id'] for r in pinned),default=None))
+                rolling = {r['id']:r for r in (*rolling,*pinned)}.values()
+            rows = sorted(rolling, key=lambda r: r['id'])
             return dict(schema='CAR-raw-serial-v1', enabled=self.enabled,
                         dropped=dict(self.dropped), display_drops=self.display_drops,
-                        note='RX=read块，可含分片/多帧/坏CRC；TX written=驱动接受，非设备ACK；write_error=尝试帧，已发送字节数未知。',
+                        route_stop=incident,
+                        note='RX=read块；TX written=驱动接受，非ACK。停车现场与滚动历史可能不连续；id 缺口不是线缆丢包证据。',
                         rows=rows)
 
 

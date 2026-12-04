@@ -149,21 +149,27 @@ def check_segment_wait(panel, now=None):
 
 def receive(app,stamp,payload):
     panel=app.drive_ui.recording_panel
+    route=app.__dict__.get('route_ui')
     app.f407_check_sync_freshness()
     if not (getattr(app,'f407_capabilities',0)&CAP_ODOMETRY and app.f407_pc_sync_valid):
         if panel.model.recording:panel.model.status='等待F407与PC有效对时'
+        if route is not None:route.note_odom_reject(app.serial_open_token,stamp,'无里程能力或 PC↔F407 对时无效')
         return False
     try:
         s=decode(payload,app.serial_open_token,app.f407_boot_id,app.f407_minus_pc_us,
                  stamp,time.perf_counter_ns()//1000)
     except ValueError as exc:
         if panel.model.recording:panel.model.status=str(exc)
+        if route is not None:route.note_odom_reject(app.serial_open_token,stamp,exc)
         return False
     # 故障帧的source允许为0，但发布时刻仍必须新鲜，不能用旧排队帧确认epoch。
     now=time.perf_counter_ns()//1000
     device_now=struct.unpack_from('<Q',payload,28)[0]
     published_pc=int(round(device_now-app.f407_minus_pc_us))
-    if not 0<=now-published_pc<=250000 or published_pc>stamp:return False
+    if not 0<=now-published_pc<=250000 or published_pc>stamp:
+        if route is not None:
+            route.note_odom_reject(app.serial_open_token,stamp,f'发布时刻无效：处理龄{now-published_pc}µs，接收龄{stamp-published_pc}µs')
+        return False
     identity=(s.boot,s.epoch)
     observed=getattr(panel,'observed_identity',None)
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
@@ -174,7 +180,6 @@ def receive(app,stamp,payload):
     if remote is not None:
         remote.trace.bind(panel.connection())
         remote.observe(s)
-    route=app.__dict__.get('route_ui')
     if route is not None:route.observe(s)
     check_segment_wait(panel,now)
     w=getattr(panel,'segment_wait',None)

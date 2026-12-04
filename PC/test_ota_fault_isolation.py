@@ -119,6 +119,25 @@ class RealDispatchIsolationTests(unittest.TestCase):
         self.assertFalse(a.drive_ui.active);self.assertFalse(a.motor_armed.get());self.assertFalse(a.vehicle.unlocked.get())
         self.assertIsNone(a.vehicle.session.status);self.assertEqual(a.vehicle.session.lease_until,0)
         self.assertTrue(a.vehicle.session.has(3));self.assertIn('broken_view',a._application_errors[-1]['traceback'])
+    def test_route_capture_before_application_stop(self):
+        a=self.a;r=a.route_ui;r.active=True;r.stop_cause=None
+        r.run_connection=a.serial_open_token;r.run_transport='USB';a.traffic_log.clear()
+        session=a.vehicle.session;abort=session.abort_application
+        def check_capture():
+            self.assertFalse(r.active)
+            self.assertIn('上位机异常',a.traffic_log.snapshot()['route_stop']['reason'])
+            return abort()
+        with patch.object(session,'abort_application',side_effect=check_capture):self.inject()
+        self.assertTrue(session.has(3));self.assertFalse(a._application_errors[-1]['cleanup_errors'])
+    def test_route_capture_before_transport_close(self):
+        a=self.a;r=a.route_ui;r.active=True;r.stop_cause=None
+        r.run_connection=a.serial_open_token;r.run_transport='WiFi';a.traffic_log.clear()
+        a.ser._car_wifi=True;a.__dict__.pop('_serial_error_token',None)
+        def check_capture():
+            self.assertFalse(r.active)
+            self.assertIn('通信中断',a.traffic_log.snapshot()['route_stop']['reason'])
+        with patch.object(a,'close_serial',side_effect=check_capture) as close,patch.object(m.messagebox,'showerror'):
+            a._handle_serial_failure('RX',OSError('deliberate disconnect'));close.assert_called_once_with()
     def test_broken_error_view_does_not_prevent_stop(self):
         a=self.a;c=a.vehicle.firmware;c.flow.phase='upload';c.flow.install_authorization=('old',)
         with patch.object(a,'log',side_effect=TypeError('log widget broken')),patch.object(c,'render',side_effect=AttributeError('view broken')):
