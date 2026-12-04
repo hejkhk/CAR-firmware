@@ -46,3 +46,13 @@ PC 路线页锁存首次 STOP/撤权原因；设备终止结果按原连接、�
 COM8 只读：F407 为 2026120301，NORMAL，路线状态 idle，前后无活动租约/运动标志或 fatal；约两秒 20 份 topic8 均报告有效。未发路线/运动/烧录指令，未切换 ESP 热点。模拟过期可复现相同的 F407「停止/撤权」回报，但不作为实际 WiFi 半途停的根因证明。
 
 `tools/run_regressions.py --out validation_runs/wifi_stop_diagnostic_20261204/full` 51/51 组通过（其中 PC 原先 806 项、布局 7 项）。补上应用异常与断线的首因捕获后，用 `-m unittest discover -s PC -p 'test_*.py'` 重跑 PC 808 项全部通过，仍有旧 Tk 销毁提示；最终发布包重新构建，源快照 MATCH 0，发布校验通过。与 `afdbb43` 比较三 OTA、六 HEX 字节均一致，不需刷写。Git 2.54.0.windows.1 按仓库 CRLF 参数检查差异。
+
+## 2026-12-04：根据实车无线记录修正时间误判
+
+锁存时间 13:06:31.820，PC 保存的最近融合样本映射龄 304.980 ms、接收龄 221.871 ms。之前约 134.735 ms 和 34.536 ms 到达的两帧，CRC 和有效标记通过、同一融合纪元、四轮有效，F407 发布时源龄分别约 68.5 / 70.8 ms。“发布在接收之前”的中点偏移检查使第一帧实际被拒，记录为 -0.513 ms。用日志反推出的对应偏移做离线回放，两帧分别被旧判定视作 -0.523 / -0.336 ms 的“未来发布”并拒绝；原始记录不入库。停机后约 9 ms 收到 F407 STOP ACK，约 9.43 s 后另记录 TCP `WinError 10054`，不是上述 STOP 的先因。
+
+修改仅用于 PC WiFi 里程接收：四时戳的偏移上界为 `t1-t0 = midpoint + RTT/2`，对应最早可能的源/发布时刻。以它计算保守最大龄，不放宽 250 ms；超出因果区间的未来帧仍拒绝，源时刻、boot/epoch/有效标记也照常核对。使用记录中的 RTT 44.174 ms 对上述两帧回放，均被正确接收，到原停车点的保守源龄分别约 224.8 / 127.1 ms。USB 仍使用原映射；控制心跳、租约、STOP、固件、ESP 不改。
+
+专项命令：`python -m unittest PC/test_odometry_live.py PC/test_wifi_route.py PC/test_remote_map.py PC/test_odometry_segments.py`（`PYTHONPATH=PC`），112 项通过；另回放未提交的原始 JSONL 样本。真实热点未调整、未烧录、未重跑实车路线，TCP 复位原因不由此次回放推定。
+
+本次全 PC unittest 811 项、布局 7 项通过，`tools/run_wifi_route_tests.py` 与 `tools/run_route_admission_tests.py` ARM 专项通过。三应用、三 Bootloader 重新构建，源快照 MATCH 0，交付校验通过；与 `4fb473d` 比较 9 份烧录文件均逐字节相同。未重跑全部 51 组。

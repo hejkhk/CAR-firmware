@@ -147,6 +147,19 @@ def check_segment_wait(panel, now=None):
         panel.model.break_segment('新段准备超时；旧段保留，请检查轮速/IMU后重新显式新建')
 
 
+def freshness_offset(app):
+    offset=app.f407_minus_pc_us
+    if not getattr(app.__dict__.get('ser'),'_car_wifi',False):
+        return offset
+    delay=app.f407_pc_sync_rtt_us
+    if not math.isfinite(offset) or not 0<=delay<=80000:
+        raise ValueError('无线融合时钟误差范围无效')
+    # 四时间戳只将 F407-PC 偏移约束在 [t2-t3, t1-t0]；TCP 上下行
+    # 不必对称。使用偏移上界映射到最早可能的 PC 时刻：算最大龄，
+    # 既不把微小“未来”估算当作因果错误，也不给旧样本延长 250ms。
+    return math.ceil(offset+delay/2)
+
+
 def receive(app,stamp,payload):
     panel=app.drive_ui.recording_panel
     route=app.__dict__.get('route_ui')
@@ -156,16 +169,16 @@ def receive(app,stamp,payload):
         if route is not None:route.note_odom_reject(app.serial_open_token,stamp,'无里程能力或 PC↔F407 对时无效')
         return False
     try:
-        s=decode(payload,app.serial_open_token,app.f407_boot_id,app.f407_minus_pc_us,
-                 stamp,time.perf_counter_ns()//1000)
+        offset=freshness_offset(app)
+        now=time.perf_counter_ns()//1000
+        s=decode(payload,app.serial_open_token,app.f407_boot_id,offset,stamp,now)
     except ValueError as exc:
         if panel.model.recording:panel.model.status=str(exc)
         if route is not None:route.note_odom_reject(app.serial_open_token,stamp,exc)
         return False
     # 故障帧的source允许为0，但发布时刻仍必须新鲜，不能用旧排队帧确认epoch。
-    now=time.perf_counter_ns()//1000
     device_now=struct.unpack_from('<Q',payload,28)[0]
-    published_pc=int(round(device_now-app.f407_minus_pc_us))
+    published_pc=int(round(device_now-offset))
     if not 0<=now-published_pc<=250000 or published_pc>stamp:
         if route is not None:
             route.note_odom_reject(app.serial_open_token,stamp,f'发布时刻无效：处理龄{now-published_pc}µs，接收龄{stamp-published_pc}µs')

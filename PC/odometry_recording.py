@@ -15,7 +15,7 @@ def angle(a):
 
 @dataclass(frozen=True)
 class OdomSample:
-    # 由生产协议解码/对时层提供；source_pc_us是真实源时刻的映射，不是UI当前时间。
+    # 源时刻的 PC 映射；WiFi 取最早可能值算最大龄，不用 UI 当前时刻代替。
     connection: int
     boot: int
     epoch: int
