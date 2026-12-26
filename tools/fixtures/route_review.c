@@ -1,5 +1,5 @@
 /* Added to the existing actual VehicleApp/RouteControl ARM fixture. */
-volatile unsigned review_cases[11];
+volatile unsigned review_cases[13];
 static void review_setup(void){
  unsigned i;test_ms+=1000;VehicleApp_Stop();motor_step(test_ms);motor_step(++test_ms);
  memset(&route,0,sizeof(route));mode=APP_NORMAL;wi_profile_ready=wi_pose_valid=1;
@@ -34,13 +34,30 @@ static unsigned review_case(unsigned n){
   if(n==7){VW_PF32(p+9,.2f);command(p,17);}else command(p,n==8?6:25);
   CHECK(response[0]==APP_LOCKED&&route.state==ROUTE_RUNNING);
   CHECK(last_token==old_token&&!enable_requested&&wheel_target[0]==old_target);
- }else{
+ }else if(n==10){
   wi_profile_ready=0;test_ms+=20;motor_step(test_ms);
   CHECK(route.state==ROUTE_ABORTED&&!lease_active&&!velocity_active);
+ }else{
+  unsigned batches=speed_calls;
+  /* 20 ms route steps keep running, but do not repeat the four F1 frames. */
+  test_ms+=19;motor_step(test_ms);CHECK(speed_calls==batches&&route.state==ROUTE_RUNNING);
+  test_ms+=20;motor_step(test_ms);CHECK(speed_calls==batches&&route.state==ROUTE_RUNNING);
+  queue_free=27;test_ms+=20;motor_step(test_ms);
+  CHECK(speed_calls==batches&&route.state==ROUTE_RUNNING);
+  if(n==11){
+   queue_free=28;test_ms+=20;motor_step(test_ms);
+   CHECK(speed_calls==batches+1&&route.state==ROUTE_RUNNING);
+  }else{
+   test_ms+=20;motor_step(test_ms);
+   CHECK(speed_calls==batches&&route.state==ROUTE_RUNNING);
+   test_ms+=20;motor_step(test_ms);
+   CHECK(speed_calls==batches&&route.state==ROUTE_ABORTED&&route.reason==ROUTE_AUTH_LOSS&&!lease_active);
+  }
+  queue_free=32;
  }
  return 0;
 }
 int main(void){unsigned i,total=0;int legacy=legacy_main();if(legacy)return legacy;
- for(i=0;i<11;i++){review_cases[i]=review_case(i);total+=!!review_cases[i];}
+ for(i=0;i<13;i++){review_cases[i]=review_case(i);total+=!!review_cases[i];}
  return (int)total;
 }

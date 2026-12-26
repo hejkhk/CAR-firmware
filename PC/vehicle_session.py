@@ -100,7 +100,7 @@ class VehicleSession:
             self.forget(seq)
             error = '响应超时/接收队列过期；执行状态未知，不自动重发'
             if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
-                self.halt(error, send_stop=True)
+                self.halt('心跳：'+error if job[0][0]==5 else error, send_stop=True)
             if job[2]: job[2](None, error)
             self.event('timeout', job[0][0])
             return False
@@ -144,7 +144,7 @@ class VehicleSession:
             try: self.request(b'\x01')
             except (RuntimeError, ValueError): pass
         if error and sub in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
-            self.halt(error, send_stop=True)
+            self.halt('心跳被拒绝：'+error if sub==5 else error, send_stop=True)
         if job[2]: job[2](p, error)
         self.event('response', (sub, p, error))
         return True
@@ -230,11 +230,13 @@ class VehicleSession:
 
     def _check_lease(self, now):
         # 收包回调也检查绝对租约、UI停顿和旧状态，不能等待下一个tick才停止。
-        if self.lease_until and (now-self.last_tick > .25 or now >= self.lease_until
-                                 or now-self.status_at > 1.5):
-            self.halt('运行上限/界面停顿/状态过期；停止，不自动续跑', send_stop=True)
-            return True
-        return False
+        if not self.lease_until:return False
+        if now-self.last_tick > .25:reason='上位机调度停顿超过250ms'
+        elif now >= self.lease_until:reason='达到本次运行时限'
+        elif now-self.status_at > 1.5:reason='整车状态超过1.5秒未更新'
+        else:return False
+        self.halt(reason+'；停止，不自动续跑', send_stop=True)
+        return True
 
     def tick(self, defer_response_timeouts=False):
         now = self.clock()
@@ -248,7 +250,7 @@ class VehicleSession:
                 del self.jobs[seq]
                 self.forget(seq)
                 if job[0][0] in (5, 0x11, 0x12, 0x13, 0x22, 0x23, 0x25, 0x70, 0x71):
-                    self.halt('控制响应超时', send_stop=True)
+                    self.halt('心跳应答超时' if job[0][0]==5 else '控制响应超时', send_stop=True)
                 if job[2]: job[2](None, '响应超时；执行状态未知，不自动重发')
                 self.event('timeout', job[0][0])
         if self.lease_until and now >= self.heartbeat_at and not self.has(5):
@@ -256,7 +258,7 @@ class VehicleSession:
             try:
                 self.request(b'\x05'+struct.pack('<I', self.status['epoch']), timeout=.22)
             except (RuntimeError, ValueError) as exc:
-                self.halt(str(exc), send_stop=True)
+                self.halt('心跳未提交：'+str(exc), send_stop=True)
 
     def cancel_stage(self):
         self.verified_image = None

@@ -81,6 +81,17 @@ def start(panel, resegment=False):
         # configuration/reset command through the restricted normal-data link.
         if not status['caps']&0x2000 or tuple(v.get() for v in drive.dirs)!=(0,0,1,1):
             panel.model.status='无线记录须使用已确认的本车启动轮向0/0/1/1';return
+        if resegment and panel.model.clear_required and panel.model.transport_break and not panel.model.rearm_required:
+            # A PC receive gap is not an MCU epoch change. Begin a new local
+            # record from a verified current sample, without counting the gap.
+            sample=getattr(panel,'last_good_sample',None)
+            now=time.perf_counter_ns()//1000
+            if (sample is None or not app.f407_pc_sync_valid or sample.connection!=panel.connection() or
+                    (sample.boot,sample.epoch)!=panel.model.source_identity or
+                    (sample.boot,sample.epoch)!=getattr(panel,'observed_identity',None) or
+                    not 0<=now-sample.source_pc_us<=250000):
+                panel.model.status='等待同一里程段的新鲜数据，再新建本地记录段';return
+            panel.model.begin_segment(sample,now);panel.refresh();return
         if resegment or panel.model.rearm_required:
             panel.model.status='里程断段需切USB显式重建；无线不会静默拼接历史';return
         panel.model.start();panel.refresh();return
@@ -136,33 +147,52 @@ def check_segment_wait(panel, now=None):
         panel.model.break_segment('新段准备超时；旧段保留，请检查轮速/IMU后重新显式新建')
 
 
+def freshness_offset(app):
+    offset=app.f407_minus_pc_us
+    if not getattr(app.__dict__.get('ser'),'_car_wifi',False):
+        return offset
+    delay=app.f407_pc_sync_rtt_us
+    if not math.isfinite(offset) or not 0<=delay<=80000:
+        raise ValueError('无线融合时钟误差范围无效')
+    # 四时间戳只将 F407-PC 偏移约束在 [t2-t3, t1-t0]；TCP 上下行
+    # 不必对称。使用偏移上界映射到最早可能的 PC 时刻：算最大龄，
+    # 既不把微小“未来”估算当作因果错误，也不给旧样本延长 250ms。
+    return math.ceil(offset+delay/2)
+
+
 def receive(app,stamp,payload):
     panel=app.drive_ui.recording_panel
+    route=app.__dict__.get('route_ui')
     app.f407_check_sync_freshness()
     if not (getattr(app,'f407_capabilities',0)&CAP_ODOMETRY and app.f407_pc_sync_valid):
         if panel.model.recording:panel.model.status='等待F407与PC有效对时'
+        if route is not None:route.note_odom_reject(app.serial_open_token,stamp,'无里程能力或 PC↔F407 对时无效')
         return False
     try:
-        s=decode(payload,app.serial_open_token,app.f407_boot_id,app.f407_minus_pc_us,
-                 stamp,time.perf_counter_ns()//1000)
+        offset=freshness_offset(app)
+        now=time.perf_counter_ns()//1000
+        s=decode(payload,app.serial_open_token,app.f407_boot_id,offset,stamp,now)
     except ValueError as exc:
         if panel.model.recording:panel.model.status=str(exc)
+        if route is not None:route.note_odom_reject(app.serial_open_token,stamp,exc)
         return False
     # 故障帧的source允许为0，但发布时刻仍必须新鲜，不能用旧排队帧确认epoch。
-    now=time.perf_counter_ns()//1000
     device_now=struct.unpack_from('<Q',payload,28)[0]
-    published_pc=int(round(device_now-app.f407_minus_pc_us))
-    if not 0<=now-published_pc<=250000 or published_pc>stamp:return False
+    published_pc=int(round(device_now-offset))
+    if not 0<=now-published_pc<=250000 or published_pc>stamp:
+        if route is not None:
+            route.note_odom_reject(app.serial_open_token,stamp,f'发布时刻无效：处理龄{now-published_pc}µs，接收龄{stamp-published_pc}µs')
+        return False
     identity=(s.boot,s.epoch)
     observed=getattr(panel,'observed_identity',None)
     # 同一启动内epoch单调；64位回绕仅允许最大值到1。
     if observed and observed[0]==s.boot and s.epoch<observed[1] and not (observed[1]==2**64-1 and s.epoch==1):return False
     panel.observed_identity=identity;panel.observed_at_us=published_pc
+    panel.last_good_sample=s if s.valid and s.continuous else None
     remote=getattr(app.drive_ui,'remote_map',None)
     if remote is not None:
         remote.trace.bind(panel.connection())
         remote.observe(s)
-    route=app.__dict__.get('route_ui')
     if route is not None:route.observe(s)
     check_segment_wait(panel,now)
     w=getattr(panel,'segment_wait',None)

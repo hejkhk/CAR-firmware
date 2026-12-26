@@ -3437,6 +3437,10 @@ class App(tk.Tk):
             self.log(f"SERIAL ERROR: {error}")
         except Exception:
             self._transport_log_error = traceback.format_exc()
+        route = self.__dict__.get('route_ui')
+        if route is not None:
+            try: route.revoked(f'通信中断（{title}）：{error}')
+            except Exception: self._transport_log_error = traceback.format_exc()
         if expected_reset:
             identity = self.__dict__.get('_connected_usb_identity')
             port_name = getattr(self.__dict__.get('ser'), 'port', None)
@@ -3485,10 +3489,12 @@ class App(tk.Tk):
         signature = (self.__dict__.get('serial_open_token'), where, type(error).__name__, str(error))
         previous = self.__dict__.get('_last_application_fault')
         drive = self.__dict__.get('drive_ui')
+        route = self.__dict__.get('route_ui')
         controller = v.__dict__.get('firmware') if v is not None else None
         flow = getattr(controller,'flow',None)
         active = bool(session and session.lease_until or self.__dict__.get('motor_running') or
                       drive is not None and drive.active or
+                      route is not None and (route.pending or route.active) or
                       getattr(flow,'transferring',False) or getattr(flow,'phase',None)=='ready')
         if previous and previous[0] == signature and now-previous[1] < 1 and not active:
             previous[2]['repeats'] += 1
@@ -3507,6 +3513,8 @@ class App(tk.Tk):
                     type(secondary), secondary, secondary.__traceback__)))
         try:
             self.__dict__.pop('_firmware_reconnect', None)
+            if route is not None:
+                attempt(lambda: route.revoked(f'上位机异常（{where}）：{type(error).__name__}: {error}'))
             self.motor_running = False
             self.motor_tick_generation = self.__dict__.get('motor_tick_generation', 0)+1
             self._tx_control_generation = self.__dict__.get('_tx_control_generation', 0)+1

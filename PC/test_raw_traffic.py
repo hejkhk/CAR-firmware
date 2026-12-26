@@ -75,6 +75,29 @@ class BufferTests(unittest.TestCase):
         for n in (None, 0, -1, 10): b.written(1, b'xx', n)
         self.assertEqual(b.snapshot()['rows'], [])
 
+    def test_route_stop_export_retains_pre_and_post_after_history_rolls(self):
+        b=TrafficBuffer();base=10_000_000_000
+        with patch('raw_traffic.time.perf_counter_ns',return_value=base-2_000_000_001) as mono:
+            b.record('RX',7,b'too-old')
+            mono.return_value=base-1
+            b.record('RX',7,b'pre');b.record('RX',8,b'other-pre')
+            mono.return_value=base
+            b.mark_route_stop(7,'PC：心跳应答超时',{'transport':'WiFi'})
+            b.record('TX',7,b'STOP','written')
+            mono.return_value=base+4_000_000_000
+            b.record('RX',7,b'ack');b.record('RX',8,b'other-post')
+            mono.return_value+=1
+            for _ in range(b.LIMIT+1):
+                b.record('RX',7,b'new');b.record('TX',7,b'new')
+        snap=b.snapshot();incident=snap['route_stop']
+        self.assertEqual((incident['pre_rows'],incident['post_rows']),(1,2))
+        self.assertEqual([r['data'] for r in snap['rows'][:3]],[b'pre',b'STOP',b'ack'])
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'stop.jsonl';export_snapshot(path,snap)
+            with path.open(encoding='utf-8') as log:
+                self.assertEqual(json.loads(log.readline())['route_stop'],incident)
+        b.clear();self.assertIsNone(b.snapshot()['route_stop'])
+
 
 class WorkerTests(unittest.TestCase):
     def app(self):

@@ -307,6 +307,8 @@ class DriveUI:
         except (ValueError,RuntimeError,OSError):ok=False
         message='已就绪：按住方向启动，松开失能停止' if ok else '准备中 / 请查看下方原因；不会延迟补发运动'
         if self.readiness.get()!=message:self.readiness.set(message)
+        if ok and self.feedback.get()=='先查询整车状态，状态须在 1.5 秒内更新':
+            self.feedback.set('整车状态已恢复；请重新按方向，本次不会补发')
         for button in self.direction_buttons.values():
             state='normal' if ok else 'disabled'
             if str(button['state'])!=state:button.configure(state=state)
